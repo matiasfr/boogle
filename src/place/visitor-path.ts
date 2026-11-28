@@ -1,0 +1,31 @@
+// World metres, off the west side of the line 2 sea bents.
+export const crossing = { x: 1356, z: -550 };
+export const visitorHz = 10;
+const period = 240;
+const periodTicks = period * visitorHz;
+const window = 35;
+
+export function visitorPose(tick: number, rest = false) {
+  const seconds = (tick % periodTicks) / visitorHz;
+  const surfaced = seconds < window;
+  const angle = ((rest ? 0 : seconds - window / 2) * 2 * Math.PI) / period;
+  const x = crossing.x + 34 * Math.cos(angle);
+  const z = crossing.z + 65 * Math.sin(angle);
+  const edge = Math.min(seconds, window - seconds);
+  const depth = Math.min(seconds - window, period - seconds);
+  const height = surfaced ? 0.95 * Math.min(1, edge / 3) : -2.8 * Math.min(1, depth / 5);
+  return { x, z, height: rest ? 0.95 : height, yaw: Math.atan2(-34 * Math.sin(angle), 65 * Math.cos(angle)), surfaced, seconds };
+}
+
+// Keep the high-water mark through backwards corrections. A seek samples the new pose silently.
+export function visitorOnset() {
+  let previous = NaN;
+  let latest = -1;
+  return (tick: number) => {
+    const cycle = Math.floor(tick / periodTicks);
+    const crossed = cycle > latest && previous < cycle * periodTicks && tick - previous <= visitorHz;
+    latest = Math.max(latest, cycle);
+    previous = tick;
+    return crossed;
+  };
+}
