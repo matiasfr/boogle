@@ -467,6 +467,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 28 Nov | New: give the moving sea glints priority at the west arrival landing. | [Living world](plans/living-world.md) | Builder | Water is in sight on arrival, ahead of chop contacts and station pennants in the research ranking. | open |
 | 28 Nov | Default: break the wash on the west arrival beach and taper foam up to 1.65 m down-swell from its timber landing piles. | [Living world](plans/living-world.md#step-6-review) | Builder | Both sights are within walking distance of arrival. | open |
 | 28 Nov | Default: use canyon.12 below the Camp footbridge, with narrow northwest streaks at 0.8 m/s and foam on its upstream shoulder. | [Living world](plans/living-world.md#step-5-review) | Builder | The player crosses this channel on the first walk. | open |
 | 2026-11-28 | Default: Home cloud shade repeats every 112 m, drifts at 0.9 m/s, and multiplies linear RGB by 0.88, 0.90, 0.94 at full shade. | [Living world](plans/living-world.md) | Builder | A broad patch can cross a hillside while the work and tread stay legible. | open |

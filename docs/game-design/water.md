@@ -394,3 +394,5 @@ automatic resolution belong to the shared renderer, and distance fog to the plac
 and grading arithmetic exist only on tuning visits; the flag-off shader graphs keep their constants and restore no
 saved overrides. The home shore registers the finalized stamped heightfield; Place registers its 1 m cove bed. These
 are Local rendering changes; Owner physics and all shared state keep their ownership and messages.
+
+At full Detail the sun glitter on open water uses softer cell borders as the crests shrink in the distance. The treatment uses the existing sea draw and wave texture. Reduced motion and lower sea Detail omit it.

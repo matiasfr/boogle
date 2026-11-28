@@ -7,6 +7,7 @@
 4. Drift one broad cloud field across Home’s meadow and exposed gorge slopes. Sample the existing cove tile in the ground material before the path layer. Inspect the ridge over 20 seconds and the forge in the deepest shade.
 5. Give one river bend a downstream flow cue and gather foam where the current meets one rock.
 6. [x] Break up the wash on one beach and let foam collect around the piles of one pier.
+7. Soften distant sun glitter as the player moves along the west arrival landing. Check a moving eye-height camera and repeat its first pose at low Detail.
 
 These steps use local presentation. Shared rules, wire, saves, WORLD_NS and railway files are outside this work. Low Detail retains crowns and the existing tuft batch. The near blades now use one sine in place of two and reuse the same texture samples. Thin puff emission in step 3. With reduced motion keep foliage still and omit ambient puffs.
 
@@ -90,3 +91,9 @@ Defaults (2). Break the wash along the pocket around z 40 m into neighbouring lo
 The full-detail sea shader uses the existing swell phase and shared wind. The two local masks add no draws, textures, texture samples, render passes, per-frame allocations or CPU updates.
 
 From the sand, separate crescents advance and retreat over ten seconds. From wading height, short tapered wakes stay attached to the two wet timber piles. Both new patterns hold under reduced motion. The landing geometry loads between the reduced beach frames. [Beach wash](living-world/beach-motion.jpg) ? [Beach with reduced motion](living-world/beach-reduced.jpg) ? [Pier piles](living-world/pier-motion.jpg) ? [Pier with reduced motion](living-world/pier-reduced.jpg).
+
+## Step 7 review
+
+New call (1). Give crossing glitter the next pass. The sea is visible on arrival before the player chops or builds, and ranks ahead of pinned station pennants. The existing sea draw filters progressively toward overlaps between the blurred borders of its two wave samples as their footprint grows. Reduced motion and lower sea Detail omit this refinement. No added draws, texture reads or CPU updates.
+
+From the west arrival landing the first pass spread the glints into broad lines. Multiplying the two blurred crests breaks them into short, faint highlights offshore. The bright net in the foreground is the seabed. [Six metres along the landing](living-world/arrival-glitter.jpg) ? [Low Detail at the first pose](living-world/arrival-glitter-low.jpg).
