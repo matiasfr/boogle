@@ -104,3 +104,9 @@ Latest 30 Smoke runs at the same sampling point, followed by the five most recen
 - **Broaden reuse beyond proven docs?** Recommend measuring conservative hits first. Broader reuse requires a complete audited server-test input closure, including dynamic file reads. The replay above already yields savings without that decision. All three proposed ships are reversible. Reverting a gate affects future runs; it cannot rewind a completed Fly rollout.
 
 **Fly's share, measured.** In 20 recent deploys, generating jump-in saves took 11.01 minutes of the 11.59-minute median flyctl step. Start by promoting the correctly identified image built and booted in the same deploy run. Sixteen runs qualified, for 9.03 minutes of gross saving per deploy averaged across all 20, before the runner upload. Keep the existing remote path on the four skips. [Phase timings and digest checks](../reports/fly-build-time.md)
+
+### Same-run image promotion
+
+1. The boot script already accepts the expected identity. Give both jobs full history and compute the same server source commit. Boot the Linux amd64 image locally and compare its manifest descriptor or classic-store config ID with the resolved registry manifest. An unverified index child uses the remote build.
+2. The workflow also accepts manual dispatches on other refs. Restrict credentials to main and explain the skipped deploy on other refs. Keep the existing no-token skip and use the remote build when publication is unavailable or the six-minute promoted rollout command fails. Exercise missing and contradictory outputs separately in the workflow contract tests.
+3. Compare the single machine's digest after rollout, then require external health and downstream Smoke. Record the upload time and the rollout step duration on the first eligible release.

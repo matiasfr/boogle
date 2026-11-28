@@ -76,6 +76,12 @@ changes. First rollout requires a server deployment with `/version`; an old serv
 This is deployment identity metadata, not a mixed-build gameplay fence. No Fly settings are changed.
 The full two-player live browser scenario stays exclusively in the owner's daily Mac scenario list (`dev/daily/jobs.ts`).
 
+### Fly server image
+
+On main, the deploy test job builds for Linux amd64 with the server source identity and boots the image by its local Docker ID. After pushing, it hashes the raw registry manifest. It resolves the digest in the registry and compares manifests by manifest digest or classic-store images by config digest. A local index or unknown target takes the remote build when the amd64 child cannot be verified. The deploy job independently resolves the app, checkout and source identity before using the digest. After a successful rollout it reports the machine digest and probes external health, including when digest verification fails.
+
+A green-tree skip or unavailable publication takes the remote build. If the promoted deploy command fails or exceeds six minutes, the same job warns and retries with the remote builder. A digest verification failure after rollout stays red and the health probe still runs. Manual dispatches outside main log a notice and skip deployment. A contradictory identity stops deployment. A failed boot fails the test job. A missing Fly token skips deployment. Set the repository Actions variable `DISABLE_IMAGE_PROMOTION=true` to use remote builds on subsequent runs and deploy-job retries. [Release acceptance and timings](../reports/fly-build-time.md#one-ship-and-its-acceptance-check)
+
 ### CI scope
 
 - Normal pre-push/ship gate: `dev/ship-check.ts` lints changed JS/TS files relative to `origin/main`, typechecks the project, and runs changed unit tests plus tests whose transitive static relative imports changed. Lint-policy/package changes run full lint. It also runs `npm run registry` on every diff (about 2s). Dynamic/nonrelative imports, levels, assets and build remain CI's responsibility. Deleted imports are caught by typecheck/CI. The hook covers every non-deletion ref, including direct branch pushes, and forbids main. `npm run ship -- --full` adds the old full local check; `bash scripts/ship.sh --dry-run [--full]` exercises the gate without network, rebase or push (including tracked working edits).

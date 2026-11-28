@@ -7,7 +7,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import os from 'node:os';
+import { createHash } from 'node:crypto';
+import { deployImagePath } from '../dev/ci/deploy-image.ts';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { builtinModules } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { runtimeSpecifiers as specifiers } from '../dev/scan/parse.ts';
@@ -108,6 +111,219 @@ test('every file the server image runs is copied, in the build identity and in t
     if (hidden) missing.push(`${file}: excluded by .dockerignore (${hidden})`);
   }
   assert.deepEqual(missing, [], 'add these to all three lists (server/README.md, "Continuous deploy")');
+});
+
+test('deploy boots the release image and publishes only from a successful, credentialed main run', () => {
+  const [buildJob, deployJob] = read('.github/workflows/deploy-server.yml').split(/\r?\n {2}deploy:\r?\n/);
+  assert.ok(buildJob && deployJob);
+  assert.match(buildJob, /fetch-depth: 0[\s\S]+console\.log\(serverBuild\(\)\)[\s\S]+empty serverBuild[\s\S]+docker build --platform linux\/amd64[^\n]+BOOGLE_BUILD=\$BUILD/);
+  assert.doesNotMatch(buildJob, /ci-boot/);
+  assert.match(buildJob, /scripts\/server-boot-check\.sh "\$image_id" "\$BUILD"/);
+  assert.match(buildJob, /id: token\s+if: github\.ref == 'refs\/heads\/main'[\s\S]+if \[ -n "\$FLY_API_TOKEN" \]; then\s+echo "deploy=true"/);
+  assert.match(buildJob, /id: registry\s+if: steps\.boot\.outcome == 'success' && steps\.token\.outputs\.deploy == 'true'/);
+  assert.match(buildJob, /id: publish\s+if: github\.ref == 'refs\/heads\/main' && steps\.token\.outputs\.deploy == 'true' && steps\.registry\.outcome == 'success'\s+continue-on-error: true/);
+  assert.match(buildJob, /flyctl auth docker[\s\S]+docker tag "\$BOOTED_ID"[\s\S]+time docker push --platform linux\/amd64[\s\S]+imagetools inspect --raw[\s\S]+!= "\$published"/);
+  assert.match(buildJob, /- name: Reject contradictory registry evidence\s+if: steps\.publish\.outputs\.contradiction != ''\s+env:[\s\S]+?echo "::error::\$REASON"\s+exit 1(?:\n|$)/);
+  assert.match(deployJob, /needs: test\s+if: needs\.test\.outputs\.deploy == 'true'/);
+  assert.match(deployJob, /fetch-depth: 0[\s\S]+run: \*identify-build[\s\S]+run: \*pick-app/);
+  for (const field of ['app', 'checkout', 'build', 'digest']) {
+    assert.ok(buildJob.includes(field + ': ${{ steps.publish.outputs.' + field + ' }}'));
+    assert.ok(deployJob.includes('IMAGE_' + field.toUpperCase() + ': ${{ needs.test.outputs.' + field + ' }}'));
+  }
+  assert.match(deployJob, /node dev\/ci\/deploy-image\.ts "\$\(git rev-parse HEAD\)"/);
+  const [beforeRemote, remote] = deployJob.split('      - name: Build remotely and deploy');
+  assert.ok(beforeRemote && remote);
+  assert.match(beforeRemote, /path == 'promote'[\s\S]+flyctl deploy [^\n]+--image "registry.fly.io\/\$APP@\$DIGEST"/);
+  assert.doesNotMatch(beforeRemote, /--build-arg|BOOGLE_BUILD/);
+  assert.match(beforeRemote, /image_ref\.digest[\s\S]+\[\[ "\$actual" == "\$DIGEST" \]\]/);
+  assert.match(remote, /!cancelled\(\) && \(steps\.promote\.outputs\.rolled_out == 'true' \|\| steps\.remote\.outcome == 'success'\)/);
+  assert.match(remote, /steps\.promote\.outcome == 'failure'\s+run: flyctl deploy [^\n]+--remote-only --ha=false [^\n]+BOOGLE_BUILD=\$BUILD/);
+});
+
+test('a failed promotion gets a remote rollout and health check while a digest mismatch stays red', () => {
+  const workflow = read('.github/workflows/deploy-server.yml');
+  const step = (name: string) => workflow.split('      - name: ' + name + '\n')[1]?.split('\n      - ')[0] ?? '';
+  const promote = step('Deploy the booted image');
+  assert.match(promote, /continue-on-error: true/);
+  assert.match(promote, /timeout-minutes: 6\s/);
+  assert.match(promote, /flyctl deploy [^\n]+--image [^\n]+\s+echo "rolled_out=true"/);
+  assert.doesNotMatch(promote, /machines list/);
+  const verify = step('Check the deployed digest');
+  assert.match(verify, /if: steps\.promote\.outcome == 'success'\s/);
+  assert.match(verify, /flyctl machines list[\s\S]+\[\[ "\$actual" == "\$DIGEST" \]\]/);
+  assert.doesNotMatch(verify, /continue-on-error/);
+  assert.match(step('Build remotely and deploy'), /if: steps\.select\.outputs\.path == 'remote' \|\| steps\.promote\.outcome == 'failure'\s/);
+  assert.match(step('Wait for /healthz'), /!cancelled\(\) && \(steps\.promote\.outputs\.rolled_out == 'true' \|\| steps\.remote\.outcome == 'success'\)/);
+});
+
+test('the deploy selector rejects partial contradictions and falls back on every missing output', () => {
+  const inputs = {
+    APP: 'test-app', BUILD: 'source', GITHUB_SHA: 'event', IMAGE_APP: 'test-app',
+    IMAGE_CHECKOUT: 'event', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + '1'.repeat(64),
+    PUBLICATION: 'success',
+  };
+  const choose = (overrides: Record<string, string>) => deployImagePath({ ...inputs, ...overrides }, 'event');
+  assert.equal(choose({}).path, 'promote');
+  for (const outcome of ['', 'skipped', 'cancelled']) assert.equal(choose({ PUBLICATION: outcome }).path, 'remote');
+  for (const key of ['IMAGE_APP', 'IMAGE_CHECKOUT', 'IMAGE_BUILD', 'IMAGE_DIGEST']) {
+    assert.equal(choose({ [key]: '' }).path, 'remote');
+  }
+  const absent = { IMAGE_APP: '', IMAGE_CHECKOUT: '', IMAGE_BUILD: '', IMAGE_DIGEST: '' };
+  assert.match(choose({ ...absent, GREEN_TREE: 'true' }).notice!, /green CI tree/);
+  assert.match(choose({ ...absent, PUBLICATION: 'failure' }).notice!, /publication failure/);
+  for (const key of ['IMAGE_APP', 'IMAGE_CHECKOUT', 'IMAGE_BUILD']) {
+    assert.throws(() => choose({ [key]: 'stale', IMAGE_DIGEST: '' }), /mismatch/);
+  }
+  for (const invalid of ['latest', 'sha256:12']) {
+    assert.throws(() => choose({ IMAGE_DIGEST: invalid, IMAGE_APP: '' }), /Invalid image manifest digest/);
+  }
+});
+
+test('a failed publication cannot promote even when its outputs were already written', () => {
+  const selection = deployImagePath({
+    APP: 'game', IMAGE_APP: 'game', GITHUB_SHA: 'event', IMAGE_CHECKOUT: 'event',
+    BUILD: 'source', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + 'a'.repeat(64),
+    PUBLICATION: 'failure', GREEN_TREE: 'false',
+  }, 'event');
+  assert.equal(selection.path, 'remote');
+});
+
+test('the disable switch selects a remote build when only the deploy job is retried', () => {
+  const selectorStep = read('.github/workflows/deploy-server.yml')
+    .split('        id: select\n')[1]?.split('\n      - ')[0] ?? '';
+  const switchName = selectorStep.match(/(\w+): \$\{\{ vars\.DISABLE_IMAGE_PROMOTION \}\}/)?.[1];
+  const selection = deployImagePath({
+    APP: 'game', IMAGE_APP: 'game', GITHUB_SHA: 'event', IMAGE_CHECKOUT: 'event',
+    BUILD: 'source', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + 'a'.repeat(64),
+    PUBLICATION: 'success', GREEN_TREE: 'false', ...(switchName ? { [switchName]: 'true' } : {}),
+  }, 'event');
+  assert.equal(selection.path, 'remote');
+});
+
+test('a deploy-only retry honors the same mixed-case disable value as the Actions publication gate', () => {
+  const selection = deployImagePath({
+    APP: 'game', IMAGE_APP: 'game', GITHUB_SHA: 'event', IMAGE_CHECKOUT: 'event',
+    BUILD: 'source', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + 'a'.repeat(64),
+    PUBLICATION: 'success', DISABLE_IMAGE_PROMOTION: 'True',
+  }, 'event');
+  assert.equal(selection.path, 'remote');
+});
+
+// Exercise the two shell bodies with local command doubles. Docker 29's containerd
+// store returns the manifest target from image inspect .Id even for just one platform.
+function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed boot' | 'unreadable' | 'local index' | 'unresolvable' | 'unknown' | 'different config') {
+  const workflow = read('.github/workflows/deploy-server.yml');
+  const body = (id: string) => {
+    const step = workflow.split('        id: ' + id + '\n')[1]?.split('\n      - ')[0];
+    const script = step?.split('        run: |\n')[1];
+    assert.ok(script, 'expected shell body for ' + id);
+    return script.replace(/^ {10}/gm, '');
+  };
+  const config = 'sha256:' + '2'.repeat(64);
+  const raw = JSON.stringify({ config: { digest: config } }) + '\n';
+  const manifest = 'sha256:' + createHash('sha256').update(raw).digest('hex');
+  // Docker can identify a local image by its index. A platform-only push publishes the child.
+  const index = JSON.stringify({
+    schemaVersion: 2, mediaType: 'application/vnd.oci.image.index.v1+json',
+    manifests: [{ mediaType: 'application/vnd.oci.image.manifest.v1+json', size: Buffer.byteLength(raw),
+      digest: manifest, platform: { os: 'linux', architecture: 'amd64' } }],
+  });
+  const booted = {
+    classic: config, containerd: manifest, different: 'sha256:' + '3'.repeat(64),
+    unresolvable: manifest, unknown: manifest, 'different config': 'sha256:' + '4'.repeat(64),
+    'failed boot': manifest, unreadable: manifest, 'local index': 'sha256:' + createHash('sha256').update(index).digest('hex'),
+  }[store];
+  const target = store === 'classic' || store === 'different config' ? 'config'
+    : store === 'local index' ? 'application/vnd.oci.image.index.v1+json@' + booted
+    : 'application/vnd.oci.image.manifest.v1+json@' + booted;
+  const bash = process.platform === 'win32'
+    ? path.resolve(execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(), '../../../bin/bash.exe')
+    : 'bash';
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'boogle-review-image-'));
+  try {
+    const result = spawnSync(bash, ['-e', '-s'], {
+      cwd: dir, encoding: 'utf8', timeout: 10_000,
+      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_OUTPUT: 'outputs', RUNNER_TEMP: '.',
+        APP: 'game', BUILD: 'source', BOOT_ID: booted, FIXTURE_CONFIG: config, STORE: store, TARGET: target, MANIFEST: manifest },
+      input: [
+        'docker() { case "$1 $2" in',
+        "  'image inspect') if [[ \"$4\" == *'.Descriptor'* ]]; then [[ \"$STORE\" != unknown ]] || return 1; echo \"$TARGET\"; else echo \"$BOOT_ID\"; fi ;;",
+        "  'tag '*) [[ \"$2\" == \"$BOOT_ID\" ]] ;;",
+        "  'push '*) echo \"push complete\" ;;",
+        "  'buildx imagetools') [[ \"$STORE\" != unreadable ]] || return 1; if [[ \"$5\" == *@* ]]; then [[ \"$5\" == \"registry.fly.io/game@$MANIFEST\" && \"$STORE\" != unresolvable ]] || return 1; fi; printf '{\"config\":{\"digest\":\"%s\"}}\\n' \"$FIXTURE_CONFIG\" ;;",
+        '  *) return 2 ;; esac; }',
+        'flyctl() { [[ "$*" == "auth docker" ]]; }',
+        'scripts/server-boot-check.sh() { [[ "$1" == "$BOOT_ID" && "$2" == "$BUILD" && "$STORE" != "failed boot" ]]; }',
+        'jq() { sed -n \'s/^{"config":{"digest":"\\([^"]*\\)"}}$/\\1/p\'; }',
+        'git() { echo event; }',
+        body('boot'), 'BOOTED_ID=$(sed -n "s/^image_id=//p" outputs)', 'BOOTED_TARGET=$(sed -n "s/^target=//p" outputs)', body('publish'),
+      ].join('\n'),
+    });
+    const file = path.join(dir, 'outputs');
+    return { result, manifest, outputs: fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '' };
+  } finally {
+    for (const name of ['outputs', 'platform-manifest.json']) {
+      const file = path.join(dir, name);
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+    }
+    fs.rmdirSync(dir);
+  }
+}
+
+for (const [store, name] of [
+  ['containerd', 'the booted single-platform Docker 29 image passes publication on the containerd store'],
+  ['classic', 'the booted config ID passes publication on the classic store'],
+] as const) {
+  test(name, () => {
+    const { result, outputs, manifest } = publishFixture(store);
+    assert.equal(result.status, 0, outputs + result.stderr);
+    assert.ok(outputs.includes('digest=' + manifest));
+  });
+}
+
+test('a different registry image emits contradictory evidence and no deployable digest', () => {
+  const { result, outputs } = publishFixture('different');
+  assert.equal(result.status, 1);
+  assert.match(outputs, /^contradiction=/m);
+  assert.doesNotMatch(outputs, /^digest=/m);
+});
+
+test('publishing the amd64 child of the booted local index does not report a contradiction', () => {
+  const { result, outputs, manifest } = publishFixture('local index');
+  assert.doesNotMatch(outputs, /^contradiction=/m);
+  if (result.status === 0) assert.ok(outputs.includes('digest=' + manifest));
+  else {
+    assert.equal(result.status, 1);
+    assert.doesNotMatch(outputs, /^digest=/m);
+  }
+});
+
+test('a failed boot stops before publication', () => {
+  const { result, outputs } = publishFixture('failed boot');
+  assert.equal(result.status, 1);
+  assert.equal(outputs, '');
+});
+
+for (const store of ['unknown', 'unresolvable', 'local index'] as const) {
+  test(store + ' evidence warns and selects remote fallback', () => {
+    const { result, outputs } = publishFixture(store);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /::warning::.+building remotely/);
+    assert.doesNotMatch(outputs, /^(digest|contradiction)=/m);
+  });
+}
+
+test('a different classic-store config stops publication', () => {
+  const { result, outputs } = publishFixture('different config');
+  assert.equal(result.status, 1);
+  assert.match(outputs, /^contradiction=/m);
+  assert.doesNotMatch(outputs, /^digest=/m);
+});
+
+test('unavailable registry evidence leaves promotion empty for remote fallback', () => {
+  const { result, outputs } = publishFixture('unreadable');
+  assert.equal(result.status, 1);
+  assert.doesNotMatch(outputs, /^(digest|contradiction)=/m);
 });
 
 // Parser cases the old regex walk got wrong: a glob string swallowed the imports after it (a silent miss).
