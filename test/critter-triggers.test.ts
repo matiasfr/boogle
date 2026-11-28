@@ -72,6 +72,7 @@ await import('../src/features/critter-quarry.ts');
 await import('../src/features/critter-gorge.ts');
 await import('../src/features/critter-bell.ts');
 await import('../src/features/critter-canopy.ts');
+await import('../src/features/critter-cave.ts');
 const { sampledSpeed, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
 const [startFish, startGulls, ...startZones] = starts;
 for (const start of startZones) start();
@@ -521,5 +522,204 @@ test('a bay train returning from Lantern Notch lifts the swifts as it approaches
     assert.ok(height(3) > parked + 3.9, 'the flock should climb ahead of the homeward engine');
   } finally {
     trainId = '';
+  }
+});
+
+test('cave residents react to local motion and both train approaches at each render rate', async () => {
+  const { rowWorld, rowAt, rowY } = await import('../src/entities/railway/row-path.ts');
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const route = WORLD_LINES.find((r) => r.id === 'cave')!;
+  const { prefabs } = await import('../src/content/prefabs/leg4-lands.ts');
+  const vertices = prefabs.find((p) => p.key === 'greybox.salt-land')!.colliders[0]!.vertices;
+  const n = (vertices.length / 3 - 1) / 2;
+  const cx = vertices.at(-3)!,
+    cz = vertices.at(-1)!;
+  function insideSalt(x: number, z: number, radius: number) {
+    x = cx + (x - cx) / radius;
+    z = cz + (z - cz) / radius;
+    let inside = false;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const ax = vertices[3 * i]!,
+        az = vertices[3 * i + 2]!,
+        bx = vertices[3 * j]!,
+        bz = vertices[3 * j + 2]!;
+      if (az > z !== bz > z && x < ax + ((bx - ax) * (z - az)) / (bz - az)) inside = !inside;
+    }
+    return inside;
+  }
+  const line = ROW_LINE.cave;
+  const slot = lapSlots(LINE2, true).find((id) => !lapSlots(line, false).includes(id))!;
+  assert.ok(Number.isInteger(slot));
+  for (const mote of [true, false]) {
+    const kind = mote ? 'cave-glow-motes' : 'saltpan-skitter-crabs';
+    const s = mote ? route.ends[0]!.sCm / 100 : route.stops[1]! / 100;
+    const at = rowWorld(line, s, 0, { x: 0, z: 0 });
+    for (const fps of [30, 60, 120]) {
+      function sample(side: number, speed: number, walking = false) {
+        me.body.position = { x: 0, z: 0 };
+        update(kind + '-zone', 0);
+        assert.equal(views.has(kind), false);
+        Object.assign(me, { entered: true });
+        Object.assign(me.body, { position: { ...at, y: 4 }, velocity: { x: 0, z: 0 } });
+        update(kind + '-zone', 0);
+        const view = update(kind, 0);
+        const pool = view.mesh.getObjectByName(kind) as InstancedMesh;
+        const m = pool.instanceMatrix.array;
+        assert.equal(pool.count, mote ? 40 : 20);
+        for (let i = 0; i < pool.count; i++) {
+          const x = m[16 * i + 12]!,
+            y = m[16 * i + 13]!,
+            z = m[16 * i + 14]!;
+          if (mote) {
+            assert.ok(y > 8 && y < 11);
+            const exit = z > 75;
+            const dx = exit ? -125 : -6,
+              dz = exit ? 225 : 65;
+            const across = ((x - (exit ? 795 : 801)) * dz - (z - (exit ? 75 : 10)) * dx) / Math.hypot(dx, dz);
+            assert.ok(Math.abs(across) < 6);
+          } else {
+            for (const offset of [-0.52, 2.32]) {
+              assert.ok(insideSalt(x + offset, z, 1));
+              assert.equal(y, Math.fround(insideSalt(x + offset, z, 0.66) ? 3 : 3.035));
+            }
+            for (let t = s - 45; t <= s + 45; t += 2) {
+              const bed = rowWorld(line, t, 0, { x: 0, z: 0 });
+              assert.ok(Math.hypot(x - bed.x, z - bed.z) > 8);
+            }
+          }
+        }
+        const p = rowWorld(line, s + side * 12, side * 2, { x: 0, z: 0 });
+        const dir = rowAt(line, s + side * 12, { x: 0, z: 0, ux: 0, uz: 0 });
+        engine.position = { ...p, y: rowY(line, s + side * 12) };
+        engine.velocity = { x: -side * speed * dir.ux, z: -side * speed * dir.uz };
+        const approachSlot = side < 0 ? lapSlots(line, false)[0]! : slot;
+        trainId = walking ? '' : 'railway:train' + approachSlot + '-0';
+        const x0 = m[12]!;
+        if (walking)
+          Object.assign(me.body, { position: { x: x0, y: m[13], z: m[14] }, velocity: { x: mote ? 4 : 1, z: 0 } });
+        for (let frame = 0; frame < fps / 2; frame++) {
+          if (walking)
+            me.body.position.x +=
+              ((Math.floor(((frame + 1) * 60) / fps) - Math.floor((frame * 60) / fps)) * (mote ? 4 : 1)) / 60;
+          update(kind, 1 / fps);
+        }
+        const reaction = mote ? m[0]! : m[12]! - x0;
+        detail = 'lowest';
+        for (const listener of detailListeners) listener();
+        update(kind, 0);
+        assert.equal(pool.count, mote ? 20 : 10);
+        assert.equal(pool.castShadow, false);
+        detail = 'full';
+        trainId = '';
+        return reaction;
+      }
+      for (const side of [-1, 1]) {
+        assert.equal(sample(side, 0), mote ? 1 : 0);
+        assert.equal(sample(side, -4), mote ? 1 : 0);
+        assert.ok(Math.abs(sample(side, 4) - (mote ? 2 : 1.8)) < 0.001);
+      }
+      assert.ok(Math.abs(sample(1, 0, true) - (mote ? 2 : 1.8)) < 0.001);
+    }
+    me.body.position = { x: 0, z: 0 };
+    update(kind + '-zone', 0);
+  }
+  Object.assign(me, { entered: false });
+});
+
+test('every fully awake glow-mote clears both hood roofs and walls throughout its orbit', async () => {
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const { rowWorld } = await import('../src/entities/railway/row-path.ts');
+  const mouth = WORLD_LINES.find((r) => r.id === 'cave')!.ends.find((e) => e.at === 'start')!;
+  const home = rowWorld(ROW_LINE.cave, mouth.sCm / 100 - 6, 0, { x: 0, z: 0 });
+  const kind = 'cave-glow-motes';
+  const line = ROW_LINE.cave;
+  trainId = 'railway:train' + lapSlots(line, false)[0]! + '-0';
+  engine.position = { ...rowWorld(line, mouth.sCm / 100 - 10, 2, { x: 0, z: 0 }), y: 4 };
+  engine.velocity = { x: 0, z: 4 };
+  Object.assign(me, { entered: true });
+  Object.assign(me.body, { position: { ...home, y: 5 }, velocity: { x: 4, z: 0 } });
+  update(kind + '-zone', 0);
+  try {
+    const mesh = update(kind, 0).mesh as unknown as InstancedMesh;
+    const radius = mesh.geometry.boundingSphere!.radius;
+    for (let i = 0; i < 420; i++) {
+      update(kind, 1 / 60);
+      const matrix = mesh.instanceMatrix.array;
+      if (i < 20) continue;
+      for (let j = 0; j < mesh.count; j++) {
+        const m = 16 * j;
+        assert.equal(matrix[m], 2);
+        const exit = j % 2 === 1;
+        const dx = exit ? -125 : -6,
+          dz = exit ? 225 : 65;
+        const x = matrix[m + 12]! - (exit ? 795 : 801),
+          z = matrix[m + 14]! - (exit ? 75 : 10);
+        const reach = radius * matrix[m]!;
+        assert.ok(Math.abs(x * dz - z * dx) / Math.hypot(dx, dz) + reach < 6.5);
+        assert.ok(matrix[m + 13]! + reach < (exit ? 10.97 : 11));
+        assert.ok(matrix[m + 13]! - reach > 8);
+      }
+    }
+  } finally {
+    trainId = '';
+    me.body.position = { x: 0, z: 0 };
+    update(kind + '-zone', 0);
+    Object.assign(me, { entered: false });
+  }
+});
+
+test('a crab stays clear when the walker stops on its home', async () => {
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const halt = WORLD_LINES.find((r) => r.id === 'cave')!.halts.find((h) => h.name === 'Saltpan Halt')!;
+  const kind = 'saltpan-skitter-crabs';
+  Object.assign(me, { entered: true });
+  Object.assign(me.body, { position: { x: halt.x / 100, y: 4, z: halt.z / 100 }, velocity: { x: 1, z: 0 } });
+  update(kind + '-zone', 0);
+  try {
+    const mesh = update(kind, 0).mesh as unknown as InstancedMesh;
+    const matrix = mesh.instanceMatrix.array;
+    const x = matrix[12]!;
+    Object.assign(me.body.position, { x: x - 1, z: matrix[14] });
+    for (let i = 0; i < 60; i++) {
+      me.body.position.x += 1 / 60;
+      update(kind, 1 / 60);
+    }
+    assert.ok(matrix[12]! - x > 1);
+    Object.assign(me.body, { velocity: { x: 0, z: 0 } });
+    for (let i = 0; i < 120; i++) update(kind, 1 / 60);
+    assert.ok(Math.hypot(matrix[12]! - x, matrix[14]! - me.body.position.z) > 0.5, 'crab returned underfoot');
+    me.body.position.x += 8;
+    for (let i = 0; i < 120; i++) update(kind, 1 / 60);
+    assert.equal(matrix[12], x);
+  } finally {
+    me.body.position = { x: 0, z: 0 };
+    update(kind + '-zone', 0);
+    Object.assign(me, { entered: false });
+  }
+});
+
+test('a runner on top of the West hood does not wake the motes underneath', async () => {
+  const { rowWorld } = await import('../src/entities/railway/row-path.ts');
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const mouth = WORLD_LINES.find((r) => r.id === 'cave')!.ends.find((e) => e.at === 'start')!;
+  const p = rowWorld(ROW_LINE.cave, mouth.sCm / 100 - 6, 0, { x: 0, z: 0 });
+  const kind = 'cave-glow-motes';
+  Object.assign(me, { entered: true });
+  Object.assign(me.body, { position: { ...p, y: 13 }, velocity: { x: 4, z: 0 } });
+  update(kind + '-zone', 0);
+  try {
+    const mesh = update(kind, 0).mesh as unknown as InstancedMesh;
+    for (let i = 0; i < 30; i++) {
+      me.body.position.x += 4 / 60;
+      update(kind, 1 / 60);
+    }
+    assert.equal(mesh.instanceMatrix.array[0], 1);
+    Object.assign(me.body.position, rowWorld(ROW_LINE.cave, mouth.sCm / 100 - 6, 7, { x: 0, z: 0 }), { y: 9.8 });
+    update(kind, 0.5);
+    assert.equal(mesh.instanceMatrix.array[0], 1, 'a runner beyond the side wall woke the mote');
+  } finally {
+    me.body.position = { x: 0, z: 0 };
+    update(kind + '-zone', 0);
+    Object.assign(me, { entered: false });
   }
 });
