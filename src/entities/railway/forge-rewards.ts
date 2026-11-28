@@ -96,7 +96,7 @@ function poseAxe(o: THREE.Object3D, lean: boolean) {
 const scratch = new THREE.Object3D(),
   /** The head's middle in the holder's space (axe-models.ts: the head sits at 0.86 of the proper axe's 0.8 m). */
   HEAD_Y = 0.86 * 0.8;
-/** The axe's head in `lean`'s pose: where its prompt points and its card starts (tools.ts). */
+/** The axe's head in `lean`'s pose: where its card starts (tools.ts). */
 export function axeHeadAt(lean: boolean, out: THREE.Vector3) {
   poseAxe(scratch, lean);
   return out.set(0, HEAD_Y * FORGE_REWARDS.axeShow, 0).applyMatrix4(scratch.matrixWorld);
@@ -217,8 +217,8 @@ export async function createForgeRewards(adapter: RailwayAdapter, owner: OwnedVi
 
   // The proper axe on the forge's pedestal, offered once the forge is lit: upright in a small timber block on the
   // plinth, its edge turned toward hardwood 232 (in sight 44 m north), or leaning on the plinth's north side while a
-  // cast part waits. Reach is measured from the pedestal's centre on both sides (AXE_AT); only the prompt's point and the
-  // card's start follow the model. Its materials are this model's own (makeAxeModel clones them).
+  // cast part waits. Reach and prompt order use the pedestal's centre (AXE_AT); the card's start follows the model.
+  // Its materials are this model's own (makeAxeModel clones them).
   const axe = new THREE.Group(),
     axeModel = makeAxeModel('proper');
   axeModel.scale.setScalar(FORGE_REWARDS.axeShow);
