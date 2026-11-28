@@ -19,10 +19,12 @@ export function coastalArea(
   };
 }
 const saltpan = coastalArea('saltpan', level);
-const deck = saltpan.build().filter((p) => p.id.startsWith('saltpan.platform-'));
-const surfaces = saltpan
-  .build()
-  .map((p) => (deck.includes(p) ? { ...p, params: { ...p.params, colour: '#796655' } } : p));
+const deck: ReturnType<typeof leg2Massing> = [];
+const surfaces = saltpan.build().map((piece) => {
+  if (!piece.id.startsWith('saltpan.platform-')) return piece;
+  deck.push(piece);
+  return { ...piece, params: { ...piece.params, colour: '#796655' } };
+});
 export const saltpanArea = {
   ...saltpan,
   build: () => surfaces,
