@@ -64,7 +64,7 @@ import { serverWorld } from './helpers/server-world.ts';
 import { HALL, TILL } from '../src/place/home-station.ts';
 import { railValid, type Actor } from '../src/world/railway-server.ts';
 import { intentOf, railwayActs } from '../src/adapters/railway-intents.ts';
-import { tradeTick } from '../src/sim/railway-sys-trade.ts';
+import { freightLoads, freightArrives, tradeTick } from '../src/sim/railway-sys-trade.ts';
 
 /** A plain (unaudited) copy of a world through JSON, as the server holds a save. */
 const copy = (w: World) => {
@@ -131,6 +131,19 @@ test('Ring joins before staking; a completed Ring plot sends its extra rider to 
   assert.equal(act(before, 'a', 'rail.buy', { id: 16, kind: 6 }), 0);
   const seed = buildSeedWorld('ring-joined');
   assert.deepEqual(plotsStaked(seed.w, 1), [0]);
+  const freightWorld = copy(seed.w);
+  const slot = LINE2_SLOTS.find((k) => !train(freightWorld, k).wagon)!;
+  const car = freightWorld.mut(Train, freightWorld.lookup(Train, slot)!)!;
+  Object.assign(car, { at: 1, track: 0, phase: TRAIN_PHASE.STAND, freight: 0, workStop: 0, logs: 0, rails: 0, foot: 0, steel: 0, legKit: false });
+  freightLoads(freightWorld, slot);
+  assert.equal(car.freight, 8);
+  assert.equal(yard(freightWorld, 2).stock, 0);
+  const homeStone = town(freightWorld, 0).stone;
+  car.at = 5;
+  freightArrives(freightWorld, slot);
+  freightArrives(freightWorld, slot);
+  assert.equal(town(freightWorld, 1).stone, 8);
+  assert.equal(town(freightWorld, 0).stone, homeStone);
   assert.equal(act(seed, 'a', 'rail.buy', { id: 16, kind: 6 }), 1);
   const at = seed.t + TRADE.buildTicks;
   assert.equal(tillRate(seed.w, TRADE_PCT, at) - tillRate(seed.w, TRADE_PCT, at - 1), fareOf(seed.w, 0));
@@ -182,7 +195,8 @@ test('two worlds driven alike stay equal row for row; the yard invariant holds e
     checkTrade(a);
     yards(a).forEach((y, slot) => {
       assert.ok(y.stock <= TRADE.yards[slot]!.cap, `yard ${slot} past its cap at ${t}`);
-      assert.equal(y.made, y.stock + freightAboard(a, slot) + town(a, 0)[TRADE.yards[slot]!.goods]);
+      const yard = TRADE.yards[slot]!;
+      assert.equal(y.made, y.stock + freightAboard(a, slot) + town(a, yard.town)[yard.goods]);
       if (y.made === made[slot]) return;
       // One crate at a time, never sooner than its interval after the last.
       assert.equal(y.made, made[slot]! + 1, `yard ${slot} at ${t}`);

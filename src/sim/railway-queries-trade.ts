@@ -33,10 +33,20 @@ import { legDone, legKitWaiting } from './railway-queries-route.ts';
 export const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
 /** The yard slot on `line` (one at most a line), or -1. */
-export const lineYard = (line: number): number => TRADE.yards.findIndex((y) => y.line === line);
+export const lineYard = (line: number, dir = -1): number =>
+  TRADE.yards.findIndex((y: TradeYard) => y.line === line && (y.dir ?? -1) === dir);
+
+export function outwardAvailable(w: World, slot: number) {
+  const r = w.get(Train, w.lookup(Train, slot)!)!;
+  return ringJoined(w) && !r.wagon && !r.legKit && !r.foot && !r.logs && !r.rails && !r.steel && !r.workStop &&
+    !kitOwed(w, r, LINE2) && !footingsOwed(w, LINE2);
+}
 /** A yard's crates aboard its line's trains. */
 export const freightAboard = (w: World, yard: number) =>
-  LINE_SLOTS[TRADE.yards[yard]!.line]!.reduce((n, k) => n + w.get(Train, w.lookup(Train, k)!)!.freight, 0);
+  LINE_SLOTS[TRADE.yards[yard]!.line]!.reduce((n, k) => {
+    const r = w.get(Train, w.lookup(Train, k)!)!;
+    return n + (r.outward === ('dir' in TRADE.yards[yard]!) ? r.freight : 0);
+  }, 0);
 /** The plots on offer (staked) in `town` for its deliveries: the lowest unbought plots whose timber and stone
  * thresholds are met, at most TRADE.stakedAtOnce (call 1). A query, not state: a late joiner and a reload agree. */
 export function plotsStakedOf(
@@ -86,8 +96,8 @@ export function plotsStaked(w: World, town: number): number[] {
 export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: number, dir: number) {
   // The yard belongs to the original freight car. Its stop is on the running line.
   const line = RAIL_TRAINS[slot]!.line,
-    y = lineYard(line);
-  if (y < 0 || dir >= 0) return false;
+    y = lineYard(line, dir);
+  if (y < 0 || (dir > 0 && !outwardAvailable(w, slot))) return false;
   const yard: TradeYard = TRADE.yards[y]!;
   if (k !== yard.stop || k === 0 || k >= stopsOf(w, runLine(slot, legDone(w, WALL_LEG))).length - 1) return false;
   if (yard.after === 'pier' && w.get(Works, worksId(w))!.pierSet < WORKS.pier) return false;

@@ -141,6 +141,7 @@ export const Train = defineComponent(
     arrived: 'int',
     // Slice 5 (docs/plans/slice5-town-economy.md, R1): the yard crates aboard, its line's yard's goods.
     freight: 'int',
+    outward: 'bool',
     // R3: riders aboard, all bound for the route halt ahead of it (one destination per route).
     riders: 'int',
     // Steel riding home on the kit car's deck (ring-island-build2, R2; ruling C): any line 2 train, STEEL.trip a trip.

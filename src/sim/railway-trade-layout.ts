@@ -24,7 +24,8 @@ export type TradeYard = {
   home: number;
   goods: 'wood' | 'stone';
   /** R2b: its full-load stop is made only once this is met ('pier': the pier's twelve footings set). */
-  after?: 'pier';
+  after?: 'pier' | 'ring';
+  dir?: -1 | 1;
 };
 /** R3: a town's passenger route on one line, between its halts `a` and `b` (stop indices, `a` < `b`; `b: 'end'` is the
  * line's current open end): riders wait at each end for the other, one destination a route (so a train's riders are
@@ -65,6 +66,7 @@ export const TRADE = {
   yards: [
     { line: 0, stop: 1, everyTicks: 150, cap: 8, town: 0, home: 0, goods: 'wood' },
     { line: 1, stop: 1, everyTicks: 300, cap: 8, town: 0, home: 0, goods: 'stone', after: 'pier' },
+    { line: 1, stop: 1, dir: 1, everyTicks: 300, cap: 8, town: 1, home: 5, goods: 'stone', after: 'ring' },
   ] as const satisfies readonly TradeYard[],
   freightCap: 8,
   // R2b (the freight-stops ruling, call 5): a whole trainload.
