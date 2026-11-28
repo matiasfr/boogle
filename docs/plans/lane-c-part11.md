@@ -14,7 +14,7 @@ Base: #2802, world v93. [Shape and reviewed calls](../brainstorms/lane-c-part11.
 
 #2802 added Camp reservations in railway-queries-gift, account marking/release in railway-sys-yard, and cartLoadGifts, cartUnload and cartArriveHome in railway-sys-line2. railway-sys-away shares the cart arrival path. Its saved donor sequence and destination are a precedent for train freight. The Camp cart and the Line 2 train are different carriers. The latter’s live arrival runs in railway-sys-trains. Its current freight count alone cannot identify which of two yards supplied a load.
 
-**Owner question about elapsed away time.** [RC-393](../decisions-rail.md#d-2026-11-16-batch2-b5-b8-without-call-rules) keeps the train freeze. [Town economy R2](slice5-town-economy.md) credits yard production during sleep and explicitly freezes loading and delivery. The brainstorm contains no exception. With that rule, save/load preserves the queued and aboard manifests, the first eligible *awake* trip lands each exactly once, and identical operation streams replay to identical hashes. An uninterrupted train can unload while the sleeping room is still empty. Matching its deliveries at the instant of wake would change RC-393. Resolve that acceptance condition before implementing an away rule.
+**Away proof (Default applying RC-393).** Yard production accrues during sleep. Queued and aboard stone retain their destinations and donors. The first eligible trip after wake delivers once. Compare arrivals and replay identical operation streams from a mid-trip checkpoint.
 
 ## Quarry stone stock audit
 

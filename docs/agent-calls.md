@@ -108,6 +108,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | Default, queued and aboard Ring stone wait for an awake train trip | [Part 11](plans/lane-c-part11.md) | Builder | Applies RC-393 and R2 to Quarry freight. | open |
 | 2026-11-27 | Default: the tooling row “The lap” reads “A train from the Wall runs through High Gorge toward Ring Island”. The north-platform landing faces along the Stack line. The seed calls the approaching train at 95 m. | [Greybox lap, step 3](plans/greybox-lap.md) | Builder | Players can see the train and board during its ordinary stop as they enter the room. | open |
 | 2026-11-27 | New: once the ring is closed, no town is more than four minutes from Home by the shorter way at the first boiler fit; a town that fails is fixed in one layout pass | [course-change](plans/course-change.md#design-review-27-november-2026), call 5 | Orchestrator (design review) | Reads his “closer together” as a number; the lap is about 8.5 km, so about seven minutes round at 20 m/s and about half that to the far side | open |
 | 2026-11-27 | New: line 2's cargo train runs at the line's fit, not slower; "slow" is its look and sound (plan only) | [cargo-trains](plans/cargo-trains.md#design-review-2026-11-27), call 13 | Planner (design review) | On the shared double track a slower train holds every train behind it to the next end; owner question 1 (the 26 November answer's "steady, slow patrol") | open |
