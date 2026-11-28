@@ -40,7 +40,7 @@ stub('../src/place/layout.ts', {
   toWorld: (x: number) => x,
 });
 stub('../src/place/works-landing.ts', { CAMP_PAD: { x: 0, z: 0 } });
-const water = { surfaceAt: (_x: number, _z: number) => surface };
+const water: { surfaceAt(x: number, z: number): number } = { surfaceAt: () => surface };
 stub('../src/physics/water-field.ts', { waterField: water });
 stub('../src/entities/ball/view.ts', { ballMesh: { position: ball } });
 stub('../src/entities/railway/glide.ts', { railwayGlideOpen: () => false });
