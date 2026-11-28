@@ -200,23 +200,27 @@ function coastalReach(check: (message: string, passed: boolean) => void, id: 'sa
       return !!seen[k] && Math.abs(h[k]! - 3.02) < 0.05;
     };
     const rectangle = (a: number, end: number, b: number, side: number) => {
-      for (let i = a; i <= end; i += 0.25)
-        for (let j = b; j <= side; j += 0.25)
-          if (!flat(i, j)) return false;
+      for (let i = a; i <= end; i += 0.25) for (let j = b; j <= side; j += 0.25) if (!flat(i, j)) return false;
       return true;
     };
-    check('Quay shell and twin boards on reachable level apron', rectangle(39.8, 44.2, -44.7, -39.3)
-      && flat(38, -43.2) && flat(38, -40.8));
-    check('Quay ramp foot to boards across 13.93 m of apron',
+    check(
+      'Quay shell and twin boards on reachable level apron',
+      rectangle(39.8, 44.2, -44.7, -39.3) && flat(38, -43.2) && flat(38, -40.8),
+    );
+    check(
+      'Quay ramp foot to boards across 13.93 m of apron',
       Array.from({ length: 27 }, (_, i) => {
-        const k = node(yardAt(25 + i / 2, -37 - 5 * i / 26));
+        const k = node(yardAt(25 + i / 2, -37 - (5 * i) / 26));
         return !!seen[k] && Math.abs(h[k]! - 3.02) <= (i < 3 ? 0.3 : 0.05);
-      }).every(Boolean));
+      }).every(Boolean),
+    );
     check('Quay 14 m buoy lane and 4 m of runout on apron', rectangle(45, 63, -47, -42));
     let water = 64;
     while (water < 180 && h[node(yardAt(water, -44.5))]! > 0) water += 0.5;
-    check(`Quay straight roll beyond lane end at a=59 leaves apron at 64; dry ground sampled up to a=${water}`,
-      water > 64);
+    check(
+      `Quay straight roll beyond lane end at a=59 leaves apron at 64; dry ground sampled up to a=${water}`,
+      water > 64,
+    );
     check('quay on foot from outward platform to the Roundhouse post', !!seen[post] && Math.abs(h[post]! - 3.9) < 0.1);
     // A gentler slope and no jump here distinguish the ramp from stepping up the yard's vertical edge.
     const ramp = colliderFlood(colliders, yardAt(23.5, -37), 13);

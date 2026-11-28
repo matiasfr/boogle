@@ -1,5 +1,5 @@
 /** Each pull owns its remaining notes. A frame may catch up several notes after a stall. */
-export function chimeCalls() {
+export function chimeCalls(notes = 4, spacingMs = 420) {
   const calls: { time: number; from: string; beat: number }[] = [];
   return {
     pull(time: number, from: string) {
@@ -11,7 +11,7 @@ export function chimeCalls() {
     update(time: number, note: (beat: number) => void) {
       for (let i = calls.length - 1; i >= 0; i--) {
         const c = calls[i]!;
-        while (c.beat < 4 && time - c.time >= c.beat * 420) note(c.beat++);
+        while (c.beat < notes && time - c.time >= c.beat * spacingMs) note(c.beat++);
         if (time - c.time >= 3000) calls.splice(i, 1);
       }
     },

@@ -47,11 +47,13 @@ export function plotsStakedOf(
   joined = false,
   gorge = false,
   canopy = false,
+  quay = false,
 ): number[] {
+  const arrivals = { ring: joined, gorge, canopy, quay };
   const out: number[] = [];
   for (const [k, p] of (TRADE.plots[town] ?? []).entries()) {
     if (out.length >= TRADE.stakedAtOnce) break;
-    if ('after' in p && !(p.after === 'ring' ? joined : p.after === 'gorge' ? gorge : canopy)) continue;
+    if ('after' in p && !arrivals[p.after]) continue;
     if ('spare' in p && !bought(0)) continue;
     if (!bought(k) && wood >= p.wood && stone >= p.stone) out.push(k);
   }
@@ -71,6 +73,7 @@ export function plotsStaked(w: World, town: number): number[] {
         ringJoined(w),
         legDone(w, 0),
         legDone(w, 3),
+        legDone(w, 4),
       )
     : [];
 }

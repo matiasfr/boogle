@@ -10,7 +10,7 @@ import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
 import { townPlotBoard } from '../../src/place/town-plan.ts';
 import { RING_HANGOUT, ringAt } from '../../src/sim/railway-ring-layout.ts';
 import { Till } from '../../src/sim/railway-components.ts';
-import { CANOPY_BOARD, GORGE_BOARD } from '../../src/sim/railway-route.ts';
+import { CANOPY_BOARD, GORGE_BOARD, QUAY_BOARD } from '../../src/sim/railway-route.ts';
 import { WebSocket, createService, loadConfig } from './helpers/accounts.ts';
 import { setTune } from '../../src/sim/tune.ts';
 import { railwayRoomId, RAILWAY_PLAY_NS } from '../../src/world/railway-namespace.ts';
@@ -242,6 +242,7 @@ test('buy host: two players race different plots in one tick with money for one;
 for (const [slot, first, signal, stage, board] of [
   [32, 8, 8, 'gorge-reached', GORGE_BOARD],
   [48, 10, 11, 'canopy-reached', CANOPY_BOARD],
+  [64, 12, 12, 'port-reached', QUAY_BOARD],
 ] as const)
   for (const kind of [first, first + 1])
     test('outer town r:edit persists kind ' + kind, async () => {

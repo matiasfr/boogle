@@ -103,7 +103,8 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
           joined < 0 ||
           p.at < joined ||
           (threshold.after === 'gorge' && !legDone(w, 0)) ||
-          (threshold.after === 'canopy' && !legDone(w, 3))
+          (threshold.after === 'canopy' && !legDone(w, 3)) ||
+          (threshold.after === 'quay' && !legDone(w, 4))
         )
           bad('plot before arrival');
       }

@@ -97,6 +97,8 @@ const tillRow = (w: World) => w.get(Till, w.single(Till))!;
 for (const [town, slot, first, beforeStage, stage] of [
   [2, 32, 8, 'ring-joined', 'gorge-reached'],
   [3, 48, 10, 'gorge-reached', 'canopy-reached'],
+  [4, 64, 12, 'cave-mid', 'port-reached'],
+  [4, 64, 12, 'cave-first-open', 'cave-first-reached'],
 ] as const)
   test('arrival stakes slot ' + slot + ' and each completed choice feeds only the far queue', () => {
     const early = buildSeedWorld(beforeStage);
@@ -108,7 +110,7 @@ for (const [town, slot, first, beforeStage, stage] of [
       const actor: Actor = { reach: () => false, height: () => true, cadence: () => true };
       assert.equal(railValid(seed.w, { op: 'rail.buy', id: slot, kind, epoch: 1, request: 1 }, actor), false);
       assert.deepEqual(plotsStaked(seed.w, town), [0]);
-      for (const invalid of Array.from({ length: 12 }, (_, k) => k).filter((k) => k !== first && k !== first + 1))
+      for (const invalid of Array.from({ length: 14 }, (_, k) => k).filter((k) => k !== first && k !== first + 1))
         assert.equal(act(seed, 'a', 'rail.buy', { id: slot, kind: invalid }), 0);
       assert.equal(act(seed, 'a', 'rail.buy', { id: slot, kind }), 1);
       assert.equal(act(seed, 'b', 'rail.buy', { id: slot, kind: 2 * first + 1 - kind }), 0);
