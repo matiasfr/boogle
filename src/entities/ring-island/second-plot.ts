@@ -43,7 +43,7 @@ export function ringStake(owner: OwnedView, ground: IslandGround, point: Point, 
       rot: [yaw + Math.PI / 2, 0, 0],
       labels: { sign: 'progress' },
     },
-    { owner, texts: { progress: [''] }, paintLabel: paintBoard },
+    { owner, texts: { progress: [''] }, paintLabel: (face, lines) => paintBoard(face, lines, 'stone') },
   );
   let label = '';
   function hide() {

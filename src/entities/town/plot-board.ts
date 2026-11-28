@@ -1,12 +1,37 @@
 import type { SignBoard } from '../../render/sign-board.ts';
 
 // Placeholder words for The Boogler; icons and counts follow the depot boards. Paint only: instantiate owns signs.
-export function paintBoard({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: readonly string[]) {
+export function paintBoard(
+  { g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>,
+  lines: readonly string[],
+  material: 'timber' | 'stone' = 'timber',
+) {
   g.fillStyle = '#493522';
   g.fillRect(0, 0, cw, ch);
   g.strokeStyle = '#edcf8c';
   g.lineWidth = ch * 0.025;
   g.strokeRect(ch * 0.04, ch * 0.04, cw - ch * 0.08, ch - ch * 0.08);
+  if (material === 'stone') {
+    const thanks = lines[1] || '';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const fit = (text: string, y: number, size: number) => {
+      const px = ch * size;
+      g.font = `900 ${px}px Figtree, system-ui, sans-serif`;
+      const width = g.measureText(text).width;
+      if (width > cw * 0.9) g.font = `900 ${(px * cw * 0.9) / width}px Figtree, system-ui, sans-serif`;
+      g.fillText(text, cw / 2, ch * y, cw * 0.9);
+    };
+    g.fillStyle = '#fff5dc';
+    fit(lines[0]!, thanks ? 0.24 : 0.5, 0.3);
+    if (thanks) {
+      g.fillStyle = '#edcf8c';
+      const rows = thanks.split(/(?<=,) /);
+      const step = 0.58 / rows.length;
+      rows.forEach((row, i) => fit(row, 0.35 + (i + 0.5) * step, Math.min(0.22, step * 0.9)));
+    }
+    return;
+  }
   if (lines.length === 5) {
     const money = Number(lines[3]),
       price = Number(lines[4]);

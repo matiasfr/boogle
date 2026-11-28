@@ -20,7 +20,7 @@ import {
   yardRecoverySeed,
 } from './halt-yard-seed.ts';
 import { trainApproach } from './train-approaches.ts';
-import { town } from '../../src/sim/railway-rows.ts';
+import { rocks, town } from '../../src/sim/railway-rows.ts';
 import { buildTrainApproach } from './train-seed.ts';
 
 /** `maxRooms`: the store's room cap for this write; a data dir that already holds many rooms (the net suite's) needs more. */
@@ -34,6 +34,10 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
       : stage === 'ring-bellhouse'
         ? PLOT_KIND.bell
         : null;
+  const progress =
+    stage === 'ring-stone-half' || stage === 'ring-stone-thanks'
+      ? () => ringStoneProgress(stage === 'ring-stone-thanks')
+      : null;
   const recovery = ['q6-gift-queued', 'q6-gift-aboard', 'q6-gift-landed'].includes(stage)
     ? () => q6GiftSeed(stage.slice(8))
     : stage === 'q3-yard-recovery'
@@ -48,7 +52,7 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
               ? () => quarryGuestSeed(stage === 'quarry-stone')
               : stage === 'camp-guest'
                 ? (await import('./halt-yard-seed.ts')).campGuestSeed
-                : null;
+                : progress;
   const approach = trainApproach(stage);
   if (kind === null && !recovery && mid === null && stack === null && lay === null && !isSeedStage(stage) && !approach)
     throw new Error(`Unknown railway seed: ${stage}`);
@@ -74,6 +78,21 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
     updatedAt: new Date().toISOString(),
   });
   if (result.status !== 200) throw new Error(`rail seed ${stage}: the store refused it (${result.status})`);
+}
+
+function ringStoneProgress(withGift: boolean) {
+  const seed = buildSeedWorld('ring-joined');
+  if (withGift) {
+    const rock = rocks(seed.w).find((r) => r.left >= 2)!;
+    const mined = act(seed, 'a', 'rail.mine', { id: rock.slot });
+    if (mined !== 2 || act(seed, 'a', 'rail.haltPut', { yard: 2, kind: 1 }) !== mined)
+      throw new Error('Quarry gift was not queued');
+  }
+  const until = seed.t + 12000;
+  while (town(seed.w, 1).stone < (withGift ? 16 : 8) && seed.t < until) advance(seed, 1);
+  if (town(seed.w, 1).stone !== (withGift ? 16 : 8) || town(seed.w, 1).giftStone !== (withGift ? 2 : 0))
+    throw new Error('Expected Ring stone and gift did not arrive');
+  return seedDoc(seed, withGift ? 'Moss' : undefined);
 }
 
 function builtHangout(kind: number, stake: boolean) {

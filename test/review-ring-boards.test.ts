@@ -173,3 +173,34 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
   create({}, ground, () => new THREE.Vector3(), 0).update({}, true);
   assert.ok(countPainted);
 });
+
+test('every Ring stone count and three long donor names fit inside the rim', () => {
+  const cw = 1024,
+    ch = 555;
+  const rows: string[] = [];
+  const ink = {
+    font: '',
+    measureText(text: string) {
+      return { width: text.length * Number(this.font.match(/([\d.]+)px/)![1]) };
+    },
+    fillText(text: string, x: number, y: number) {
+      const half = this.measureText(text).width / 2;
+      assert.ok(x - half >= cw * 0.04 && x + half <= cw * 0.96);
+      assert.ok(y > ch * 0.04 && y < ch * 0.96);
+      rows.push(text);
+    },
+    fillRect() {},
+    strokeRect() {},
+    arc: () => assert.fail('stone boards have no log glyph'),
+  };
+  for (let n = 0; n <= 16; n++) {
+    const heading = `[Placeholder: Stone ${n} / 16]`;
+    for (const thanks of ['', '[Placeholder: Thanks WWWWWWWWWWWWWWWW, MMMMMMMMMMMMMMMM, WWWWWWWWWWWWWWWW]']) {
+      rows.length = 0;
+      paintBoard({ cw, ch, g: ink as unknown as CanvasRenderingContext2D }, [heading, thanks], 'stone');
+      assert.equal(rows[0], heading);
+      assert.equal(rows.slice(1).join(' '), thanks);
+      assert.ok(rows.every(Boolean));
+    }
+  }
+});
