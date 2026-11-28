@@ -6,7 +6,7 @@ import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
-import { reducedWildlife, wildlifeEngineIds, wildlifeZone } from '../place/wildlife.ts';
+import { reducedWildlife, sardinePool, wildlifeEngineIds, wildlifeZone } from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { addPart, mergeParts } from '../render/geometry-parts.ts';
 import { createPool } from '../render/instances.ts';
@@ -70,40 +70,6 @@ function pelicanPool(count: number) {
   return createPool(geometry, material, count);
 }
 
-function sardinePool(count: number) {
-  const parts: THREE.BufferGeometry[] = [];
-  const body = new THREE.OctahedronGeometry(1);
-  addPart(parts, body, new THREE.Matrix4().makeScale(0.12, 0.11, 0.26), '#a3c9ce');
-  addPart(parts, body, new THREE.Matrix4().makeScale(0.084, 0.035, 0.2).setPosition(0, 0.08, 0), '#598890');
-  const tail = new THREE.BufferGeometry();
-  tail.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute([0, 0, -0.19, -0.1, 0.015, -0.36, 0.1, 0.015, -0.36], 3),
-  );
-  tail.computeVertexNormals();
-  addPart(parts, tail, new THREE.Matrix4(), '#789da4');
-  const geometry = mergeParts(parts);
-  for (const part of parts) part.dispose();
-  body.dispose();
-  tail.dispose();
-  const material = new THREE.MeshStandardNodeMaterial({
-    vertexColors: true,
-    flatShading: true,
-    side: THREE.DoubleSide,
-  });
-  if (!reducedMotion)
-    material.positionNode = positionLocal.add(
-      vec3(
-        sin(time.mul(13).add(float(instanceIndex)))
-          .mul(positionGeometry.z.min(0))
-          .mul(0.18),
-        0,
-        0,
-      ),
-    );
-  return createPool(geometry, material, count);
-}
-
 defineKind('quay-wildlife', { update: 1 });
 defineKind('quay-wildlife-zone', { update: 3 });
 wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
@@ -114,7 +80,7 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
     z: school.z + (Math.floor(i / 8) - 3) * 0.52 + 0.24 * Math.cos(i * 1.7),
   }));
   const pelicans = pelicanPool(birds.length);
-  const sardines = sardinePool(fish.length);
+  const sardines = sardinePool(fish.length, !reducedMotion);
   const mesh = new THREE.Group();
   pelicans.mesh.name = 'harbour-pelicans';
   sardines.mesh.name = 'basin-sardines';
