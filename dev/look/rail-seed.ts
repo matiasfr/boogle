@@ -19,6 +19,8 @@ import {
   stackGiftSeed,
   yardRecoverySeed,
 } from './halt-yard-seed.ts';
+import { trainApproach } from './train-approaches.ts';
+import { buildTrainApproach } from './train-seed.ts';
 
 /** `maxRooms`: the store's room cap for this write; a data dir that already holds many rooms (the net suite's) needs more. */
 export async function writeRailSeed(dataDir: string, room: string, stage: string, maxRooms = 2) {
@@ -39,7 +41,8 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
             : stage === 'quarry-guest' || stage === 'quarry-stone'
               ? () => quarryGuestSeed(stage === 'quarry-stone')
               : null;
-  if (kind === null && !recovery && mid === null && stack === null && lay === null && !isSeedStage(stage))
+  const approach = trainApproach(stage);
+  if (kind === null && !recovery && mid === null && stack === null && lay === null && !isSeedStage(stage) && !approach)
     throw new Error(`Unknown railway seed: ${stage}`);
   const doc =
     kind !== null
@@ -52,7 +55,9 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
             ? await buildStackDoc(stack)
             : mid !== null
               ? await buildRingMidDoc(Number(mid))
-              : await buildSeedDoc(stage as never);
+              : approach
+                ? await buildTrainApproach(approach)
+                : await buildSeedDoc(stage as never);
   const store = createStore({ dataDir, maxRooms });
   await store.init();
   const result = await store.write(railwayRoomId(room), {
