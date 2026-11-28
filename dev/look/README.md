@@ -86,3 +86,41 @@ end-to-end bot playthrough was performed.
 
 Seeded starts: `--rail-seed <stage>` writes a stage from `src/sim/railway-seeds.ts` as the run's save; `--query from=<stage>`
 runs a playtest jump-in through `POST /jump` instead, and `dev/look/evals/jump-in.ts` checks where it landed.
+
+## Train in frame
+
+Use Node 26 and the existing look harness. The preload skips the seed driver's ECS audit, which serializes rows around
+each system step. The same rules build the route and advance it to an outward approach. The host validates and saves
+the result. `stack-at` mounts the scenery near the camera, then the action checks the live room tick and starts the
+capture when an outward train is 10–44 m from the halt. The seed schedules about 34 seconds of room time for setup.
+
+Port Quay still (1200 × 750, from `port-reached`) and ten-second Lantern Notch motion sheet:
+
+```sh
+timeout 720s node --import ./test/helpers/rail-no-audit.ts dev/look/look.ts \
+  --rail-seed train-port-quay --query 'shot=play&stackat=137.6,7,942.25&trainshot=train-port-quay' \
+  --eval dev/look/evals/stack-at.ts --action dev/look/evals/train-approach.ts \
+  --cam 135,12,908 --look 155,5,932 --fov 62 --size 1200x750 \
+  --name port-quay --wall 105 --real --warm 0 --seconds 0.1 --frames 2
+
+timeout 720s node --import ./test/helpers/rail-no-audit.ts dev/look/look.ts \
+  --rail-seed train-lantern-notch --query 'shot=play&stackat=-1558,12,-945&trainshot=train-lantern-notch' \
+  --eval dev/look/evals/stack-at.ts --action dev/look/evals/train-approach.ts \
+  --cam -1571,22,-911 --look -1564,9,-948 --fov 62 --size 1200x750 \
+  --name lantern-notch --wall 105 --real --warm 0 --seconds 10 --frames 4
+```
+
+For the other stills, substitute the seed in both `--rail-seed` and `trainshot`, plus the coordinates below.
+
+| Look seed | Base stage | `stackat` | `--cam` | `--look` |
+| --- | --- | --- | --- | --- |
+| `train-lantern-notch` | `notch-reached` | `-1558,12,-945` | `-1571,22,-911` | `-1564,9,-948` |
+| `train-high-gorge` | `gorge-reached` | `-105,6,-1987` | `-105,12,-1940` | `-74,4,-1967` |
+| `train-bell-rock` | `bay-reached` | `-41,18,-850` | `-54,26,-813` | `-24,16,-836` |
+
+On HOTBOX, the Port Quay and High Gorge stills took 46–50 seconds and the Lantern Notch sheet took 61 seconds
+from bot-slot acquisition. The outer `timeout` includes the queue and seed build. The harness's `--wall` starts once
+the seed is written.
+Use the resulting still and sheet to check framing and coarse movement. This recipe covers the four local outward
+approaches. Occupied coach views, dispatch from an unrelated stage and continuous motion quality need their own proof.
+Slow startup can miss the capture window. Check for the `TRAIN` line and open the images.

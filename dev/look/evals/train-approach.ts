@@ -1,4 +1,4 @@
-// Run as --action, after stack-at has loaded the scenery and the camera is fixed.
+// driven by: dev/look/look.ts --action, after stack-at has loaded the scenery and the camera is fixed.
 const { APPROACH_CM, trainApproach } = (await import(
   '/dev/look/train-approaches.ts' as string
 )) as typeof import('../train-approaches.ts');

@@ -4,6 +4,8 @@
 
 ## Build cards in recommended order
 
+Use the [Train in frame recipe](../../dev/look/README.md#train-in-frame) for fixed far-route cameras and approach motion.
+
 Each numbered row is one builder's visual slice. The middle column describes existing massing. The last column specifies two matched before/after frames and the question to answer at normal game FOV. Files named under ownership are in `src/content/levels/` unless noted. Card 2 mounts its draw-only shoulders with the resident Gorge view and colours the upper platform with the resident Bell massing. Cards 4 and 6 mount draw-only rock through their route-area extras so the dressing leaves with each stop. For the other cards, author each area's rock in its own `dev/prefab/cliff-kit-<area>.ts` and regenerate its own level data. A single integration owner handles shared generator registration. Keep the existing walk, collision, rail clearance and feature residency as the footprint.
 
 | Step and ownership | What a rider meets today | Dress and check | Proof pair |
