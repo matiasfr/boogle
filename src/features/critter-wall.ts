@@ -48,8 +48,22 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
   const kind = 'wall-wildlife-' + id;
   wildlifeZone(kind + '-zone', x, z, Math.abs(offset) + 95, Math.abs(offset) + 115, () => {
     const count = fish ? 56 : 16;
-    const pool = wildlifePool(fish ? 'school' : 'flock', count, fish ? '#93c6ce' : '#e5dcc4', !reducedMotion);
+    const pool = wildlifePool(fish ? 'school' : 'flock', count, fish ? '#233e54' : '#e5dcc4', !reducedMotion);
     pool.mesh.name = fish ? 'deep-span-fish' : 'chalk-gulls';
+    const school = fish
+      ? Array.from({ length: count }, (_, i) => {
+          const row = Math.floor(i / 14);
+          const along = ((i % 14) - 6.5) * 1.2 + (row % 2) * 0.6 + 0.66 * Math.sin(i * 2.37);
+          return {
+            along,
+            side: (row - 1.5) * 0.9 + 0.68 * Math.cos(i * 1.79) + 0.45 * Math.sin(along * 0.46),
+            depth: 0.46 + 0.17 * Math.sin(i * 1.31),
+            width: 1.05 + 0.19 * Math.sin(i * 2.17),
+            height: 0.56 + 0.09 * Math.cos(i * 1.83),
+            length: 1.65 + 0.29 * Math.sin(i * 2.71),
+          };
+        })
+      : undefined;
     let low = reducedWildlife();
     const off = onGraphicsChange(() => {
       low = reducedWildlife();
@@ -88,15 +102,29 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
         pool.mesh.castShadow = !fish && !low;
         for (let i = 0; i < count / (low ? 2 : 1); i++) {
           const phase = clock * (fish ? 0.8 : 0.45) + i * (fish ? 0.08 : 2.4);
-          const along = fish ? ((i % 14) - 6.5) * 1.2 + Math.sin(phase) : 4 * Math.sin(phase) + direction * wake * 8;
-          const side = fish ? (Math.floor(i / 14) - 1.5) * 0.9 + Math.cos(phase) + wake * 4 : 1.8 * Math.cos(phase) + wake * 2;
+          const member = school?.[i];
+          const along = member ? member.along + Math.sin(phase) : 4 * Math.sin(phase) + direction * wake * 8;
+          const side = member ? member.side + Math.cos(phase) + wake * 4 : 1.8 * Math.cos(phase) + wake * 2;
           const px = home.x + ux * along - uz * side,
             pz = home.z + uz * along + ux * side;
-          const py = fish ? waterField.surfaceAt(px, pz) - 0.11 : 18 + (i % 5) + 0.8 * Math.sin(phase) + wake * 3;
+          const py = member
+            ? waterField.surfaceAt(px, pz) - member.depth
+            : 18 + (i % 5) + 0.8 * Math.sin(phase) + wake * 3;
           const front = Math.cos(phase) + (fish ? 0 : direction * wake * 2);
           const across = -Math.sin(phase) + (fish ? wake : 0);
           const yaw = Math.atan2(ux * front - uz * across, uz * front + ux * across) / 2;
-          pool.push(px, py, pz, 0, Math.sin(yaw), 0, Math.cos(yaw), 1.35, fish ? 0.45 : 1, fish ? 2 : 1);
+          pool.push(
+            px,
+            py,
+            pz,
+            0,
+            Math.sin(yaw),
+            0,
+            Math.cos(yaw),
+            member?.width ?? 1.35,
+            member?.height ?? 1,
+            member?.length ?? 1,
+          );
         }
         pool.end();
       },
