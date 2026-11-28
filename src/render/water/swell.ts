@@ -36,7 +36,7 @@ export function swellPhases(time: number, out: number[] = [0, 0, 0, 0]) {
 const swellFade = (depth: number) => smooth(FADE.shallow, FADE.full, depth);
 
 /** Height above SEA and its rate of change at (x, z), for water `depth` metres deep there (bed below SEA). */
-export function swellAt(x: number, z: number, time: number, depth: number) {
+export function swellAt(x: number, z: number, time: number, depth: number, out = { height: 0, rate: 0 }) {
   const fade = swellFade(depth);
   let height = 0,
     rate = 0;
@@ -46,7 +46,9 @@ export function swellAt(x: number, z: number, time: number, depth: number) {
       height += w.amp * Math.sin(arg);
       rate -= w.amp * w.omega * Math.cos(arg);
     }
-  return { height: SEA + height * fade, rate: rate * fade };
+  out.height = SEA + height * fade;
+  out.rate = rate * fade;
+  return out;
 }
 
 const { cos, float, sin, smoothstep, vec2, vec3 } = TSL;

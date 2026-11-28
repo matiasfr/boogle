@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { reducedMotion, SEA } from '../constants.ts';
+import { reducedMotion } from '../constants.ts';
 import { railwayGlideOpen } from '../entities/railway/glide.ts';
 import { ballMesh } from '../entities/ball/view.ts';
 import { AREA_CENTRES, FREE_MORE, MOUNT_NEAR } from '../entities/route-greybox/leg2-layout.ts';
@@ -23,8 +23,6 @@ function population(flying: boolean, count: number) {
     const phase = i * 2.4;
     const along = flying ? -49 - (i % 3) * 8 : 22 + (i % 3) * 4;
     const home = gorgeAt(along + 2 * Math.sin(phase), -22 + 2 * Math.cos(phase));
-    // Sample once like Home. Reserve the full 0.335 m swell and the scaled fin height below mean sea.
-    if (!flying) home.y = Math.min(SEA, waterField.surfaceAt(home.x, home.z)) - 0.5;
     return { home, ...home, phase, alarm: 0, lift: 0, dx: 0, dz: 0 };
   });
   return { flying, animals, pool };
@@ -81,7 +79,6 @@ function mount() {
             c = Math.cos(a);
           const x = p.home.x + s * (flying ? 13 : 1.5);
           const z = p.home.z + c * (flying ? 10 : 1.5);
-          const y = flying ? 23 + 12 * Math.sin(a * 2) + (i % 4) : p.home.y;
           const near =
             !reducedMotion &&
             player &&
@@ -118,7 +115,7 @@ function mount() {
           p.alarm = Math.max(0, p.alarm - dt);
           p.x = x + p.dx * 3 * p.lift;
           p.z = z + p.dz * 3 * p.lift;
-          p.y = y + (flying ? 10 * p.lift : 0);
+          p.y = flying ? 23 + 12 * Math.sin(a * 2) + (i % 4) + 10 * p.lift : waterField.surfaceAt(p.x, p.z) - 0.065;
           const yaw = (!flying && p.alarm ? Math.atan2(p.dx, p.dz) : Math.atan2(c, -s)) / 2;
           const bank = flying ? 0.17 * c : 0;
           const sy = Math.sin(yaw),

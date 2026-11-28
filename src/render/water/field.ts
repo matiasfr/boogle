@@ -23,7 +23,12 @@ export function createSwellProvider(coast: Coast) {
       normal: [normal[0], normal[1]],
     };
   };
+  const swell = { height: 0, rate: 0 };
   const provider: WaterProvider = {
+    surfaceAt(x, z) {
+      reads++;
+      return swellAt(x, z, now, SEA - coast.bedHeightAt(x, z), swell).height;
+    },
     sampleAt: (_id, p) => sample(p),
     nearby: sample,
     invalidate() {},

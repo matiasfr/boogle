@@ -40,7 +40,8 @@ stub('../src/place/layout.ts', {
   toWorld: (x: number) => x,
 });
 stub('../src/place/works-landing.ts', { CAMP_PAD: { x: 0, z: 0 } });
-stub('../src/physics/water-field.ts', { waterField: { surfaceAt: () => surface } });
+const water = { surfaceAt: (_x: number, _z: number) => surface };
+stub('../src/physics/water-field.ts', { waterField: water });
 stub('../src/entities/ball/view.ts', { ballMesh: { position: ball } });
 stub('../src/entities/railway/glide.ts', { railwayGlideOpen: () => false });
 stub('../src/entities/railway/state.ts', { railwayWorldRead: () => null });
@@ -213,19 +214,30 @@ test('the halt school darts away from a moving joined engine', () => {
   assert.equal(school.instanceMatrix.array[12], Math.fround(x + (0.75 * dx) / Math.hypot(dx, dz)));
 });
 
-test('the Gorge school stays submerged at the halt', () => {
+test('every Gorge fish follows a full swell at 60 and 120 FPS', (t) => {
   trainId = '';
-  me.body.position = { x: -103, z: -1988 };
-  update('gorge-wildlife-zone', 0);
-  const view = update('gorge-wildlife', 1 / 60);
-  const school = view.mesh.getObjectByName('critter-gorge-school') as InstancedMesh;
-  const vertices = school.geometry.getAttribute('position');
-  // At rest the fish only yaw, so the vertical matrix column preserves each vertex's height.
-  const matrix = school.instanceMatrix.array;
-  const top = Math.max(
-    ...Array.from({ length: vertices.count }, (_, i) => matrix[13]! + matrix[5]! * vertices.getY(i)),
-  );
-  assert.ok(top <= 0, `fish reaches ${top} m above mean sea level`);
+  let phase = 0;
+  const swell = (x: number, z: number) => 0.32 * Math.sin(phase + x * 0.11 + z * 0.07);
+  t.mock.method(water, 'surfaceAt', swell);
+  for (const fps of [60, 120]) {
+    me.body.position = { x: 1000, z: 0 };
+    update('gorge-wildlife-zone', 0);
+    me.body.position = { x: -103, z: -1988 };
+    update('gorge-wildlife-zone', 0);
+    for (let frame = 0; frame <= 4 * fps; frame++) {
+      phase = (2 * Math.PI * frame) / (4 * fps);
+      const view = update('gorge-wildlife', 1 / fps);
+      const school = view.mesh.getObjectByName('critter-gorge-school') as InstancedMesh;
+      assert.equal(school.count, 36);
+      for (let i = 0; i < school.count; i++) {
+        const at = i * 16 + 12;
+        const m = school.instanceMatrix.array;
+        const depth = swell(m[at]!, m[at + 2]!) - m[at + 1]!;
+        // Instance positions are stored as floats, including the world z near -2000 m.
+        assert.ok(Math.abs(depth - 0.065) < 0.00001, `fish ${i}, frame ${frame} at ${fps} FPS: ${depth} m`);
+      }
+    }
+  }
 });
 
 test('a swimmer passing through the Gorge school can scatter a fish from the other side', () => {
