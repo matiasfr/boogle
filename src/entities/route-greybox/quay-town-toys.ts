@@ -76,6 +76,14 @@ export function createQuayToys(
   for (const u of [0.05, 4.95]) box(1, u, -10, 0.09, 0.14, 0.18, 14);
   for (const p of model.pins) box(1, 2.5 - p.x, -3 - p.z, 0.64, 0.55, 1.16, 0.55);
   plans.forEach((p) => p.commit());
+  const poses = new Map<string, THREE.Vector3>();
+  const samples: THREE.Vector3[] = [];
+  function add(id: string, p: { x: number; y: number; z: number }) {
+    const index = poses.size;
+    const pos = samples[index] ?? (samples[index] = new THREE.Vector3());
+    lane.worldToLocal(pos.set(p.x, p.y, p.z));
+    if (pos.y >= -0.4 && pos.y < 2.4 && Math.abs(pos.x) < 5 && pos.z > -3 && pos.z < 17) poses.set(id, pos);
+  }
   return {
     reset: model.reset,
     flash(start: number) {
@@ -108,11 +116,7 @@ export function createQuayToys(
       }
       lamp.material.emissiveIntensity = age < 800 ? 1.9 - age / 500 : 0.3;
       if (!lane.visible) return;
-      const poses = new Map<string, { x: number; z: number }>();
-      function add(id: string, p: { x: number; y: number; z: number }) {
-        const pos = lane.worldToLocal(new THREE.Vector3(p.x, p.y, p.z));
-        if (pos.y >= -0.4 && pos.y < 2.4 && Math.abs(pos.x) < 5 && pos.z > -3 && pos.z < 17) poses.set(id, pos);
-      }
+      poses.clear();
       if (me.body && !inputState.held && !inputState.seated) add('local', me.body.position);
       for (const [id, r] of remotes) if (r.entered && r.avatar) add(id, r.avatar.position);
       const event = model.update(dt, poses);

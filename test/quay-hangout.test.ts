@@ -110,20 +110,35 @@ test('Port Quay calls reach the other four towns and share their greeting cooldo
   home(now);
   assert.deepEqual(sounds.slice(5), [32, 48, 64, 0]);
 });
-for (const hz of [60, 120]) {
+test('local and less frequent remote poses give the same 5 m/s kick', () => {
+  for (const display of [30, 60, 120]) {
+    for (const [id, rate] of [['local', 60], ['friend', 15]] as const) {
+      const alley = createBuoyAlley();
+      for (let frame = 0; frame < display; frame++) {
+        const sample = Math.floor((frame * rate) / display) / rate;
+        alley.update(1 / display, new Map([[id, { x: 0, z: -1 + 5 * sample }]]));
+        if (alley.ball.vz > 0) break;
+      }
+      // The kick has already experienced one display frame of rolling drag.
+      assert.ok(Math.abs(alley.ball.vz * Math.exp(0.48 / display) - 10) < 1e-8, id + ' at ' + display);
+    }
+  }
+});
+for (const hz of [30, 60, 120]) {
   test('ball and walking contacts, reset and late poses at ' + hz + ' FPS', () => {
     const alley = createBuoyAlley(),
       dt = 1 / hz;
+    const physicsTime = (frame: number) => Math.floor((frame * 60) / hz) / 60;
     const move = (x: number, z: number) => alley.update(dt, new Map([['friend', { x, z }]]));
     // Kick once at walking speed, then leave before the roll reaches the pins.
-    for (let i = 0; i < hz / 2; i++) move(0, -1 + 5 * i * dt);
+    for (let i = 0; i < hz / 2; i++) move(0, -1 + 5 * physicsTime(i));
     for (let i = 0; i < hz * 3; i++) alley.update(dt, new Map());
     assert.equal(alley.pins.filter((p) => p.down).length, 6);
     for (let i = 0; i < hz * 6 + 1; i++) alley.update(dt, new Map());
     assert.equal(alley.pins.filter((p) => !p.down).length, 6);
     // Fresh pose has no movement history. Walking through the rack scatters the centre pins.
     move(0, 9);
-    for (let i = 1; i <= hz; i++) move(0, 9 + 4 * i * dt);
+    for (let i = 1; i <= hz; i++) move(0, 9 + 4 * physicsTime(i));
     assert.deepEqual(
       alley.pins.map((p) => p.down),
       [true, true, true, false, true, false],
