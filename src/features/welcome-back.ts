@@ -12,7 +12,13 @@ import { roomWorks } from '../sim/railway-queries-room.ts';
 import { defineKind, despawn, spawn, type GameEntity } from '../entity/entity.ts';
 import { me } from '../player/player.ts';
 import { identity } from '../player/identity.ts';
-import { getRoomId } from '../netplay/net.ts';
+import { getRoomId, remotes } from '../netplay/net.ts';
+import { INTERP_MS } from '../constants.ts';
+import { HALL } from '../place/home-station.ts';
+import { toWorld } from '../place/layout.ts';
+import { friendDestination } from '../place/friend-arrival.ts';
+import { RAIL_LINES } from '../sim/railway-lines.ts';
+import { createReturnHalts } from '../entities/railway/return-halts.ts';
 import { worldStatus } from '../world/sync.ts';
 import { productionRailway } from '../proto/flags.ts';
 import { railwayWorldRead } from '../entities/railway/state.ts';
@@ -76,17 +82,18 @@ function arrivalSummary(w: Railway) {
   // [placeholder: While you were away] [placeholder: Room log] [placeholder: Connected]
   // [placeholder: Built] [placeholder: New friends] [placeholder: Helping now]
   const row = (label: string, values: string[]) => label + ' \u00b7 ' + (values.join(', ') || '\u2014');
-  publishWelcomeRows([
+  const rows = [
     away ? 'While you were away' : 'Room log',
     row('Connected', [String(sections), ...places.slice(-1)]),
     row('Built', built.slice(-2)),
     row('New friends', (away ? newcomers : playerNames(otherPlayers())).slice(0, 6)),
     row('Helping now', helpers.slice(0, 6)),
-  ]);
+  ];
+  publishWelcomeRows(rows);
   const lines = [];
   if (diff.places.length) lines.push(row('Connected', diff.places.slice(-1)));
   if (diff.built.length) lines.push(row('Built', diff.built.slice(-2)));
-  return { lines, diff };
+  return { lines, diff, rows };
 }
 let arrival: ReturnType<typeof arrivalSummary> | undefined;
 const onArrival = (w: Railway) => (arrival ??= arrivalSummary(w));
@@ -126,6 +133,36 @@ const then = roomMemory(room); // before this visit remembers anything
 let enteredAt = 0;
 let shown = !!showCard(); // a first visit gets the card instead
 let savedAt = -1e9;
+let liveAt = -Infinity;
+let lastLive = '';
+const home = { x: toWorld(HALL.x), z: HALL.z };
+
+function refreshLiveRow(now: number) {
+  if (!arrival) return;
+  const friends = [...remotes.values()].flatMap((r) => {
+    const pose = r.entered && r.pid !== identity.pid && r.snaps.sample(now - INTERP_MS)?.b.p;
+    return pose ? [{ x: pose[0]!, z: pose[2]!, name: r.name }] : [];
+  });
+  let live = '';
+  if (friends.length && railwayMirror?.synced()) {
+    const confirmed = railwayMirror.confirmed() as unknown as Railway;
+    const halts = createReturnHalts(() => confirmed);
+    const { standing, works } = halts.friends();
+    const pick = friendDestination(friends, standing, home, works);
+    const halt = pick?.platforms[0];
+    if (halt && halt.line !== undefined && halt.stop !== undefined) {
+      const names = friends
+        .filter((f) => f === pick.friend || friendDestination([f], standing, home, works)?.platforms[0]?.halt === halt.halt)
+        .map((f) => f.name);
+      const who = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
+      // [placeholder: Out on the line · <Friend> at <Halt>]
+      live = 'Out on the line · ' + who + ' at ' + RAIL_LINES[halt.line]!.halts[halt.stop]!.name;
+    }
+  }
+  if (live === lastLive) return;
+  lastLive = live;
+  publishWelcomeRows(live ? [...arrival.rows.slice(0, -1), live] : arrival.rows);
+}
 
 function show(lines: string[]) {
   const card = document.createElement('div');
@@ -187,6 +224,10 @@ spawn({
     if (shown && now - savedAt > SAVE_MS && known()) {
       savedAt = now;
       rememberVisit(room);
+    }
+    if (now - liveAt >= 1000) {
+      liveAt = now;
+      refreshLiveRow(performance.now());
     }
   },
 });
