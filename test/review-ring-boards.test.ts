@@ -12,6 +12,8 @@ import { RING_CONES } from '../src/proto/greybox/ring-cones.ts';
 import { createIslandGround } from '../src/entities/ring-island/ground.ts';
 
 function boardView(money: number) {
+  let ready = true;
+  let fenceVisible = false;
   const ground = createIslandGround(RING_CONES, { x: FAR.x + ORIGIN.x, z: FAR.z + ORIGIN.z });
   const floor = RING_HANGOUT.floor / 100;
   function hangoutPoint(u: number, lat: number, y: number) {
@@ -49,7 +51,7 @@ function boardView(money: number) {
       advanceHold,
       plotsStaked: () => [0],
       plotPrice: () => 150,
-      railwayWorldRead: () => ({ ready: () => true, world: () => world, tick: () => 100, trade: () => ({}) }),
+      railwayWorldRead: () => ({ ready: () => ready, world: () => world, tick: () => 100, trade: () => ({}) }),
       railwayCommands: () => ({
         buy: (_: number, kind: number) => {
           bought = kind;
@@ -61,7 +63,7 @@ function boardView(money: number) {
       paintBoard() {},
       offerLines: () => [],
       createChoiceCues: () => (_offered: boolean, _ready: boolean, focus: number) => focus,
-      plotFence: () => () => {},
+      plotFence: () => (visible: boolean) => { fenceVisible = visible; },
       createHangoutBuilding: (_owner: unknown, _ground: unknown, tower: boolean) => ({
         construction: () => false,
         preview(on: boolean) {
@@ -78,7 +80,7 @@ function boardView(money: number) {
   );
   const view = create({ add() {}, cleanup() {} }, ground);
   view.update({ dt: 0 });
-  return { position, targets, pick, view, preview: () => preview, bought: () => bought };
+  return { disconnect: () => { ready = false; }, fenceVisible: () => fenceVisible, position, targets, pick, view, preview: () => preview, bought: () => bought };
 }
 
 test('the building preview matches the permanent purchase when facing the other board', () => {
@@ -97,4 +99,12 @@ test('an unaffordable Ring board yields Interact to a nearby runnable target', (
   assert.ok(v.targets.every((t) => t.blocked));
   v.targets.push(talk);
   assert.equal(v.pick()?.id, talk.id);
+});
+
+test('Ring clears its offer fence when the room reader loses readiness', () => {
+  const v = boardView(150);
+  assert.equal(v.fenceVisible(), true);
+  v.disconnect();
+  v.view.update({ dt: 0 });
+  assert.equal(v.fenceVisible(), false);
 });

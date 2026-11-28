@@ -42,14 +42,14 @@ test('a friend in the overlap lights the nearest topper and leaves it beyond 2.2
   assert.equal(side({ x: 0, y: 9, z: 0 }, a, b), 0);
 });
 
-test('the rendered ring follows the friend colour and the winning board pops once on acceptance', () => {
+function checkRingAndPurchase(reducedMotion: boolean) {
   const friend = { entered: true, colorIdx: 1, avatar: { position: new Vector3(2.4, 1, 0) } };
   const pops: number[] = [];
   const create = sourceFunction<typeof import('../src/entities/town/choice-plot-cues.ts').createChoiceCues>(
     'src/entities/town/choice-plot-cues.ts',
     'createChoiceCues',
     {
-      reducedMotion: true,
+      reducedMotion,
       remotes: new Map([['friend', friend]]),
       COLORS: ['#ff0000', '#19c3b3'],
       friendBoard: sourceFunction('src/entities/town/choice-plot-cues.ts', 'friendBoard', {}),
@@ -92,7 +92,15 @@ test('the rendered ring follows the friend colour and the winning board pops onc
     boards.map((b) => b.ring.visible),
     [false, false],
   );
-  assert.deepEqual(pops, [2.4]);
+  return pops;
+}
+
+test('the rendered ring follows the friend colour and the winning board pops once on acceptance', () => {
+  assert.deepEqual(checkRingAndPurchase(false), [2.4]);
+});
+
+test('a reduced-motion purchase skips the moving splash', () => {
+  assert.deepEqual(checkRingAndPurchase(true), []);
 });
 
 test('plot caching survives unrelated ticks and refreshes each delivery input without mutating older reads', () => {
