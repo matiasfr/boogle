@@ -70,7 +70,9 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
     });
     let clock = 0,
       wake = 0,
-      direction = 1;
+      flight = 0,
+      heading = 0;
+    let escort = '';
     return spawn({
       kind,
       mesh: pool.mesh,
@@ -78,6 +80,8 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
         if (!reducedMotion) {
           clock += dt;
           let approaching = false;
+          let nextEscort = '';
+          let target = 0;
           for (const id of fleet) {
             const body = platformById(id)?.body;
             if (!body) continue;
@@ -87,14 +91,26 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
             const speed = ux * body.velocity.x + uz * body.velocity.z;
             if (
               Math.abs(along) < 55 &&
-              Math.abs(dx * uz - dz * ux) < 8 &&
+              Math.abs(dx * uz - dz * ux) < (fish ? 12 : 8) &&
               Math.abs(y - body.position.y) < 6 &&
-              speed * Math.sign(along) > 1
+              (speed * Math.sign(along) > 1 || (!fish && id === escort && Math.abs(speed) > 1))
             ) {
               approaching = true;
-              direction = Math.sign(speed);
-              break;
+              if (!fish) {
+                nextEscort = id;
+                target = THREE.MathUtils.clamp(-along, -36, 36);
+              }
+              if (!escort || id === escort || fish) break;
             }
+          }
+          escort = nextEscort;
+          if (!fish && dt > 0) {
+            // Intercept the locomotive, follow it across this chalk face, then glide home.
+            const rate = escort ? 36 : 8;
+            const step = THREE.MathUtils.clamp(target - flight, -rate * dt, rate * dt);
+            flight += step;
+            const lean = THREE.MathUtils.clamp(step / (dt * 8), -1, 1);
+            heading += (lean - heading) * (1 - Math.exp(-4 * dt));
           }
           wake = THREE.MathUtils.clamp(wake + dt * (approaching ? 1.8 : -0.55), 0, 1);
         }
@@ -103,14 +119,14 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
         for (let i = 0; i < count / (low ? 2 : 1); i++) {
           const phase = clock * (fish ? 0.8 : 0.45) + i * (fish ? 0.08 : 2.4);
           const member = school?.[i];
-          const along = member ? member.along + Math.sin(phase) : 4 * Math.sin(phase) + direction * wake * 8;
+          const along = member ? member.along + Math.sin(phase) : 4 * Math.sin(phase) + flight;
           const side = member ? member.side + Math.cos(phase) + wake * 4 : 1.8 * Math.cos(phase) + wake * 2;
           const px = home.x + ux * along - uz * side,
             pz = home.z + uz * along + ux * side;
           const py = member
             ? waterField.surfaceAt(px, pz) - member.depth
             : 18 + (i % 5) + 0.8 * Math.sin(phase) + wake * 3;
-          const front = Math.cos(phase) + (fish ? 0 : direction * wake * 2);
+          const front = Math.cos(phase) + (fish ? 0 : heading * 2);
           const across = -Math.sin(phase) + (fish ? wake : 0);
           const yaw = Math.atan2(ux * front - uz * across, uz * front + ux * across) / 2;
           pool.push(
