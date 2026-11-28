@@ -92,7 +92,7 @@ import type { LineTiming } from './railway-line-schedule.ts';
 import type { Act, Tick } from './railway-sys-core.ts';
 import { freightArrives, freightLoads, ridersArrive, ridersBoard } from './railway-sys-trade.ts';
 import { lapSlots, runLine } from './railway-lap.ts';
-import { deckHeld, footCap, footCarrier, freightStop } from './railway-queries-trade.ts';
+import { deckHeld, footCap, footCarrier, freightStop, outwardAvailable } from './railway-queries-trade.ts';
 import { TRADE, type TradePct } from './railway-trade-layout.ts';
 import { boilerAdopt, lightSteel, steelArrives, steelLoads, steelService } from './railway-sys-steel.ts';
 import { legKitArrive, legKitLoad, legKitService, legRailheadHold } from './railway-sys-route-kit.ts';
@@ -199,7 +199,7 @@ function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick:
   if (RAIL_TRAINS[slot]!.line !== LINE2) return freight;
   return (k, dir) =>
     freight(k, dir) ||
-    (r.freightOrigin > 2 && k === TRADE.yards[r.freightOrigin - 1]!.home) ||
+    (r.freightOrigin > 2 && k === TRADE.yards[r.freightOrigin - 1]!.home && outwardAvailable(w, slot)) ||
     (k === 1 && dir > 0 && quarryCarrier(r) && quarryQueued(w) > 0) ||
     (r.workStop !== 0 && (k === workHalt(r.workStop) || k === 0)) ||
     (k === 0 && dir < 0 && (rideableLogs(w) > 0 || w.get(Rail, railId(w))!.stoneRack > 0) && workDestination(w) > 0) ||

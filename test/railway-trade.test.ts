@@ -17,6 +17,7 @@ import {
   RAIL_REPLICATED,
   Forge,
   ForgeClock,
+  Shed,
   QJob,
   Plot,
   Till,
@@ -57,6 +58,9 @@ import { yardRecover } from '../src/sim/railway-sys-yard.ts';
 import { LINE2_STATIONS, Q7 } from '../src/sim/railway-line2-layout.ts';
 import { RAILWAY_MAX_INT } from '../src/sim/railway.ts';
 import { railResume } from '../src/sim/railway-sys-away.ts';
+import { steelHomeOn } from '../src/sim/railway-seed-steel.ts';
+import { steelArrives } from '../src/sim/railway-sys-steel.ts';
+import { shed, steel, line } from '../src/sim/railway-rows.ts';
 import { RAIL_AWAY, railAwayCredit } from '../src/sim/railway-away.ts';
 import { TOWN_PLOTS, townPlotBoard } from '../src/place/town-plan.ts';
 import { TRADE, TRADE_PCT } from '../src/sim/railway-trade-layout.ts';
@@ -100,6 +104,73 @@ const LINE2_SLOTS = RAIL_TRAINS.flatMap((t, k) => (t.line === LINE2 ? [k] : []))
 const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 const tillRow = (w: World) => w.get(Till, w.single(Till))!;
 
+/** Cross the six stock paths on copies of one progressed room, including the cast and install operations. */
+function awaitSteelAudit(seed: { w: World; t: number }) {
+  const base = steelHomeOn({ w: copy(seed.w), t: seed.t });
+  while (shed(base.w).steel < 12 && base.t < seed.t + 12000) advance(base, 1);
+  assert.equal(shed(base.w).steel, 12);
+  assert.equal(act(base, 'a', 'rail.install', { site: 0, line: LINE2, part: 2, revision: 1 }), 1);
+  advance(base, WORKS.upgradeTicks + 1);
+  // Reserve two mined units for each bin operation, and leave room for Quarry's donor promise.
+  const ring = base.w.mut(Town, base.w.lookup(Town, 1)!)!;
+  base.w.mut(Yard, yardId(base.w, 2))!.made -= ring.stone;
+  ring.stone = 0;
+  for (const pid of ['a', 'b']) {
+    const seam = rocks(base.w).find((r) => r.left >= 2)!;
+    assert.equal(act(base, pid, 'rail.mine', { id: seam.slot }), 2);
+  }
+  const paths = ['stake', 'cast', 'install', 'recovery', 'freight', 'gift'] as const;
+  for (const [i, first] of paths.entries()) {
+    for (const second of paths.slice(i + 1)) {
+      const s = { w: copy(base.w), t: base.t };
+      const w = s.w;
+      const slot = LINE2_SLOTS.find((k) => outwardAvailable(w, k) && !train(w, k).freight)!;
+      const car = w.mut(Train, w.lookup(Train, slot)!)!;
+      const position = { at: car.at, track: car.track, phase: car.phase };
+      const bay = w.mut(Shed, w.single(Shed))!;
+      // One previously cast unit is returning, in the cast test only.
+      for (const action of [first, second]) {
+        const before = { steel: town(w, 2).steel, spent: bay.spent, home: town(w, 0).stone, bin: w.get(HaltYard, w.lookup(HaltYard, 2)!)!.stone };
+        let load = 0;
+        if (action === 'stake' || action === 'freight') {
+          const out = action === 'stake';
+          const y = w.mut(Yard, yardId(w, out ? 3 : 1))!;
+          y.made += 8 - y.stock;
+          y.stock = 8;
+          Object.assign(car, { phase: TRAIN_PHASE.STAND, at: out ? 5 : 1, track: out ? 0 : 1 });
+          freightLoads(w, slot);
+          load = car.freight;
+          assert.equal(load, 8, first + '/' + second);
+          car.at = out ? 9 : 0;
+          freightArrives(w, slot);
+          Object.assign(car, position);
+        } else if (action === 'cast') {
+          bay.steel--;
+          car.steel++;
+          car.at = 0;
+          steelArrives(w, car);
+          Object.assign(car, position);
+          assert.equal(bay.steel, steel(w).poured);
+        } else if (action === 'install') {
+          assert.equal(act(s, 'a', 'rail.install', { site: 0, line: LINE2, part: 3, revision: line(w, LINE2).rev }), 1);
+        } else if (action === 'gift') {
+          assert.equal(act(s, 'b', 'rail.haltPut', { yard: 2, kind: 1 }), 2);
+          assert.equal(account(w, 'b')!.quarryStoneGift, 2);
+        } else {
+          const miner = w.mut(Account, w.lookup(Account, 'a')!)!;
+          miner.stone -= 2;
+          yardRecover(w, { ...HALT_YARDS[2]!, kind: 1, n: 2 });
+        }
+        assert.equal(town(w, 2).steel, before.steel + (action === 'stake' ? load : 0));
+        assert.equal(town(w, 0).stone, before.home + (action === 'freight' ? load : 0));
+        assert.equal(bay.spent, before.spent + (action === 'install' ? 6 : 0));
+        assert.equal(w.get(HaltYard, w.lookup(HaltYard, 2)!)!.stone, before.bin + (action === 'gift' || action === 'recovery' ? 2 : 0));
+        railwayCheck(w, s.t);
+      }
+    }
+  }
+}
+
 for (const [town, slot, first, beforeStage, stage] of [
   [2, 32, 8, 'ring-joined', 'gorge-reached'],
   [3, 48, 10, 'gorge-reached', 'canopy-reached'],
@@ -127,6 +198,7 @@ for (const [town, slot, first, beforeStage, stage] of [
         while (idleSteel.t < early.t + 12000 && delivered() < 16) advance(idleSteel, 1);
         assert.ok(delivered() >= 16, 'two steel loads arrive while the room leaves the next gate shut');
         railwayCheck(idleSteel.w, idleSteel.t);
+        awaitSteelAudit(idleSteel);
       });
     assert.deepEqual(plotsStaked(early.w, town), []);
     assert.equal(act(early, 'a', 'rail.buy', { id: slot, kind: first }), 0);
