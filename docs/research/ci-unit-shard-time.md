@@ -3,6 +3,14 @@
 > **Status:** adopted (reconciled 17 November 2026). **Verdict:** Process-tree supervisor and shard-drift follow-up shipped in #1984 after the original #1723/#1724 work.
 > **Recommendation:** Use the follow-up rather than the superseded thread-only watchdog or original timing estimates.
 
+## 28 November, evening: the balance drifted in a day
+
+Ten hours after the refresh below, shard 4 took 562 seconds of tests on main ([run](https://github.com/matiasfr/boogle/actions/runs/46176635269), 9 min 47 s for the job) and 580 on a ship branch, whose job was cancelled at the ten-minute limit with all 329 tests passed (PR #2790, rerun). Shard 3 took 519 seconds; the other six took 237 to 373. Two causes. The day's merges added 22 test files, which weigh 1 second until measured ( 50 s,  45 s,  36 s). And the rail files grew as rule branches extended the route seed:  140 to 273 s,  195 to 325 s,  204 to 274 s,  296 to 350 s.
+
+The table is refreshed from that main run's eight shard logs plus the ship's shard 4 (, 299 files, none unmeasured). All eight shards now project 362 seconds of tests, the length of the one heaviest worker queue. The whole suite is about 2,810 seconds of test time on three workers a shard, so eight shards can hold about 350 seconds each; the next step when that passes seven minutes is a ninth shard or a split of the heaviest rail files, not a longer limit.
+
+So the drift is seen before it costs a run,  prints the slowest unit shard of main's last green full run and flags it above 7.5 minutes of job time. The orchestrator refreshes the table then, as a small fix.
+
 ## 28 November follow-up for PR #2669
 
 Shard 6 exhausted the ten-minute job twice. Its last file, `review-town-b2`, had 197 seconds on the first attempt and 124 on the retry. The retry had already recorded 1,536 worker-seconds across 34 completed files. The 480-second timer in `unit-budget.ts` starts when **each file** starts. Each completed file was inside that limit, and cancellation preceded the final file's deadline. The same PR run passed all three Linux watchdog probes, including killing a blocked process tree and starting the next file. The pre-PR merge-base run already took 521.6 seconds on this shard. [PR attempt 1](https://github.com/matiasfr/boogle/actions/runs/46114277114/attempts/1), [attempt 2](https://github.com/matiasfr/boogle/actions/runs/46114277114/attempts/2), [merge-base run](https://github.com/matiasfr/boogle/actions/runs/46111390726).

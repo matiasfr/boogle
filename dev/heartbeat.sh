@@ -38,6 +38,17 @@ esac
 tip=$(gh run list --workflow ci.yml --branch main -L 1 --json status,conclusion,headSha,url \
   -q '.[0] | select(.conclusion == "cancelled") | "\(.headSha[0:8]) \(.url)"' 2>/dev/null)
 [ -n "$tip" ] && echo "NO VERDICT at main's tip: CI cancelled at ${tip} (a job timed out?); rerun it or fix the limit."
+# The slowest unit shard of main's last green full run, against the job's 10 min limit. New test files weigh 1 s until
+# measured and the rail files grow with every rule branch, so the balance drifts within a day of merges (28 November:
+# shard 4 reached 9 min 47 s and a ship lost its CI run to the limit). Refresh: docs/research/ci-unit-shard-time.md.
+for run in $(gh run list --workflow ci.yml --branch main --status success -L 4 --json databaseId -q '.[].databaseId' 2>/dev/null); do
+  shard=$(gh run view "$run" --json jobs -q '[.jobs[] | select(.name | startswith("unit (")) | select(.conclusion == "success")
+      | {name, s: ((.completedAt | fromdate) - (.startedAt | fromdate))}] | max_by(.s) // empty
+      | "slowest unit shard: \(.name) \(.s / 60 | floor) min \(.s % 60) s of 10 min" + (if .s > 450
+        then ". OVER 7.5 MIN: refresh the weights from this run'\''s shard logs (node dev/ci/unit-weights.ts) before a ship times out."
+        else "" end)' 2>/dev/null)
+  [ -n "$shard" ] && echo "$shard" && break
+done
 say "Main"
 git log origin/main -3 --format='%h %s (%cr)'
 echo "main checkout: $(git -C "$main" rev-parse --abbrev-ref HEAD), $(git -C "$main" rev-list --count HEAD..origin/main) behind, $(git -C "$main" status --short | wc -l | tr -d ' ') uncommitted"
