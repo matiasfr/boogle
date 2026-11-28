@@ -1,3 +1,4 @@
+import { createHoopPass } from '../src/entities/route-greybox/canopy-hoops.ts';
 import { massingClearance } from '../src/entities/route-greybox/massing-clearance.ts';
 // Review reproduction: missing/moved compiled placements must change the actual level-check verdict.
 import '../dev/sim/hooks.ts';
@@ -1319,6 +1320,9 @@ function canopyNetStep(porchOffset: number, mode: 'walking' | 'seated' | 'held' 
     THREE,
     PLAYER_R,
     me,
+    createHoopPass,
+    remotes: new Map(),
+    reducedMotion: false,
     inputState: { seated: mode === 'seated', held: mode === 'held' },
     railwayGlideOpen: () => mode === 'gliding',
     createGhostOutlines: () => ({ mesh: {}, box() {}, commit() {} }),
