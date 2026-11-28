@@ -21,10 +21,10 @@
 import type { World } from '../ecs/index.ts';
 import { LINE_SLOTS } from './railway-trains.ts';
 import { TRADE, TRADE_PCT, type TradePct, type TradeRoute, type TradeYard } from './railway-trade-layout.ts';
-import { LINE2, RAIL_LINES, RAIL_TRAINS } from './railway-lines.ts';
+import { LINE2, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
 import type { RailTrain } from './railway-train.ts';
-import { Plot, Town, Train, Works, Yard } from './railway-components.ts';
+import { Plot, Steel, Town, Train, Works, Yard } from './railway-components.ts';
 import { quarryStoneMarked } from './railway-queries-gift.ts';
 import {
   footingsOwed,
@@ -37,8 +37,8 @@ import {
   type Row,
 } from './railway-queries.ts';
 import { gorgeStop, runLine } from './railway-lap.ts';
-import { WALL_LEG } from './railway-lines.ts';
-import { legDone, legKitWaiting } from './railway-queries-route.ts';
+import { RAIL_LEGS } from './railway-route.ts';
+import { legDone, legKitNeed, legKitWaiting, legOpen, legRow, legYard } from './railway-queries-route.ts';
 
 export const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
@@ -46,31 +46,44 @@ export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
 export const lineYard = (line: number, dir = -1): number =>
   TRADE.yards.findIndex((y: TradeYard) => y.line === line && (y.dir ?? -1) === dir);
 
-export function outwardAvailable(w: World, slot: number) {
-  const r = w.get(Train, w.lookup(Train, slot)!)!;
-  return (
-    ringJoined(w) &&
-    !r.wagon &&
-    !r.legKit &&
-    !r.foot &&
-    !r.logs &&
-    !r.rails &&
-    !r.steel &&
-    !r.workStop &&
-    !kitOwed(w, r, LINE2) &&
-    !footingsOwed(w, LINE2)
-  );
-}
-/** An extra Quarry stand can hold a builder behind it, even when its own train is empty. */
+const emptyOutwardCar = (r: Readonly<RailTrain>) =>
+  !r.wagon && !r.legKit && !r.foot && !r.logs && !r.rails && !r.steel && !r.workStop;
+
+/** The lap shares its timetable with the kit feeders. Protect a bill before its kit boards, including
+ * kit changing trains at a junction. Before the Wall joins the lap, ruling D lets freight run while
+ * a future-section kit has no open halt at which to unload. */
 function outwardBlocksBuild(w: World) {
   const steel = steelNeed(w);
-  if (steel.logs + steel.rails > 0) return true;
-  return LINE_SLOTS[LINE2]!.some((slot) => {
-    const car = w.get(Train, w.lookup(Train, slot)!)!;
-    return (
-      car.foot > 0 || car.steel > 0 || car.workStop !== 0 || (car.logs + car.rails > 0 && !legKitWaiting(w, LINE2, car))
-    );
+  if (steel.logs + steel.rails > 0 || w.get(Steel, w.single(Steel))!.rack > 0 || footingsOwed(w, LINE2)) return true;
+  const joined = legDone(w, WALL_LEG);
+  if (
+    RAIL_TRAINS.some(({ line }, slot) => {
+      const car = w.get(Train, w.lookup(Train, slot)!)!;
+      return (
+        car.foot > 0 ||
+        car.steel > 0 ||
+        car.workStop !== 0 ||
+        (car.logs + car.rails > 0 && (joined || !legKitWaiting(w, line, car))) ||
+        kitOwed(w, car, line)
+      );
+    })
+  )
+    return true;
+  return RAIL_LEGS.some((leg, k) => {
+    if (joined) {
+      const owed = legKitNeed(w, k);
+      if (owed.logs + owed.rails > 0) return true;
+    }
+    if (!legOpen(w, k)) return false;
+    const row = legRow(w, k);
+    if (row.start >= 0 || (joined && row.rackLogs + row.rackRails > 0)) return true;
+    if (leg.kit === 'home') return false;
+    const yard = legYard(w, k);
+    return yard.logs + yard.rails > 0;
   });
+}
+export function outwardAvailable(w: World, slot: number) {
+  return ringJoined(w) && emptyOutwardCar(w.get(Train, w.lookup(Train, slot)!)!) && !outwardBlocksBuild(w);
 }
 /** A yard's crates aboard its line's trains. */
 export const freightAboard = (w: World, yard: number) =>
@@ -132,7 +145,7 @@ export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: n
   if (y < 0) return false;
   const yard: TradeYard = TRADE.yards[y]!;
   if (k !== yard.stop || k === 0 || k >= stopsOf(w, runLine(slot, legDone(w, WALL_LEG))).length - 1) return false;
-  if (yard.after === 'ring' && (!outwardAvailable(w, slot) || outwardBlocksBuild(w))) return false;
+  if (yard.after === 'ring' && !outwardAvailable(w, slot)) return false;
   if (yard.after === 'pier' && w.get(Works, worksId(w))!.pierSet < WORKS.pier) return false;
   // Ruling D (greybox route, 12 November; amends call 4's kit exemption): no stop while a kit is owed or aboard and able
   // to unload at a halt open now; a leg kit waiting for its railhead (legKitWaiting) is no errand.
@@ -146,7 +159,7 @@ export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: n
   if (
     dir > 0 &&
     RAIL_TRAINS[slot]!.shed &&
-    LINE_SLOTS[LINE2]!.some((k) => !RAIL_TRAINS[k]!.shed && outwardAvailable(w, k))
+    LINE_SLOTS[LINE2]!.some((k) => !RAIL_TRAINS[k]!.shed && emptyOutwardCar(w.get(Train, w.lookup(Train, k)!)!))
   )
     return false;
   return w.get(Yard, yardId(w, y))!.stock >= TRADE.loadStop && TRADE.freightCap - freight >= TRADE.loadStop;
