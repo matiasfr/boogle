@@ -37,7 +37,6 @@ export function approachingTrain(
   return (
     Math.abs(along) < range &&
     Math.abs(dx * parked.uz - dz * parked.ux) < 8 &&
-    Math.abs(body.position.y - parked.y) < 6 &&
     Math.abs(speed) > 0.1 &&
     along * speed < 0
   );

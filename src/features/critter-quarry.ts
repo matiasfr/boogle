@@ -1,6 +1,4 @@
-import { line2At, line2Y } from '../entities/railway/line2-path.ts';
-import { consistOf } from '../entities/railway/cars.ts';
-import { ORIGIN } from '../place/layout.ts';
+import { haltEngines } from '../place/wildlife-halt.ts';
 import { reducedMotion } from '../constants.ts';
 import { wildlifeAlarm } from '../render/wildlife-sfx.ts';
 import * as THREE from 'three/webgpu';
@@ -11,11 +9,10 @@ import { onGraphicsChange } from '../graphics-settings.ts';
 import { remotes, type Remote } from '../netplay/net.ts';
 import { platformById } from '../physics/platforms.ts';
 import { H } from '../place/terrain.ts';
-import { approachingTrain, reducedWildlife, wildlifeEngineIds, wildlifeZone, wings } from '../place/wildlife.ts';
+import { approachingTrain, reducedWildlife, wildlifeZone, wings } from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { createPool } from '../render/instances.ts';
 import { patchNode } from '../render/material-patch.ts';
-import { LINE2, RAIL_HALTS } from '../sim/railway-lines.ts';
 import { works } from '../sim/railway-rows.ts';
 
 // The gorge rim follows terrain. The quarry ledges follow the 40 m wall caps of Split-rock Works.
@@ -25,11 +22,7 @@ const sites = [
   { x: 1144, z: 75, cap: true, yaw: Math.atan2(24, 6) },
   { x: 1114, z: 102, cap: true, yaw: Math.atan2(2, 16) },
 ] as const;
-const halt = RAIL_HALTS.find((h) => h.line === LINE2 && h.name === 'Quarry')!;
-const parkS = halt.s / 100 + consistOf({ line: LINE2, wagon: false, steel: false })[0]!.offset;
-const frame = line2At(parkS, { x: 0, z: 0, ux: 0, uz: 0 });
-const parked = { ...frame, x: frame.x + ORIGIN.x, z: frame.z + ORIGIN.z, y: line2Y(parkS) };
-const engines = wildlifeEngineIds(LINE2);
+const engines = haltEngines('Quarry');
 
 // A low faceted back, four splayed feet and a long taper for the animated tail.
 function scuttleGeometry() {
@@ -138,11 +131,11 @@ function mount() {
       const strike = lastSeams >= 0 && seams >= 0 && (seams & ~lastSeams) !== 0;
       lastSeams = seams;
       let trainAtHalt = false;
-      for (const id of engines) {
+      for (const { id, parked } of engines) {
         const body = platformById(id)?.body;
         if (body && body.position.y > -30 && Math.hypot(body.velocity.x, body.velocity.z) > 0.1) {
           disturb(body.position.x, body.position.z, 22);
-          if (approachingTrain(body, parked, 18)) trainAtHalt = true;
+          if (Math.abs(body.position.y - parked.y) < 6 && approachingTrain(body, parked, 18)) trainAtHalt = true;
         }
       }
       if (me.entered && me.body && Math.hypot(me.body.velocity.x, me.body.velocity.z) >= 3)
