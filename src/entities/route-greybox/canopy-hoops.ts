@@ -9,13 +9,13 @@ export function createHoopPass() {
     landed = Infinity;
   const last = [-Infinity, -Infinity, -Infinity];
   return (p: Point, now: number, ground: boolean, hit: (i: number, finish: boolean) => void) => {
-    if (!ground) landed = Infinity;
-    else landed = Math.min(now, landed);
+    if (ground) landed = Math.min(now, landed);
     const dx = p.x - x,
       dy = p.y - y,
       dz = p.z - z;
     const valid = dx * dx + dy * dy + dz * dz <= 64;
     if (!valid || now - first > 12 || now - landed > 0.15) mask = 0;
+    if (!ground) landed = Infinity;
     if (valid && dx !== 0)
       for (let step = 0; step < 3; step++) {
         const i = dx > 0 ? step : 2 - step;

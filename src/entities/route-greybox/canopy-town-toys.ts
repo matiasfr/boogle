@@ -162,7 +162,15 @@ export function createCanopyToys(
         else visits.delete('');
         for (const id of remotes.keys()) {
           const r = remotes.get(id)!;
-          if (r.entered && r.visible && r.avatar) sample(id, r.avatar.position, r.state === 0);
+          const pose = r.pose;
+          if (
+            r.entered &&
+            r.visible &&
+            r.avatar &&
+            pose &&
+            Math.hypot(pose.a.p[0]! - pose.b.p[0]!, pose.a.p[1]! - pose.b.p[1]!, pose.a.p[2]! - pose.b.p[2]!) <= 8
+          )
+            sample(id, r.avatar.position, r.state === 0);
           else visits.delete(id);
         }
         for (const id of visits.keys()) if (id && !remotes.has(id)) visits.delete(id);

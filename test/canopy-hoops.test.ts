@@ -47,7 +47,7 @@ test('interpolating a remote teleport across the clearing plays no hoop notes', 
   snaps.push(0, { p: [0, 10, 3] });
   snaps.push(100, { p: [24, 2, 3] });
   const avatar = new THREE.Group();
-  const remote = { entered: true, visible: true, state: 1, avatar, snaps };
+  const remote = { entered: true, visible: true, state: 1, avatar, snaps, pose: snaps.sample(0)! };
   const notes: number[] = [];
   const point = (x: number, z: number, y: number) => new THREE.Vector3(x, y, z);
   const { createCanopyToys } = sourceModule<{
@@ -71,7 +71,8 @@ test('interpolating a remote teleport across the clearing plays no hoop notes', 
   });
   const toys = createCanopyToys({ add() {}, cleanup() {} }, point, 0);
   for (let frame = 0; frame <= 12; frame++) {
-    const { a, b, u } = snaps.sample((frame * 100) / 12)!;
+    remote.pose = snaps.sample((frame * 100) / 12)!;
+    const { a, b, u } = remote.pose;
     avatar.position.fromArray(a.p).lerp(new THREE.Vector3().fromArray(b.p), u);
     toys.update(10, 0, Infinity);
   }

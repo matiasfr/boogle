@@ -51,6 +51,8 @@ declare module '../../netplay/net.ts' {
   interface Remote {
     player: GameEntity | null; // on the island
     avatar: ReturnType<typeof makeAvatar> | null; // its mesh
+    /** Presence endpoints used for the current displayed pose. */
+    pose?: NonNullable<ReturnType<Remote['snaps']['sample']>>;
     target: THREE.Vector3;
     yaw: number;
     speed: number;
@@ -219,6 +221,7 @@ function placeRider(r: Remote, rt: number, interpolated: boolean, dt = 0) {
 // ---------------------------------------------------------------- the entity
 function samplePose(r: Remote, rt: number) {
   const s = r.snaps.sample(rt)!;
+  r.pose = s;
   r.target.set(lerp(s.a.p[0]!, s.b.p[0]!, s.u), lerp(s.a.p[1]!, s.b.p[1]!, s.u), lerp(s.a.p[2]!, s.b.p[2]!, s.u));
   r.yaw = angleLerp(s.a.r, s.b.r, s.u);
   r.state = s.b.s;
