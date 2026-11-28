@@ -5,7 +5,7 @@ import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
-import { reducedWildlife, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
+import { reducedWildlife, sardinePool, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
 import { RAIL_LINES } from '../sim/railway-lines.ts';
 import { ROW_LINE, WALL_ISLETS } from '../sim/railway-route.ts';
 import { WORLD_LINES } from '../sim/railway-world-lines.ts';
@@ -44,11 +44,12 @@ defineKind('wall-wildlife-deep-zone', { update: 3 });
 function habitat(id: string, s: number, offset: number, fish: boolean) {
   const { x, z, ux, uz } = rowAt(line, s, { x: 0, z: 0, ux: 0, uz: 0 });
   const y = rowY(line, s);
+  const rowYaw = Math.atan2(ux, uz);
   const home = rowWorld(line, s, offset, { x: 0, z: 0 });
   const kind = 'wall-wildlife-' + id;
   wildlifeZone(kind + '-zone', x, z, Math.abs(offset) + 95, Math.abs(offset) + 115, () => {
     const count = fish ? 56 : 16;
-    const pool = wildlifePool(fish ? 'school' : 'flock', count, fish ? '#527989' : '#e5dcc4', !reducedMotion);
+    const pool = fish ? sardinePool(count, !reducedMotion) : wildlifePool('flock', count, '#e5dcc4', !reducedMotion);
     pool.mesh.name = fish ? 'deep-span-fish' : 'chalk-gulls';
     const school = fish
       ? Array.from({ length: count }, (_, i) => {
@@ -58,7 +59,7 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
             along,
             side: (row - 1.5) * 0.9 + 0.68 * Math.cos(i * 1.79) + 0.45 * Math.sin(along * 0.46),
             depth: 0.085 + 0.018 * Math.sin(i * 1.31),
-            width: 0.72 + 0.13 * Math.sin(i * 2.17),
+            width: 1.02 + 0.13 * Math.sin(i * 2.17),
             height: 0.42 + 0.065 * Math.cos(i * 1.83),
             length: 1.48 + 0.25 * Math.sin(i * 2.71),
           };
@@ -114,6 +115,7 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
           }
           wake = THREE.MathUtils.clamp(wake + dt * (approaching ? 1.8 : -0.55), 0, 1);
         }
+        const schoolYaw = rowYaw - 0.13 * Math.sin(clock * 0.28) - wake * 1.1;
         pool.begin();
         pool.mesh.castShadow = !fish && !low;
         for (let i = 0; i < count / (low ? 2 : 1); i++) {
@@ -126,9 +128,12 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
           const py = member
             ? waterField.surfaceAt(px, pz) - member.depth
             : 18 + (i % 5) + 0.8 * Math.sin(phase) + wake * 3;
-          const front = Math.cos(phase) + (fish ? 0 : heading * 2);
-          const across = -Math.sin(phase) + (fish ? wake : 0);
-          const yaw = Math.atan2(ux * front - uz * across, uz * front + ux * across) / 2;
+          const front = Math.cos(phase) + heading * 2;
+          const across = -Math.sin(phase);
+          const yaw =
+            (member
+              ? schoolYaw + 0.065 * Math.sin(phase + i * 1.7)
+              : Math.atan2(ux * front - uz * across, uz * front + ux * across)) / 2;
           pool.push(
             px,
             py,

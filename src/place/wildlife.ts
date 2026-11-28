@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { float, instanceIndex, positionGeometry, positionLocal, sin, time, vec3 } from 'three/tsl';
+import { addPart, mergeParts } from '../render/geometry-parts.ts';
 import { createPool } from '../render/instances.ts';
 import { patchNode } from '../render/material-patch.ts';
 import { despawn, spawn, type GameEntity } from '../entity/entity.ts';
@@ -40,6 +41,40 @@ export function wings() {
   );
   geometry.computeVertexNormals();
   return geometry;
+}
+
+export function sardinePool(count: number, animated: boolean) {
+  const parts: THREE.BufferGeometry[] = [];
+  const body = new THREE.OctahedronGeometry(1);
+  addPart(parts, body, new THREE.Matrix4().makeScale(0.12, 0.11, 0.26), '#a3c9ce');
+  addPart(parts, body, new THREE.Matrix4().makeScale(0.084, 0.035, 0.2).setPosition(0, 0.08, 0), '#598890');
+  const tail = new THREE.BufferGeometry();
+  tail.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute([0, 0, -0.19, -0.1, 0.015, -0.36, 0.1, 0.015, -0.36], 3),
+  );
+  tail.computeVertexNormals();
+  addPart(parts, tail, new THREE.Matrix4(), '#789da4');
+  const geometry = mergeParts(parts);
+  for (const part of parts) part.dispose();
+  body.dispose();
+  tail.dispose();
+  const material = new THREE.MeshStandardNodeMaterial({
+    vertexColors: true,
+    flatShading: true,
+    side: THREE.DoubleSide,
+  });
+  if (animated)
+    material.positionNode = positionLocal.add(
+      vec3(
+        sin(time.mul(13).add(float(instanceIndex)))
+          .mul(positionGeometry.z.min(0))
+          .mul(0.18),
+        0,
+        0,
+      ),
+    );
+  return createPool(geometry, material, count);
 }
 
 export function wildlifePool(kind: 'school' | 'flock' | 'swarm', count: number, color: string, animated = true) {
