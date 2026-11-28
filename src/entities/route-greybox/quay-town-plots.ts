@@ -7,6 +7,7 @@ import { foghornNote } from '../../render/machine-sfx.ts';
 import { QUAY_HANGOUT as site, quayHangoutAt } from '../../sim/railway-route.ts';
 import { chimeCalls } from '../town/signal-timing.ts';
 import { createQuayToys } from './quay-town-toys.ts';
+import { quayAlley } from './quay-alley-sync.ts';
 
 const point = (u: number, l: number, y: number) => {
   const p = quayHangoutAt(u, l, y);
@@ -19,7 +20,8 @@ export function createQuayTownPlots(owner: OwnedView) {
   const { targets, near } = boards;
   let active = 0;
   const striker = point(0, 2, 1);
-  const toys = createQuayToys(owner, point, yaw);
+  const toys = createQuayToys(owner, point, yaw, quayAlley);
+  owner.cleanup(() => quayAlley.enable(false));
   const note = (beat: number, soft = false) => foghornNote(striker.x, striker.z, beat, soft);
   const signal = createPullSignal(owner, {
     slot: 64,
@@ -40,13 +42,14 @@ export function createQuayTownPlots(owner: OwnedView) {
     id: 'quay.alley.reset',
     verb: '[Placeholder: Reset buoy pins]',
     at: point(1.6, 3.1, 0.9),
-    run: toys.reset,
+    run: quayAlley.reset,
   };
   return {
     targets,
     update(dt: number) {
       const state = boards.update(dt);
       active = state.active;
+      quayAlley.enable(active === 13);
       const age = signal(targets);
       if (active === 13 && near(reset.at)) targets.push(reset);
       toys.update(active, state.preview, age, dt);

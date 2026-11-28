@@ -4,13 +4,13 @@ import { createGhostOutlines } from '../../render/ghost-outline.ts';
 import { bell, thump } from '../../render/machine-sfx.ts';
 import { inputState } from '../../player/input-state.ts';
 import { me } from '../../player/state.ts';
-import { remotes } from '../../netplay/net.ts';
-import { createBuoyAlley } from './buoy-alley.ts';
+import type { createBuoyAlley } from './buoy-alley.ts';
 
 export function createQuayToys(
   owner: OwnedView,
   point: (u: number, l: number, y: number) => THREE.Vector3,
   yaw: number,
+  model: Pick<ReturnType<typeof createBuoyAlley>, 'ball' | 'pins' | 'update'>,
 ) {
   const horn = new THREE.Group(),
     lane = new THREE.Group();
@@ -44,7 +44,6 @@ export function createQuayToys(
   const mist = mesh(horn, new THREE.TorusGeometry(0.85, 0.11, 8, 36), 3, 0, 4.8, 1.8);
   mist.visible = false;
   const rings: { mesh: typeof mist; start: number }[] = [];
-  const model = createBuoyAlley();
   for (const side of [-1, 1]) mesh(lane, new THREE.BoxGeometry(0.14, 0.18, 14), 0, side * 2.45, 0.09, 7);
   mesh(lane, new THREE.BoxGeometry(4.9, 0.05, 14), 0, 0, 0.025, 7);
   mesh(lane, new THREE.TorusGeometry(0.55, 0.04, 8, 32), 3, 0, 0.07, 1).rotation.x = Math.PI / 2;
@@ -77,15 +76,8 @@ export function createQuayToys(
   for (const p of model.pins) box(1, 2.5 - p.x, -3 - p.z, 0.64, 0.55, 1.16, 0.55);
   plans.forEach((p) => p.commit());
   const poses = new Map<string, THREE.Vector3>();
-  const samples: THREE.Vector3[] = [];
-  function add(id: string, p: { x: number; y: number; z: number }) {
-    const index = poses.size;
-    const pos = samples[index] ?? (samples[index] = new THREE.Vector3());
-    lane.worldToLocal(pos.set(p.x, p.y, p.z));
-    if (pos.y >= -0.4 && pos.y < 2.4 && Math.abs(pos.x) < 5 && pos.z > -3 && pos.z < 17) poses.set(id, pos);
-  }
+  const pos = new THREE.Vector3();
   return {
-    reset: model.reset,
     flash(start: number) {
       let ring = rings.find((r) => start - r.start >= 3000);
       if (!ring) {
@@ -117,8 +109,10 @@ export function createQuayToys(
       lamp.material.emissiveIntensity = age < 800 ? 1.9 - age / 500 : 0.3;
       if (!lane.visible) return;
       poses.clear();
-      if (me.body && !inputState.held && !inputState.seated) add('local', me.body.position);
-      for (const [id, r] of remotes) if (r.entered && r.avatar) add(id, r.avatar.position);
+      if (me.body && !inputState.held && !inputState.seated) {
+        lane.worldToLocal(pos.copy(me.body.position));
+        if (pos.y >= -0.4 && pos.y < 2.4 && Math.abs(pos.x) < 5 && pos.z > -3 && pos.z < 17) poses.set('local', pos);
+      }
       const event = model.update(dt, poses);
       ball.position.set(model.ball.x, 0.55, model.ball.z);
       ball.rotation.x += (model.ball.vz * dt) / 0.49;
