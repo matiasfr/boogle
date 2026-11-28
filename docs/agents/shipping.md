@@ -4,9 +4,11 @@ Before substantial work, committing or shipping, read this shipping procedure.
 
 For CI/ship changes, read [pipeline ordering, optional hardening and live smoke](ship-pipeline.md).
 
-Smoke starts after Pages and waits up to 24 minutes, polling `/version` every 15 seconds, for the exact
-`version.json.serverBuild` source commit (which can predate HEAD on a Pages-only change). A timeout fails with
-the expected commit, last reported commit and last probe result. Before rerunning Smoke, inspect `deploy-server.yml`:
+Smoke starts after Pages and probes `/version` immediately, then every 15 seconds, for the exact
+`version.json.serverBuild` source commit (which can predate HEAD on a Pages-only change). The default long mode
+allows 100 minutes for identity, 102 for the Node script and 110 for the live job. Set the repository Actions
+variable `SMOKE_WAIT_MODE` to `short` to restore 24/26/32 minutes. A timeout reports the expected commit,
+last reported commit and last probe time and result. Before rerunning Smoke, inspect `deploy-server.yml`:
 repair a failed deploy or confirm the expected source commit is live; rerunning is not the normal deploy ordering.
 
 - Before starting something larger, `npm run inflight` lists unmerged `wip/`, `ship/` and `claude/` branches and the files they touch (`!` = files you changed too); split work so parallel tracks don't touch the same files. Work that spans sessions: `npm run wip -- <topic>` pushes it to `wip/<you>/<topic>` (no CI) so others see it; `ship` removes it once shipped.
