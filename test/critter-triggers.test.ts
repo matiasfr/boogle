@@ -297,36 +297,20 @@ test('both Bell lines lift the roost while only the low train disturbs the schoo
   }
 });
 
-test('a deck plunge scatters Bell fish at 60 and 120 FPS, while a stationary player above them does not', () => {
-  const body = me.body;
-  trainId = '';
-  surface = 0;
-  Object.assign(me, { entered: true, swimming: false });
-  try {
-    for (const fps of [60, 120]) {
-      const dt = 1 / fps;
-      function secondPose(speed: number) {
-        body.position = { x: 1000, z: 0 };
-        update('bell-wildlife-zone', dt);
-        // Beside the first school at the end of the east platform.
-        Object.assign(body.position, { x: -41, y: 1.8, z: -868.5 });
-        update('bell-wildlife-zone', dt);
-        update('bell-wildlife', dt);
-        Object.assign(body.position, { y: 1.8 - speed * dt });
-        const view = update('bell-wildlife', dt);
-        return (view.mesh.getObjectByName('critter-bell-school') as InstancedMesh).instanceMatrix.array[8];
-      }
-      const resting = secondPose(0);
-      assert.equal(secondPose(1), resting);
-      assert.notEqual(secondPose(2), resting);
+test('a deck plunge scatters Bell fish with 60 Hz physics at 30, 60 and 120 FPS', () => {
+  for (const fps of [30, 60, 120]) {
+    const frames = fps / 10;
+    function pose(speed: number) {
+      return bellFishPose(fps, (frame) => 1.8 - speed * Math.floor((frame * 60) / fps) / 60, frames, -speed);
     }
-  } finally {
-    Object.assign(me, { entered: false });
+    assert.equal(pose(1), pose(0));
+    assert.notEqual(pose(2), pose(0));
   }
 });
 
-function bellFishPose(fps: number, height: (frame: number) => number, frames: number) {
+function bellFishPose(fps: number, height: (frame: number) => number, frames: number, verticalSpeed = 0) {
   const dt = 1 / fps;
+  Object.assign(me.body, { velocity: { x: 0, y: verticalSpeed, z: 0 } });
   trainId = '';
   Object.assign(me, { entered: true, swimming: false });
   try {

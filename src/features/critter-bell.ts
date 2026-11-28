@@ -5,7 +5,7 @@ import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
-import { reducedWildlife, sampledSpeed, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
+import { reducedWildlife, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { createPool } from '../render/instances.ts';
 import { ROW_LINE } from '../sim/railway-route.ts';
@@ -18,16 +18,16 @@ const nz = 0.9981 / Math.hypot(0.9981, 0.0612),
 function bellAt(n: number, e: number, y: number) {
   return { x: centre.x + n * nx + e * nz, z: centre.z + n * nz - e * nx, y };
 }
-const rocks = [bellAt(-31, 8.8, 0.55), bellAt(32, -8.65, 0.55), bellAt(-39, 8.8, 0.55), bellAt(39, -8.65, 0.55)];
+const rocks = [bellAt(-34, 8.8, 0.55), bellAt(45, -8.65, 0.55), bellAt(-39, 8.8, 0.55), bellAt(51, -8.65, 0.55)];
 function habitat(flying: boolean, i: number) {
   const phase = i * 2.4;
   if (!flying) {
     // The west platform stops six metres short of the adjoining deck. The last pair of
     // bents frames a pocket of water visible from the outside corner of the deck.
-    if (i % 4 === 3) return bellAt(23.2 + Math.sin(phase), -6.95 + 0.15 * Math.cos(phase), 0);
+    if (i % 4 === 3) return bellAt(23.2 + Math.sin(phase), -7.1 + 0.08 * Math.cos(phase), 0);
     const end = i % 2 ? -1 : 1;
-    const along = (end > 0 ? -20 : 29) - end * (Math.floor(i / 2) % 4) * 1.65;
-    return bellAt(along + Math.sin(phase), end * (7.75 + 0.4 * Math.cos(phase)), 0);
+    const along = (end > 0 ? -20 : 31.5) - end * (Math.floor(i / 2) % 4) * 1.65;
+    return bellAt(along + Math.sin(phase), end * (8.1 + 0.15 * Math.cos(phase)), 0);
   }
   const pair = Math.floor(i / 2);
   if (i % 2 === 0) {
@@ -84,16 +84,14 @@ function mount() {
     low = reducedWildlife();
   });
   const trains: Point[] = new Array(engines.length);
-  let clock = 0,
-    lastY = me.body?.position.y;
+  let clock = 0;
   return spawn({
     kind: 'bell-wildlife',
     mesh,
     update({ dt }) {
       if (!reducedMotion) clock += dt;
       const player = me.entered && me.body ? me.body.position : null;
-      const plunging = player && lastY !== undefined && sampledSpeed(lastY - player.y, dt) > 1.2 && player.y < 2;
-      lastY = player?.y;
+      const plunging = me.body && player && me.body.velocity.y < -1.2 && player.y < 2;
       let trainCount = 0;
       for (const id of engines) {
         const b = platformById(id)?.body;
@@ -135,7 +133,7 @@ function mount() {
             dz = Math.cos(p.heading);
           // Follow the channel length; limit lateral excursions to the open water beside the bents.
           const along = (flying ? 0 : 0.8 * Math.sin(a)) + (dx * nx + dz * nz) * (flying ? 3 : 2.3) * p.lift;
-          const across = flying ? 0 : 0.28 * Math.cos(a) + (dx * nz - dz * nx) * 0.4 * p.lift;
+          const across = flying ? 0 : 0.18 * Math.cos(a) + (dx * nz - dz * nx) * 0.22 * p.lift;
           p.x = p.home.x + nx * along + nz * across;
           p.z = p.home.z + nz * along - nx * across;
           p.y = flying
@@ -143,7 +141,7 @@ function mount() {
             : waterField.surfaceAt(p.x, p.z) - 0.065;
           const yaw =
             (!flying && !p.alarm
-              ? Math.atan2(nx * Math.cos(a) - nz * 0.35 * Math.sin(a), nz * Math.cos(a) + nx * 0.35 * Math.sin(a))
+              ? Math.atan2(nx * Math.cos(a) - nz * 0.225 * Math.sin(a), nz * Math.cos(a) + nx * 0.225 * Math.sin(a))
               : p.heading) / 2;
           pool.push(p.x, p.y, p.z, 0, Math.sin(yaw), 0, Math.cos(yaw), 1.18, 1.18, 1.18);
         }
