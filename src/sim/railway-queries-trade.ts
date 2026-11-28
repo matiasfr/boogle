@@ -46,7 +46,7 @@ export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
 export const lineYard = (line: number, dir = -1): number =>
   TRADE.yards.findIndex((y: TradeYard) => y.line === line && (y.dir ?? -1) === dir);
 
-const emptyOutwardCar = (r: Readonly<RailTrain>) =>
+const emptyOutwardCar = (r: Readonly<Row<typeof Train>>) =>
   !r.wagon && !r.legKit && !r.foot && !r.logs && !r.rails && !r.steel && !r.workStop;
 
 /** The lap shares its timetable with the kit feeders. Protect a bill before its kit boards, including

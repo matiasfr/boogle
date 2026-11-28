@@ -216,8 +216,8 @@ test('Ring joins before staking; a completed Ring plot sends its extra rider to 
   let freightTick = seed.t;
   const freeCar = () => LINE2_SLOTS.find((k) => outwardAvailable(freightWorld, k));
   while (freeCar() === undefined && freightTick - seed.t < 12000) railTick(freightWorld, ++freightTick);
-  const slot = freeCar();
-  assert.ok(slot !== undefined, 'a free outward freight car after the opening kits');
+  const slot: number = freeCar() ?? -1;
+  assert.ok(slot >= 0, 'a free outward freight car after the opening kits');
   const car = freightWorld.mut(Train, freightWorld.lookup(Train, slot)!)!;
   Object.assign(car, {
     at: 1,
