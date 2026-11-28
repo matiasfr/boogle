@@ -57,9 +57,15 @@ ship() {
     exit 1
   fi
 
-  git fetch -q origin main
-  if ! git rebase -q origin/main && ! resolve_with_claude; then
-    cat >&2 <<'EOF'
+  local tip
+  if [ -n "${BOOGLE_SHIP_REBASED_HEAD:-}" ]; then
+    # The locked calls-log retry already rebased and checked this exact tip.
+    tip=$BOOGLE_SHIP_REBASED_HEAD
+    [ "$(git rev-parse HEAD)" = "$tip" ] || return 8
+  else
+    git fetch -q origin main
+    if ! git rebase -q origin/main && ! resolve_with_claude; then
+      cat >&2 <<'EOF'
 
 ship: your commits conflict with changes a friend shipped.
   1. Fix the files git lists as conflicted (or ask Claude: "resolve the rebase conflicts, keep both changes").
@@ -67,10 +73,11 @@ ship: your commits conflict with changes a friend shipped.
   3. npm run ship again
 (git rebase --abort puts everything back the way it was.)
 EOF
-    exit 1
+      exit 1
+    fi
   fi
 
-  if [ -z "$(git log --oneline origin/main..HEAD)" ]; then
+  if [ -z "$(git log --oneline "origin/main..${tip:-HEAD}")" ]; then
     echo "ship: nothing to ship; you're up to date with main."
     exit 0
   fi
@@ -94,12 +101,12 @@ EOF
   # A new branch per ship. Shipping again before the last one merged opens a second PR that also carries the
   # first's commits; both merge cleanly (merge commits keep your commits as they are), and automerge.yml closes a PR
   # whose commits are already on main.
-  local who branch n repo tip
+  local who branch n repo
   who=$(git config user.name || true)
   who=$(printf '%s' "${who:-someone}" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-*//;s/-*$//' | cut -c1-20)
   # Resolve the commit once and push that, never HEAD again: a session that moved this worktree during the pre-push
   # gate made the push carry main's tip under this branch's name (25 November, the honk step's first ship).
-  tip=$(git rev-parse HEAD)
+  tip=${tip:-$(git rev-parse HEAD)}
   branch="ship/${who:-someone}-$(git rev-parse --short=7 "$tip")"
   n=$(git rev-list --count "origin/main..$tip")
   # The hook owns the pre-push gate (also for direct pushes). A full run above is intentionally opt-in.

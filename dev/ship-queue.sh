@@ -19,7 +19,7 @@
 # Exit: 0 shipped (with --wait: on main; with --dry-run: checks passed), 1 cannot ship (no trusted checkout), 4 needs
 # review, the stamp is stale or the orchestrator's read is missing, 5 not on main after the wait, 6 held by a red
 # nightly, 7 held by a red main, 8 with --wait: the ship conflicts with main, seen while its CI runs or on its pull
-# request (rerun to reship), 9 held
+# request (rerun to reship). An append-only calls-log conflict is retried once through the same gates. 9 held
 # by the world wipe (players are on), 10 another ship-queue is already shipping this worktree, otherwise ship-branch's
 # status.
 set -uo pipefail
@@ -47,13 +47,13 @@ if bin=$(node "$here/node-version.ts" --bin); then PATH="$bin:$PATH"; fi
 main=$(git -C "$wt" worktree list --porcelain | sed -n '1s/^worktree //p')
 trusted=${BOOGLE_TRUSTED:-$(dirname "$main")/boogle-trusted}
 
-git -C "$wt" fetch -q origin
+preflight() (
 # One line per review-path file: `review <file>: <rule>` or `read <file>: <rule>` (dev/review-stamp.ts owns the list).
-verdicts=$(node "$here/review-stamp.ts" "$wt" --files --no-fetch) || exit 1
+verdicts=$(node "$here/review-stamp.ts" "$wt" --files --no-fetch --base "$1") || exit 1
 risky=$(grep '^review ' <<<"$verdicts" || true)
 if [ -n "$risky" ]; then
   # Computed before ship-branch rebases; dev/review-stamp.ts says why a rebase onto unrelated main commits keeps it.
-  stamp=$(node "$here/review-stamp.ts" "$wt" --id --no-fetch) || exit 1
+  stamp=$(node "$here/review-stamp.ts" "$wt" --id --no-fetch --base "$1") || exit 1
   given=${reviewed%% *}
   if [ -z "$reviewed" ]; then
     echo "ship-queue: needs an independent review before it ships (rule per file; the stamp covers the read files too):"
@@ -108,6 +108,9 @@ if [ -n "$verdicts" ]; then
     echo "ship-queue: main known: $mainknown"
   fi
 fi
+)
+git -C "$wt" fetch -q origin
+preflight origin/main || exit $?
 if [ "$dry" = 1 ]; then echo "ship-queue: dry run, checks passed; nothing locked or shipped."; exit 0; fi
 # The trusted checkout must be a checkout of its own with the ship script, or nothing could ship: never report success.
 if ! [ -f "$trusted/dev/codex/ship-branch.sh" ] ||
@@ -134,6 +137,18 @@ until mkdir "$wtlock" 2>/dev/null; do
 done
 echo $$ >"$wtlock/pid"
 trap wtunlock EXIT
+retry_base='' stale_branch='' stale_sha='' conflict_message=''
+close_stale() {
+  [ -n "$stale_branch" ] || return 0
+  local number
+  number=$(gh pr list --head "$stale_branch" --base main --state open --json number,headRefOid \
+    --jq ".[] | select(.headRefOid == \"$stale_sha\") | .number" 2>/dev/null) || return 0
+  if [ -n "$number" ] && gh pr close "$number" --comment "Reshipped as $pushed after resolving the calls log conflict."; then
+    stale_branch=''
+  fi
+}
+while true; do
+retry_requested=0
 until mkdir "$lock" 2>/dev/null; do
   holder=$(cat "$lock/pid" 2>/dev/null || true)
   if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then
@@ -151,17 +166,32 @@ if ! { git -C "$trusted" fetch -q origin && git -C "$trusted" checkout -q --deta
   exit 1
 fi
 # Capture every line from the branch. Send its console tail directly to the caller so the outer tee logs it only once.
-BOOGLE_QUEUE_CAPTURES_SHIP=1 bash "$trusted/dev/codex/ship-branch.sh" "$wt" 2>&1 | tee -a "$log" | tail -6 >&3
+if [ -n "$retry_base" ]; then
+  [ "$(git -C "$wt" rev-parse HEAD)" = "$stale_sha" ] || { echo "$conflict_message"; exit 8; }
+  # Main can advance while the retry waits for the machine lock. Recheck before using a newer base.
+  latest=$(git -C "$trusted" rev-parse HEAD)
+  if [ "$latest" != "$retry_base" ]; then
+    git -C "$wt" merge-base --is-ancestor "$stale_sha" "$latest" && { echo "ship: on main"; exit 0; }
+    node "$here/codex/calls-log-rebase.ts" "$wt" "$latest" "$stale_sha" >/dev/null
+    [ "$?" = 8 ] || { echo "$conflict_message"; exit 8; }
+    retry_base=$latest
+  fi
+  preflight "$retry_base" || exit $?
+fi
+first_line=$(($(wc -l <"$log") + 1))
+BOOGLE_CALLS_RESHIP_BASE="$retry_base" BOOGLE_CALLS_RESHIP_HEAD="$stale_sha" \
+  BOOGLE_QUEUE_CAPTURES_SHIP=1 bash "$trusted/dev/codex/ship-branch.sh" "$wt" 2>&1 | tee -a "$log" | tail -6 >&3
 status=$?
 unlock
 trap wtunlock EXIT
+if [ -n "$retry_base" ] && [ "$status" = 8 ]; then echo "$conflict_message"; exit 8; fi
 [ "$status" = 0 ] || exit "$status"
 [ "$wait" = 1 ] || exit 0
 
 # Wait on the commit the ship pushed, not the worktree's HEAD: a worktree another session moved to main mid-ship read
 # as "on main" while nothing had merged (25 November, the honk step).
 sha=$(git -C "$wt" rev-parse HEAD)
-pushed=$(sed -n 's/^ship: pushed .* to \(ship\/[^ ]*\)\.$/\1/p' "$log" | tail -1)
+pushed=$(tail -n "+$first_line" "$log" | sed -n 's/^ship: pushed .* to \(ship\/[^ ]*\)\.$/\1/p' | tail -1)
 if [ -n "$pushed" ]; then
   git -C "$wt" fetch -q origin "+refs/heads/$pushed:refs/remotes/origin/$pushed" 2>/dev/null || true
   remote=$(git -C "$wt" rev-parse -q --verify "refs/remotes/origin/$pushed" || true)
@@ -171,29 +201,39 @@ if [ -n "$pushed" ]; then
   fi
   [ -z "$remote" ] || sha=$remote
 fi
+if [ -n "$retry_base" ]; then
+  if [ -z "$pushed" ] || [ "$pushed" = "$stale_branch" ]; then echo "$conflict_message"; exit 8; fi
+  echo "ship: reshipped as $pushed after resolving a conflict confined to docs/agent-calls.md."
+  close_stale
+fi
 reran=0
 left() { git -C "$wt" fetch -q origin; git -C "$wt" log "origin/main..$sha" --oneline | wc -l | tr -d ' '; }
 for i in $(seq 1 90); do
-  [ "$(left)" = 0 ] && { echo "ship: on main"; exit 0; }
-  # A ship pull request that conflicts with main (another ship landed while this one was in CI) never merges: say so
-  # now, not after 30 minutes. A rerun rebases onto the new main and pushes a new ship branch.
+  [ "$(left)" = 0 ] && { close_stale; echo "ship: on main"; exit 0; }
   if [ $((i % 3)) = 0 ]; then
+    close_stale
+    pr=''
     branch=$(git -C "$wt" branch -r --contains "$sha" | sed -n 's|^ *origin/\(ship/.*\)$|\1|p' | head -1)
-    if [ -n "$branch" ] && pr=$(gh pr list --head "$branch" --state open --json number,mergeStateStatus \
-      -q '.[0] | select(.mergeStateStatus == "DIRTY") | .number' 2>/dev/null) && [ -n "$pr" ]; then
-      echo "ship: pull request #$pr conflicts with main; nothing merged. Rerun ship-queue to rebase and reship, then close #$pr."
-      exit 8
+    if [ -n "${pushed:-$branch}" ]; then
+      pr=$(gh pr list --head "${pushed:-$branch}" --state open --json number,mergeStateStatus \
+        -q '.[0] | select(.mergeStateStatus == "DIRTY") | .number' 2>/dev/null) || pr=''
     fi
-  fi
-  # The same conflict, before the pull request exists: a ship that another ship's landing has put in conflict opens as
-  # DIRTY only when its CI ends, so two branches each waited out a nine-minute run to learn it (28 November: #2738,
-  # #2754). Read the conflicted paths, not the exit status alone: an unknown commit also exits 1, with no paths.
-  if [ $((i % 3)) = 0 ]; then
-    clash=$(git -C "$wt" merge-tree --write-tree --name-only --no-messages origin/main "$sha" 2>/dev/null)
+    # Probe the paths even if CI hasn't opened the PR yet. Pin the base so the retry can recheck the same diff.
+    base=$(git -C "$wt" rev-parse origin/main)
+    clash=$(node "$here/codex/calls-log-rebase.ts" "$wt" "$base" "$sha")
     merged=$?
-    clash=$(printf '%s\n' "$clash" | sed 1d | tr '\n' ' ')
-    if [ "$merged" = 1 ] && [ -n "${clash// /}" ]; then
-      echo "ship: ${sha:0:9} now conflicts with main in ${clash}(another ship landed while this one was in CI); nothing will merge. Rerun ship-queue to rebase and reship, and close its pull request if one opens."
+    if [ -n "$pr" ]; then
+      conflict_message="ship: pull request #$pr conflicts with main; nothing merged. Rerun ship-queue to rebase and reship, then close #$pr."
+    elif [ -n "$clash" ]; then
+      conflict_message="ship: ${sha:0:9} now conflicts with main in $clash (another ship landed while this one was in CI); nothing will merge. Rerun ship-queue to rebase and reship, and close its pull request if one opens."
+    fi
+    if [ "$merged" = 8 ] && [ -z "$retry_base" ] && [ -n "$pushed" ]; then
+      retry_base=$base stale_branch=$pushed stale_sha=$sha
+      retry_requested=1
+      break
+    fi
+    if [ -n "$pr" ] || [ -n "$clash" ]; then
+      echo "$conflict_message"
       exit 8
     fi
   fi
@@ -214,9 +254,11 @@ for i in $(seq 1 90); do
   fi
   sleep 20
 done
+[ "$retry_requested" = 1 ] && continue
 echo "ship: not on main after 30 minutes. Runs for $sha:"
 gh run list --commit "$sha" -L 6 2>/dev/null
 exit 5
+done
 )
 
 # Keep the preflight and wait messages live while saving them alongside the branch output.
