@@ -4,7 +4,7 @@ import { defineSystem, type World } from '../ecs/index.ts';
 import { RAILWAY_SUPPLY, RAILWAY_T1 as T1 } from './railway-layout.ts';
 import { LINE1_GREAT_TREE, LINE1_STATIONS } from './railway-line-layout.ts';
 import { LINE2_FORGE as FORGE, LINE2_STATIONS, RAILS } from './railway-line2-layout.ts';
-import { CART, CART_PHASE, cartCycleTicks } from './railway-cart.ts';
+import { CART, CART_PHASE, CART_ROAD, cartCycleTicks } from './railway-cart.ts';
 import { LINE_TIMING } from './railway-line.ts';
 import type { LineTiming } from './railway-line-schedule.ts';
 import {
@@ -115,13 +115,16 @@ function awayCredit(w: World, ticks: number, tick: number, timing: () => LineTim
     }
   }
   const k = cartServing(w);
-  const trips = k >= 0 ? Math.floor(ticks / cartCycleTicks(k)) : 0;
+  const c = w.get(Cart, cartId(w))!;
+  // Finish the trip home when a hand feed closed the last bill while its gift was on the road.
+  const route = k < 0 && c.giftGivers ? LINE2_STATIONS.findIndex((_, i) => CART_ROAD.rackCm(i) === c.to) : k;
+  const trips = route >= 0 ? Math.floor(ticks / cartCycleTicks(route)) : 0;
   if (trips > 0) {
     // The cart's trips while away, each transfer as the tick would make it: the load under way lands, then whole trips
     // mint logs at the camp and move rails off the (credited) forge rack, and land them. It is home again after.
     cartUnload(w, tick, timing);
     cartReturnGifts(w);
-    if (cartServing(w) === k) {
+    if (k >= 0 && cartServing(w) === k) {
       const { logs, rails } = depotNeed(w, k, w.get(QJob, qjobId(w, k))!);
       const gift = cartLoadGifts(w, k);
       const n = Math.max(0, Math.min(logs, trips * CART.load) - gift);

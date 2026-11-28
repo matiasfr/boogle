@@ -151,8 +151,14 @@ test('a funded Q2 sends a stale gift home without crediting its donor on the Q3 
   offer(s, 'a', 8);
   until(s, () => cart(s.w).giftGivers.length === 16);
   logs(s, 'b', 'Q2', 24);
+  railwayCheck(s.w);
   rails(s, 'b', 'Q2', 12);
   railwayCheck(s.w);
+  const away = unaudited(s);
+  railResume(away.w, 0, 1, away.t, cartCycleTicks(1));
+  railwayCheck(away.w);
+  assert.equal(haltYardStock(away.w, 1, 0), 8);
+  assert.equal(account(away.w, 'a')!.campThanks, 0);
   until(s, () => haltYardStock(s.w, 1, 0) === 8);
   assert.equal(qjob(s.w, 2).stock, 0);
   assert.deepEqual(campThanks(s.w, 2), []);
