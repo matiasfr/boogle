@@ -97,6 +97,7 @@ export const setShapes: (body: Body, shapes: Shape[]) => void = backend.setShape
 export const setMotion: (body: Body, motion: 'dynamic' | 'kinematic', response?: boolean, mass?: number) => void =
   backend.setMotion;
 export const getMask: (body: Body) => number = backend.getMask;
+export const teleportCount: (body: Body) => number = backend.teleportCount;
 export const setMask: (body: Body, mask: number) => void = backend.setMask;
 export const setCcd: (body: Body, on: boolean) => void = backend.setCcd;
 export const addBody: (body: Body) => void = backend.addBody;

@@ -4,9 +4,44 @@ import test from 'node:test';
 
 const { me } = await import('../src/player/state.ts');
 const { fallRespawn } = await import('../src/entities/player/state.ts');
-const { makePlayerBody } = await import('../src/physics/physics.ts');
-const { physicsReady, teleport, addBody, removeBody } = await import('../src/physics/engine.ts');
+const { makePlayerBody, remotePlayerContact, NOT_SCENERY } = await import('../src/physics/physics.ts');
+const { physicsReady, teleport, addBody, removeBody, createBody, stepFixed, getMask } =
+  await import('../src/physics/engine.ts');
 const { PLAYER_R, SPAWN } = await import('../src/constants.ts');
+
+test('an occupied landing holds its footing through ten seconds of remote presence', async () => {
+  await physicsReady;
+  const floor = createBody({
+    position: { x: 300, y: 79, z: 300 },
+    shapes: [{ kind: 'box', hx: 2, hy: 1, hz: 2 }],
+  });
+  const local = makePlayerBody(false);
+  const peer = makePlayerBody(true);
+  const y = 80 + PLAYER_R;
+  teleport(local, 300, y, 300);
+  teleport(peer, 300, y, 300);
+  for (const body of [floor, local, peer]) addBody(body);
+  try {
+    const contact = remotePlayerContact(peer);
+    for (let i = 0; i < 600; i++) {
+      contact(local, false);
+      stepFixed();
+    }
+    assert.ok(
+      Math.hypot(local.position.x - 300, local.position.y - y, local.position.z - 300) < 0.01,
+      JSON.stringify(local.position),
+    );
+    assert.equal(getMask(peer), 0);
+    teleport(peer, 302, y, 300);
+    contact(local, false);
+    assert.equal(getMask(peer), NOT_SCENERY);
+    teleport(local, 302, y, 300);
+    contact(local, false);
+    assert.equal(getMask(peer), 0);
+  } finally {
+    for (const body of [peer, local, floor]) removeBody(body);
+  }
+});
 
 test('a second fall respawn leaves clearance for a player already at spawn', async () => {
   await physicsReady;
