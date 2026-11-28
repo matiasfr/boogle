@@ -4,12 +4,14 @@ import test from 'node:test';
 
 const { me } = await import('../src/player/state.ts');
 const { fallRespawn } = await import('../src/entities/player/state.ts');
-const { makePlayerBody, remotePlayerContact, NOT_SCENERY } = await import('../src/physics/physics.ts');
+const { chaseKinematic, makePlayerBody, remotePlayerContact, NOT_SCENERY } = await import('../src/physics/physics.ts');
 const { physicsReady, teleport, addBody, removeBody, createBody, stepFixed, getMask } =
   await import('../src/physics/engine.ts');
-const { PLAYER_R, SPAWN } = await import('../src/constants.ts');
+const { BALL_R, BALL_MASS, PLAYER_R, SPAWN } = await import('../src/constants.ts');
 
-test('an occupied landing holds its footing through ten seconds of remote presence', async () => {
+type PlayerBody = ReturnType<typeof makePlayerBody>;
+
+async function withLanding(run: (local: PlayerBody, peer: PlayerBody, y: number) => void) {
   await physicsReady;
   const floor = createBody({
     position: { x: 300, y: 79, z: 300 },
@@ -22,6 +24,14 @@ test('an occupied landing holds its footing through ten seconds of remote presen
   teleport(peer, 300, y, 300);
   for (const body of [floor, local, peer]) addBody(body);
   try {
+    run(local, peer, y);
+  } finally {
+    for (const body of [peer, local, floor]) removeBody(body);
+  }
+}
+
+test('an occupied landing holds its footing through ten seconds of remote presence', async () => {
+  await withLanding((local, peer, y) => {
     const contact = remotePlayerContact(peer);
     for (let i = 0; i < 600; i++) {
       contact(local, false);
@@ -38,9 +48,60 @@ test('an occupied landing holds its footing through ten seconds of remote presen
     teleport(local, 302, y, 300);
     contact(local, false);
     assert.equal(getMask(peer), 0);
-  } finally {
-    for (const body of [peer, local, floor]) removeBody(body);
-  }
+  });
+});
+
+test('the first remote pose can arrive after proxy contact has armed', async () => {
+  await withLanding((local, peer, y) => {
+    const contact = remotePlayerContact(peer);
+    teleport(peer, 302, y, 300);
+    contact(local, false);
+    stepFixed();
+    teleport(peer, 300, y, 300);
+    chaseKinematic(peer, 300, y, 300);
+    contact(local, false);
+    assert.equal(getMask(peer), 0);
+    stepFixed();
+    assert.ok(Math.hypot(local.position.x - 300, local.position.y - y, local.position.z - 300) < 0.01);
+  });
+});
+
+test('an already visible peer respawning nearby leaves the stationary player in place', async () => {
+  await withLanding((local, peer, y) => {
+    const contact = remotePlayerContact(peer);
+    teleport(peer, 302, y, 300);
+    contact(local, false);
+    stepFixed();
+    for (let i = 1; i <= 60; i++) {
+      chaseKinematic(peer, 302 - 2 * Math.min(i / 3, 1), y, 300);
+      contact(local, false);
+      stepFixed();
+    }
+    assert.ok(Math.hypot(local.position.x - 300, local.position.z - 300) < 0.01, JSON.stringify(local.position));
+  });
+});
+
+test('a ball still hits the exposed side of a buddy during an occupied landing', async () => {
+  await withLanding((local, peer, y) => {
+    teleport(local, 299.2, y, 300);
+    const contact = remotePlayerContact(peer);
+    const ball = createBody({
+      mass: BALL_MASS,
+      position: { x: 301.5, y, z: 300 },
+      shapes: [{ kind: 'sphere', r: BALL_R }],
+    });
+    addBody(ball);
+    try {
+      ball.velocity.set(-6, 0, 0);
+      for (let i = 0; i < 15; i++) {
+        contact(local, false);
+        stepFixed();
+      }
+      assert.ok(ball.position.x > 300 + PLAYER_R, JSON.stringify(ball.position));
+    } finally {
+      removeBody(ball);
+    }
+  });
 });
 
 test('a second fall respawn leaves clearance for a player already at spawn', async () => {
