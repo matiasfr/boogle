@@ -49,6 +49,8 @@ export const MAP_INK = '#f4efe2',
 const NAME_LIT = '#cfd3da',
   FONT = 'Figtree, ui-sans-serif, system-ui, sans-serif';
 
+const stopIsLaid = (stop: MapStop, line: MapLine) => !stop.retired && stop.s <= line.laid + 0.01;
+
 /** Drop points closer than `tol` metres to the line through their neighbours (Douglas-Peucker), keeping the ends. */
 export function simplify<T extends { x: number; z: number }>(pts: readonly T[], tol: number): T[] {
   if (pts.length < 3) return [...pts];
@@ -249,7 +251,7 @@ export function mapLabels(
       n.x += x;
       n.y += y;
       n.n++;
-      n.lit ||= !st.retired && st.s <= l.laid + 0.01;
+      n.lit ||= stopIsLaid(st, l);
       n.here ||= here.some((hr) => hr.line === li && hr.stop === si);
       names.set(st.name, n);
     }),
@@ -452,7 +454,7 @@ export function drawMapBase(
     l.stops.forEach((st, si) => {
       if (st.hide) return;
       const [x, y] = mapPx(v, st.x, st.z);
-      const laid = !st.retired && st.s <= l.laid + 0.01,
+      const laid = stopIsLaid(st, l),
         me = here.some((h) => h.line === li && h.stop === si);
       if (me) {
         g.fillStyle = MAP_FACE;
