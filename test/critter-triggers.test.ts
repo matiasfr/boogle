@@ -74,7 +74,7 @@ stub('../src/player/state.ts', { me });
 stub('../src/render/sky.ts', { skyNow: { day: 1 } });
 stub('../src/entities/railway/railhead-state.ts', { railheadDrawn: { live: true, u: 1000 } });
 stub('../src/entities/railway/line2-path.ts', {
-  line2At: () => ({ x: 0, z: 0, ux: 1, uz: 0 }),
+  line2At: (s: number) => ({ x: s, z: 0, ux: 1, uz: 0 }),
   line2Y: () => 1,
 });
 const listener = { x: 0, z: 0 };
@@ -197,6 +197,18 @@ test('an engine approaches its parked centre from either side and leaves it in r
     [14, -2, true],
   ] as const) {
     assert.equal(approachingTrain({ position: { x, y: 1, z: 0 }, velocity: { x: speed, z: 0 } }, frame, 18), expected);
+  }
+});
+
+test('a mirrored consist parks its engine on the other side of the halt', async () => {
+  const { haltEngines } = await import('../src/place/wildlife-halt.ts');
+  const { consistOf } = await import('../src/entities/railway/cars.ts');
+  const { RAIL_HALTS } = await import('../src/sim/railway-lines.ts');
+  const centre = RAIL_HALTS.find((h) => h.line === LINE2 && h.name === 'Quarry')!.s / 100;
+  for (const { slot, parked } of haltEngines('Quarry')) {
+    const line = RAIL_TRAINS[slot]!.line;
+    const offset = consistOf({ line, wagon: false, steel: false })[0]!.offset;
+    assert.equal(parked.x, centre + (line === LINE2 ? offset : -offset));
   }
 });
 

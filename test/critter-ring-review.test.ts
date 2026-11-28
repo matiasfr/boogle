@@ -22,16 +22,18 @@ stub('../src/graphics-settings.ts', {
 stub('../src/loop.ts', { onStart() {} });
 stub('../src/entities/railway/railhead-state.ts', { railheadDrawn: { live: true, u: 260 } });
 stub('../src/entities/railway/glide.ts', { railwayGlideOpen: () => false });
-stub('../src/entities/ball/view.ts', { ballMesh: { position: ball } });
+stub('../src/entities/ball/state.ts', { ball: { pose: { p: ball, v: { x: 0, y: -2, z: 0 } }, held: false } });
+stub('../src/render/wildlife-sfx.ts', { wildlifeAlarm: () => () => {} });
 stub('../src/netplay/net.ts', { remotes: new Map() });
 stub('../src/physics/platforms.ts', {
-  platformById: (id: string) => (id === trainId ? { body: { position: perch, velocity: { z: -5 } } } : null),
+  platformById: (id: string) => (id === trainId ? { body: { position: perch, velocity: { x: 0, z: -5 } } } : null),
 });
 stub('../src/player/state.ts', { me: {} });
 stub('../src/render/sky.ts', { skyNow: { day: 1 } });
-const { sampledSpeed, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
+const { approachingTrain, ballSplashNear, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
 stub('../src/place/wildlife.ts', {
-  sampledSpeed,
+  approachingTrain,
+  ballSplashNear,
   wildlifeEngineIds,
   reducedWildlife: () => false,
   wildlifePool: (_kind: string, count: number) => createPool(new BufferGeometry(), new MeshBasicMaterial(), count),

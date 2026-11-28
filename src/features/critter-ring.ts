@@ -1,6 +1,4 @@
-import { line2At, line2Y } from '../entities/railway/line2-path.ts';
-import { consistOf } from '../entities/railway/cars.ts';
-import { ORIGIN } from '../place/layout.ts';
+import { haltEngines } from '../place/wildlife-halt.ts';
 import { reducedMotion } from '../constants.ts';
 import { wildlifeAlarm } from '../render/wildlife-sfx.ts';
 import * as THREE from 'three/webgpu';
@@ -12,24 +10,12 @@ import { ball } from '../entities/ball/state.ts';
 import { remotes, type Remote } from '../netplay/net.ts';
 import { platformById } from '../physics/platforms.ts';
 import { me } from '../player/state.ts';
-import {
-  approachingTrain,
-  ballSplashNear,
-  reducedWildlife,
-  wildlifeEngineIds,
-  wildlifePool,
-  wildlifeZone,
-} from '../place/wildlife.ts';
+import { approachingTrain, ballSplashNear, reducedWildlife, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
 import { ringAnchor, ringCounts, type RingGroup } from '../place/ring-wildlife-sites.ts';
-import { LINE2, RAIL_HALTS } from '../sim/railway-lines.ts';
 import { createPool } from '../render/instances.ts';
 import { skyNow } from '../render/sky.ts';
 
-const halt = RAIL_HALTS.find((h) => h.line === LINE2 && h.name === 'Ring Island')!;
-const parkS = halt.s / 100 + consistOf({ line: LINE2, wagon: false, steel: false })[0]!.offset;
-const frame = line2At(parkS, { x: 0, z: 0, ux: 0, uz: 0 });
-const parked = { ...frame, x: frame.x + ORIGIN.x, z: frame.z + ORIGIN.z, y: line2Y(parkS) };
-const engines = wildlifeEngineIds(LINE2);
+const engines = haltEngines('Ring Island');
 function population(kind: RingGroup, color: string) {
   const pool = wildlifePool(kind, ringCounts[kind], color, !reducedMotion);
   pool.mesh.name = 'critter-ring-' + kind;
@@ -109,7 +95,7 @@ function mount() {
       remotes.forEach(remote);
       const bp = ball.pose.p;
       disturb(school, bp.x, bp.y, bp.z, 5, false, true);
-      for (const id of engines) {
+      for (const { id, parked } of engines) {
         const train = platformById(id)?.body;
         if (train && approachingTrain(train, parked, 450))
           disturb(flock, train.position.x, train.position.y, train.position.z, 38, true);
