@@ -4,6 +4,8 @@ import { sourceModule } from '../dev/level/source.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBuoyAlley } from '../src/entities/route-greybox/buoy-alley.ts';
+import { SIGNAL_HOUSES } from '../src/sim/railway-route.ts';
+import { createLimiter } from '../src/sim/social.ts';
 import { chimeCalls, townAnswer } from '../src/entities/town/signal-timing.ts';
 
 test('two foghorn pulls a second apart finish both two-tone calls', () => {
@@ -15,15 +17,98 @@ test('two foghorn pulls a second apart finish both two-tone calls', () => {
   }
   assert.deepEqual(notes, [0, 0, 1, 1]);
 });
-test('each of five towns shares its four-second answer budget with passing trains', () => {
-  for (const town of Array.from({ length: 5 }, () => townAnswer())) {
-    town.call(0);
-    assert.equal(town.update(800), true);
-    town.call(1000, true);
-    assert.equal(town.update(1400, true), false);
-    town.call(4400, true);
-    assert.equal(town.update(4800, true), true);
-  }
+test('Port Quay calls reach the other four towns and share their greeting cooldown', () => {
+  let now = 0,
+    receive!: (m: unknown, from: string) => void,
+    honk!: (p: { x: number; z: number }) => void,
+    tick!: () => void;
+  const slots = [0, ...SIGNAL_HOUSES.map((s) => s.slot)];
+  const answers = new Map(slots.map((s) => [s, townAnswer()]));
+  const sounds: number[] = [];
+  const bindings = {
+    THREE,
+    SIGNAL_HOUSES,
+    createLimiter,
+    Plot: {},
+    localTownPulls: new Set(),
+    performance: { now: () => now },
+    answerFor: (s: number) => answers.get(s),
+    conversation: { open: false },
+    onHonk: (f: typeof honk) => {
+      honk = f;
+      return () => {};
+    },
+    plotBuilt: () => true,
+    railwayWorldRead: () => ({
+      ready: () => true,
+      tick: () => 100,
+      world: () => ({
+        lookup: (_: unknown, s: number) => s,
+        get: (_: unknown, s: number) => SIGNAL_HOUSES.find((h) => h.slot === s),
+      }),
+    }),
+    onRoomReady: (f: (r: unknown) => void) =>
+      f({
+        onMessage: (fn: typeof receive) => {
+          receive = fn;
+          return () => {};
+        },
+      }),
+    windChime: (x: number) => sounds.push(SIGNAL_HOUSES.find((s) => s.at.x === x)!.slot),
+    foghornNote: () => sounds.push(64),
+  };
+  const owner = {
+    alive: true,
+    add() {},
+    cleanup() {},
+    animate(fn: () => void) {
+      tick = fn;
+    },
+  };
+  const { createSignalAnswers } = sourceModule<typeof import('../src/entities/town/signal-answers.ts')>(
+    readFileSync('src/entities/town/signal-answers.ts', 'utf8'),
+    bindings,
+  );
+  const { townGreeting } = sourceModule<typeof import('../src/entities/town/greeting.ts')>(
+    readFileSync('src/entities/town/greeting.ts', 'utf8'),
+    bindings,
+  );
+  const scope = owner as unknown as Parameters<typeof townGreeting>[0];
+  createSignalAnswers(scope);
+  const home = townGreeting(
+    scope,
+    0,
+    { x: 0, z: 0 },
+    () => true,
+    () => sounds.push(0),
+  );
+  const port = townGreeting(
+    scope,
+    64,
+    { x: 100, z: 0 },
+    () => true,
+    () => sounds.push(64),
+  );
+  receive({ t: 'foghorn', id: 64 }, 'one');
+  now = 800;
+  tick();
+  home(now);
+  assert.deepEqual(sounds, [16, 32, 48, 0]);
+  honk({ x: 100, z: 0 });
+  now = 1200;
+  port(now);
+  assert.equal(sounds.at(-1), 64);
+  receive({ t: 'bell', id: 16 }, 'two');
+  now = 2000;
+  tick();
+  home(now);
+  assert.equal(sounds.length, 5);
+  now = 4400;
+  receive({ t: 'bell', id: 16 }, 'two');
+  now = 5200;
+  tick();
+  home(now);
+  assert.deepEqual(sounds.slice(5), [32, 48, 64, 0]);
 });
 for (const hz of [60, 120]) {
   test('ball and walking contacts, reset and late poses at ' + hz + ' FPS', () => {
