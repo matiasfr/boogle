@@ -122,6 +122,9 @@ jobs:
           echo "Booted image ID: $image_id (target $target)"
           echo "target=$target" >> "$GITHUB_OUTPUT"
           echo "image_id=$image_id" >> "$GITHUB_OUTPUT"
+      - name: Explain skipped deployment outside main
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: echo "::notice::Manual server deploys run only from main. Skipping deployment on $GITHUB_REF."
       - name: Check for FLY_API_TOKEN
         id: token
         if: github.ref == 'refs/heads/main'
@@ -206,8 +209,8 @@ jobs:
     needs: test
     if: needs.test.outputs.deploy == 'true'
     runs-on: ubuntu-latest
-    # flyctl's remote build and rollout took 10 to 14 minutes on 25 and 26 November; 15 cancelled one at its last line.
-    timeout-minutes: 25
+    # Allow a six-minute promotion attempt, a 14-minute remote build and rollout, then the health probe.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -243,20 +246,29 @@ jobs:
       - name: Deploy the booted image
         id: promote
         if: steps.select.outputs.path == 'promote'
-        env:
+        continue-on-error: true
+        timeout-minutes: 6
+        env: &promoted-image
           APP: ${{ steps.app.outputs.name }}
           DIGEST: ${{ needs.test.outputs.digest }}
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           flyctl deploy --config server/fly.toml --ha=false --app "$APP" --image "registry.fly.io/$APP@$DIGEST"
           echo "rolled_out=true" >> "$GITHUB_OUTPUT"
+      - name: Check the deployed digest
+        if: steps.promote.outcome == 'success'
+        env: *promoted-image
+        run: |
           set -o pipefail
           actual=$(flyctl machines list --app "$APP" --json | jq -er 'if length == 1 then .[0].image_ref.digest else error("expected one machine") end') || actual=unavailable
           echo "Deployed digest=$actual pushed digest=$DIGEST"
           [[ "$actual" == "$DIGEST" ]]
+      - name: Explain remote fallback
+        if: steps.promote.outcome == 'failure'
+        run: echo "::warning::Image promotion failed or timed out. Using the remote build."
       - name: Build remotely and deploy
         id: remote
-        if: steps.select.outputs.path == 'remote'
+        if: steps.select.outputs.path == 'remote' || steps.promote.outcome == 'failure'
         run: flyctl deploy . --config server/fly.toml --dockerfile server/Dockerfile --remote-only --ha=false --app "$APP" --build-arg "BOOGLE_BUILD=$BUILD"
         env:
           APP: ${{ steps.app.outputs.name }}

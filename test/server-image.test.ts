@@ -137,7 +137,23 @@ test('deploy boots the release image and publishes only from a successful, crede
   assert.doesNotMatch(beforeRemote, /--build-arg|BOOGLE_BUILD/);
   assert.match(beforeRemote, /image_ref\.digest[\s\S]+\[\[ "\$actual" == "\$DIGEST" \]\]/);
   assert.match(remote, /!cancelled\(\) && \(steps\.promote\.outputs\.rolled_out == 'true' \|\| steps\.remote\.outcome == 'success'\)/);
-  assert.match(remote, /path == 'remote'\s+run: flyctl deploy [^\n]+--remote-only --ha=false [^\n]+BOOGLE_BUILD=\$BUILD/);
+  assert.match(remote, /steps\.promote\.outcome == 'failure'\s+run: flyctl deploy [^\n]+--remote-only --ha=false [^\n]+BOOGLE_BUILD=\$BUILD/);
+});
+
+test('a failed promotion gets a remote rollout and health check while a digest mismatch stays red', () => {
+  const workflow = read('.github/workflows/deploy-server.yml');
+  const step = (name: string) => workflow.split('      - name: ' + name + '\n')[1]?.split('\n      - ')[0] ?? '';
+  const promote = step('Deploy the booted image');
+  assert.match(promote, /continue-on-error: true/);
+  assert.match(promote, /timeout-minutes: 6\s/);
+  assert.match(promote, /flyctl deploy [^\n]+--image [^\n]+\s+echo "rolled_out=true"/);
+  assert.doesNotMatch(promote, /machines list/);
+  const verify = step('Check the deployed digest');
+  assert.match(verify, /if: steps\.promote\.outcome == 'success'\s/);
+  assert.match(verify, /flyctl machines list[\s\S]+\[\[ "\$actual" == "\$DIGEST" \]\]/);
+  assert.doesNotMatch(verify, /continue-on-error/);
+  assert.match(step('Build remotely and deploy'), /if: steps\.select\.outputs\.path == 'remote' \|\| steps\.promote\.outcome == 'failure'\s/);
+  assert.match(step('Wait for /healthz'), /!cancelled\(\) && \(steps\.promote\.outputs\.rolled_out == 'true' \|\| steps\.remote\.outcome == 'success'\)/);
 });
 
 test('the deploy selector rejects partial contradictions and falls back on every missing output', () => {
