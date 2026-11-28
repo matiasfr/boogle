@@ -1,4 +1,8 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three/webgpu';
+import { sourceModule } from '../dev/level/source.ts';
+import { createSnaps } from '../src/netplay/snaps.ts';
 import assert from 'node:assert/strict';
 import { createHoopPass } from '../src/entities/route-greybox/canopy-hoops.ts';
 
@@ -19,3 +23,57 @@ for (const fps of [30, 60, 120])
       [2, true],
     ]);
   });
+
+test('a landing lasting through a frame hitch ends the previous glide', () => {
+  const sample = createHoopPass();
+  const events: [number, boolean][] = [];
+  const hit = (i: number, finish: boolean) => events.push([i, finish]);
+  sample({ x: 4, y: 8, z: 3 }, 0, false, hit);
+  sample({ x: 7, y: 8, z: 3 }, 0.2, false, hit);
+  sample({ x: 10, y: 4, z: 3 }, 0.6, true, hit);
+  // The grounded frame is followed by a hitch and takeoff on the next frame.
+  sample({ x: 10, y: 4.1, z: 3 }, 0.9, false, hit);
+  sample({ x: 13, y: 6, z: 3 }, 1.2, false, hit);
+  sample({ x: 19, y: 4, z: 3 }, 1.6, false, hit);
+  assert.deepEqual(events, [
+    [0, false],
+    [1, false],
+    [2, false],
+  ]);
+});
+
+test('interpolating a remote teleport across the clearing plays no hoop notes', () => {
+  const snaps = createSnaps<{ p: number[] }>();
+  snaps.push(0, { p: [0, 10, 3] });
+  snaps.push(100, { p: [24, 2, 3] });
+  const avatar = new THREE.Group();
+  const remote = { entered: true, visible: true, state: 1, avatar, snaps };
+  const notes: number[] = [];
+  const point = (x: number, z: number, y: number) => new THREE.Vector3(x, y, z);
+  const { createCanopyToys } = sourceModule<{
+    createCanopyToys(
+      owner: unknown,
+      at: typeof point,
+      yaw: number,
+    ): { update(kind: number, preview: number, age: number): void };
+  }>(readFileSync('src/entities/route-greybox/canopy-town-toys.ts', 'utf8'), {
+    THREE,
+    me: { body: null },
+    remotes: new Map([['friend', remote]]),
+    createHoopPass,
+    reducedMotion: false,
+    lowerParticleDetail: () => false,
+    chips() {},
+    chordSound() {},
+    farGain: () => 1,
+    windChime: (_x: number, _z: number, beat: number) => notes.push(beat),
+    createGhostOutlines: () => ({ mesh: {}, box() {}, commit() {} }),
+  });
+  const toys = createCanopyToys({ add() {}, cleanup() {} }, point, 0);
+  for (let frame = 0; frame <= 12; frame++) {
+    const { a, b, u } = snaps.sample((frame * 100) / 12)!;
+    avatar.position.fromArray(a.p).lerp(new THREE.Vector3().fromArray(b.p), u);
+    toys.update(10, 0, Infinity);
+  }
+  assert.deepEqual(notes, []);
+});
