@@ -186,7 +186,7 @@ test('the disable switch selects a remote build when only the deploy job is retr
 
 // Exercise the two shell bodies with local command doubles. Docker 29's containerd
 // store returns the manifest target from image inspect .Id even for just one platform.
-function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed boot' | 'unreadable') {
+function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed boot' | 'unreadable' | 'local index') {
   const workflow = read('.github/workflows/deploy-server.yml');
   const body = (id: string) => {
     const step = workflow.split('        id: ' + id + '\n')[1]?.split('\n      - ')[0];
@@ -197,7 +197,16 @@ function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed 
   const config = 'sha256:' + '2'.repeat(64);
   const raw = JSON.stringify({ config: { digest: config } }) + '\n';
   const manifest = 'sha256:' + createHash('sha256').update(raw).digest('hex');
-  const booted = store === 'classic' ? config : store === 'different' ? 'sha256:' + '3'.repeat(64) : manifest;
+  // Docker can identify a local image by its index. A platform-only push publishes the child.
+  const index = JSON.stringify({
+    schemaVersion: 2, mediaType: 'application/vnd.oci.image.index.v1+json',
+    manifests: [{ mediaType: 'application/vnd.oci.image.manifest.v1+json', size: Buffer.byteLength(raw),
+      digest: manifest, platform: { os: 'linux', architecture: 'amd64' } }],
+  });
+  const booted = {
+    classic: config, containerd: manifest, different: 'sha256:' + '3'.repeat(64),
+    'failed boot': manifest, unreadable: manifest, 'local index': 'sha256:' + createHash('sha256').update(index).digest('hex'),
+  }[store];
   const bash = process.platform === 'win32'
     ? path.resolve(execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(), '../../../bin/bash.exe')
     : 'bash';
@@ -248,6 +257,16 @@ test('a different registry image emits contradictory evidence and no deployable 
   assert.equal(result.status, 1);
   assert.match(outputs, /^contradiction=/m);
   assert.doesNotMatch(outputs, /^digest=/m);
+});
+
+test('publishing the amd64 child of the booted local index does not report a contradiction', () => {
+  const { result, outputs, manifest } = publishFixture('local index');
+  assert.doesNotMatch(outputs, /^contradiction=/m);
+  if (result.status === 0) assert.ok(outputs.includes('digest=' + manifest));
+  else {
+    assert.equal(result.status, 1);
+    assert.doesNotMatch(outputs, /^digest=/m);
+  }
 });
 
 test('a failed boot stops before publication', () => {
