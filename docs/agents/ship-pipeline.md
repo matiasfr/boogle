@@ -78,7 +78,7 @@ The full two-player live browser scenario stays exclusively in the owner's daily
 
 ### Fly server image
 
-On main, the deploy test job builds for Linux amd64 with the server source identity and boots the image by its local Docker ID. After pushing, it hashes the raw registry manifest. The booted ID must match that digest (containerd store) or the manifest's config digest (classic store). The deploy job independently resolves the app, checkout and source identity before using the digest. After a successful rollout it reports the machine digest and probes external health, including when digest verification fails.
+On main, the deploy test job builds for Linux amd64 with the server source identity and boots the image by its local Docker ID. After pushing, it hashes the raw registry manifest. It resolves the digest in the registry and compares manifests by manifest digest or classic-store images by config digest. A local index or unknown target takes the remote build when the amd64 child cannot be verified. The deploy job independently resolves the app, checkout and source identity before using the digest. After a successful rollout it reports the machine digest and probes external health, including when digest verification fails.
 
 A green-tree skip or unavailable publication takes the remote build. A contradictory identity stops deployment. A failed boot fails the test job. A missing Fly token skips deployment. Set the repository Actions variable `DISABLE_IMAGE_PROMOTION=true` to use remote builds on subsequent runs and deploy-job retries. [Release acceptance and timings](../reports/fly-build-time.md#one-ship-and-its-acceptance-check)
 

@@ -107,6 +107,6 @@ Latest 30 Smoke runs at the same sampling point, followed by the five most recen
 
 ### Same-run image promotion
 
-1. The boot script already accepts the expected identity. Give both jobs full history and compute the same server source commit. Boot the Linux amd64 image locally and bind its local image ID to the published platform manifest or its config digest.
+1. The boot script already accepts the expected identity. Give both jobs full history and compute the same server source commit. Boot the Linux amd64 image locally and compare its manifest descriptor or classic-store config ID with the resolved registry manifest. An unverified index child uses the remote build.
 2. The workflow also accepts manual dispatches on other refs. Restrict credentials to main. Keep the existing no-token skip and use the remote build when publication is unavailable. Exercise missing and contradictory outputs separately in the workflow contract tests.
 3. Compare the single machine's digest after rollout, then require external health and downstream Smoke. Record the upload time and the rollout step duration on the first eligible release.

@@ -16,7 +16,7 @@ export function deployImagePath(env: NodeJS.ProcessEnv, checkout: string | undef
   const missing = Object.entries({ app: IMAGE_APP, checkout: IMAGE_CHECKOUT, build: IMAGE_BUILD, digest: IMAGE_DIGEST })
     .filter(([, value]) => !value)
     .map(([field]) => field);
-  if (env.DISABLE_IMAGE_PROMOTION === 'true') return { path: 'remote', notice: 'Building remotely (promotion disabled).' };
+  if (env.DISABLE_IMAGE_PROMOTION?.toLowerCase() === 'true') return { path: 'remote', notice: 'Building remotely (promotion disabled).' };
   if (!missing.length) {
     if (env.PUBLICATION === 'success') return { path: 'promote' };
     return { path: 'remote', notice: `Building remotely (publication ${env.PUBLICATION || 'unavailable'}).` };

@@ -122,7 +122,7 @@ test('deploy boots the release image and publishes only from a successful, crede
   assert.match(buildJob, /id: token\s+if: github\.ref == 'refs\/heads\/main'[\s\S]+if \[ -n "\$FLY_API_TOKEN" \]; then\s+echo "deploy=true"/);
   assert.match(buildJob, /id: registry\s+if: steps\.boot\.outcome == 'success' && steps\.token\.outputs\.deploy == 'true'/);
   assert.match(buildJob, /id: publish\s+if: github\.ref == 'refs\/heads\/main' && steps\.token\.outputs\.deploy == 'true' && steps\.registry\.outcome == 'success'\s+continue-on-error: true/);
-  assert.match(buildJob, /flyctl auth docker[\s\S]+docker tag "\$BOOTED_ID"[\s\S]+time docker push --platform linux\/amd64[\s\S]+imagetools inspect --raw[\s\S]+!= "\$config"/);
+  assert.match(buildJob, /flyctl auth docker[\s\S]+docker tag "\$BOOTED_ID"[\s\S]+time docker push --platform linux\/amd64[\s\S]+imagetools inspect --raw[\s\S]+!= "\$published"/);
   assert.match(buildJob, /- name: Reject contradictory registry evidence\s+if: steps\.publish\.outputs\.contradiction != ''\s+env:[\s\S]+?echo "::error::\$REASON"\s+exit 1(?:\n|$)/);
   assert.match(deployJob, /needs: test\s+if: needs\.test\.outputs\.deploy == 'true'/);
   assert.match(deployJob, /fetch-depth: 0[\s\S]+run: \*identify-build[\s\S]+run: \*pick-app/);
@@ -195,7 +195,7 @@ test('a deploy-only retry honors the same mixed-case disable value as the Action
 
 // Exercise the two shell bodies with local command doubles. Docker 29's containerd
 // store returns the manifest target from image inspect .Id even for just one platform.
-function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed boot' | 'unreadable' | 'local index') {
+function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed boot' | 'unreadable' | 'local index' | 'unresolvable' | 'unknown' | 'different config') {
   const workflow = read('.github/workflows/deploy-server.yml');
   const body = (id: string) => {
     const step = workflow.split('        id: ' + id + '\n')[1]?.split('\n      - ')[0];
@@ -214,8 +214,12 @@ function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed 
   });
   const booted = {
     classic: config, containerd: manifest, different: 'sha256:' + '3'.repeat(64),
+    unresolvable: manifest, unknown: manifest, 'different config': 'sha256:' + '4'.repeat(64),
     'failed boot': manifest, unreadable: manifest, 'local index': 'sha256:' + createHash('sha256').update(index).digest('hex'),
   }[store];
+  const target = store === 'classic' || store === 'different config' ? 'config'
+    : store === 'local index' ? 'application/vnd.oci.image.index.v1+json@' + booted
+    : 'application/vnd.oci.image.manifest.v1+json@' + booted;
   const bash = process.platform === 'win32'
     ? path.resolve(execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(), '../../../bin/bash.exe')
     : 'bash';
@@ -224,19 +228,19 @@ function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed 
     const result = spawnSync(bash, ['-e', '-s'], {
       cwd: dir, encoding: 'utf8', timeout: 10_000,
       env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_OUTPUT: 'outputs', RUNNER_TEMP: '.',
-        APP: 'game', BUILD: 'source', BOOT_ID: booted, FIXTURE_CONFIG: config, STORE: store },
+        APP: 'game', BUILD: 'source', BOOT_ID: booted, FIXTURE_CONFIG: config, STORE: store, TARGET: target, MANIFEST: manifest },
       input: [
         'docker() { case "$1 $2" in',
-        "  'image inspect') echo \"$BOOT_ID\" ;;",
+        "  'image inspect') if [[ \"$4\" == *'.Descriptor'* ]]; then [[ \"$STORE\" != unknown ]] || return 1; echo \"$TARGET\"; else echo \"$BOOT_ID\"; fi ;;",
         "  'tag '*) [[ \"$2\" == \"$BOOT_ID\" ]] ;;",
         "  'push '*) echo \"push complete\" ;;",
-        "  'buildx imagetools') [[ \"$STORE\" != unreadable ]] || return 1; printf '{\"config\":{\"digest\":\"%s\"}}\\n' \"$FIXTURE_CONFIG\" ;;",
+        "  'buildx imagetools') [[ \"$STORE\" != unreadable ]] || return 1; if [[ \"$5\" == *@* ]]; then [[ \"$5\" == \"registry.fly.io/game@$MANIFEST\" && \"$STORE\" != unresolvable ]] || return 1; fi; printf '{\"config\":{\"digest\":\"%s\"}}\\n' \"$FIXTURE_CONFIG\" ;;",
         '  *) return 2 ;; esac; }',
         'flyctl() { [[ "$*" == "auth docker" ]]; }',
         'scripts/server-boot-check.sh() { [[ "$1" == "$BOOT_ID" && "$2" == "$BUILD" && "$STORE" != "failed boot" ]]; }',
         'jq() { sed -n \'s/^{"config":{"digest":"\\([^"]*\\)"}}$/\\1/p\'; }',
         'git() { echo event; }',
-        body('boot'), 'BOOTED_ID=$(sed -n "s/^image_id=//p" outputs)', body('publish'),
+        body('boot'), 'BOOTED_ID=$(sed -n "s/^image_id=//p" outputs)', 'BOOTED_TARGET=$(sed -n "s/^target=//p" outputs)', body('publish'),
       ].join('\n'),
     });
     const file = path.join(dir, 'outputs');
@@ -282,6 +286,22 @@ test('a failed boot stops before publication', () => {
   const { result, outputs } = publishFixture('failed boot');
   assert.equal(result.status, 1);
   assert.equal(outputs, '');
+});
+
+for (const store of ['unknown', 'unresolvable', 'local index'] as const) {
+  test(store + ' evidence warns and selects remote fallback', () => {
+    const { result, outputs } = publishFixture(store);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /::warning::.+building remotely/);
+    assert.doesNotMatch(outputs, /^(digest|contradiction)=/m);
+  });
+}
+
+test('a different classic-store config stops publication', () => {
+  const { result, outputs } = publishFixture('different config');
+  assert.equal(result.status, 1);
+  assert.match(outputs, /^contradiction=/m);
+  assert.doesNotMatch(outputs, /^digest=/m);
 });
 
 test('unavailable registry evidence leaves promotion empty for remote fallback', () => {
