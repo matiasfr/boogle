@@ -155,6 +155,10 @@ export const UNFOLLOWED: Record<string, { reaches: readonly string[]; why: strin
   },
   'dev/peer-test/node-player.ts: build': { reaches: [], why: 'bundles a dev/peer-test entry for the net job' },
   'dev/peer-test/node-player.ts: import': { reaches: [], why: 'imports the bundle it just built, for the net job' },
+  'test/server-image.test.ts: spawnSync': {
+    reaches: ['.github/workflows/deploy-server.yml'],
+    why: 'executes the boot and publish shell bodies from this workflow with local command doubles',
+  },
   'test/unit-modes.test.ts: spawnSync': {
     reaches: [],
     why: 'runs probe modules written inline, which load what its url() entry lists (its second spawn names its preload, which the walk follows)',

@@ -116,10 +116,10 @@ jobs:
         env:
           BUILD: ${{ steps.build.outputs.sha }}
         run: |
-          config=$(docker image inspect --format '{{.Id}}' boogle-server:ci)
-          scripts/server-boot-check.sh "$config" "$BUILD"
-          echo "Booted config ID: $config"
-          echo "config=$config" >> "$GITHUB_OUTPUT"
+          image_id=$(docker image inspect --format '{{.Id}}' boogle-server:ci)
+          scripts/server-boot-check.sh "$image_id" "$BUILD"
+          echo "Booted image ID: $image_id"
+          echo "image_id=$image_id" >> "$GITHUB_OUTPUT"
       - name: Check for FLY_API_TOKEN
         id: token
         if: github.ref == 'refs/heads/main'
@@ -155,27 +155,27 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           APP: ${{ steps.app.outputs.name }}
           BUILD: ${{ steps.build.outputs.sha }}
-          CONFIG: ${{ steps.boot.outputs.config }}
+          BOOTED_ID: ${{ steps.boot.outputs.image_id }}
         run: |
           set -o pipefail
           flyctl auth docker
           image="registry.fly.io/$APP:boot-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          docker tag "$CONFIG" "$image"
-          time docker push --platform linux/amd64 "$image" | tee "$RUNNER_TEMP/push.log"
-          digest=$(sed -n 's/.* digest: \([^ ]*\) size:.*/\1/p' "$RUNNER_TEMP/push.log")
-          if [[ -z "$digest" ]]; then exit 1; fi
-          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-            echo "contradiction=invalid manifest digest" >> "$GITHUB_OUTPUT"
-            exit 1
-          fi
-          actual=$(docker buildx imagetools inspect --raw "registry.fly.io/$APP@$digest" | jq -er '.config.digest')
-          if [[ "$actual" != "$CONFIG" ]]; then
-            echo "contradiction=published config differs from booted config" >> "$GITHUB_OUTPUT"
+          docker tag "$BOOTED_ID" "$image"
+          time docker push --platform linux/amd64 "$image"
+          # --raw preserves the exact registry bytes, including any trailing newline.
+          manifest="$RUNNER_TEMP/platform-manifest.json"
+          docker buildx imagetools inspect --raw "$image" > "$manifest"
+          digest="sha256:$(sha256sum < "$manifest" | cut -d ' ' -f1)"
+          config=$(jq -er '.config.digest' < "$manifest")
+          [[ "$config" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+          # Classic Docker identifies the boot by config, containerd by manifest.
+          if [[ "$BOOTED_ID" != "$digest" && "$BOOTED_ID" != "$config" ]]; then
+            echo "contradiction=booted $BOOTED_ID differs from manifest $digest and config $config" >> "$GITHUB_OUTPUT"
             exit 1
           fi
           checkout=$(git rev-parse HEAD)
           printf 'app=%s\ncheckout=%s\nbuild=%s\ndigest=%s\n' "$APP" "$checkout" "$BUILD" "$digest" >> "$GITHUB_OUTPUT"
-          echo "Pushed $digest with booted config $CONFIG"
+          echo "Pushed $digest config=$config booted=$BOOTED_ID"
       - name: Reject contradictory registry evidence
         if: steps.publish.outputs.contradiction != ''
         env:
@@ -220,8 +220,10 @@ jobs:
           IMAGE_DIGEST: ${{ needs.test.outputs.digest }}
           GREEN_TREE: ${{ needs.test.outputs.green }}
           PUBLICATION: ${{ needs.test.outputs.publication }}
+          DISABLE_IMAGE_PROMOTION: ${{ vars.DISABLE_IMAGE_PROMOTION }}
         run: node dev/ci/deploy-image.ts "$(git rev-parse HEAD)"
       - name: Deploy the booted image
+        id: promote
         if: steps.select.outputs.path == 'promote'
         env:
           APP: ${{ steps.app.outputs.name }}
@@ -229,10 +231,13 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           flyctl deploy --config server/fly.toml --ha=false --app "$APP" --image "registry.fly.io/$APP@$DIGEST"
-          actual=$(flyctl machines list --app "$APP" --json | jq -er 'if length == 1 then .[0].image_ref.digest else error("expected one machine") end')
+          echo "rolled_out=true" >> "$GITHUB_OUTPUT"
+          set -o pipefail
+          actual=$(flyctl machines list --app "$APP" --json | jq -er 'if length == 1 then .[0].image_ref.digest else error("expected one machine") end') || actual=unavailable
           echo "Deployed digest=$actual pushed digest=$DIGEST"
           [[ "$actual" == "$DIGEST" ]]
       - name: Build remotely and deploy
+        id: remote
         if: steps.select.outputs.path == 'remote'
         run: flyctl deploy . --config server/fly.toml --dockerfile server/Dockerfile --remote-only --ha=false --app "$APP" --build-arg "BOOGLE_BUILD=$BUILD"
         env:
@@ -240,6 +245,7 @@ jobs:
           BUILD: ${{ steps.build.outputs.sha }}
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - name: Wait for /healthz
+        if: ${{ !cancelled() && (steps.promote.outputs.rolled_out == 'true' || steps.remote.outcome == 'success') }}
         env:
           APP: ${{ steps.app.outputs.name }}
         run: |

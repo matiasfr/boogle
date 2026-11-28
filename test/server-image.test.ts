@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { createHash } from 'node:crypto';
 import { deployImagePath } from '../dev/ci/deploy-image.ts';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { builtinModules } from 'node:module';
@@ -117,11 +118,12 @@ test('deploy boots the release image and publishes only from a successful, crede
   assert.ok(buildJob && deployJob);
   assert.match(buildJob, /fetch-depth: 0[\s\S]+console\.log\(serverBuild\(\)\)[\s\S]+empty serverBuild[\s\S]+docker build --platform linux\/amd64[^\n]+BOOGLE_BUILD=\$BUILD/);
   assert.doesNotMatch(buildJob, /ci-boot/);
-  assert.match(buildJob, /scripts\/server-boot-check\.sh "\$config" "\$BUILD"/);
+  assert.match(buildJob, /scripts\/server-boot-check\.sh "\$image_id" "\$BUILD"/);
   assert.match(buildJob, /id: token\s+if: github\.ref == 'refs\/heads\/main'[\s\S]+if \[ -n "\$FLY_API_TOKEN" \]; then\s+echo "deploy=true"/);
   assert.match(buildJob, /id: registry\s+if: steps\.boot\.outcome == 'success' && steps\.token\.outputs\.deploy == 'true'/);
   assert.match(buildJob, /id: publish\s+if: github\.ref == 'refs\/heads\/main' && steps\.token\.outputs\.deploy == 'true' && steps\.registry\.outcome == 'success'\s+continue-on-error: true/);
-  assert.match(buildJob, /flyctl auth docker[\s\S]+docker tag "\$CONFIG"[\s\S]+time docker push --platform linux\/amd64[\s\S]+imagetools inspect --raw[\s\S]+!= "\$CONFIG"/);
+  assert.match(buildJob, /flyctl auth docker[\s\S]+docker tag "\$BOOTED_ID"[\s\S]+time docker push --platform linux\/amd64[\s\S]+imagetools inspect --raw[\s\S]+!= "\$config"/);
+  assert.match(buildJob, /- name: Reject contradictory registry evidence\s+if: steps\.publish\.outputs\.contradiction != ''\s+env:[\s\S]+?echo "::error::\$REASON"\s+exit 1(?:\n|$)/);
   assert.match(deployJob, /needs: test\s+if: needs\.test\.outputs\.deploy == 'true'/);
   assert.match(deployJob, /fetch-depth: 0[\s\S]+run: \*identify-build[\s\S]+run: \*pick-app/);
   for (const field of ['app', 'checkout', 'build', 'digest']) {
@@ -134,6 +136,7 @@ test('deploy boots the release image and publishes only from a successful, crede
   assert.match(beforeRemote, /path == 'promote'[\s\S]+flyctl deploy [^\n]+--image "registry.fly.io\/\$APP@\$DIGEST"/);
   assert.doesNotMatch(beforeRemote, /--build-arg|BOOGLE_BUILD/);
   assert.match(beforeRemote, /image_ref\.digest[\s\S]+\[\[ "\$actual" == "\$DIGEST" \]\]/);
+  assert.match(remote, /!cancelled\(\) && \(steps\.promote\.outputs\.rolled_out == 'true' \|\| steps\.remote\.outcome == 'success'\)/);
   assert.match(remote, /path == 'remote'\s+run: flyctl deploy [^\n]+--remote-only --ha=false [^\n]+BOOGLE_BUILD=\$BUILD/);
 });
 
@@ -141,9 +144,11 @@ test('the deploy selector rejects partial contradictions and falls back on every
   const inputs = {
     APP: 'test-app', BUILD: 'source', GITHUB_SHA: 'event', IMAGE_APP: 'test-app',
     IMAGE_CHECKOUT: 'event', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + '1'.repeat(64),
+    PUBLICATION: 'success',
   };
   const choose = (overrides: Record<string, string>) => deployImagePath({ ...inputs, ...overrides }, 'event');
   assert.equal(choose({}).path, 'promote');
+  for (const outcome of ['', 'skipped', 'cancelled']) assert.equal(choose({ PUBLICATION: outcome }).path, 'remote');
   for (const key of ['IMAGE_APP', 'IMAGE_CHECKOUT', 'IMAGE_BUILD', 'IMAGE_DIGEST']) {
     assert.equal(choose({ [key]: '' }).path, 'remote');
   }
@@ -181,16 +186,18 @@ test('the disable switch selects a remote build when only the deploy job is retr
 
 // Exercise the two shell bodies with local command doubles. Docker 29's containerd
 // store returns the manifest target from image inspect .Id even for just one platform.
-test('the booted single-platform Docker 29 image passes publication on the containerd store', () => {
+function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed boot' | 'unreadable') {
   const workflow = read('.github/workflows/deploy-server.yml');
   const body = (id: string) => {
     const step = workflow.split('        id: ' + id + '\n')[1]?.split('\n      - ')[0];
     const script = step?.split('        run: |\n')[1];
     assert.ok(script, 'expected shell body for ' + id);
-    return script.replace(/^          /gm, '');
+    return script.replace(/^ {10}/gm, '');
   };
-  const manifest = 'sha256:' + '1'.repeat(64);
   const config = 'sha256:' + '2'.repeat(64);
+  const raw = JSON.stringify({ config: { digest: config } }) + '\n';
+  const manifest = 'sha256:' + createHash('sha256').update(raw).digest('hex');
+  const booted = store === 'classic' ? config : store === 'different' ? 'sha256:' + '3'.repeat(64) : manifest;
   const bash = process.platform === 'win32'
     ? path.resolve(execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(), '../../../bin/bash.exe')
     : 'bash';
@@ -199,31 +206,60 @@ test('the booted single-platform Docker 29 image passes publication on the conta
     const result = spawnSync(bash, ['-e', '-s'], {
       cwd: dir, encoding: 'utf8', timeout: 10_000,
       env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_OUTPUT: 'outputs', RUNNER_TEMP: '.',
-        APP: 'game', BUILD: 'source', MANIFEST: manifest, FIXTURE_CONFIG: config },
+        APP: 'game', BUILD: 'source', BOOT_ID: booted, FIXTURE_CONFIG: config, STORE: store },
       input: [
         'docker() { case "$1 $2" in',
-        "  'image inspect') echo \"$MANIFEST\" ;;",
-        "  'tag '*) [[ \"$2\" == \"$MANIFEST\" ]] ;;",
-        "  'push '*) echo \"boot: digest: $MANIFEST size: 720\" ;;",
-        "  'buildx imagetools') printf '{\"config\":{\"digest\":\"%s\"}}\\n' \"$FIXTURE_CONFIG\" ;;",
+        "  'image inspect') echo \"$BOOT_ID\" ;;",
+        "  'tag '*) [[ \"$2\" == \"$BOOT_ID\" ]] ;;",
+        "  'push '*) echo \"push complete\" ;;",
+        "  'buildx imagetools') [[ \"$STORE\" != unreadable ]] || return 1; printf '{\"config\":{\"digest\":\"%s\"}}\\n' \"$FIXTURE_CONFIG\" ;;",
         '  *) return 2 ;; esac; }',
         'flyctl() { [[ "$*" == "auth docker" ]]; }',
-        'scripts/server-boot-check.sh() { [[ "$1" == "$MANIFEST" && "$2" == "$BUILD" ]]; }',
+        'scripts/server-boot-check.sh() { [[ "$1" == "$BOOT_ID" && "$2" == "$BUILD" && "$STORE" != "failed boot" ]]; }',
         'jq() { sed -n \'s/^{"config":{"digest":"\\([^"]*\\)"}}$/\\1/p\'; }',
         'git() { echo event; }',
-        body('boot'), 'CONFIG=$(sed -n "s/^config=//p" outputs)', body('publish'),
+        body('boot'), 'BOOTED_ID=$(sed -n "s/^image_id=//p" outputs)', body('publish'),
       ].join('\n'),
     });
-    const outputs = fs.readFileSync(path.join(dir, 'outputs'), 'utf8');
-    assert.equal(result.status, 0, outputs + result.stderr);
-    assert.ok(outputs.includes('digest=' + manifest));
+    const file = path.join(dir, 'outputs');
+    return { result, manifest, outputs: fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '' };
   } finally {
-    for (const name of ['outputs', 'push.log']) {
+    for (const name of ['outputs', 'platform-manifest.json']) {
       const file = path.join(dir, name);
       if (fs.existsSync(file)) fs.unlinkSync(file);
     }
     fs.rmdirSync(dir);
   }
+}
+
+for (const [store, name] of [
+  ['containerd', 'the booted single-platform Docker 29 image passes publication on the containerd store'],
+  ['classic', 'the booted config ID passes publication on the classic store'],
+] as const) {
+  test(name, () => {
+    const { result, outputs, manifest } = publishFixture(store);
+    assert.equal(result.status, 0, outputs + result.stderr);
+    assert.ok(outputs.includes('digest=' + manifest));
+  });
+}
+
+test('a different registry image emits contradictory evidence and no deployable digest', () => {
+  const { result, outputs } = publishFixture('different');
+  assert.equal(result.status, 1);
+  assert.match(outputs, /^contradiction=/m);
+  assert.doesNotMatch(outputs, /^digest=/m);
+});
+
+test('a failed boot stops before publication', () => {
+  const { result, outputs } = publishFixture('failed boot');
+  assert.equal(result.status, 1);
+  assert.equal(outputs, '');
+});
+
+test('unavailable registry evidence leaves promotion empty for remote fallback', () => {
+  const { result, outputs } = publishFixture('unreadable');
+  assert.equal(result.status, 1);
+  assert.doesNotMatch(outputs, /^(digest|contradiction)=/m);
 });
 
 // Parser cases the old regex walk got wrong: a glob string swallowed the imports after it (a silent miss).
