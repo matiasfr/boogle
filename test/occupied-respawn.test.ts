@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const { me } = await import('../src/player/state.ts');
 const { fallRespawn } = await import('../src/entities/player/state.ts');
-const { chaseKinematic, makePlayerBody, remotePlayerContact, NOT_SCENERY } = await import('../src/physics/physics.ts');
+const { chaseKinematic, makePlayerBody, remotePlayerContact, NOT_SCENERY, GROUP } = await import('../src/physics/physics.ts');
 const { physicsReady, teleport, addBody, removeBody, createBody, stepFixed, getMask } =
   await import('../src/physics/engine.ts');
 const { BALL_R, BALL_MASS, PLAYER_R, SPAWN } = await import('../src/constants.ts');
@@ -41,13 +41,13 @@ test('an occupied landing holds its footing through ten seconds of remote presen
       Math.hypot(local.position.x - 300, local.position.y - y, local.position.z - 300) < 0.01,
       JSON.stringify(local.position),
     );
-    assert.equal(getMask(peer), 0);
+    assert.equal(getMask(peer), NOT_SCENERY & ~GROUP.LOCAL_PLAYER);
     teleport(peer, 302, y, 300);
     contact(local, false);
     assert.equal(getMask(peer), NOT_SCENERY);
     teleport(local, 302, y, 300);
     contact(local, false);
-    assert.equal(getMask(peer), 0);
+    assert.equal(getMask(peer), NOT_SCENERY & ~GROUP.LOCAL_PLAYER);
   });
 });
 
@@ -60,7 +60,7 @@ test('the first remote pose can arrive after proxy contact has armed', async () 
     teleport(peer, 300, y, 300);
     chaseKinematic(peer, 300, y, 300);
     contact(local, false);
-    assert.equal(getMask(peer), 0);
+    assert.equal(getMask(peer), NOT_SCENERY & ~GROUP.LOCAL_PLAYER);
     stepFixed();
     assert.ok(Math.hypot(local.position.x - 300, local.position.y - y, local.position.z - 300) < 0.01);
   });
@@ -101,6 +101,19 @@ test('a ball still hits the exposed side of a buddy during an occupied landing',
     } finally {
       removeBody(ball);
     }
+  });
+});
+
+test('a buddy approaching at walking speed still nudges the local player', async () => {
+  await withLanding((local, peer, y) => {
+    const contact = remotePlayerContact(peer);
+    teleport(peer, 302, y, 300);
+    for (let i = 0; i <= 20; i++) {
+      chaseKinematic(peer, 302 - i * 5.6 / 60, y, 300);
+      contact(local, false);
+      stepFixed();
+    }
+    assert.ok(local.position.x < 299.5, JSON.stringify(local.position));
   });
 });
 
