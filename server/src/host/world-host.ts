@@ -160,7 +160,7 @@ export function createRailwayWorldHost({
     stats: status.stats,
     hasSignalHouse(slot = 16) {
       const w = rules.railway.world();
-      const site = SIGNAL_HOUSES.find(s => s.slot === slot);
+      const site = SIGNAL_HOUSES.find((s) => s.slot === slot);
       return !!site && plotBuilt(w, slot, sync.world.tick) && plot(w, slot).kind === site.kind;
     },
     onSend(fn: (message: Msg) => void) {
