@@ -10,6 +10,7 @@ import {
   leaveTimber,
   logs,
   qjob,
+  rocks,
   rail,
   railResume,
   rails,
@@ -22,6 +23,36 @@ import { railwayCheck } from '../src/sim/railway-check.ts';
 import { haltYardStock } from '../src/sim/railway-queries-yard.ts';
 import { railwayActionMarks } from '../src/adapters/railway-marks.ts';
 import { firstContribution } from '../src/proto/playdata/first-contribution.ts';
+import { binPut } from '../src/entities/railway/halt-yard-prompt.ts';
+
+test('pressing each Camp bin with a mixed back transfers only its labelled material', () => {
+  const base = unaudited(buildSeedWorld('q2-stocked'));
+  chopTo(base, 'b', 8);
+  assert.ok(act(base, 'b', 'rail.mine', { id: rocks(base.w).findIndex((r) => r.left > 0) }) > 0);
+  assert.ok(act(base, 'b', 'rail.forgeTake') > 0 || account(base.w, 'b')!.rails > 0);
+  for (const kind of [0, 1, 2] as const) {
+    const s = unaudited(base);
+    const back = () => {
+      const a = account(s.w, 'b')!;
+      return [a.carry, a.stone, a.rails];
+    };
+    const before = back();
+    const adapter = {
+      haltPut: (yard: number, material: number) => {
+        assert.equal(act(s, 'b', 'rail.haltPut', { yard, kind: material }), before[kind]);
+        return true;
+      },
+    };
+    binPut(adapter, 1, kind, before, kind === 0).run();
+    railwayCheck(s.w);
+    assert.deepEqual(
+      back(),
+      before.map((n, i) => (i === kind ? 0 : n)),
+    );
+    assert.equal(haltYardStock(s.w, 1, kind), before[kind]);
+    assert.deepEqual(campThanks(s.w, 1), kind === 0 ? ['b'] : []);
+  }
+});
 
 test('the guest’s first accepted Camp gift stops their contribution clock', () => {
   const s = unaudited(buildSeedWorld('q2-stocked'));
