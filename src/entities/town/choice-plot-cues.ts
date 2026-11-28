@@ -54,7 +54,7 @@ export function plotFence(owner: OwnedView, centre: Vector3, yaw: number, ground
   };
 }
 
-export function createChoiceCues(owner: OwnedView, choices: { kind: number; root: Object3D }[]) {
+export function createChoiceCues(owner: Pick<OwnedView, 'cleanup'>, choices: { kind: number; root: Object3D }[]) {
   const boards = choices.map(({ kind, root }) => {
     const topper = root.getObjectByName('choice-topper')!;
     const flags = root.getObjectByName('choice-bunting')!;

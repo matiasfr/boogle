@@ -74,7 +74,7 @@ test('the rendered ring follows the friend colour and the winning board pops onc
     root.position.x = i * 2.4;
     return { root, kind, ring };
   });
-  const update = create({ cleanup() {} } as Parameters<typeof create>[0], boards);
+  const update = create({ cleanup() {} }, boards);
   update(true, false, 0, 0, 0);
   assert.deepEqual(
     boards.map((b) => b.ring.visible),
