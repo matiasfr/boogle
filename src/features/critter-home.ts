@@ -1,17 +1,10 @@
 import { reducedMotion } from '../constants.ts';
-import { wildlifeAlarm } from '../render/wildlife-sfx.ts';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import * as THREE from 'three/webgpu';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { railwayWorldRead } from '../entities/railway/state.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
-import {
-  ballMovingNear,
-  ballSplashNear,
-  reducedWildlife,
-  wildlifeEngineIds,
-  wildlifePool,
-  wildlifeZone,
-} from '../place/wildlife.ts';
+import { ballMovingNear, reducedWildlife, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
 import { remotes, type Remote } from '../netplay/net.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
@@ -78,6 +71,7 @@ function anchor(kind: Species, i: number) {
         if (Math.min(depth(x, z), depth(x + 2, z), depth(x - 2, z), depth(x, z + 2), depth(x, z - 2)) <= 0.7) continue;
       } else if (H(x, z) <= 0.3) continue;
       return {
+        site: `${cx},${cz}`,
         x,
         z,
         y: kind === 'school' ? waterField.surfaceAt(x, z) - 0.065 : H(x, z),
@@ -135,7 +129,7 @@ function population(kind: Species) {
   const pool = wildlifePool(kind, counts[kind], color, !reducedMotion);
   pool.mesh.name = 'critter-home-' + kind;
   return {
-    alarm: kind === 'swarm' ? undefined : wildlifeAlarm('home-' + kind, kind),
+    alarm: kind === 'swarm' ? undefined : wildlifeSiteAlarms('home-' + kind, kind),
     kind,
     pool,
     animals: Array.from({ length: counts[kind] }, (_, i) => anchor(kind, i)),
@@ -219,7 +213,6 @@ function mount() {
       for (const { kind, pool, animals, alarm } of groups) {
         const bird = kind === 'flock',
           aquatic = kind === 'school';
-        let sounding: (typeof animals)[number] | undefined;
         pool.begin();
         pool.mesh.castShadow = bird && !low;
         const n = kind === 'swarm' && skyNow.day < 0.35 ? 0 : low ? animals.length / 2 : animals.length;
@@ -235,8 +228,7 @@ function mount() {
             )
               scare = true;
           }
-          if (aquatic ? ballSplashNear(p.x, p.y, p.z, 3.5) : ballMovingNear(p.x, p.y, p.z, bird ? 5 : 3.5))
-            scare = true;
+          if (ballMovingNear(p.x, p.y, p.z, bird ? 5 : 3.5)) scare = true;
           for (const engine of engines)
             if (Math.hypot(engine.x - p.x, engine.z - p.z) < (bird ? 14 : aquatic ? 10 : 8)) scare = true;
           if (bird && world) {
@@ -244,7 +236,7 @@ function mount() {
             for (const s of sources) if (s.hit && Math.hypot(s.x - p.x, s.z - p.z) < 6) scare = true;
           }
           p.alarm = !reducedMotion && scare ? (bird ? 6 : 2) : Math.max(0, p.alarm - dt);
-          if (p.alarm) sounding ??= p;
+          if (p.alarm) alarm?.mark(p.site, p);
           p.clock += dt * (bird ? 1.7 : 1);
           if (aquatic) {
             swim(p, i, schoolClock, dt);
@@ -262,7 +254,7 @@ function mount() {
             size = bird ? 1 : 0.34;
           pool.push(x, y, z, 0, Math.sin(yaw), 0, Math.cos(yaw), size, size, size);
         }
-        alarm?.(sounding);
+        alarm?.finish();
         pool.end();
       }
     },

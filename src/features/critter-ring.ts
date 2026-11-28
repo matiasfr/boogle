@@ -1,6 +1,6 @@
 import { haltEngines } from '../place/wildlife-halt.ts';
 import { reducedMotion } from '../constants.ts';
-import { wildlifeAlarm } from '../render/wildlife-sfx.ts';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import * as THREE from 'three/webgpu';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
@@ -27,7 +27,7 @@ function population(kind: RingGroup, color: string) {
     dx: 0,
     dz: -1,
   }));
-  return { kind, pool, animals, alarm: kind === 'swarm' ? undefined : wildlifeAlarm('ring-' + kind, kind) };
+  return { kind, pool, animals, alarm: kind === 'swarm' ? undefined : wildlifeSiteAlarms('ring-' + kind, kind) };
 }
 
 defineKind('ring-wildlife', { update: 1 });
@@ -55,7 +55,15 @@ function mount() {
   const unsubscribe = onGraphicsChange(() => {
     low = reducedWildlife();
   });
-  function disturb(g: typeof flock, x: number, y: number, z: number, radius: number, train = false, splash = false) {
+  function disturb(
+    g: typeof flock,
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    trainDirection = 0,
+    splash = false,
+  ) {
     if (reducedMotion) return;
     for (const p of g.animals) {
       const dx = p.x - x,
@@ -66,7 +74,7 @@ function mount() {
         p.dx = length ? dx / length : Math.sin(p.phase);
         p.dz = length ? dz / length : Math.cos(p.phase);
       }
-      if (g === flock && (train || !p.alarm)) p.dz = train ? -1 : dz < 0 ? -1 : 1;
+      if (g === flock && (trainDirection || !p.alarm)) p.dz = trainDirection || (dz < 0 ? -1 : 1);
       p.alarm = g === flock ? 3 : 1.2;
     }
   }
@@ -94,22 +102,20 @@ function mount() {
       }
       remotes.forEach(remote);
       const bp = ball.pose.p;
-      disturb(school, bp.x, bp.y, bp.z, 5, false, true);
+      disturb(school, bp.x, bp.y, bp.z, 5, 0, true);
       for (const { id, parked } of engines) {
         const train = platformById(id)?.body;
         if (train && approachingTrain(train, parked, 450))
-          disturb(flock, train.position.x, train.position.y, train.position.z, 38, true);
+          disturb(flock, train.position.x, train.position.y, train.position.z, 38, Math.sign(train.velocity.z));
       }
       for (const g of groups) {
         const { pool, animals, alarm } = g;
-        let sounding: (typeof animals)[number] | undefined;
         pool.begin();
         pool.mesh.castShadow = g === flock && !low;
         const n = g === swarm && skyNow.day < 0.35 ? 0 : animals.length / (low ? 2 : 1);
         for (let i = 0; i < n; i++) {
           const p = animals[i]!;
           p.alarm = Math.max(0, p.alarm - dt);
-          if (p.alarm) sounding ??= p;
           p.lift = Math.max(0, Math.min(1, p.lift + dt * (p.alarm ? 1.8 : -0.65)));
           const a = clock * (g === swarm ? 1.8 : 0.9) + (g === school ? Math.sin(i) * 0.2 : p.phase);
           let x = p.x,
@@ -135,13 +141,14 @@ function mount() {
             z += Math.cos(a) * 0.7;
             y += 0.9 + 1.8 * p.lift + 0.25 * Math.sin(a);
           }
+          if (p.alarm) alarm?.mark(p.site, p);
           const sy = Math.sin(yaw),
             cy = Math.cos(yaw),
             sb = Math.sin(bank),
             cb = Math.cos(bank);
           pool.push(x, y, z, sy * sb, sy * cb, cy * sb, cy * cb, size, size, size);
         }
-        alarm?.(sounding);
+        alarm?.finish();
         pool.end();
       }
     },

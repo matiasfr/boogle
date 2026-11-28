@@ -276,6 +276,48 @@ test('Home gulls lift from a ball moving at 0.8 m/s at both frame rates', () => 
   }
 });
 
+function freshHome() {
+  me.body.position = { x: 1000, z: 0 };
+  update('home-wildlife-zone', 0);
+  me.body.position = { x: 0, z: 0 };
+  surface = 2;
+  update('home-wildlife-zone', 0);
+}
+
+test('a ball skimming the Home minnows scatters the school', () => {
+  function fishZ(speed: number) {
+    freshHome();
+    Object.assign(ball, { x: -36, y: surface, z: -67 });
+    Object.assign(beachBall.pose.v, { x: speed, y: 0, z: 0 });
+    const school = update('home-wildlife', 0.1).mesh.getObjectByName('critter-home-school') as InstancedMesh;
+    return school.instanceMatrix.array[14]!;
+  }
+  assert.ok(fishZ(3) > fishZ(0));
+});
+
+test('a runner hears the west cove gulls while the ridge gulls are alarmed', async (t) => {
+  const { wildlifeAudioState } = await import('../src/render/wildlife-sfx.ts');
+  freshHome();
+  Object.assign(listener, { x: -202, z: 15 });
+  Object.assign(ball, { x: -8, y: 1, z: -132 });
+  Object.assign(beachBall.pose.v, { x: 2, y: 0, z: 0 });
+  ctx.currentTime = 100;
+  unlocked = true;
+  t.after(() => {
+    unlocked = false;
+    Object.assign(me, { entered: false });
+    for (const node of nodes.splice(0)) node.onended?.();
+  });
+  const before = wildlifeAudioState().flock;
+  update('home-wildlife', 0.1);
+  assert.equal(wildlifeAudioState().flock, before);
+  Object.assign(me.body, { position: { ...listener, y: 1 }, velocity: { x: 4, y: 0, z: 0 } });
+  Object.assign(me, { entered: true });
+  const flock = update('home-wildlife', 0.1).mesh.getObjectByName('critter-home-flock') as InstancedMesh;
+  assert.ok(flock.instanceMatrix.array[3 * 16 + 13]! > 2, 'the west cove gull takes flight');
+  assert.equal(wildlifeAudioState().flock, before + 1);
+});
+
 test('a joined train from outside the Quarry line lifts its swifts', () => {
   const slot = lapSlots(LINE2, true).find((slot) => !lapSlots(LINE2, false).includes(slot));
   assert.notEqual(slot, undefined);
