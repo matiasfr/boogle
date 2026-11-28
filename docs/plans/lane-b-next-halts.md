@@ -1,4 +1,4 @@
-# Camp timber and the first fall
+# Camp timber for Q2–Q5
 
 ## What travels
 
@@ -8,7 +8,7 @@ At Jump in, `works-pad.ts` chooses Camp through T3's last lay. The same job's co
 
 From the landing at (987, −163), the existing first frame is 22.8 m away and the Camp bin site at (1013.6, −138.1) is 36.4 m away in a straight line. The [opening proof](start-landing.md) measured a direct deposit 22.4 seconds after touchdown in one bot run. It tested a hand feed. The two-minute human median and an opening rack shipment are separate proofs.
 
-The Q2–Q5 cart slice was selected on 28 November. Its proof starts from q2-stocked. The opening carrier question goes to the owner separately.
+The Q2–Q5 cart slice was selected on 28 November. Its proof seed, `camp-guest`, starts with Q2 stocked and timber at Camp. The opening carrier question goes to the owner separately.
 
 ## Implementation and witnesses
 
@@ -47,6 +47,6 @@ Run the bounded ship check after each step, the full server and network suites a
 
 The cart keeps its existing load and trip limits. Its manifest pins the receiving job and records each loaded log's donor. Ordinary stock still unloads onto the depot. A hand feed can fill the bill during the trip. Only the timber that fits earns delivery credit, and the cart returns the rest to the Camp bin. Away trips use the same pickup, pour and return. The rack offers a gift only while the board asks for that bill. During the lever and sea-switch steps it accepts ordinary storage.
 
-The test at Q2 starts with 24 minted logs aboard. Two people offer eight each and the second withdraws eight. Their first donor's eight remain booked, survive a checkpoint aboard, and advance the frame on the next trip. The depot still holds the 24 ordinary logs. Other witnesses cover a 22-log hand feed with eight gifted logs aboard, full hand funding before arrival, all four destinations live and away, a mixed back pressing each bin, an authenticated host edit at both distances and that guest's first accepted contribution.
+The test at Q2 starts with 24 minted logs aboard. Two people offer eight each and the second withdraws eight. The first donor's eight remain booked, survive a checkpoint aboard, and advance the frame on the next trip. The depot still holds the 24 ordinary logs. Other witnesses cover a 22-log hand feed with eight gifted logs aboard, full hand funding before arrival, all four destinations live and away, a mixed back pressing each bin, an authenticated host edit at both distances and that guest's first accepted contribution. If the room empties after a hand feed closes the bill, one away cart cycle returns the stale gift to Camp.
 
 The [hall proof](lane-b-next-halts/camp-hall.png) uses `camp-guest`, a Q2-stocked room with eight ordinary logs left at Camp before Q1 finished. The solo guest lifts them and gives them at the Camp log bin. The hall reads “The works · Station 5”, “Thanks · player” and “On the way · 0 queued   8 aboard”, with logs still 0/24. Both clients in the earlier two-player run observed the eight aboard with one donor. Its view of the pre-train platform display was hidden, and the capture failed the harness clock check. The retained image shows the hall board. It does not measure travel time or the first-fall experience.
