@@ -23,7 +23,7 @@ import { LINE_SLOTS } from './railway-trains.ts';
 import { TRADE, TRADE_PCT, type TradePct, type TradeRoute, type TradeYard } from './railway-trade-layout.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
-import type { RailTrain } from './railway-train.ts';
+import { TRAIN_PHASE, type RailTrain } from './railway-train.ts';
 import { Plot, Steel, Town, Train, Works, Yard } from './railway-components.ts';
 import { quarryStoneMarked } from './railway-queries-gift.ts';
 import {
@@ -38,7 +38,7 @@ import {
 } from './railway-queries.ts';
 import { gorgeStop, runLine } from './railway-lap.ts';
 import { RAIL_LEGS } from './railway-route.ts';
-import { legDone, legKitNeed, legKitWaiting, legOpen, legRow, legYard } from './railway-queries-route.ts';
+import { legDone, legKitSurplus, legKitWaiting, legRow } from './railway-queries-route.ts';
 
 export const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
@@ -49,37 +49,28 @@ export const lineYard = (line: number, dir = -1): number =>
 const emptyOutwardCar = (r: Readonly<Row<typeof Train>>) =>
   !r.wagon && !r.legKit && !r.foot && !r.logs && !r.rails && !r.steel && !r.workStop;
 
-/** The lap shares its timetable with the kit feeders. Protect a bill before its kit boards, including
- * kit changing trains at a junction. Before the Wall joins the lap, ruling D lets freight run while
- * a future-section kit has no open halt at which to unload. */
+/** A build errand has priority when a running train can load or unload it, including surplus
+ * kit returning home. Stock waiting for a player at a closed frame needs no train. */
 function outwardBlocksBuild(w: World) {
   const steel = steelNeed(w);
   if (steel.logs + steel.rails > 0 || w.get(Steel, w.single(Steel))!.rack > 0 || footingsOwed(w, LINE2)) return true;
-  const joined = legDone(w, WALL_LEG);
-  if (
-    RAIL_TRAINS.some(({ line }, slot) => {
-      const car = w.get(Train, w.lookup(Train, slot)!)!;
-      return (
-        car.foot > 0 ||
-        car.steel > 0 ||
-        car.workStop !== 0 ||
-        (car.logs + car.rails > 0 && (joined || !legKitWaiting(w, line, car))) ||
-        kitOwed(w, car, line)
-      );
-    })
-  )
-    return true;
+  const activeTrip = RAIL_TRAINS.some(({ line }, slot) => {
+    const car = w.get(Train, w.lookup(Train, slot)!)!;
+    if (car.phase === TRAIN_PHASE.SHED) return false;
+    if (car.foot || car.steel || car.workStop) return true;
+    if (!car.logs && !car.rails) return kitOwed(w, car, line);
+    if (!legKitWaiting(w, line, car)) return true;
+    const surplus = legKitSurplus(w, slot);
+    return surplus.logs + surplus.rails > 0;
+  });
+  if (activeTrip) return true;
+  // A timed lay opens the next drop automatically. At Bay it also dispatches the first
+  // feeder, which is still in the shed when the Quarry train plans its trip.
   return RAIL_LEGS.some((leg, k) => {
-    if (joined) {
-      const owed = legKitNeed(w, k);
-      if (owed.logs + owed.rails > 0) return true;
-    }
-    if (!legOpen(w, k)) return false;
     const row = legRow(w, k);
-    if (row.start >= 0 || (joined && row.rackLogs + row.rackRails > 0)) return true;
-    if (leg.kit === 'home') return false;
-    const yard = legYard(w, k);
-    return yard.logs + yard.rails > 0;
+    if (row.start < 0) return false;
+    const next = leg.sections[row.laid + 1];
+    return !!next && (next.logs > row.rackLogs + row.heldLogs || next.rails > row.rackRails + row.heldRails);
   });
 }
 export function outwardAvailable(w: World, slot: number) {
