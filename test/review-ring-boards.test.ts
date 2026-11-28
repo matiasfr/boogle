@@ -10,6 +10,7 @@ import { advanceHold } from '../src/components/hold/view.ts';
 import { FAR, ORIGIN } from '../src/place/layout.ts';
 import { RING_CONES } from '../src/proto/greybox/ring-cones.ts';
 import { createIslandGround } from '../src/entities/ring-island/ground.ts';
+import { paintBoard } from '../src/entities/town/plot-board.ts';
 
 function boardView(money: number) {
   let ready = true;
@@ -124,4 +125,51 @@ test('Ring clears its offer fence when the room reader loses readiness', () => {
   v.disconnect();
   v.view.update({ dt: 0 });
   assert.equal(v.fenceVisible(), false);
+});
+
+test('the half-staked Ring progress board fits the stone count on its face', () => {
+  const ground = createIslandGround(RING_CONES, { x: FAR.x + ORIGIN.x, z: FAR.z + ORIGIN.z });
+  const cw = 1024,
+    ch = Math.round((cw * 0.65) / 1.2);
+  let countPainted = false;
+  const ink = {
+    font: '',
+    measureText(line: string) {
+      // Advance of the shipped heading in Figtree Latin 900, in units of font size.
+      const em = line === '[Placeholder: Stone 8 / 16]' ? 12.424 : line.length * 0.5;
+      return { width: em * Number(this.font.match(/([\d.]+)px/)?.[1]) };
+    },
+    fillText(line: string, _x: number, _y: number, maxWidth = Infinity) {
+      if (!line.includes('8 / 16')) return;
+      countPainted = true;
+      assert.ok(Math.min(this.measureText(line).width, maxWidth) <= cw, 'stake progress spills off the board');
+    },
+    fillRect() {},
+    strokeRect() {},
+    beginPath() {},
+    arc() {},
+    fill() {},
+  };
+  const defaultPaint = sourceFunction<typeof paintBoard>('src/prefab/builders/greybox-label.ts', 'paint', {
+    PAINT: { ground: '', ink: '', rim: '' },
+  });
+  const create = sourceFunction<(...args: unknown[]) => { update(w: unknown, visible: boolean): void }>(
+    'src/entities/ring-island/second-plot.ts',
+    'ringStake',
+    {
+      THREE,
+      paintBoard,
+      town: () => ({ stone: 8, giftStone: 0 }),
+      accounts: () => [],
+      createPrefabBatch: () => ({ mesh: { setColorAt() {} } }),
+      instantiate: (_key: string, _placement: unknown, options: { paintLabel?: typeof paintBoard }) => ({
+        setEnabled() {},
+        relabel(_key: string, lines: string[]) {
+          (options.paintLabel ?? defaultPaint)({ cw, ch, g: ink as unknown as CanvasRenderingContext2D }, lines);
+        },
+      }),
+    },
+  );
+  create({}, ground, () => new THREE.Vector3(), 0).update({}, true);
+  assert.ok(countPainted);
 });

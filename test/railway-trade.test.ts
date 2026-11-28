@@ -51,6 +51,7 @@ import {
 import { footingsOwed, kitOwed, wagonSlot, worksId } from '../src/sim/railway-queries.ts';
 import { WORKS } from '../src/sim/railway-works-layout.ts';
 import { HALT_YARDS } from '../src/sim/railway-yard-layout.ts';
+import { RING_HANGOUT_2_BOARD, RING_HANGOUT_2 } from '../src/sim/railway-ring-layout.ts';
 import { yardRecover } from '../src/sim/railway-sys-yard.ts';
 import { LINE2_STATIONS, Q7 } from '../src/sim/railway-line2-layout.ts';
 import { RAILWAY_MAX_INT } from '../src/sim/railway.ts';
@@ -135,6 +136,40 @@ test('Ring joins before staking; a completed Ring plot sends its extra rider to 
   assert.equal(act(before, 'a', 'rail.buy', { id: 16, kind: 6 }), 0);
   const seed = buildSeedWorld('ring-joined');
   assert.deepEqual(plotsStaked(seed.w, 1), [0]);
+  await t.test('a hand drop at the terrace stays personal freight and the seventeenth stone stays in the bin', () => {
+    const s = { w: copy(seed.w), t: seed.t };
+    const rock = rocks(s.w).find((r) => r.left >= 4)!;
+    assert.equal(act(s, 'b', 'rail.mine', { id: rock.slot }), 2);
+    assert.equal(act(s, 'b', 'rail.drop', { ...RING_HANGOUT_2_BOARD, y: RING_HANGOUT_2.floor, kind: 1, n: 1 }), 1);
+    assert.equal(town(s.w, 1).stone, 0);
+    assert.equal(town(s.w, 1).giftStone, 0);
+    assert.equal(act(s, 'b', 'rail.mine', { id: rock.slot }), 2);
+    s.w.mut(Town, s.w.lookup(Town, 1)!)!.stone = 15;
+    s.w.mut(Yard, yardId(s.w, 2))!.made += 15;
+    assert.equal(act(s, 'b', 'rail.haltPut', { yard: 2, kind: 1 }), 3);
+    assert.equal(account(s.w, 'b')!.quarryStoneGift, 1);
+    const departed = copy(s.w);
+    const slot = LINE2_SLOTS.find((k) => !train(departed, k).wagon)!;
+    const car = departed.mut(Train, departed.lookup(Train, slot)!)!;
+    Object.assign(car, { phase: TRAIN_PHASE.RUN, at: 1, track: 0 });
+    freightLoads(departed, slot);
+    assert.equal(car.stoneGivers, '');
+    assert.equal(account(departed, 'b')!.quarryStoneGift, 1);
+    const deadline = s.t + 6000;
+    while (!town(s.w, 1).giftStone && s.t < deadline) advance(s, 1);
+    assert.equal(town(s.w, 1).giftStone, 1);
+    assert.equal(s.w.get(HaltYard, s.w.lookup(HaltYard, 2)!)!.stone, 2);
+    assert.equal(act(s, 'b', 'rail.haltTake', { yard: 2, kind: 1 }), 2);
+    assert.equal(act(s, 'b', 'rail.haltPut', { yard: 2, kind: 1 }), 2);
+    assert.equal(account(s.w, 'b')!.quarryStoneGift, 0);
+    assert.equal(act(s, 'a', 'rail.buy', { id: 17, kind: 14 }), 0);
+    assert.equal(act(s, 'a', 'rail.buy', { id: 16, kind: 6 }), 1);
+    assert.equal(act(s, 'a', 'rail.buy', { id: 17, kind: 14 }), 1);
+    assert.equal(act(s, 'b', 'rail.haltTake', { yard: 2, kind: 1 }), 2);
+    assert.equal(act(s, 'b', 'rail.haltPut', { yard: 2, kind: 1 }), 2);
+    assert.equal(account(s.w, 'b')!.quarryStoneGift, 0);
+    railwayCheck(s.w, s.t);
+  });
   await t.test('the unattended Quarry service supplies both stake loads', () => {
     const idle = copy(seed.w);
     for (let tick = seed.t + 1; tick <= seed.t + 12000 && town(idle, 1).stone < 16; tick++) railTick(idle, tick);
