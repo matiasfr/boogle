@@ -100,7 +100,7 @@ for (const [town, slot, first, beforeStage, stage] of [
   [4, 64, 12, 'cave-mid', 'port-reached'],
   [4, 64, 12, 'cave-first-open', 'cave-first-reached'],
 ] as const)
-  test('arrival stakes slot ' + slot + ' and each completed choice feeds only the far queue', () => {
+  test(stage + ' stakes slot ' + slot + ' and each completed choice feeds only the far queue', () => {
     const early = buildSeedWorld(beforeStage);
     assert.deepEqual(plotsStaked(early.w, town), []);
     assert.equal(act(early, 'a', 'rail.buy', { id: slot, kind: first }), 0);

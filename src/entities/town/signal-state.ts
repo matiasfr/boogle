@@ -8,6 +8,6 @@ export function answerFor(slot: number) {
   }
   return answer;
 }
-/** The room excludes the sender from cosmetic relays. These listeners hear this client's own actions. */
+/** Cross-town answers hear both this client's pulls and confirmed pulls relayed from other clients. */
 export const localTownPulls = new Set<(slot: number) => void>();
 export const townHonks = new Set<(from: string, now: number) => void>();
