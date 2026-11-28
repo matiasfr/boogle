@@ -1,6 +1,7 @@
 // Shared local pre-push gate. CI remains the full check on the exact branch head.
 import './node-version.ts'; // first: re-runs under the pinned Node
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import { changeClass } from './ci/change-class.ts';
 import { affectedTests } from './ci/unit-select.ts';
@@ -49,44 +50,81 @@ if (changeClass([...files]) === 'docs') {
   process.exit(0);
 }
 const { needsLevelCheck } = await import('./ci/level-select.ts');
-if (needsLevelCheck([...files])) {
+function startLevelCheck() {
   const levelStart = performance.now();
   const npm = process.env.npm_execpath;
   const args = ['run', 'level-check'];
-  const result = npm
-    ? spawnSync(process.execPath, [npm, ...args], { stdio: 'inherit' })
-    : spawnSync('npm', args, { stdio: 'inherit', shell: process.platform === 'win32' });
-  const seconds = ((performance.now() - levelStart) / 1000).toFixed(2);
-  console.log(`ship-check: level-check ${result.status === 0 ? 'passed' : 'failed'}; ${seconds}s`);
-  if (result.error) throw result.error;
-  if (result.status !== 0) process.exit(result.status ?? 1);
-} else console.log(levelSkipped);
-const lint = [...files].filter((f) => /\.(?:ts|mts|cts|js|mjs|cjs)$/.test(f) && fs.existsSync(f));
-// Config/policy changes affect unchanged files too. Full lint stays cheap relative to build.
-const policy = [...files].some((f) => /^(dev\/lint\/|\.oxlint|lint-suppressions|package(?:-lock)?\.json)/.test(f));
-if (policy || lint.length) run(['dev/lint/run.ts', ...(policy ? [] : lint)]);
-run(['node_modules/typescript/bin/tsc', '-p', '.']);
-if (
-  [...files].some((f) =>
-    /^(src\/(content|prefab)\/|content\/built\/|dev\/(prefab|assets)\/|assets\/built\/manifest\.json|package\.json)/.test(
-      f,
-    ),
-  )
-)
-  run(['dev/prefab/build.ts', '--check']);
-
-// The tests whose closure holds a changed file, plus the core: the same walk and core as CI's selection
-// (dev/ci/unit-select.ts), in the local unit run's settings below. A lockstep diff still runs only these here; CI runs
-// the full suite for it.
-const tests = scoped ? (process.env.UNIT_ONLY ?? '').split(/\s+/).filter(Boolean) : affectedTests([...files]);
-if (scoped) {
-  // The opt-in never changes the hook's default affected selection. test-unit rejects an empty UNIT_ONLY.
-  run(['dev/test-unit.ts', '--ship']);
-} else if (tests.length) {
-  // The unit run's settings (./test-env.ts): the rail audit off unless RAIL_AUDIT=1, as `npm run test:unit` runs.
-  const { env, flags } = testEnv();
-  runTests([...flags, ...tests], env);
+  const child = npm
+    ? spawn(process.execPath, [npm, ...args])
+    : spawn('npm', args, { shell: process.platform === 'win32' });
+  const output: Buffer[] = [];
+  child.stdout.on('data', (chunk: Buffer) => output.push(chunk));
+  child.stderr.on('data', (chunk: Buffer) => output.push(chunk));
+  child.on('error', (error) => output.push(Buffer.from(`${error}\n`)));
+  return new Promise<{ status: number; seconds: string; output: Buffer[] }>((resolve) => {
+    child.once('close', (status) => {
+      const seconds = ((performance.now() - levelStart) / 1000).toFixed(2);
+      resolve({ status: status ?? 1, seconds, output });
+    });
+  });
 }
-console.log(
-  `ship-check: registry, ${lint.length} lint files, typecheck, ${tests.length} ${scoped ? 'selected' : 'affected'} tests; ${elapsed()}`,
-);
+
+async function runCodeCheck(args: string[], env?: NodeJS.ProcessEnv) {
+  const child = spawn(process.execPath, args, { stdio: 'inherit', env });
+  const [status, signal] = await once(child, 'close');
+  if (status !== 0) throw new Error(`${args[0]} failed (${signal ?? `exit ${status}`})`);
+}
+
+async function runCodeChecks() {
+  const lint = [...files].filter((f) => /\.(?:ts|mts|cts|js|mjs|cjs)$/.test(f) && fs.existsSync(f));
+  // Config/policy changes affect unchanged files too. Full lint stays cheap relative to build.
+  const policy = [...files].some((f) => /^(dev\/lint\/|\.oxlint|lint-suppressions|package(?:-lock)?\.json)/.test(f));
+  if (policy || lint.length) await runCodeCheck(['dev/lint/run.ts', ...(policy ? [] : lint)]);
+  await runCodeCheck(['node_modules/typescript/bin/tsc', '-p', '.']);
+  if (
+    [...files].some((f) =>
+      /^(src\/(content|prefab)\/|content\/built\/|dev\/(prefab|assets)\/|assets\/built\/manifest\.json|package\.json)/.test(
+        f,
+      ),
+    )
+  )
+    await runCodeCheck(['dev/prefab/build.ts', '--check']);
+
+  // The tests whose closure holds a changed file, plus the core: the same walk and core as CI's selection
+  // (dev/ci/unit-select.ts), in the local unit run's settings below. CI runs the full suite for lockstep changes.
+  const tests = scoped ? (process.env.UNIT_ONLY ?? '').split(/\s+/).filter(Boolean) : affectedTests([...files]);
+  if (scoped) {
+    // The opt-in never changes the hook's default affected selection. test-unit rejects an empty UNIT_ONLY.
+    await runCodeCheck(['dev/test-unit.ts', '--ship']);
+  } else if (tests.length) {
+    // The unit run's settings: the rail audit off unless RAIL_AUDIT=1, as `npm run test:unit` runs.
+    const { env, flags } = testEnv();
+    await runCodeCheck(['--test', ...flags, ...tests], env);
+  }
+  return { lint: lint.length, tests: tests.length };
+}
+
+const level = needsLevelCheck([...files]) ? startLevelCheck() : undefined;
+if (!level) console.log(levelSkipped);
+let result: Awaited<ReturnType<typeof runCodeChecks>> | undefined;
+try {
+  result = await runCodeChecks();
+} catch (error) {
+  console.error(error);
+  // Exit naturally so buffered output can drain even when stdout is redirected.
+  process.exitCode = 1;
+} finally {
+  // Reap npm and drain its output even if lint, types or tests failed first.
+  if (level) {
+    const { status, seconds, output } = await level;
+    process.stdout.write(Buffer.concat(output));
+    console.log(`ship-check: level-check ${status === 0 ? 'passed' : 'failed'}; ${seconds}s`);
+    if (status !== 0 && !process.exitCode) process.exitCode = status;
+  }
+}
+if (result && !process.exitCode) {
+  const { lint, tests } = result;
+  console.log(
+    `ship-check: registry, ${lint} lint files, typecheck, ${tests} ${scoped ? 'selected' : 'affected'} tests; ${elapsed()}`,
+  );
+}
