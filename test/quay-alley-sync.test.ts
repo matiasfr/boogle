@@ -8,8 +8,7 @@ import { finiteArr, lerp, r2 } from '../src/math.ts';
 import { createSnaps } from '../src/netplay/snaps.ts';
 
 // Exercise production arbitration and buffering with different clocks/registrations for each tab.
-const syncSource = readFileSync('src/entities/route-greybox/quay-alley-sync.ts', 'utf8');
-const ownerSource = readFileSync('src/netplay/owner-sync.ts', 'utf8');
+
 function tab(id: string) {
   let now = 2000;
   const performance = { now: () => now };
@@ -17,23 +16,26 @@ function tab(id: string) {
   let remove!: (peer: { peer: string }) => void;
   let presence!: () => QuayBall | null;
   let receive!: (peer: { peer: string }, pr: { quayBall: unknown }, time: number) => void;
-  const { createOwnerSync } = sourceModule<typeof import('../src/netplay/owner-sync.ts')>(ownerSource, {
-    net: { myPeer: id, room: {}, readyAt: 0, state: 'live' },
-    remotes,
-    performance,
-    createSnaps,
-    finiteArr,
-    lerp,
-    INTERP_MS: 100,
-    tabHidden: () => false,
-    onPeerRemoved: (fn: typeof remove) => {
-      remove = fn;
+  const { createOwnerSync } = sourceModule<typeof import('../src/netplay/owner-sync.ts')>(
+    readFileSync('src/netplay/owner-sync.ts', 'utf8'),
+    {
+      net: { myPeer: id, room: {}, readyAt: 0, state: 'live' },
+      remotes,
+      performance,
+      createSnaps,
+      finiteArr,
+      lerp,
+      INTERP_MS: 100,
+      tabHidden: () => false,
+      onPeerRemoved: (fn: typeof remove) => {
+        remove = fn;
+      },
+      keepPresenceWhile() {},
+      sendPresence() {},
     },
-    keepPresenceWhile() {},
-    sendPresence() {},
-  });
+  );
   const { quayAlley: lane } = sourceModule<typeof import('../src/entities/route-greybox/quay-alley-sync.ts')>(
-    syncSource,
+    readFileSync('src/entities/route-greybox/quay-alley-sync.ts', 'utf8'),
     {
       createBuoyAlley,
       createOwnerSync,
