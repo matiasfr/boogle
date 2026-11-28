@@ -198,6 +198,8 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
       greet(performance.now());
       const read = railwayWorldRead();
       if (!read?.ready()) {
+        fence(false);
+        cues(false, false, 0, 0, 0);
         release();
         targets.length = 0;
         return;

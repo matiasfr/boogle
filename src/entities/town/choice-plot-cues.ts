@@ -70,7 +70,7 @@ export function createChoiceCues(owner: Pick<OwnedView, 'cleanup'>, choices: { k
     for (const b of boards) {
       if (previousOffer && winner === b.kind) {
         const p = b.root.position;
-        splash(p.x, p.z, 0.35, p.y + 2.6);
+        if (!reducedMotion) splash(p.x, p.z, 0.35, p.y + 2.6);
         chordSound([330, 415, 494], 0.12 * farGain(p.x, p.z, 6400));
       }
       b.flags.visible = b.ring.visible = false;
@@ -124,7 +124,7 @@ const subtitles = [
   'Play brass horns',
   'Glide a disc',
   'Putt three cups',
-  'Dunk a baker',
+  'Tip the splash tub',
   'Glide from lookout',
   'Ring harbour bell',
   'Echo canyon calls',
