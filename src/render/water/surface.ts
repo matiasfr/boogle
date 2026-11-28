@@ -180,7 +180,7 @@ export function createOcean(options: OceanOptions): Ocean {
 
   const uPhases = uniform(new THREE.Vector4());
   const uGridScale = uniform(1);
-  const localFoamEnabled = uniform(1);
+  const fullSeaDetail = uniform(1);
   const uSunE = uniform(new THREE.Color()); // sun colour × intensity / π: three's Lambert, as the sand is lit
   const uFill = uniform(new THREE.Color()); // hemisphere sky colour × intensity / π, for an upward normal
 
@@ -284,7 +284,15 @@ export function createOcean(options: OceanOptions): Ocean {
     const skyR = skyGradient(abs(R.y)).toVar();
     const col = mix(body, skyR, F).toVar();
     const inLane = smoothstep(lane, 1, dot(R, seaU.uSun)).toVar();
-    const glint = smoothstep(threshold, threshold.add(0.5), pattern);
+    const glint = smoothstep(threshold, threshold.add(0.5), pattern).toVar();
+    // Use the blurred cell borders as the sharp crests shrink on screen during travel.
+    if (!reducedMotion) {
+      If(fullSeaDetail.greaterThan(0), () => {
+        const broad = w1.g.mul(w2.g).mul(3);
+        const filtered = smoothstep(threshold.sub(0.08), threshold.add(0.48), broad);
+        glint.assign(mix(glint, filtered, smoothstep(bandNear, bandPeak, lod)));
+      });
+    }
     // Odyssey: a soft lane of sun on the swell itself, not only on the sparkling cells, and gentler cells.
     const softLane = smoothstep(lane.sub(0.06), 1, dot(R, seaU.uSun));
     const add = skyR
@@ -322,7 +330,7 @@ export function createOcean(options: OceanOptions): Ocean {
     const foam = max(lip, edge).mul(broken).toVar();
     // The west arrival shore: the sand pocket and the two seaward posts of the timber landing.
     const shore = xz.sub(TSL.vec2(793, 25));
-    If(localFoamEnabled.greaterThan(0).and(dot(shore, shore).lessThan(36 * 36)), () => {
+    If(fullSeaDetail.greaterThan(0).and(dot(shore, shore).lessThan(36 * 36)), () => {
       const gust = reducedMotion ? float(0) : windAt(world);
       const phase = reducedMotion ? float(0) : uPhases.y;
       const beat = sin(phase.sub(xz.x.mul(SWELL[1]!.kx)).sub(xz.y.mul(SWELL[1]!.kz)).add(gust.mul(0.32)));
@@ -346,7 +354,7 @@ export function createOcean(options: OceanOptions): Ocean {
     });
     // Home's first footbridge. canyon.12 stands at local (-51.73, -90.08).
     const bank = xz.sub(TSL.vec2(948.27, -90.08));
-    If(localFoamEnabled.greaterThan(0).and(dot(bank, bank).lessThan(225)), () => {
+    If(fullSeaDetail.greaterThan(0).and(dot(bank, bank).lessThan(225)), () => {
       const along = dot(bank, TSL.vec2(-0.60, -0.80));
       const across = dot(bank, TSL.vec2(0.80, -0.60));
       const fade = smoothstep(7, 14, abs(along)).oneMinus();
@@ -393,7 +401,7 @@ export function createOcean(options: OceanOptions): Ocean {
     setDetail(next) {
       if (next === angular) return;
       angular = next;
-      localFoamEnabled.value = next >= 96 ? 1 : 0;
+      fullSeaDetail.value = next >= 96 ? 1 : 0;
       rebuild();
     },
 
