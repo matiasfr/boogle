@@ -48,7 +48,7 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
   const kind = 'wall-wildlife-' + id;
   wildlifeZone(kind + '-zone', x, z, Math.abs(offset) + 95, Math.abs(offset) + 115, () => {
     const count = fish ? 56 : 16;
-    const pool = wildlifePool(fish ? 'school' : 'flock', count, fish ? '#233e54' : '#e5dcc4', !reducedMotion);
+    const pool = wildlifePool(fish ? 'school' : 'flock', count, fish ? '#527989' : '#e5dcc4', !reducedMotion);
     pool.mesh.name = fish ? 'deep-span-fish' : 'chalk-gulls';
     const school = fish
       ? Array.from({ length: count }, (_, i) => {
@@ -57,10 +57,10 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
           return {
             along,
             side: (row - 1.5) * 0.9 + 0.68 * Math.cos(i * 1.79) + 0.45 * Math.sin(along * 0.46),
-            depth: 0.46 + 0.17 * Math.sin(i * 1.31),
-            width: 1.05 + 0.19 * Math.sin(i * 2.17),
-            height: 0.56 + 0.09 * Math.cos(i * 1.83),
-            length: 1.65 + 0.29 * Math.sin(i * 2.71),
+            depth: 0.085 + 0.018 * Math.sin(i * 1.31),
+            width: 0.72 + 0.13 * Math.sin(i * 2.17),
+            height: 0.42 + 0.065 * Math.cos(i * 1.83),
+            length: 1.48 + 0.25 * Math.sin(i * 2.71),
           };
         })
       : undefined;
