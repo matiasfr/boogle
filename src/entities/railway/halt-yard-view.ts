@@ -38,6 +38,7 @@ import {
   giftRides,
   QUARRY_YARD,
   quarryOffer,
+  quarryStoneOffer,
   railGiftRides,
 } from '../../sim/railway-queries-gift.ts';
 import { yardRecoveries } from './halt-yard-recovery.ts';
@@ -129,15 +130,16 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
   pennant.position.copy(sources.villageBins[LOGS]!);
   pennant.position.x -= 0.65;
   pennant.visible = false;
-  function yardPennant(k: number) {
+  function yardPennant(k: number, kind = LOGS) {
     const flag = createPennant(owner);
     flag.scale.copy(pennant.scale);
-    flag.position.copy(bays.find((bay) => bay.k === k)!.at[LOGS]!);
+    flag.position.copy(bays.find((bay) => bay.k === k)!.at[kind]!);
     flag.position.x -= 0.65;
     flag.visible = false;
     return flag;
   }
   const quarryPennant = yardPennant(QUARRY_YARD);
+  const stonePennant = yardPennant(QUARRY_YARD, STONE);
   const campPennant = yardPennant(CAMP_YARD);
   const railBase = sources.villageBins[RAILS]!;
   // Use the same short bearers and legs as the out-halt shelf.
@@ -234,6 +236,7 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
       publication = w;
       pennant.visible = giftRides(w) || railGiftRides(w);
       quarryPennant.visible = quarryOffer(w) > 0;
+      stonePennant.visible = quarryStoneOffer(w) > 0;
       campPennant.visible = campOffer(w) > 0;
     }
     recover(w);
@@ -343,6 +346,8 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
             (bay.k === CAMP_YARD && kind === LOGS && campOffer(w) > 0) ||
             (bay.k === 0 && (kind === RAILS ? railGiftRides(w) : giftRides(w, kind === STONE)));
           target = { id, at, ...binPut(adapter, bay.k, kind, mine!, gift) };
+          if (bay.k === QUARRY_YARD && kind === STONE && quarryStoneOffer(w) > 0)
+            target.verb = '[Placeholder: Give stone to Ring Island]';
         } else if (stock > 0) target = { id, at, note, verb: 'Pick up', blocked: KIND_FULL[kind]! };
         else continue;
         (out ??= []).push(target);

@@ -22,6 +22,7 @@ export function createHangoutBuilding(
   ground: Pick<IslandGround, 'islandH'>,
   tower: boolean,
   site = { point: hangoutPoint, floor, yaw, deck: 6, flat: false },
+  frontRamp = false,
 ) {
   const records: ReturnType<typeof instantiate>[] = [];
   const cutaway = new Set<number>();
@@ -40,6 +41,7 @@ export function createHangoutBuilding(
     color: string,
     hides = false,
     pitch = 0,
+    heading = site.yaw,
   ) {
     const p = site.point(u, l, y);
     const r = instantiate(
@@ -48,7 +50,7 @@ export function createHangoutBuilding(
         id: 'hangout.' + id,
         prefab: 'ring.box',
         pos: [p.x, p.y, p.z],
-        rot: [site.yaw, pitch, 0],
+        rot: [heading, pitch, 0],
         scale: [width, height, length],
         params: { color },
       },
@@ -57,21 +59,21 @@ export function createHangoutBuilding(
     r.setEnabled(false);
     records.push(r);
     if (hides) cutaway.add(records.length - 1);
-    ghost.box(p.x, p.y, p.z, width, height, length, site.yaw, pitch);
+    ghost.box(p.x, p.y, p.z, width, height, length, heading, pitch);
   }
   // The Gorge pad already has a finished deck. Give its threshold a small
   // step so the timber and the stone never share the same top face.
   const threshold = site.flat ? 0.08 : 0;
   box('floor', 0, 0, threshold - 0.7, 5.4, 4.4, 1.4, timber);
   box('porch', 0, 3.1, threshold - 0.15, 5.4, 1.8, 0.3, timber);
-  const toe = site.point(-8, 3.1, 0);
+  const toe = frontRamp ? site.point(0, 9.3, 0) : site.point(-8, 3.1, 0);
   const rise = site.floor - ground.islandH(toe.x, toe.z);
   const run = 5.3;
   if (!site.flat)
     box(
       'approach',
-      -2.7 - run / 2,
-      3.1,
+      frontRamp ? 0 : -2.7 - run / 2,
+      frontRamp ? 4 + run / 2 : 3.1,
       -rise / 2 - 0.08,
       Math.hypot(run, rise),
       1.65,
@@ -79,6 +81,7 @@ export function createHangoutBuilding(
       timber,
       false,
       Math.atan2(rise, run),
+      site.yaw + (frontRamp ? Math.PI / 2 : 0),
     );
   box('back', 0, -2.12, 1.45, 5.4, 0.16, 2.9, cream);
   for (const side of [-1, 1]) {

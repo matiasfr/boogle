@@ -1,5 +1,5 @@
 {
- "worldNs": "v93",
+ "worldNs": "v94",
  "components": [
   {
    "kind": "rail",
@@ -664,6 +664,10 @@
      "int"
     ],
     [
+     "quarryStoneGift",
+     "u8"
+    ],
+    [
      "campGift",
      "int"
     ],
@@ -891,6 +895,14 @@
     [
      "freight",
      "int"
+    ],
+    [
+     "outward",
+     "bool"
+    ],
+    [
+     "stoneGivers",
+     "str"
     ],
     [
      "riders",
@@ -1238,6 +1250,10 @@
     ],
     [
      "stone",
+     "int"
+    ],
+    [
+     "giftStone",
      "int"
     ],
     [

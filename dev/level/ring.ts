@@ -38,6 +38,8 @@ import {
   RING_HEAD,
   RING_HOOK,
   RING_ORIGIN,
+  RING_HANGOUT,
+  RING_HANGOUT_2,
   RING_PLATFORM_LAT,
   RING_RAILHEAD_KIT,
   RING_RAMPS,
@@ -765,6 +767,11 @@ export function checkRing() {
     `the works point is at the shed's doorway (lat 6.5, u 448..455), ${f1(6.5 - 5.3)} m from the platform's edge`,
   );
 
+  const stairGap = (RING_HANGOUT_2.u - RING_HANGOUT.u) / 100 - 2.8 - 7.17;
+  assertion(
+    stairGap >= 2,
+    `Ring Plot 2 clears the first tower's exterior stair by ${f1(stairGap)} m; its approach runs east from the porch`,
+  );
   section('Recovery points');
   for (const p of RING_RECOVERY) {
     const ground = ringHeight(p.x / 100 - ORIGIN.x, p.z / 100 - ORIGIN.z);

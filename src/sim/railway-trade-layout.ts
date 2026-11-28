@@ -24,7 +24,8 @@ export type TradeYard = {
   home: number;
   goods: 'wood' | 'stone';
   /** R2b: its full-load stop is made only once this is met ('pier': the pier's twelve footings set). */
-  after?: 'pier';
+  after?: 'pier' | 'ring';
+  dir?: -1 | 1;
 };
 /** R3: a town's passenger route on one line, between its halts `a` and `b` (stop indices, `a` < `b`; `b: 'end'` is the
  * line's current open end): riders wait at each end for the other, one destination a route (so a train's riders are
@@ -46,6 +47,7 @@ export const PLOT_KIND = {
   chime: 11,
   foghorn: 12,
   skittles: 13,
+  ringtoss: 14,
 } as const;
 export type TradePlot = {
   wood: number;
@@ -65,6 +67,7 @@ export const TRADE = {
   yards: [
     { line: 0, stop: 1, everyTicks: 150, cap: 8, town: 0, home: 0, goods: 'wood' },
     { line: 1, stop: 1, everyTicks: 300, cap: 8, town: 0, home: 0, goods: 'stone', after: 'pier' },
+    { line: 1, stop: 1, dir: 1, everyTicks: 300, cap: 8, town: 1, home: 5, goods: 'stone', after: 'ring' },
   ] as const satisfies readonly TradeYard[],
   freightCap: 8,
   // R2b (the freight-stops ruling, call 5): a whole trainload.
@@ -84,7 +87,18 @@ export const TRADE = {
       },
       { wood: 56, stone: 24, base: 800, riders: 1, choices: [PLOT_KIND.golf, PLOT_KIND.dunk] },
     ],
-    [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'ring', choices: [PLOT_KIND.lookout, PLOT_KIND.bell] }],
+    [
+      { wood: 0, stone: 0, base: 300, riders: 1, after: 'ring', choices: [PLOT_KIND.lookout, PLOT_KIND.bell] },
+      {
+        wood: 0,
+        stone: 16,
+        base: 300,
+        riders: 1,
+        after: 'ring',
+        spare: true,
+        choices: [PLOT_KIND.lookout, PLOT_KIND.bell, PLOT_KIND.ringtoss],
+      },
+    ],
     [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'gorge', choices: [PLOT_KIND.echo, PLOT_KIND.perch] }],
     [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'canopy', choices: [PLOT_KIND.net, PLOT_KIND.chime] }],
     [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'quay', choices: [PLOT_KIND.foghorn, PLOT_KIND.skittles] }],

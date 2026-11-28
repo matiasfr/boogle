@@ -23,6 +23,7 @@ import {
   QJob,
   Rail,
   Train,
+  Town,
   Works,
 } from './railway-components.ts';
 import { balanceOf, cartServing, railId, roomOf, STONE } from './railway-queries.ts';
@@ -36,6 +37,8 @@ import {
   QUARRY_YARD,
   quarryMarked,
   quarryOffer,
+  quarryStoneOffer,
+  quarryStoneMarked,
   railGiftRides,
   takeGivers,
   thank,
@@ -54,7 +57,7 @@ function stock(w: World, k: number, kind: number, n: number) {
 export const haltPut = defineSystem(
   'rail.haltPut',
   {
-    reads: [Aperture, Job, QJob, Pile, Train, LegYard, Steel, Works, Cart, Forge],
+    reads: [Aperture, Job, QJob, Pile, Train, LegYard, Steel, Works, Cart, Forge, Town],
     writes: [HaltYard, Rail, Account, Leg],
     phase: 'act',
     order: 80,
@@ -73,6 +76,8 @@ export const haltPut = defineSystem(
         a.campJob = job;
       }
     }
+    if (e.yard === QUARRY_YARD && kind === STONE)
+      w.mut(Account, aid)!.quarryStoneGift += Math.min(n, quarryStoneOffer(w));
     if (e.yard === QUARRY_YARD && kind === 0) {
       const gift = Math.min(n, quarryOffer(w));
       w.mut(Account, aid)!.quarryGift += gift;
@@ -117,6 +122,11 @@ export const haltTake = defineSystem(
       const released = quarryMarked(w) - w.get(HaltYard, id)!.logs;
       // Keep the same account-order prefix the board promises and the car will load.
       if (released > 0) takeGivers(w, released, () => {}, 'quarryGift', w.get(HaltYard, id)!.logs);
+    }
+    if (e.yard === QUARRY_YARD && kind === STONE) {
+      const left = w.get(HaltYard, id)!.stone;
+      const released = quarryStoneMarked(w) - left;
+      if (released > 0) takeGivers(w, released, () => {}, 'quarryStoneGift', left);
     }
     credit(w.mut(Account, aid)!, kind!, n);
     pickedUp(w, aid, kind!, n);

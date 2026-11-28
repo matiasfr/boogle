@@ -43,15 +43,26 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
         y.made < y.stock ||
         !railInt(yardClock(w, slot).last, RAILWAY_MAX_INT),
     ) ||
-    trains(w).some((r) => !railInt(r.freight, TRADE.freightCap)) ||
-    ts.some((t) => !railInt(t.wood) || !railInt(t.stone))
+    trains(w).some(
+      (r) =>
+        !railInt(r.freight, TRADE.freightCap) ||
+        (r.outward && (!r.freight || RAIL_TRAINS[r.slot]!.line !== LINE2 || aperture(w).joined < 0)),
+    ) ||
+    ts.some(
+      (t) =>
+        !railInt(t.wood) ||
+        !railInt(t.stone) ||
+        (t.slot === 1 && t.stone > 0 && aperture(w).joined < 0) ||
+        !railInt(t.giftStone, t.slot === 1 ? Math.min(16, t.stone) : 0),
+    )
   )
     bad('trade bounds');
   // Every crate a yard made is in its stock, aboard its line's trains or delivered to its town.
   if (
     ys.some((y, slot) => {
       const row = TRADE.yards[slot]!;
-      return y.made !== y.stock + freightAboard(w, slot) + ts[row.town]![row.goods];
+      const t = ts[row.town]!;
+      return y.made !== y.stock + freightAboard(w, slot) + t[row.goods] - t.giftStone;
     })
   )
     bad('freight conservation');
@@ -77,7 +88,7 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
     bad('riders conservation');
   // Ring contributes to the existing route's far queue. Its own clock can run,
   // but no yard delivers there and no train has a second pair of queues.
-  if (ts.slice(1).some((t) => t.wood || t.stone || t.wait0 || t.wait1 || t.boarded || t.alighted))
+  if (ts.slice(1).some((t) => t.wood || (t.slot !== 1 && t.stone) || t.wait0 || t.wait1 || t.boarded || t.alighted))
     bad('unused outer town fields');
   // R3: the one strongbox. Every field a whole number; what is in it is what landed and was poured, less what was spent.
   const b = till(w);

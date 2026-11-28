@@ -89,7 +89,7 @@ test('Canopy pulls reach a completed Ring bellhouse and skip the unfinished Gorg
   frame();
   assert.deepEqual(
     pulses.map((p) => p.visible),
-    [true, false, false, false],
+    [true, false, false, false, false],
   );
   now = 1000;
   receive({ t: 'chime', id: 48 }, 'second');

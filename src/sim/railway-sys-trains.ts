@@ -93,7 +93,7 @@ import type { Act, Tick } from './railway-sys-core.ts';
 import { freightArrives, freightLoads, ridersArrive, ridersBoard } from './railway-sys-trade.ts';
 import { lapSlots, runLine } from './railway-lap.ts';
 import { deckHeld, footCap, footCarrier, freightStop } from './railway-queries-trade.ts';
-import { type TradePct } from './railway-trade-layout.ts';
+import { TRADE, type TradePct } from './railway-trade-layout.ts';
 import { boilerAdopt, lightSteel, steelArrives, steelLoads, steelService } from './railway-sys-steel.ts';
 import { legKitArrive, legKitLoad, legKitService, legRailheadHold } from './railway-sys-route-kit.ts';
 import { fleetOf } from './railway-train.ts';
@@ -199,6 +199,7 @@ function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick:
   if (RAIL_TRAINS[slot]!.line !== LINE2) return freight;
   return (k, dir) =>
     freight(k, dir) ||
+    (r.outward && k === TRADE.yards[2].home) ||
     (k === 1 && dir > 0 && quarryCarrier(r) && quarryQueued(w) > 0) ||
     (r.workStop !== 0 && (k === workHalt(r.workStop) || k === 0)) ||
     (k === 0 && dir < 0 && (rideableLogs(w) > 0 || w.get(Rail, railId(w))!.stoneRack > 0) && workDestination(w) > 0) ||

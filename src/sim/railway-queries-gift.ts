@@ -1,5 +1,5 @@
 import type { World } from '../ecs/index.ts';
-import { Account, Cart, LegYard, QJob, Rail, Shed, Steel, Train, Works } from './railway-components.ts';
+import { Account, Cart, LegYard, QJob, Rail, Shed, Steel, Town, Train, Works } from './railway-components.ts';
 import { cartServing, gateDown, kitJob, ringJoined, LINE2_SLOTS, trainId } from './railway-queries.ts';
 import { LINE2_STATIONS } from './railway-line2-layout.ts';
 import { STEEL } from './railway-ring-layout.ts';
@@ -128,6 +128,19 @@ export function workNeed(w: World, stop: number) {
   const room = workRoom(w, stop);
   return room ? Math.max(0, room - workAboard(w, stop, false)) : 0;
 }
+export function quarryStoneMarked(w: World) {
+  let n = 0;
+  w.each([Account], (_id, a) => {
+    n += a.quarryStoneGift;
+  });
+  return n;
+}
+export function quarryStoneOffer(w: World) {
+  if (!ringJoined(w)) return 0;
+  const delivered = w.get(Town, w.lookup(Town, 1)!)!.stone;
+  const aboard = LINE2_SLOTS.reduce((n, slot) => n + w.get(Train, trainId(w, slot))!.stoneGivers.length / 2, 0);
+  return Math.max(0, 16 - delivered - aboard - quarryStoneMarked(w));
+}
 /** The Quarry's marked timber belongs to Q7 alone. Unmarked recovery and kiln timber stay in the bin. */
 export function quarryMarked(w: World) {
   let qty = 0;
@@ -231,7 +244,7 @@ export function takeGivers(
   w: World,
   count: number,
   take: (aid: number, index: number, n: number) => void,
-  key: 'queuedGift' | 'queuedStone' | 'quarryGift' | 'campGift' = 'queuedGift',
+  key: 'queuedGift' | 'queuedStone' | 'quarryGift' | 'quarryStoneGift' | 'campGift' = 'queuedGift',
   reserved = 0,
   campJob = 0,
 ) {

@@ -8,7 +8,7 @@ import { RAILWAY_MAX_INT, railInt } from './railway.ts';
 import { LINE1_STATIONS, lineBeamGround } from './railway-line-layout.ts';
 import { RAIL_STONE } from './railway-works-layout.ts';
 import { Pile } from './railway-components.ts';
-import { account, accounts, beam, forge, hardwoods, rail, rocks, trees, works } from './railway-rows.ts';
+import { account, accounts, beam, forge, hardwoods, rail, rocks, town, trains, trees, works } from './railway-rows.ts';
 import { aboard, carried, railJobs, scheduleOf } from './railway-queries.ts';
 import { haltYardTotals } from './railway-queries-yard.ts';
 
@@ -94,6 +94,8 @@ export function checkLine1(w: World) {
     haltYardTotals(w).stone +
     works(w).castStone +
     aboard(w, 'workStone') +
+    town(w, 1).giftStone +
+    trains(w).reduce((n, t) => n + t.stoneGivers.length / 2, 0) +
     jobs.reduce((n, { job: j, run }) => n + j.stoneStock + run.stoneAllocation + run.stoneUsed, 0);
   if (stone !== RAIL_STONE + r0.stoneProduced) bad('stone conservation');
   const b = beam(w);

@@ -7,7 +7,7 @@ import { bell } from '../../render/machine-sfx.ts';
 import { instantiate } from '../../prefab/instantiate.ts';
 import { me } from '../../player/state.ts';
 import { interactTarget, type Interactable } from '../../player/hands.ts';
-import { ringPlotTargets as targets } from './state.ts';
+import { ringPlotTargets } from './state.ts';
 import { Plot, Till } from '../../sim/railway-components.ts';
 import { plotsStaked, plotPrice } from '../../sim/railway-queries-trade.ts';
 import { roomWorks } from '../../sim/railway-queries-room.ts';
@@ -20,14 +20,43 @@ import { fixedTelescope } from '../lookout/view.ts';
 import { standWhenClear } from '../railway/frame-occupied.ts';
 import type { IslandGround } from './ground.ts';
 import { ringUL } from './ground.ts';
-import { RING_HANGOUT } from '../../sim/railway-ring-layout.ts';
-import { createHangoutBuilding, floor, hangoutPoint, yaw } from './hangout-building.ts';
+import { summitPathFoot } from './path.ts';
+import { RING_HANGOUT, RING_HANGOUT_2, ringAt } from '../../sim/railway-ring-layout.ts';
+import { ringStake, ringToss } from './second-plot.ts';
+import { createHangoutBuilding, yaw } from './hangout-building.ts';
 import { offerLines, createChoiceCues, plotFence } from '../town/choice-plot-cues.ts';
 import { paintBoard } from '../town/plot-board.ts';
 
 export function createRingPlot(owner: OwnedView, ground: IslandGround) {
-  const tower = createHangoutBuilding(owner, ground, true),
-    house = createHangoutBuilding(owner, ground, false);
+  const plots = [createPlot(owner, ground, 16, ringPlotTargets), createPlot(owner, ground, 17, ringPlotTargets)];
+  return {
+    hide() {
+      ringPlotTargets.length = 0;
+      for (const p of plots) p.hide();
+    },
+    incoming(slot: number) {
+      plots[slot - 16]?.incoming();
+    },
+    update(ctx: FrameCtx) {
+      ringPlotTargets.length = 0;
+      for (const p of plots) p.update(ctx);
+    },
+  };
+}
+
+function createPlot(owner: OwnedView, ground: IslandGround, slot: 16 | 17, targets: Interactable[]) {
+  const second = slot === 17,
+    centre = second ? RING_HANGOUT_2 : RING_HANGOUT;
+  const floor = centre.floor / 100;
+  function hangoutPoint(u: number, lat: number, y: number) {
+    const p = ringAt(centre.u + Math.round(100 * u), centre.lat + Math.round(100 * lat));
+    return new THREE.Vector3(p.x / 100, floor + y, p.z / 100);
+  }
+  const site = { point: hangoutPoint, floor, yaw, deck: 6, flat: false };
+  const tower = createHangoutBuilding(owner, ground, true, site, second),
+    house = createHangoutBuilding(owner, ground, false, site, second);
+  const stake = second ? ringStake(owner, ground, hangoutPoint, yaw) : undefined;
+  const toss = second ? ringToss(owner, ground, hangoutPoint) : undefined;
   const boardAt = hangoutPoint(0, 4, 0);
   let held = 0,
     progress = 0,
@@ -39,12 +68,22 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
     progress = 0;
   };
   const near = (at: THREE.Vector3, radius: number) => !!me.body && at.distanceTo(me.body.position) < radius;
-  const boards = ['Lookout Tower', 'Signal Bellhouse'].map((name, i) => {
-    const kind = i === 0 ? PLOT_KIND.lookout : PLOT_KIND.bell;
-    const at = hangoutPoint(i === 0 ? -1.2 : 1.2, 4, 0);
+  // Both spare toppers occupy the left board anchor. Only the unpicked first building is enabled.
+  const names = second
+    ? ['[Placeholder: Lookout Tower]', '[Placeholder: Signal Bellhouse]', '[Placeholder: Ring-Toss Pavilion]']
+    : ['Lookout Tower', 'Signal Bellhouse'];
+  const ramp = second ? summitPathFoot() : undefined;
+  const boardYaw = ramp ? Math.atan2(ramp.x - boardAt.x, ramp.z - boardAt.z) : yaw + Math.PI / 2;
+  const boards = names.map((name, i) => {
+    const kind = [PLOT_KIND.lookout, PLOT_KIND.bell, PLOT_KIND.ringtoss][i]!;
+    const left = second ? kind !== PLOT_KIND.ringtoss : kind === PLOT_KIND.lookout;
+    const offset = left ? -1.2 : 1.2;
+    const at = second
+      ? boardAt.clone().add(new THREE.Vector3(Math.cos(boardYaw) * offset, 0, -Math.sin(boardYaw) * offset))
+      : hangoutPoint(offset, 4, 0);
     at.y = ground.islandH(at.x, at.z);
     const action: Interactable = {
-      id: 'ring.plot.' + kind,
+      id: (second ? 'ring.plot.17.' : 'ring.plot.') + kind,
       verb: 'Hold to build',
       at: at.clone().add(new THREE.Vector3(0, 1, 0)),
       run: () => {
@@ -61,7 +100,7 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
         params: { kind },
         labels: { label: 'offer' },
         pos: [at.x, at.y, at.z],
-        rot: [yaw + Math.PI / 2, 0, 0],
+        rot: [boardYaw, 0, 0],
       },
       { owner, texts: { offer: [name] }, paintLabel: paintBoard, handlers: { 'town.plot-buy': () => [action] } },
     );
@@ -115,7 +154,7 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
   const rope = hangoutPoint(0, 0, 1.25);
   const greet = townGreeting(
     owner,
-    16,
+    slot,
     rope,
     () => active === PLOT_KIND.bell,
     () => {
@@ -160,8 +199,8 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
       if (active !== PLOT_KIND.bell || !near(rope, 3.2) || now - lastPull < 1500) return;
       lastPull = now;
       ring();
-      for (const hear of localTownPulls) hear(16);
-      net.room?.send({ t: 'bell', id: 16 });
+      for (const hear of localTownPulls) hear(slot);
+      net.room?.send({ t: 'bell', id: slot });
     },
   };
   const ropeRecord = instantiate(
@@ -173,11 +212,12 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
   let lastMoney = -1,
     lastPrice = -1;
   function hide() {
+    stake?.hide();
+    toss?.hide();
     fence(false);
     cues(false, false, 0, 0, 0);
     active = 0;
     release();
-    targets.length = 0;
     lastMoney = -1;
     for (const b of boards) b.record.setEnabled(false);
     tower.construction(-1);
@@ -198,28 +238,27 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
       greet(performance.now());
       const read = railwayWorldRead();
       if (!read?.ready()) {
-        fence(false);
-        cues(false, false, 0, 0, 0);
-        release();
-        targets.length = 0;
+        hide();
         return;
       }
       const w = read.world(),
         tick = read.tick();
-      const row = w.get(Plot, w.lookup(Plot, 16) ?? -1);
-      targets.length = 0;
+      const row = w.get(Plot, w.lookup(Plot, slot) ?? -1);
+      const picked = w.get(Plot, w.lookup(Plot, 16)!)?.kind;
       if (!row) {
         hide();
         return;
       }
-      const offered = row.at < 0 && plotsStaked(w, 1).includes(0);
+      const offered = row.at < 0 && plotsStaked(w, 1).includes(slot - 16);
+      stake?.update(w, row.at < 0 && !offered);
       const money = w.get(Till, w.single(Till))!.boogles,
-        price = plotPrice(w, 1, 0, read.trade().pricePct ?? 50);
+        price = plotPrice(w, 1, slot - 16, read.trade().pricePct ?? 50);
       const labelChanged = money !== lastMoney || price !== lastPrice;
       const body = me.body;
       for (const b of boards) {
-        b.record.setEnabled(offered);
-        if (!offered) continue;
+        const shown = offered && (!second || b.kind !== picked);
+        b.record.setEnabled(shown);
+        if (!shown) continue;
         if (labelChanged) b.record.relabel('label', offerLines(b.name, b.kind, money, price));
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
         b.action.run = money < price ? undefined : b.begin;
@@ -232,7 +271,7 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
         if (!offered || money < price || !targets.some((t) => t === boards.find((b) => b.kind === held)?.action))
           release();
         else if ((progress = advanceHold(progress, ctx.dt, true, 1)) >= 1) {
-          railwayCommands()?.buy(16, held);
+          railwayCommands()?.buy(slot, held);
           release();
         }
       }
@@ -249,15 +288,18 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
         performance.now() / 1000,
       );
       tower.preview(preview === PLOT_KIND.lookout);
-      house.preview(preview === PLOT_KIND.bell);
+      house.preview(preview === PLOT_KIND.bell || preview === PLOT_KIND.ringtoss);
       const towerOn = tower.construction(row.kind === PLOT_KIND.lookout ? fraction : -1);
-      const houseOn = house.construction(row.kind === PLOT_KIND.bell ? fraction : -1);
-      active = towerOn ? PLOT_KIND.lookout : houseOn ? PLOT_KIND.bell : 0;
+      const houseOn = house.construction(
+        row.kind === PLOT_KIND.bell || row.kind === PLOT_KIND.ringtoss ? fraction : -1,
+      );
+      active = towerOn ? PLOT_KIND.lookout : houseOn ? row.kind : 0;
+      toss?.update(active === PLOT_KIND.ringtoss, ctx.dt, targets);
       if (body && active) {
         const p = ringUL(body.position.x, body.position.z);
         const inside =
-          Math.abs(p.u - RING_HANGOUT.u / 100) < 2.6 &&
-          Math.abs(p.lat - RING_HANGOUT.lat / 100) < 2.1 &&
+          Math.abs(p.u - centre.u / 100) < 2.6 &&
+          Math.abs(p.lat - centre.lat / 100) < 2.1 &&
           body.position.y >= floor &&
           body.position.y < floor + 3;
         tower.interior(inside);
@@ -275,11 +317,11 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
       } else modal.stepBack();
       if (!towerOn) scope.setEnabled(false);
       flag.rotation.x = Math.sin(performance.now() * 0.004) * 0.08;
-      pendulum.visible = houseOn;
-      ropeRecord.setEnabled(houseOn);
-      if (houseOn && near(rope, 3.2)) targets.push(...ropeRecord.targets());
+      pendulum.visible = active === PLOT_KIND.bell;
+      ropeRecord.setEnabled(pendulum.visible);
+      if (pendulum.visible && near(rope, 3.2)) targets.push(...ropeRecord.targets());
       const age = (performance.now() - rang) / 1000;
-      if (houseOn && age < 2.4) {
+      if (active === PLOT_KIND.bell && age < 2.4) {
         pendulum.rotation.z = Math.sin(age * 9) * Math.exp(-age * 2) * 0.4;
         wave.visible = true;
         wave.position.copy(pendulum.position);

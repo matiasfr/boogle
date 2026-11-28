@@ -8,15 +8,17 @@ import { createStore } from '../src/store.ts';
 import { createRailwayWorldHost } from '../src/host/world-host.ts';
 import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
 import { townPlotBoard } from '../../src/place/town-plan.ts';
-import { RING_HANGOUT, ringAt } from '../../src/sim/railway-ring-layout.ts';
-import { Till } from '../../src/sim/railway-components.ts';
+import { RING_HANGOUT, RING_HANGOUT_2, RING_HANGOUT_2_BOARD, ringAt } from '../../src/sim/railway-ring-layout.ts';
+import { Till, Town, Yard } from '../../src/sim/railway-components.ts';
 import { CANOPY_BOARD, GORGE_BOARD, QUAY_BOARD } from '../../src/sim/railway-route.ts';
 import { WebSocket, createService, loadConfig } from './helpers/accounts.ts';
 import { setTune } from '../../src/sim/tune.ts';
 import { railwayRoomId, RAILWAY_PLAY_NS } from '../../src/world/railway-namespace.ts';
 import { railwayCheck } from '../../src/sim/railway-check.ts';
 import { buildSeedWorld, type SeedStage } from '../../src/sim/railway-seeds.ts';
-import { plot, till } from '../../src/sim/railway-rows.ts';
+import { account, plot, rocks, till, town, trains } from '../../src/sim/railway-rows.ts';
+import { RAIL_ROCKS } from '../../src/sim/railway-works-layout.ts';
+import { HALT_YARDS } from '../../src/sim/railway-yard-layout.ts';
 import { plotBuilt, tillRate } from '../../src/sim/railway-queries-trade.ts';
 import { TRADE, TRADE_PCT } from '../../src/sim/railway-trade-layout.ts';
 import { townHas, townRead } from '../../src/sim/town-facts.ts';
@@ -302,7 +304,7 @@ test('Quay refuses 149 and races Canopy for the last 150 through the room adapte
 });
 
 for (const kind of [6, 7]) {
-  test(`Ring plot: racing r:edits persist kind ${kind} and debit the shared till once`, async () => {
+  test(`Ring plot: racing r:edits persist kind ${kind} and debit the shared till once`, async (t) => {
     const f = await fixture('ring-joined');
     try {
       const board = (pick: number) => {
@@ -310,6 +312,41 @@ for (const kind of [6, 7]) {
         return [p.x, RING_HANGOUT.floor, p.z];
       };
       const at = board(kind);
+      if (kind === 6) {
+        await t.test('Quarry stone keeps its giver through queued, aboard and landed host restarts', async () => {
+          const rock = rocks(f.w).find((r) => r.left >= 2)!;
+          const seam = RAIL_ROCKS[rock.slot]!;
+          const bin = HALT_YARDS[2]!;
+          const bay = [bin.x, 0, bin.z];
+          const put = { op: 'rail.haltPut', yard: 2, kind: 1 };
+          const take = { ...put, op: 'rail.haltTake' };
+          assert.equal(f.send({ op: 'rail.mine', id: rock.slot }, 'alice', [seam.x, 0, seam.z]).result?.accepted, 2);
+          assert.equal(f.send(put, 'alice', at).result?.status, 'rejected');
+          assert.equal(f.send(put, 'alice', bay).result?.accepted, 2);
+          assert.equal(f.send(take, 'bob', at).result?.status, 'rejected');
+          await f.restart();
+          assert.equal(account(f.w, 'alice')!.quarryStoneGift, 2);
+          const until = async (done: () => boolean) => {
+            for (let i = 0; i < 6000 && !done(); i++) await f.step(1);
+            assert.ok(done());
+          };
+          const manifest = () => trains(f.w).find((r) => r.stoneGivers)?.stoneGivers;
+          await until(() => Boolean(manifest()));
+          const aboard = manifest();
+          await f.restart();
+          assert.equal(manifest(), aboard);
+          const late = f.connect('visitor');
+          await f.step(1);
+          assert.ok(trains(late.world()).some((r) => r.stoneGivers === aboard));
+          await until(() => town(f.w, 1).giftStone === 2);
+          await f.restart();
+          await f.step(1);
+          assert.equal(town(f.w, 1).giftStone, 2);
+          assert.equal(account(f.w, 'alice')!.workThanks & 64, 64);
+          assert.equal(account(f.w, 'bob')!.workThanks & 64, 0);
+          assert.equal(manifest(), undefined);
+        });
+      }
       const before = { ...till(f.w) };
       assert.equal(f.send({ id: 16, kind }).result?.status, 'rejected', 'Home board');
       for (const invalid of [0, 1, 2, 3, 4, 5]) {
@@ -337,6 +374,28 @@ for (const kind of [6, 7]) {
       await f.restart();
       assert.deepEqual(plot(f.w, 16), bought, 'completed building survives restart');
       assert.equal(f.h.hasSignalHouse(), kind === 7);
+      const spare = [RING_HANGOUT_2_BOARD.x, RING_HANGOUT_2.floor, RING_HANGOUT_2_BOARD.z];
+      const other = kind === 6 ? 7 : 14;
+      assert.equal(f.send({ id: 17, kind: other }, 'alice', spare).result?.status, 'rejected');
+      const ring = f.w.mut(Town, f.w.lookup(Town, 1)!)!;
+      f.w.mut(Yard, f.w.lookup(Yard, 2)!)!.made += 16 - ring.stone;
+      ring.stone = 16;
+      assert.equal(f.send({ id: 17, kind: other }, 'alice', at).result?.status, 'rejected');
+      const available = f.w.snapshot();
+      assert.equal(f.send({ id: 17, kind: other }, 'alice', spare).result?.status, 'accepted');
+      const competingKind = other === 14 ? 6 : 14;
+      assert.equal(f.send({ id: 17, kind: competingKind }, 'bob', spare).result?.status, 'rejected');
+      assert.equal(plot(f.w, 17).paid, 300);
+      await f.restart();
+      assert.equal(plot(f.w, 17).kind, other);
+      if (kind === 7) {
+        f.w.load(available, railwayCheck);
+        await f.restart();
+        await t.test('the spare board is out of reach while gliding above the terrace', () => {
+          const overhead = [spare[0]!, RING_HANGOUT_2.floor + 1000, spare[2]!];
+          assert.equal(f.send({ id: 17, kind: other }, 'alice', overhead).result?.status, 'rejected');
+        });
+      }
     } finally {
       await f.close();
     }

@@ -141,6 +141,8 @@ export const Train = defineComponent(
     arrived: 'int',
     // Slice 5 (docs/plans/slice5-town-economy.md, R1): the yard crates aboard, its line's yard's goods.
     freight: 'int',
+    outward: 'bool',
+    stoneGivers: 'str',
     // R3: riders aboard, all bound for the route halt ahead of it (one destination per route).
     riders: 'int',
     // Steel riding home on the kit car's deck (ring-island-build2, R2; ruling C): any line 2 train, STEEL.trip a trip.
@@ -308,6 +310,7 @@ export const Account = defineComponent(
     workThanks: 'u8',
     queuedGift: 'int',
     quarryGift: 'int',
+    quarryStoneGift: 'u8',
     campGift: 'int',
     campJob: 'u8',
     campThanks: 'u8',
@@ -344,6 +347,7 @@ export const Town = defineComponent(
     slot: 'int',
     wood: 'int',
     stone: 'int',
+    giftStone: 'int',
     wait0: 'int',
     wait1: 'int',
     boarded: 'int',

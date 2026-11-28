@@ -133,6 +133,7 @@ const subtitles = [
   'Play bamboo chimes',
   'Sound harbour foghorn',
   'Bowl buoy pins',
+  'Toss rope-rings',
 ];
 
 export function offerLines(name: string, kind: number, money: number, price: number) {

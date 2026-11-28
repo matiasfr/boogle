@@ -36,6 +36,8 @@ export function ringAt(ucm: number, latcm = 0): XZ {
 }
 
 export const RING_HANGOUT_BOARD = ringAt(RING_HANGOUT.u, -2300);
+export const RING_HANGOUT_2 = { u: 48500, lat: -2700, floor: 1140 } as const;
+export const RING_HANGOUT_2_BOARD = ringAt(RING_HANGOUT_2.u, -2300);
 
 /** Line 2's s at the pier head (Q6's toCm): s = RING_S_HEAD + u. */
 export const RING_S_HEAD = 74200;

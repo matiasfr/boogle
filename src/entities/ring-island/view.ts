@@ -1176,7 +1176,7 @@ export function createRingIslandView(g: IslandGround, cones: readonly Cone[], ce
   return {
     root,
     bodies: [...groundBodies, leafBody] as readonly Body[],
-    hearBell: () => hangout?.incoming(),
+    hearBell: (slot: number) => hangout?.incoming(slot),
     clearPosition,
     /** The furnishing's solids come and go with the near view's own bodies (its meshes ride `root`). */
     setMounted(on: boolean) {

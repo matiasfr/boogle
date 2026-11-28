@@ -44,11 +44,11 @@ if (productionRailway && query.get('ring') !== 'greybox' && query.get('blockout'
       if (
         near &&
         msg?.t === 'bell' &&
-        msg.id === 16 &&
+        (msg.id === 16 || msg.id === 17) &&
         typeof from === 'string' &&
         limit.allow(from, performance.now())
       )
-        view?.hearBell();
+        view?.hearBell(msg.id);
     }),
   );
   // The shore registers before the scene's shaders, so the coast bakes both regions once, at load.
