@@ -32,9 +32,9 @@ jobs:
     # Forks have no live site of their own here.
     if: github.repository == 'matiasfr/boogle'
     runs-on: ubuntu-latest
-    # live-smoke.ts waits up to 24 minutes for deploy-server (26-minute hard deadline; a server deploy took 19 minutes on 17 November); the boot check adds an install
-    # and up to 2.5 minutes of page load.
-    timeout-minutes: 32
+    # Set the repository variable SMOKE_WAIT_MODE to short to restore 24/26/32. Default long is 100/102/110.
+    # The job budget also covers dependency and Chromium installs plus the browser boot check.
+    timeout-minutes: ${{ vars.SMOKE_WAIT_MODE == 'short' && 32 || 110 }}
     env:
       URL: ${{ inputs.url || 'https://boogle.club/' }}
     steps:
@@ -47,6 +47,7 @@ jobs:
         shell: bash # -o pipefail, so tee keeps the scenario's exit code
         env:
           BUILD: ${{ inputs.build }}
+          SMOKE_WAIT_MODE: ${{ vars.SMOKE_WAIT_MODE == 'short' && 'short' || 'long' }}
         run: |
           args=(--url "$URL")
           [ -z "$BUILD" ] || args+=(--build "$BUILD")

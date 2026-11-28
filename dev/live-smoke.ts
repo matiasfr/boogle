@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { WS_PROTOCOL, roomUrl, decode, encode, type WireMsg } from '../src/net/ws-wire.ts';
-import { waitForServerBuild } from './deploy-wait.ts';
+import { smokeBudget, waitForServerBuild } from './deploy-wait.ts';
 
 const args = process.argv.slice(2);
 // Reuse the server's pinned ws dependency; its Origin option matches a real site's upgrade.
@@ -18,14 +18,12 @@ const site = new URL(option('--url') || 'https://boogle.club/');
 const expected = option('--build');
 const start = performance.now();
 const sockets: import('ws').WebSocket[] = [];
-// Leave two minutes beyond the 24-minute identity wait for assets and the room round-trip.
-const deadline = setTimeout(
-  () => {
-    console.error('FAIL live smoke exceeded 26 minutes');
-    process.exit(1);
-  },
-  26 * 60 * 1000,
-);
+const { waitMinutes, scriptMinutes } = smokeBudget(process.env.SMOKE_WAIT_MODE);
+// Leave two minutes beyond the identity wait for assets and the room round-trip.
+const deadline = setTimeout(() => {
+  console.error(`FAIL live smoke exceeded ${scriptMinutes} minutes`);
+  process.exit(1);
+}, scriptMinutes * 60_000);
 async function get(url: URL, contentType: RegExp, timeoutMs = 5000) {
   const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(Math.ceil(timeoutMs)) });
   assert.equal(res.status, 200, `${url}: HTTP ${res.status}`);
@@ -33,6 +31,9 @@ async function get(url: URL, contentType: RegExp, timeoutMs = 5000) {
   return res;
 }
 type Version = { build: string; serverBuild: string; server: string; world: string };
+async function readVersion() {
+  return (await (await get(new URL('version.json', site), /application\/json/)).json()) as Version;
+}
 async function connect(server: string, room: string, version: Version) {
   const id = randomBytes(8).toString('hex');
   const token = randomBytes(32).toString('hex');
@@ -80,7 +81,7 @@ async function connect(server: string, room: string, version: Version) {
 }
 try {
   const html = await (await get(site, /text\/html/)).text();
-  const version = (await (await get(new URL('version.json', site), /application\/json/)).json()) as Version;
+  const version = await readVersion();
   assert.equal(typeof version.build, 'string');
   if (expected) assert.equal(version.build, expected, 'Pages deployed commit');
   assert.ok(html.includes(`name="boogle-build" content="${version.build}"`), 'HTML and version.json build agree');
@@ -104,8 +105,11 @@ try {
   // Server and Pages deploy independently, and the server usually lands last. serverBuild is the last commit that
   // touched the server, so a Pages-only push expects the build already live and passes on the first poll; a server
   // push waits here for deploy-server. A server that never reaches serverBuild still fails below.
-  console.log(`Waiting up to 24 minutes for ${server}/version: expected server source commit ${version.serverBuild}`);
+  console.log(
+    `Waiting up to ${waitMinutes} minutes for ${server}/version: expected server source commit ${version.serverBuild}`,
+  );
   const actual = await waitForServerBuild(version.serverBuild, {
+    waitMinutes,
     readBuild: async (timeoutMs) => {
       const data = (await (await get(new URL('/version', server), /application\/json/, timeoutMs)).json()) as {
         build?: string;
@@ -137,6 +141,7 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 8000));
     await roundTrip();
   }
+  assert.equal((await readVersion()).build, version.build, 'Pages deployed commit after server and room checks');
   console.log(
     `PASS live smoke: Pages ${version.build}; server ${actual}; ${assets.length} entry assets; ${room} action round-trip; ${((performance.now() - start) / 1000).toFixed(2)}s`,
   );

@@ -4,10 +4,16 @@ Before substantial work, committing or shipping, read this shipping procedure.
 
 For CI/ship changes, read [pipeline ordering, optional hardening and live smoke](ship-pipeline.md).
 
-Smoke starts after Pages and waits up to 24 minutes, polling `/version` every 15 seconds, for the exact
-`version.json.serverBuild` source commit (which can predate HEAD on a Pages-only change). A timeout fails with
-the expected commit, last reported commit and last probe result. Before rerunning Smoke, inspect `deploy-server.yml`:
+Smoke starts after Pages and probes `/version` immediately, then every 15 seconds, for the exact
+`version.json.serverBuild` source commit (which can predate HEAD on a Pages-only change). The default long mode
+allows 100 minutes for identity, 102 for the Node script and 110 for the live job. Set the repository Actions
+variable `SMOKE_WAIT_MODE` to `short` to restore 24/26/32 minutes. Direct script runs default to short when
+the variable is unset. A timeout reports the expected commit, the last reported commit and when it was seen,
+and the last probe time and result. Before rerunning Smoke, inspect `deploy-server.yml`:
 repair a failed deploy or confirm the expected source commit is live; rerunning is not the normal deploy ordering.
+
+Smoke keeps one active run and the newest pending run per ref. A Pages-only merge that remains pending behind a server
+wait starts its own checks when the active run ends, up to 110 minutes later with long mode or 32 minutes with short.
 
 - Before starting something larger, `npm run inflight` lists unmerged `wip/`, `ship/` and `claude/` branches and the files they touch (`!` = files you changed too); split work so parallel tracks don't touch the same files. Work that spans sessions: `npm run wip -- <topic>` pushes it to `wip/<you>/<topic>` (no CI) so others see it; `ship` removes it once shipped.
 - A large or risky change (several files with shared state, or `src/sim/`, `src/world/`, `src/net*`, `server/`) can start from a plan in `docs/plans/<name>.md` when asked for one, using the format in `.claude/agents/planner.md`; wait for approval before building it.
