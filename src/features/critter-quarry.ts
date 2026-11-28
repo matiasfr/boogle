@@ -1,6 +1,6 @@
 import { haltEngines } from '../place/wildlife-halt.ts';
 import { reducedMotion } from '../constants.ts';
-import { wildlifeAlarm } from '../render/wildlife-sfx.ts';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import * as THREE from 'three/webgpu';
 import { float, instanceIndex, positionGeometry, positionLocal, sin, time, vec3 } from 'three/tsl';
 import { defineKind, spawn } from '../entity/entity.ts';
@@ -80,7 +80,8 @@ function population(flying: boolean, count: number) {
   const pool = createPool(geometry, material, count);
   pool.mesh.name = flying ? 'quarry-flock' : 'quarry-colony';
   const animals = Array.from({ length: count }, (_, i) => {
-    const site = sites[flying ? i % sites.length : 2 + (i % 2)]!;
+    const siteIndex = flying ? i % sites.length : 2 + (i % 2);
+    const site = sites[siteIndex]!;
     const phase = i * 2.4;
     const spread = 0.6 + 2.6 * (i / count);
     const along = Math.sin(phase) * (site.cap ? 6 : spread);
@@ -88,6 +89,7 @@ function population(flying: boolean, count: number) {
     return {
       x: site.x + along * Math.sin(site.yaw) + lateral * Math.cos(site.yaw),
       z: site.z + along * Math.cos(site.yaw) - lateral * Math.sin(site.yaw),
+      siteIndex,
       site,
       floor: site.cap ? 40 : H(site.x, site.z),
       toEdge: 1.75 - lateral,
@@ -97,7 +99,7 @@ function population(flying: boolean, count: number) {
     };
   });
   const kind = flying ? 'flock' : 'scuttle';
-  return { flying, pool, animals, material, alarm: wildlifeAlarm('quarry-' + kind, kind) };
+  return { flying, pool, animals, material, alarm: wildlifeSiteAlarms('quarry-' + kind, kind) };
 }
 
 defineKind('quarry-wildlife', { update: 1 });
@@ -142,14 +144,13 @@ function mount() {
         disturb(me.body.position.x, me.body.position.z, 4, me.body.position.y);
       remotes.forEach(visitor);
       for (const { flying, animals, pool, alarm } of groups) {
-        let sounding: (typeof animals)[number] | undefined;
         pool.begin();
         pool.mesh.castShadow = flying && !low;
         for (let i = 0; i < animals.length / (low ? 2 : 1); i++) {
           const p = animals[i]!;
           if (!reducedMotion && ((strike && flying) || (trainAtHalt && p.site.cap))) p.alarm = 3;
           p.alarm = Math.max(0, p.alarm - dt);
-          if (p.alarm) sounding ??= p;
+          if (p.alarm) alarm.mark(p.siteIndex, p);
           p.lift = Math.min(1, Math.max(0, p.lift + (p.alarm ? 2.8 : -1.6) * dt));
           if (!flying && p.lift === 1) continue;
           p.phase += dt * (flying ? 1.8 : 0.3);
@@ -172,7 +173,7 @@ function mount() {
             flying ? 1 : 0.42,
           );
         }
-        alarm?.(sounding);
+        alarm.finish();
         pool.end();
       }
     },
