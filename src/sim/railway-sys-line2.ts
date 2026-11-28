@@ -345,10 +345,12 @@ export function cartTakeRails(w: World, n: number) {
   w.mut(Cart, cartId(w))!.rails += n;
 }
 export function cartLoadGifts(w: World, k: number) {
+  const yard = w.lookup(HaltYard, CAMP_YARD)!;
+  if (!w.get(HaltYard, yard)!.logs) return 0;
   const n = Math.min(campRoom(w, k), campMarked(w, k), CART.load - w.get(Cart, cartId(w))!.logs);
   if (!n) return 0;
   const c = w.mut(Cart, cartId(w))!;
-  w.mut(HaltYard, w.lookup(HaltYard, CAMP_YARD)!)!.logs -= n;
+  w.mut(HaltYard, yard)!.logs -= n;
   c.giftJob = k;
   c.logs += n;
   takeGivers(

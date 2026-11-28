@@ -17,9 +17,9 @@ import { LINE2, RAIL_LINES, RAIL_TRAINS } from './railway-lines.ts';
 import { RAIL_GATES, RAIL_GRANTS, RAIL_LEGS, RAIL_YARDS } from './railway-route.ts';
 import { Account, Cart, LegYard, Rail, Train } from './railway-components.ts';
 import { cartServing } from './railway-queries.ts';
+import { CART_PHASE, CART_ROAD } from './railway-cart.ts';
 import {
   CAMP_YARD,
-  campMarked,
   CAST,
   giftInTransit,
   giverList,
@@ -91,9 +91,12 @@ export function checkRoute(w: World) {
     stone = 0;
   let accounts = 0;
   let quarry = 0;
+  const campJob = cartServing(w);
+  let camp = 0;
   w.each([Account], (_id, a) => {
     queued += a.queuedGift;
     quarry += a.quarryGift;
+    if (a.campJob === campJob) camp += a.campGift;
     stone += a.queuedStone;
     accounts++;
     if (
@@ -120,10 +123,12 @@ export function checkRoute(w: World) {
   if (queued > rideableLogs(w) || stone > w.get(Rail, w.single(Rail))!.stoneRack) bad('queued gift attribution');
   if (quarry > haltYardStock(w, QUARRY_YARD, 0)) bad('Quarry gift attribution');
   const c = w.get(Cart, w.single(Cart))!;
-  if (campMarked(w, cartServing(w)) > haltYardStock(w, CAMP_YARD, 0)) bad('Camp gift attribution');
+  if (camp > haltYardStock(w, CAMP_YARD, 0)) bad('Camp gift attribution');
   if (
     !railInt(c.giftJob, 4) ||
     (c.giftJob && !c.giftGivers) ||
+    (c.giftJob && (c.to !== CART_ROAD.rackCm(c.giftJob) || c.phase < CART_PHASE.LOAD || c.phase > CART_PHASE.RUN)) ||
+    (!c.giftJob && c.giftGivers && (c.phase < CART_PHASE.DROP || c.logs * 2 !== c.giftGivers.length)) ||
     c.giftGivers.length > 2 * c.logs ||
     !/^(?:[0-9a-f]{2})*$/.test(c.giftGivers) ||
     giverList(c.giftGivers).some((i) => i >= accounts)

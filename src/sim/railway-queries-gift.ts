@@ -1,6 +1,6 @@
 import type { World } from '../ecs/index.ts';
 import { Account, Cart, LegYard, QJob, Rail, Shed, Steel, Train, Works } from './railway-components.ts';
-import { cartServing, kitJob, ringJoined, LINE2_SLOTS, trainId } from './railway-queries.ts';
+import { cartServing, gateDown, kitJob, ringJoined, LINE2_SLOTS, trainId } from './railway-queries.ts';
 import { LINE2_STATIONS } from './railway-line2-layout.ts';
 import { STEEL } from './railway-ring-layout.ts';
 import { WORKS } from './railway-works-layout.ts';
@@ -49,6 +49,8 @@ export function campMarked(w: World, job: number) {
 }
 export function campRoom(w: World, job: number) {
   if (job < 1 || job > 4 || cartServing(w) !== job) return 0;
+  // The works board asks for the quarry lever before Q4, and the hook and sea switch before Q5.
+  if (!gateDown(w, LINE2_STATIONS[job]!) || (job === 4 && !w.get(Rail, w.single(Rail))!.hook)) return 0;
   const c = w.get(Cart, w.single(Cart))!;
   const aboard = c.giftJob === job ? c.giftGivers.length / 2 : 0;
   return Math.max(0, LINE2_STATIONS[job]!.bill[0] - w.get(QJob, w.lookup(QJob, job)!)!.stock - aboard);
@@ -235,13 +237,10 @@ export function takeGivers(
 ) {
   let index = 0;
   w.each([Account], (aid, a) => {
-    if (key === 'campGift' && a.campJob !== campJob) {
-      index++;
-      return;
-    }
-    const keep = Math.min(reserved, a[key]);
+    const available = key === 'campGift' && a.campJob !== campJob ? 0 : a[key];
+    const keep = Math.min(reserved, available);
     reserved -= keep;
-    const n = Math.min(count, a[key] - keep);
+    const n = Math.min(count, available - keep);
     if (n) {
       w.mut(Account, aid)![key] -= n;
       take(aid, index, n);

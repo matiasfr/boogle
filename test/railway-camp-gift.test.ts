@@ -19,6 +19,23 @@ import { cartCycleTicks } from '../src/sim/railway-cart.ts';
 import { campThanks } from '../src/sim/railway-queries-gift.ts';
 import { railwayCheck } from '../src/sim/railway-check.ts';
 import { haltYardStock } from '../src/sim/railway-queries-yard.ts';
+import { railwayActionMarks } from '../src/adapters/railway-marks.ts';
+import { firstContribution } from '../src/proto/playdata/first-contribution.ts';
+
+test('the guest’s first accepted Camp gift stops their contribution clock', () => {
+  const s = unaudited(buildSeedWorld('q2-stocked'));
+  chopTo(s, 'b', 8);
+  const intent = { op: 'rail.haltPut', yard: 1, kind: 0 } as const;
+  const n = act(s, 'b', intent.op, intent);
+  assert.equal(n, 8);
+  railwayCheck(s.w);
+  const clock = firstContribution();
+  const [name, peer] = railwayActionMarks(intent, n, false)[0]!;
+  const [, mine] = railwayActionMarks(intent, n, true)[0]!;
+  assert.equal(clock(name, peer, 9000, 1000), undefined);
+  assert.equal(clock(name, mine, 10000, 1000), 9000);
+  assert.equal(clock(name, mine, 11000, 1000), undefined);
+});
 
 function offer(s: Seed, pid: string, n: number) {
   chopTo(s, pid, n);
@@ -32,6 +49,19 @@ function until(s: Seed, pred: () => boolean) {
     advance(s, 1);
     railwayCheck(s.w);
   }
+}
+
+for (const [stage, job] of [
+  ['hook-earned', 3],
+  ['q4-done', 4],
+] as const) {
+  test(stage + ' keeps Camp timber ordinary while the works board asks for a gate', () => {
+    const s = unaudited(buildSeedWorld(stage));
+    offer(s, 'b', 8);
+    assert.equal(account(s.w, 'b')!.campGift, 0);
+    assert.equal(haltYardStock(s.w, 1, 0), 8);
+    assert.deepEqual(campThanks(s.w, job), []);
+  });
 }
 
 test('a full minted Q2 cart leaves both gifts queued, withdrawal keeps the earliest donor, and a stocked depot still receives a gift trip', () => {
