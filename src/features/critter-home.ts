@@ -1,9 +1,10 @@
+import { reducedMotion } from '../constants.ts';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import * as THREE from 'three/webgpu';
 import { defineKind, spawn } from '../entity/entity.ts';
-import { ballMesh } from '../entities/ball/view.ts';
 import { railwayWorldRead } from '../entities/railway/state.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
-import { reducedWildlife, sampledSpeed, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
+import { ballMovingNear, reducedWildlife, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
 import { remotes, type Remote } from '../netplay/net.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
@@ -70,6 +71,7 @@ function anchor(kind: Species, i: number) {
         if (Math.min(depth(x, z), depth(x + 2, z), depth(x - 2, z), depth(x, z + 2), depth(x, z - 2)) <= 0.7) continue;
       } else if (H(x, z) <= 0.3) continue;
       return {
+        site: `${cx},${cz}`,
         x,
         z,
         y: kind === 'school' ? waterField.surfaceAt(x, z) - 0.065 : H(x, z),
@@ -124,9 +126,14 @@ function swim(p: Animal, index: number, clock: number, dt: number) {
 }
 function population(kind: Species) {
   const color = kind === 'school' ? '#f67530' : kind === 'flock' ? '#f5f1de' : '#ffb633';
-  const pool = wildlifePool(kind, counts[kind], color);
+  const pool = wildlifePool(kind, counts[kind], color, !reducedMotion);
   pool.mesh.name = 'critter-home-' + kind;
-  return { kind, pool, animals: Array.from({ length: counts[kind] }, (_, i) => anchor(kind, i)) };
+  return {
+    alarm: kind === 'swarm' ? undefined : wildlifeSiteAlarms('home-' + kind, kind),
+    kind,
+    pool,
+    animals: Array.from({ length: counts[kind] }, (_, i) => anchor(kind, i)),
+  };
 }
 
 defineKind('home-wildlife', { update: 1 });
@@ -169,14 +176,12 @@ function mount() {
     if (r.avatar) addVisitor(r.target.x, r.target.z, r.speed >= 3, r.state === 2);
   }
   let schoolClock = 0;
-  let lastAwake = -1,
-    lastBallX = ballMesh.position.x,
-    lastBallY = ballMesh.position.y,
-    lastBallZ = ballMesh.position.z;
+  let lastAwake = -1;
   return spawn({
     kind: 'home-wildlife',
     mesh,
     update: ({ dt }) => {
+      if (reducedMotion) dt = 0;
       visitorCount = 0;
       if (me.body && me.entered) {
         const { position, velocity } = me.body;
@@ -205,12 +210,7 @@ function mount() {
           source.work = work;
         }
       }
-      const bp = ballMesh.position,
-        ballMoving = sampledSpeed(Math.hypot(bp.x - lastBallX, bp.y - lastBallY, bp.z - lastBallZ), dt) > 0.6;
-      lastBallX = bp.x;
-      lastBallY = bp.y;
-      lastBallZ = bp.z;
-      for (const { kind, pool, animals } of groups) {
+      for (const { kind, pool, animals, alarm } of groups) {
         const bird = kind === 'flock',
           aquatic = kind === 'school';
         pool.begin();
@@ -228,14 +228,15 @@ function mount() {
             )
               scare = true;
           }
-          if (ballMoving && Math.hypot(bp.x - p.x, bp.y - p.y, bp.z - p.z) < (bird ? 5 : 3.5)) scare = true;
+          if (ballMovingNear(p.x, p.y, p.z, bird ? 5 : 3.5)) scare = true;
           for (const engine of engines)
             if (Math.hypot(engine.x - p.x, engine.z - p.z) < (bird ? 14 : aquatic ? 10 : 8)) scare = true;
           if (bird && world) {
             if (woke && Math.hypot(p.x - RAILWAY_T1.wake.x / 100, p.z - RAILWAY_T1.wake.z / 100) < 14) scare = true;
             for (const s of sources) if (s.hit && Math.hypot(s.x - p.x, s.z - p.z) < 6) scare = true;
           }
-          p.alarm = scare ? (bird ? 6 : 2) : Math.max(0, p.alarm - dt);
+          p.alarm = !reducedMotion && scare ? (bird ? 6 : 2) : Math.max(0, p.alarm - dt);
+          if (p.alarm) alarm?.mark(p.site, p);
           p.clock += dt * (bird ? 1.7 : 1);
           if (aquatic) {
             swim(p, i, schoolClock, dt);
@@ -253,6 +254,7 @@ function mount() {
             size = bird ? 1 : 0.34;
           pool.push(x, y, z, 0, Math.sin(yaw), 0, Math.cos(yaw), size, size, size);
         }
+        alarm?.finish();
         pool.end();
       }
     },

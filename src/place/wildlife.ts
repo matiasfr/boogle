@@ -11,6 +11,37 @@ import { resident } from '../render/lod-level.ts';
 import { lapSlots } from '../sim/railway-lap.ts';
 import { RAIL_TRAINS } from '../sim/railway-lines.ts';
 
+import { ball } from '../entities/ball/state.ts';
+
+type Point3 = { x: number; y: number; z: number };
+function ballNear(x: number, y: number, z: number, radius: number) {
+  const p = ball.pose.p;
+  return !ball.held && Math.hypot(x - p.x, y - p.y, z - p.z) < radius;
+}
+export function ballSplashNear(x: number, y: number, z: number, radius: number) {
+  return ball.pose.v.y < -1.2 && ball.pose.p.y < y + 0.7 && ballNear(x, y, z, radius);
+}
+export function ballMovingNear(x: number, y: number, z: number, radius: number) {
+  const v = ball.pose.v;
+  return Math.hypot(v.x, v.y, v.z) > 0.6 && ballNear(x, y, z, radius);
+}
+export function approachingTrain(
+  body: { position: Point3; velocity: { x: number; z: number } },
+  parked: Point3 & { ux: number; uz: number },
+  range: number,
+) {
+  const dx = body.position.x - parked.x,
+    dz = body.position.z - parked.z;
+  const along = dx * parked.ux + dz * parked.uz;
+  const speed = body.velocity.x * parked.ux + body.velocity.z * parked.uz;
+  return (
+    Math.abs(along) < range &&
+    Math.abs(dx * parked.uz - dz * parked.ux) < 8 &&
+    Math.abs(speed) > 0.1 &&
+    along * speed < 0
+  );
+}
+// Use a physics body's pose velocity directly. Render samples can repeat between physics steps.
 // Speeds are in m/s. Legacy thresholds in metres per frame are multiplied by 60 to preserve the 60 FPS response.
 export function sampledSpeed(distance: number, dt: number) {
   return dt > 0 ? distance / dt : 0;

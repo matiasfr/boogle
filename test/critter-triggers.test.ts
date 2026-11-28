@@ -10,7 +10,7 @@ type View = { kind: string; mesh: Group; update(ctx: { dt: number; elapsed: numb
 const views = new Map<string, View>();
 const starts: (() => void)[] = [];
 const ball = { x: 0, y: 0, z: 0 };
-const beachBall = { pose: { p: ball, v: { y: 0 } }, held: false };
+const beachBall = { pose: { p: ball, v: { x: 0, y: 0, z: 0 } }, held: false };
 const me = { body: { position: { x: 0, z: 0 } } };
 let trainId = '';
 const engine = { position: { x: 987, y: 1, z: 106 }, velocity: { x: 5, z: 0 } };
@@ -38,6 +38,7 @@ stub('../src/island/classic-zone.ts', { whileNearClassicIsland: (mount: () => Vi
 stub('../src/island/terrain.ts', { groundHeight: () => (beach ? 1 : -2) });
 stub('../src/place/terrain.ts', { H: () => 1 });
 stub('../src/place/layout.ts', {
+  FAR: { x: 1350, z: -1010 },
   LINKS: [],
   ORIGIN: { x: 0, z: 0 },
   TOWN_BLOCKS: [],
@@ -71,6 +72,35 @@ stub('../src/physics/platforms.ts', {
 stub('../src/player/player.ts', { me });
 stub('../src/player/state.ts', { me });
 stub('../src/render/sky.ts', { skyNow: { day: 1 } });
+stub('../src/entities/railway/railhead-state.ts', { railheadDrawn: { live: true, u: 1000 } });
+stub('../src/entities/railway/line2-path.ts', {
+  line2At: (s: number) => ({ x: s, z: 0, ux: 1, uz: 0 }),
+  line2Y: () => 1,
+});
+const listener = { x: 0, z: 0 };
+stub('../src/render/scene.ts', { camera: { position: listener } });
+const param = { setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} };
+const nodes: { onended?: () => void }[] = [];
+const source = () => {
+  const node = { onended: undefined, frequency: param, connect() {}, start() {}, stop() {} };
+  nodes.push(node);
+  return node;
+};
+const ctx = {
+  currentTime: 0,
+  createOscillator: source,
+  createBufferSource: source,
+  createBiquadFilter: () => ({ frequency: param, Q: {}, connect() {} }),
+  createGain: () => ({ gain: param, connect() {} }),
+};
+let muted = false,
+  unlocked = false;
+stub('../src/render/audio.ts', {
+  getAudio: (bus: string) => (unlocked && bus === 'ambience' ? { ctx, out: {} } : null),
+  dbToGain: (db: number) => 10 ** (db / 20),
+  isMuted: () => muted,
+});
+stub('../src/render/noise.ts', { brownNoiseBuffer: () => ({}) });
 await import('../src/features/critter-fish.ts');
 await import('../src/features/critter-gulls.ts');
 await import('../src/features/critter-home.ts');
@@ -144,6 +174,92 @@ test('classic gulls take off from a ball descending at 2 m/s at both frame rates
   }
 });
 
+test('pose splash follows the physics velocity across render rates and ignores relocation', async () => {
+  const { ballSplashNear } = await import('../src/place/wildlife.ts');
+  for (const fps of [30, 60, 120]) {
+    beachBall.pose.v.y = -2;
+    for (let frame = 0; frame < fps / 4; frame++) {
+      Object.assign(ball, { x: 1, y: 0.5 - (Math.floor((frame * 60) / fps) * 2) / 60, z: 0 });
+      assert.equal(ballSplashNear(0, 0, 0, 5), true);
+    }
+    ball.y = -0.2;
+    beachBall.pose.v.y = 0;
+    assert.equal(ballSplashNear(0, 0, 0, 5), false);
+  }
+});
+
+test('an engine approaches its parked centre from either side and leaves it in reverse', async () => {
+  const { approachingTrain } = await import('../src/place/wildlife.ts');
+  const frame = { x: 10, z: 0, y: 1, ux: 1, uz: 0 };
+  for (const [x, speed, expected] of [
+    [8, 2, true],
+    [8, -2, false],
+    [14, -2, true],
+  ] as const) {
+    assert.equal(approachingTrain({ position: { x, y: 1, z: 0 }, velocity: { x: speed, z: 0 } }, frame, 18), expected);
+  }
+});
+
+test('a mirrored consist parks its engine on the other side of the halt', async () => {
+  const { haltEngines } = await import('../src/place/wildlife-halt.ts');
+  const { consistOf } = await import('../src/entities/railway/cars.ts');
+  const { RAIL_HALTS } = await import('../src/sim/railway-lines.ts');
+  const centre = RAIL_HALTS.find((h) => h.line === LINE2 && h.name === 'Quarry')!.s / 100;
+  for (const { slot, parked } of haltEngines('Quarry')) {
+    const line = RAIL_TRAINS[slot]!.line;
+    const offset = consistOf({ line, wagon: false, steel: false })[0]!.offset;
+    assert.equal(parked.x, centre + (line === LINE2 ? offset : -offset));
+  }
+});
+
+test('group edges, habitat timers and two live voices bound wildlife bursts', async () => {
+  const { wildlifeAlarm, wildlifeAudioState } = await import('../src/render/wildlife-sfx.ts');
+  const bird = wildlifeAlarm('probe-birds', 'flock'),
+    fish = wildlifeAlarm('probe-fish', 'school'),
+    lizard = wildlifeAlarm('probe-lizards', 'scuttle');
+  const point = { x: 0, z: 0 };
+  function edge(alarm: typeof bird, time: number) {
+    ctx.currentTime = time;
+    alarm(undefined);
+    alarm(point);
+  }
+  function finish() {
+    for (const node of nodes.splice(0)) node.onended?.();
+  }
+  const counts = () => wildlifeAudioState().total;
+  const base = counts();
+  edge(bird, 1);
+  unlocked = true;
+  muted = true;
+  edge(bird, 2);
+  muted = false;
+  assert.equal(counts(), base);
+  edge(bird, 3);
+  ctx.currentTime = 7;
+  bird(point);
+  assert.equal(counts(), base + 1);
+  edge(fish, 3.4);
+  assert.equal(counts(), base + 1);
+  edge(fish, 3.5);
+  edge(lizard, 4);
+  assert.equal(counts(), base + 2);
+  finish();
+  edge(lizard, 4.1);
+  finish();
+  edge(bird, 6.49);
+  edge(bird, 6.5);
+  finish();
+  assert.equal(counts(), base + 4);
+  edge(lizard, 7);
+  finish();
+  edge(fish, 7.5);
+  finish();
+  edge(lizard, 8.99);
+  edge(fish, 9.99);
+  assert.equal(counts(), base + 6);
+  unlocked = false;
+});
+
 test('Home gulls lift from a ball moving at 0.8 m/s at both frame rates', () => {
   surface = 2;
   for (const fps of [60, 120]) {
@@ -154,9 +270,52 @@ test('Home gulls lift from a ball moving at 0.8 m/s at both frame rates', () => 
     me.body.position.x = 0;
     update('home-wildlife-zone', dt);
     ball.x += 0.8 * dt;
+    beachBall.pose.v.x = 0.8;
     const view = update('home-wildlife', dt);
     assert.equal(firstHeight(view, 'critter-home-flock'), Math.fround(1 + (0.15 + 2.8 * dt * 4)), `${fps} FPS`);
   }
+});
+
+function freshHome() {
+  me.body.position = { x: 1000, z: 0 };
+  update('home-wildlife-zone', 0);
+  me.body.position = { x: 0, z: 0 };
+  surface = 2;
+  update('home-wildlife-zone', 0);
+}
+
+test('a ball skimming the Home minnows scatters the school', () => {
+  function fishZ(speed: number) {
+    freshHome();
+    Object.assign(ball, { x: -36, y: surface, z: -67 });
+    Object.assign(beachBall.pose.v, { x: speed, y: 0, z: 0 });
+    const school = update('home-wildlife', 0.1).mesh.getObjectByName('critter-home-school') as InstancedMesh;
+    return school.instanceMatrix.array[14]!;
+  }
+  assert.ok(fishZ(3) > fishZ(0));
+});
+
+test('a runner hears the west cove gulls while the ridge gulls are alarmed', async (t) => {
+  const { wildlifeAudioState } = await import('../src/render/wildlife-sfx.ts');
+  freshHome();
+  Object.assign(listener, { x: -202, z: 15 });
+  Object.assign(ball, { x: -8, y: 1, z: -132 });
+  Object.assign(beachBall.pose.v, { x: 2, y: 0, z: 0 });
+  ctx.currentTime = 100;
+  unlocked = true;
+  t.after(() => {
+    unlocked = false;
+    Object.assign(me, { entered: false });
+    for (const node of nodes.splice(0)) node.onended?.();
+  });
+  const before = wildlifeAudioState().flock;
+  update('home-wildlife', 0.1);
+  assert.equal(wildlifeAudioState().flock, before);
+  Object.assign(me.body, { position: { ...listener, y: 1 }, velocity: { x: 4, y: 0, z: 0 } });
+  Object.assign(me, { entered: true });
+  const flock = update('home-wildlife', 0.1).mesh.getObjectByName('critter-home-flock') as InstancedMesh;
+  assert.ok(flock.instanceMatrix.array[3 * 16 + 13]! > 2, 'the west cove gull takes flight');
+  assert.equal(wildlifeAudioState().flock, before + 1);
 });
 
 test('a joined train from outside the Quarry line lifts its swifts', () => {
@@ -1245,3 +1404,40 @@ test('collecting the lantern moves the post moths to the arch opening', async (t
   for (let i = 0; i < 120; i++) update('notch-wildlife', 1 / 60);
   assert.equal(atPost(), 0);
 });
+for (const [place, x, z, load] of [
+  // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
+  ['home', 0, 0, () => import('../src/features/critter-home.ts?still')],
+  // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
+  ['quarry', 1051, 80, () => import('../src/features/critter-quarry.ts?still')],
+  // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
+  ['ring', 1350, -1010, () => import('../src/features/critter-ring.ts?still')],
+] as const) {
+  test(place + ' holds resting poses and stays silent under reduced motion', async () => {
+    const constants = await import('../src/constants.ts');
+    const replacement = mock.module('../src/constants.ts', { exports: { ...constants, reducedMotion: true } });
+    try {
+      await load();
+      starts.at(-1)!();
+      Object.assign(me.body, { position: { x, y: 1, z }, velocity: { x: 5, y: 0, z: 0 } });
+      surface = 2;
+      unlocked = true;
+      update(place + '-wildlife-zone', 0);
+      const view = update(place + '-wildlife', 0);
+      const pools = view.mesh.children.filter((p) => 'instanceMatrix' in p) as InstancedMesh[];
+      const poses = pools.map((p) => p.instanceMatrix.array.slice());
+      const first = poses[0]!;
+      Object.assign(me.body.position, { x: first[12], y: first[13], z: first[14] });
+      Object.assign(listener, me.body.position);
+      Object.assign(me, { entered: true, sprint: true, swimming: true });
+      update(place + '-wildlife', 0.5);
+      for (const [i, p] of pools.entries()) assert.deepEqual(p.instanceMatrix.array, poses[i]);
+      assert.equal(nodes.length, 0);
+    } finally {
+      replacement.restore();
+      unlocked = false;
+      Object.assign(me, { entered: false });
+      me.body.position = { x: 5000, z: 5000 };
+      update(place + '-wildlife-zone', 0);
+    }
+  });
+}

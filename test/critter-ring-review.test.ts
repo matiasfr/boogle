@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import { BufferGeometry, Group, MeshBasicMaterial, type InstancedMesh } from 'three/webgpu';
 import { ringAnchor } from '../src/place/ring-wildlife-sites.ts';
-import { LINE2 } from '../src/sim/railway-lines.ts';
+import { line2At, line2Lat, line2Y } from '../src/entities/railway/line2-path.ts';
+import { ORIGIN } from '../src/place/layout.ts';
+import { LINE2, RAIL_LINES } from '../src/sim/railway-lines.ts';
 import { lapSlots } from '../src/sim/railway-lap.ts';
 
 const stub = (path: string, exports: object) => mock.module(path, { exports });
@@ -20,18 +22,28 @@ stub('../src/graphics-settings.ts', {
   graphicsInitial: () => 'full',
 });
 stub('../src/loop.ts', { onStart() {} });
-stub('../src/entities/railway/railhead-state.ts', { railheadDrawn: { live: true, u: 260 } });
+const railheadDrawn = { live: true, u: 260 };
+stub('../src/entities/railway/railhead-state.ts', { railheadDrawn });
 stub('../src/entities/railway/glide.ts', { railwayGlideOpen: () => false });
-stub('../src/entities/ball/view.ts', { ballMesh: { position: ball } });
-stub('../src/netplay/net.ts', { remotes: new Map() });
-stub('../src/physics/platforms.ts', {
-  platformById: (id: string) => (id === trainId ? { body: { position: perch, velocity: { z: -5 } } } : null),
+stub('../src/entities/ball/state.ts', { ball: { pose: { p: ball, v: { x: 0, y: -2, z: 0 } }, held: false } });
+const callers: { x: number; z: number }[] = [];
+stub('../src/render/wildlife-sfx.ts', {
+  wildlifeAlarm: () => (point?: { x: number; z: number }) => {
+    if (point) callers.push(point);
+  },
 });
-stub('../src/player/state.ts', { me: {} });
+stub('../src/netplay/net.ts', { remotes: new Map() });
+const train = { position: { ...perch }, velocity: { x: 0, z: -5 } };
+stub('../src/physics/platforms.ts', {
+  platformById: (id: string) => (id === trainId ? { body: train } : null),
+});
+const me = { entered: false, sprint: true, body: { position: perch, velocity: { x: 4, z: 0 } } };
+stub('../src/player/state.ts', { me });
 stub('../src/render/sky.ts', { skyNow: { day: 1 } });
-const { sampledSpeed, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
+const { approachingTrain, ballSplashNear, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
 stub('../src/place/wildlife.ts', {
-  sampledSpeed,
+  approachingTrain,
+  ballSplashNear,
   wildlifeEngineIds,
   reducedWildlife: () => false,
   wildlifePool: (_kind: string, count: number) => createPool(new BufferGeometry(), new MeshBasicMaterial(), count),
@@ -68,4 +80,50 @@ test('the same descending ball scatters fish at 60 and 120 frames per second', (
     return x;
   }
   assert.ok(Math.abs(positionAfterSplash(60) - positionAfterSplash(120)) < 0.1);
+});
+
+test('an unfinished bent has no gull to sound when a player passes it', () => {
+  trainId = '';
+  railheadDrawn.u = perch.bent - 1;
+  me.entered = true;
+  callers.length = 0;
+  const view = mount();
+  try {
+    view.update({ dt: 0.1 });
+    assert.ok(!callers.some((point) => Math.hypot(point.x - perch.x, point.z - perch.z) < 5));
+  } finally {
+    view.dispose();
+    me.entered = false;
+    railheadDrawn.u = 260;
+  }
+});
+
+test('shore gulls bank alongside a homeward train approaching Ring Island', () => {
+  const halts = RAIL_LINES[LINE2]!.halts;
+  const s = halts.find((h) => h.name === 'Ring Island')!.s / 100 + 16;
+  const frame = line2At(s, { x: 0, z: 0, ux: 0, uz: 0 }, true);
+  const lat = line2Lat(
+    { track: 1, origin: 0 },
+    s,
+    halts.map((h) => h.s),
+    undefined,
+    true,
+  );
+  Object.assign(train.position, {
+    x: ORIGIN.x + frame.x - frame.uz * lat,
+    y: line2Y(s),
+    z: ORIGIN.z + frame.z + frame.ux * lat,
+  });
+  train.velocity = { x: -5 * frame.ux, z: -5 * frame.uz };
+  trainId = 'railway:train' + lapSlots(LINE2, true)[0] + '-0';
+  const bird = ringAnchor('flock', 0);
+  const view = mount();
+  try {
+    view.update({ dt: 0.1 });
+    const flock = view.mesh.getObjectByName('critter-ring-flock') as InstancedMesh;
+    assert.ok(flock.instanceMatrix.array[13]! > bird.y + 1, 'the approaching train lifted the bird');
+    assert.ok((flock.instanceMatrix.array[14]! - bird.z) * train.velocity.z > 0, 'the bird banks with the train');
+  } finally {
+    view.dispose();
+  }
 });
