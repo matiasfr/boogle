@@ -14,8 +14,26 @@ wait=0
 for arg in "${@:2}"; do
   case "$arg" in --wait) wait=1 ;; *) echo "Unknown argument: $arg"; exit 1 ;; esac
 done
-git fetch -q origin || exit 1
-node "$here/../rule-rebase.ts" . || exit $?
+if [ -n "${BOOGLE_CALLS_RESHIP_BASE:-}" ]; then
+  base=$BOOGLE_CALLS_RESHIP_BASE
+  [ "$(git rev-parse HEAD)" = "$BOOGLE_CALLS_RESHIP_HEAD" ] || exit 8
+  review_snapshot() {
+    node "$here/../review-stamp.ts" . --base "$base" --no-fetch --files &&
+      node "$here/../review-stamp.ts" . --base "$base" --no-fetch --id
+  }
+  before=$(review_snapshot) || exit 1
+  node "$here/../rule-rebase.ts" . "$base" --calls-only || exit $?
+  after=$(review_snapshot) || exit 1
+  if [ "$before" != "$after" ]; then
+    echo 'ship-branch: review requirements or stamp changed during rebase. Rerun ship-queue.'
+    exit 4
+  fi
+  BOOGLE_SHIP_REBASED_HEAD=$(git rev-parse HEAD) || exit 1
+  export BOOGLE_SHIP_REBASED_HEAD
+else
+  git fetch -q origin || exit 1
+  node "$here/../rule-rebase.ts" . || exit $?
+fi
 # A worktree whose node_modules is a symlink shares another checkout's install: `npm ci` would empty that checkout
 # through the link (the main checkout lost its modules three times on 9 November this way). Drop the link first.
 for link in node_modules server/node_modules; do

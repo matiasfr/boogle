@@ -2,10 +2,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { callsLog, onlyCallsLog, resolveCallsLog } from './codex/calls-log-rebase.ts';
 import { allocate, host, namespace, pins, ruleConflicts, verifyPin, version } from './rule-pins.ts';
 
 // Called from the trusted checkout by ship-branch; run the recorders in the worktree being rebased.
-function rebase(wt: string, target: string) {
+function rebase(wt: string, target: string, callsOnly: boolean) {
   process.chdir(wt);
   const git = (...args: string[]) => execFileSync('git', args, { maxBuffer: 64 << 20 });
   const line = (...args: string[]) =>
@@ -50,6 +51,21 @@ function rebase(wt: string, target: string) {
     while (status !== 0) {
       if (!active('rebase-merge')) throw new Error('git rebase failed');
       const files = git('diff', '--name-only', '--diff-filter=U', '-z').toString().split('\0').filter(Boolean);
+      if (callsOnly) {
+        const entries = line('ls-files', '-u', '--', callsLog).split('\n');
+        if (
+          !onlyCallsLog(files) ||
+          entries.length !== 3 ||
+          entries.some((entry) => !entry.startsWith('100644 ')) ||
+          !resolveCallsLog()
+        ) {
+          process.exitCode = 8;
+          throw new Error('rebase stopped outside append-only calls log conflicts');
+        }
+        git('add', '--', callsLog);
+        status = run('--continue');
+        continue;
+      }
       if (!files.length) {
         if (!line('diff', '--cached', '--name-only')) {
           process.exitCode = 3;
@@ -167,7 +183,7 @@ function rebase(wt: string, target: string) {
 
 try {
   if (!process.argv[2]) throw new Error('usage: rule-rebase <worktree> [local-base-ref]');
-  rebase(resolve(process.argv[2]), process.argv[3] ?? 'origin/main');
+  rebase(resolve(process.argv[2]), process.argv[3] ?? 'origin/main', process.argv[4] === '--calls-only');
 } catch (error) {
   console.error('rule-rebase:', error instanceof Error ? error.message : error);
   process.exitCode ??= 2;
