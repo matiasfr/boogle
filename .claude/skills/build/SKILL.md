@@ -99,7 +99,11 @@ that writes the plan carries it out, so it can change the plan when a step turns
 16. **A motion trigger is per second, and a train list covers the joined fleet.** A reaction that compares one
    frame's movement to a fixed distance (`last - now > 0.02`) fires at 60 FPS and misses at 120: divide by `dt`
    (guarding 0) and compare speeds in metres per second, or use the shared helper where one exists
-   (`src/place/wildlife.ts` for critters). A list of the trains that pass a place comes from `lapSlots(line, true)`
+   (`src/place/wildlife.ts` for critters). A physics body is the exception: it steps at 60 Hz, so its position
+   differenced across render frames and divided by one frame's `dt` reads zero on half the frames at 120 FPS and
+   double speed on the rest (28 November: Port Quay's alley kick and Bell Rock's plunge trigger, a P2 each). Read
+   the body's own `velocity`, or for a pose with none (a remote avatar) divide by the time since the pose last
+   changed, and write the test so the body moves at the physics rate while frames render at 30, 60 and 120. A list of the trains that pass a place comes from `lapSlots(line, true)`
    (`src/sim/railway-lap.ts`), not from `RAIL_TRAINS` filtered by line: once the lap joins the lines, other slots
    serve the same track. Prove either with one test: the same motion at 60 and 120 FPS, or a joined-fleet slot
    (28 November: the two defects were live across four critter features that shipped on a read, and were found by
