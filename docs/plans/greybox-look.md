@@ -302,6 +302,18 @@ At rider height the broad bank left of the fingerpost was the same blue-grey as 
 
 `src/entities/ring-island/view.ts` tints existing ground vertices at mesh construction. The change adds zero draws, instances, vertices, materials, texture samples or per-pixel noise calls. Both 1200 × 750 stills use the fixed arrival camera at (1413.2, 10.5, −794) toward (1404, 9, −839), at 62° FOV on `ring-joined`. The moving-train view was skipped and remains unverified. [Before](greybox-look/card25-before.jpg) · [After](greybox-look/card25-after.jpg)
 
+### Card 26, Bell Rock’s pinnacle above the upper platform
+
+Beside the arriving engine and its two wagons, the pinnacle rose behind the boarding sign as a blank grey rectangle. Four shallow cliff-kit faces now wrap the existing footprint in bevelled sandstone. The broken joints turn the corner in view above the train, and the sign remains clear against the foot of the rock.
+
+`src/entities/sickle-backdrop/view.ts` fits the faces to the mapped pinnacle in the existing cliff batch. Both 1200 × 750 stills use the outward `train-bell-rock` seed and look from (−54, 26, −813) toward (−24, 16, −836) at 62° FOV. [Before](greybox-look/card26-bell-before.jpg) · [After](greybox-look/card26-bell-after.jpg)
+
+Other arrivals surveyed for card 27
+
+- High Gorge’s sandstone wall and diagonal stair frame the wagons, but two broad, pale approach spans cross the foreground over open water.
+- Lantern Notch’s limestone pier marks the passage. The green reef around the train is one flat colour, and the pale platform slabs barely distinguish the boarding edge.
+- Port Quay’s timber boards carry the eye along the wagons to the freight sign. The apron in the near foreground still reads as a broad, plain surface.
+
 ## Design review (2026-11-27)
 
 | Call | Kind | Basis |

@@ -308,7 +308,24 @@ export function createBackdrop() {
         );
       box(x, base + h + 7, z, span + 44, 14, 26, '#bdb5a2', -angle);
       if (lm.lantern) box(x, base + h + 18, z, 5, 8, 5);
-    } else if (lm.kind === 'pinnacle') box(x, base + h / 2, z, 22, h, 18, '#7a766d');
+    } else if (lm.kind === 'pinnacle') {
+      box(x, base + h / 2, z, 22, h, 18, '#876b50');
+      sandstone.add(parts.at(-1)!);
+      // Wrap the fixed summit footprint. Shallow relief leaves the platform clear at the foot.
+      const faces = stackPieces.get('face_10') ?? [];
+      stackPieces.set('face_10', faces);
+      for (let side = 0; side < 4; side++) {
+        const yaw = (side * Math.PI) / 2;
+        const width = side % 2 === 0 ? 22 : 18;
+        const offset = (side % 2 === 0 ? 9 : 11) + 0.42;
+        faces.push(
+          new THREE.Matrix4()
+            .makeRotationY(yaw)
+            .scale(new THREE.Vector3(width / 10, h / 14.4, 0.18))
+            .setPosition(x + ORIGIN_X + Math.sin(yaw) * offset, base, z + Math.cos(yaw) * offset),
+        );
+      }
+    }
   }
   const city = map.option.backdrop;
   if (city) {
