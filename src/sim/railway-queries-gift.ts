@@ -128,7 +128,6 @@ export function workNeed(w: World, stop: number) {
   const room = workRoom(w, stop);
   return room ? Math.max(0, room - workAboard(w, stop, false)) : 0;
 }
-/** The Quarry's marked timber belongs to Q7 alone. Unmarked recovery and kiln timber stay in the bin. */
 export function quarryStoneMarked(w: World) {
   let n = 0;
   w.each([Account], (_id, a) => {
@@ -142,6 +141,7 @@ export function quarryStoneOffer(w: World) {
   const aboard = LINE2_SLOTS.reduce((n, slot) => n + w.get(Train, trainId(w, slot))!.stoneGivers.length / 2, 0);
   return Math.max(0, 16 - delivered - aboard - quarryStoneMarked(w));
 }
+/** The Quarry's marked timber belongs to Q7 alone. Unmarked recovery and kiln timber stay in the bin. */
 export function quarryMarked(w: World) {
   let qty = 0;
   w.each([Account], (_id, a) => {

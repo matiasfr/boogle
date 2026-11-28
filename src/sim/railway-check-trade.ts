@@ -49,7 +49,11 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
         (r.outward && (!r.freight || RAIL_TRAINS[r.slot]!.line !== LINE2 || aperture(w).joined < 0)),
     ) ||
     ts.some(
-      (t) => !railInt(t.wood) || !railInt(t.stone) || !railInt(t.giftStone, t.slot === 1 ? Math.min(16, t.stone) : 0),
+      (t) =>
+        !railInt(t.wood) ||
+        !railInt(t.stone) ||
+        (t.slot === 1 && t.stone > 0 && aperture(w).joined < 0) ||
+        !railInt(t.giftStone, t.slot === 1 ? Math.min(16, t.stone) : 0),
     )
   )
     bad('trade bounds');

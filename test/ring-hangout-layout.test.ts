@@ -12,8 +12,13 @@ test('Ring hangout leaves the station solids, window and summit walk clear', () 
   const ground = createIslandGround(RING_CONES, centre);
   const u = RING_HANGOUT.u / 100,
     lat = RING_HANGOUT.lat / 100;
+  const spare = RING_HANGOUT_2;
+  const u2 = spare.u / 100,
+    lat2 = spare.lat / 100;
   const contains = (p: { u: number; lat: number }) =>
-    p.u >= u - 3 && p.u <= u + 7 && p.lat >= lat - 2.6 && p.lat <= lat + 4.7;
+    (p.u >= u - 3 && p.u <= u + 7 && p.lat >= lat - 2.6 && p.lat <= lat + 4.7) ||
+    (p.u >= u2 - 2.8 && p.u <= u2 + 7.17 && p.lat >= lat2 - 2.6 && p.lat <= lat2 + 4.7) ||
+    (Math.abs(p.u - u2) <= 0.825 && p.lat >= lat2 + 4 && p.lat <= lat2 + 9.3);
   for (const box of houseBoxes()) {
     for (const dx of [-box.hx, box.hx])
       for (const dy of [-box.hy, box.hy])
@@ -42,7 +47,6 @@ test('Ring hangout leaves the station solids, window and summit walk clear', () 
       }
   }
   // The second porch descends across the terrace. Its toe stays north of the first tower’s outer landing.
-  const spare = RING_HANGOUT_2;
   const southWall = spare.u / 100 - 2.8;
   assert.ok(southWall - (u + 6.76 + 0.41) >= 2);
   const spareToe = ringAt(spare.u, spare.lat + 930);
