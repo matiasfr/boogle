@@ -2,7 +2,7 @@
 // for dev/ci/change-class.ts:
 //   node dev/ci/unit-select.ts   prints CI's outputs: unit_full=, unit_shards=, unit_only= (space-separated test files)
 //
-// Either the FULL suite (eight balanced shards, the audit on, every offset and seed: `test:unit -- --ci`) or the SELECTION
+// Either the FULL suite (ten balanced shards, the audit on, every offset and seed: `test:unit -- --ci`) or the SELECTION
 // (one job, `test:unit -- --ship`): the tests whose closure holds a changed file, plus the always-on core.
 // A ship takes the full suite when the owner's call says so (lockstep and review-path ships "keep the unit suite for
 // now", 11 November), when the change is something review-path code loads, or when it can reach any test without a
