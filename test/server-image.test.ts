@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { deployImagePath } from '../dev/ci/deploy-image.ts';
 import { execFileSync } from 'node:child_process';
 import { builtinModules } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -108,6 +109,52 @@ test('every file the server image runs is copied, in the build identity and in t
     if (hidden) missing.push(`${file}: excluded by .dockerignore (${hidden})`);
   }
   assert.deepEqual(missing, [], 'add these to all three lists (server/README.md, "Continuous deploy")');
+});
+
+test('deploy boots the release image and publishes only from a successful, credentialed main run', () => {
+  const [buildJob, deployJob] = read('.github/workflows/deploy-server.yml').split(/\r?\n {2}deploy:\r?\n/);
+  assert.ok(buildJob && deployJob);
+  assert.match(buildJob, /fetch-depth: 0[\s\S]+console\.log\(serverBuild\(\)\)[\s\S]+empty serverBuild[\s\S]+docker build --platform linux\/amd64[^\n]+BOOGLE_BUILD=\$BUILD/);
+  assert.doesNotMatch(buildJob, /ci-boot/);
+  assert.match(buildJob, /scripts\/server-boot-check\.sh "\$config" "\$BUILD"/);
+  assert.match(buildJob, /id: token\s+if: github\.ref == 'refs\/heads\/main'[\s\S]+if \[ -n "\$FLY_API_TOKEN" \]; then\s+echo "deploy=true"/);
+  assert.match(buildJob, /id: registry\s+if: steps\.boot\.outcome == 'success' && steps\.token\.outputs\.deploy == 'true'/);
+  assert.match(buildJob, /id: publish\s+if: github\.ref == 'refs\/heads\/main' && steps\.token\.outputs\.deploy == 'true' && steps\.registry\.outcome == 'success'\s+continue-on-error: true/);
+  assert.match(buildJob, /flyctl auth docker[\s\S]+docker tag "\$CONFIG"[\s\S]+time docker push --platform linux\/amd64[\s\S]+imagetools inspect --raw[\s\S]+!= "\$CONFIG"/);
+  assert.match(deployJob, /needs: test\s+if: needs\.test\.outputs\.deploy == 'true'/);
+  assert.match(deployJob, /fetch-depth: 0[\s\S]+run: \*identify-build[\s\S]+run: \*pick-app/);
+  for (const field of ['app', 'checkout', 'build', 'digest']) {
+    assert.ok(buildJob.includes(field + ': ${{ steps.publish.outputs.' + field + ' }}'));
+    assert.ok(deployJob.includes('IMAGE_' + field.toUpperCase() + ': ${{ needs.test.outputs.' + field + ' }}'));
+  }
+  assert.match(deployJob, /node dev\/ci\/deploy-image\.ts "\$\(git rev-parse HEAD\)"/);
+  const [beforeRemote, remote] = deployJob.split('      - name: Build remotely and deploy');
+  assert.ok(beforeRemote && remote);
+  assert.match(beforeRemote, /path == 'promote'[\s\S]+flyctl deploy [^\n]+--image "registry.fly.io\/\$APP@\$DIGEST"/);
+  assert.doesNotMatch(beforeRemote, /--build-arg|BOOGLE_BUILD/);
+  assert.match(beforeRemote, /image_ref\.digest[\s\S]+\[\[ "\$actual" == "\$DIGEST" \]\]/);
+  assert.match(remote, /path == 'remote'\s+run: flyctl deploy [^\n]+--remote-only --ha=false [^\n]+BOOGLE_BUILD=\$BUILD/);
+});
+
+test('the deploy selector rejects partial contradictions and falls back on every missing output', () => {
+  const inputs = {
+    APP: 'test-app', BUILD: 'source', GITHUB_SHA: 'event', IMAGE_APP: 'test-app',
+    IMAGE_CHECKOUT: 'event', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + '1'.repeat(64),
+  };
+  const choose = (overrides: Record<string, string>) => deployImagePath({ ...inputs, ...overrides }, 'event');
+  assert.equal(choose({}).path, 'promote');
+  for (const key of ['IMAGE_APP', 'IMAGE_CHECKOUT', 'IMAGE_BUILD', 'IMAGE_DIGEST']) {
+    assert.equal(choose({ [key]: '' }).path, 'remote');
+  }
+  const absent = { IMAGE_APP: '', IMAGE_CHECKOUT: '', IMAGE_BUILD: '', IMAGE_DIGEST: '' };
+  assert.match(choose({ ...absent, GREEN_TREE: 'true' }).notice!, /green CI tree/);
+  assert.match(choose({ ...absent, PUBLICATION: 'failure' }).notice!, /publication failure/);
+  for (const key of ['IMAGE_APP', 'IMAGE_CHECKOUT', 'IMAGE_BUILD']) {
+    assert.throws(() => choose({ [key]: 'stale', IMAGE_DIGEST: '' }), /mismatch/);
+  }
+  for (const invalid of ['latest', 'sha256:12']) {
+    assert.throws(() => choose({ IMAGE_DIGEST: invalid, IMAGE_APP: '' }), /Invalid image manifest digest/);
+  }
 });
 
 // Parser cases the old regex walk got wrong: a glob string swallowed the imports after it (a silent miss).

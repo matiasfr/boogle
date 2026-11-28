@@ -42,14 +42,23 @@ jobs:
   test:
     runs-on: ubuntu-latest
     # Tests plus the image build take 6 to 10 minutes; 10 cancelled two deploys on 16 November.
-    timeout-minutes: 20
+    # Allow five additional minutes for bounded, optional registry setup and publication.
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: server
     outputs:
       deploy: ${{ steps.token.outputs.deploy }}
+      digest: ${{ steps.publish.outputs.digest }}
+      app: ${{ steps.publish.outputs.app }}
+      checkout: ${{ steps.publish.outputs.checkout }}
+      build: ${{ steps.publish.outputs.build }}
+      green: ${{ steps.green.outputs.found }}
+      publication: ${{ steps.publish.outcome }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       # CI's server and image jobs already ran the server tests and built and booted this image on the ship branch; a
       # merge with the same source tree skips repeating them (owner, 24 November: a server merge went live in about 19
       # minutes, 11 of them a rerun). Any doubt (no run found, a different tree, a job not green) runs them as before.
@@ -85,17 +94,35 @@ jobs:
         if: steps.green.outputs.found != 'true'
         env:
           RAIL_AUDIT: '1'
+      - name: Identify the server source commit
+        id: build
+        if: steps.green.outputs.found != 'true'
+        working-directory: .
+        run: &identify-build |
+          build=$(node --input-type=module -e 'import { serverBuild } from "./dev/server-build.ts"; console.log(serverBuild())')
+          : "${build:?empty serverBuild()}"
+          echo "sha=$build" >> "$GITHUB_OUTPUT"
       - name: Build the image (from the repo root)
         if: steps.green.outputs.found != 'true'
         working-directory: .
-        run: docker build -f server/Dockerfile --build-arg BOOGLE_BUILD=ci-boot -t boogle-server:ci .
+        env:
+          BUILD: ${{ steps.build.outputs.sha }}
+        run: docker build --platform linux/amd64 --provenance=false -f server/Dockerfile --build-arg "BOOGLE_BUILD=$BUILD" -t boogle-server:ci .
       # Runs what the image carries before the deploy job replaces the machine (a missing module crash-looped Fly once).
       - name: Boot the image
         if: steps.green.outputs.found != 'true'
         working-directory: .
-        run: scripts/server-boot-check.sh boogle-server:ci ci-boot
+        id: boot
+        env:
+          BUILD: ${{ steps.build.outputs.sha }}
+        run: |
+          config=$(docker image inspect --format '{{.Id}}' boogle-server:ci)
+          scripts/server-boot-check.sh "$config" "$BUILD"
+          echo "Booted config ID: $config"
+          echo "config=$config" >> "$GITHUB_OUTPUT"
       - name: Check for FLY_API_TOKEN
         id: token
+        if: github.ref == 'refs/heads/main'
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
@@ -106,14 +133,63 @@ jobs:
             echo "::notice::No FLY_API_TOKEN secret; skipping the server deploy (see server/README.md)."
           fi
 
+      - name: Set up flyctl for publication
+        id: registry
+        if: steps.boot.outcome == 'success' && steps.token.outputs.deploy == 'true' && github.ref == 'refs/heads/main' && vars.DISABLE_IMAGE_PROMOTION != 'true'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: superfly/flyctl-actions/setup-flyctl@1.6
+      - name: Pick the registry app
+        if: steps.registry.outcome == 'success'
+        working-directory: .
+        id: app
+        env:
+          FLY_APP: ${{ vars.FLY_APP }}
+        run: &pick-app echo "name=${FLY_APP:-$(sed -n 's/^app *= *"\(.*\)".*/\1/p' server/fly.toml)}" >> "$GITHUB_OUTPUT"
+      - name: Publish the booted platform manifest
+        id: publish
+        if: github.ref == 'refs/heads/main' && steps.token.outputs.deploy == 'true' && steps.registry.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          APP: ${{ steps.app.outputs.name }}
+          BUILD: ${{ steps.build.outputs.sha }}
+          CONFIG: ${{ steps.boot.outputs.config }}
+        run: |
+          set -o pipefail
+          flyctl auth docker
+          image="registry.fly.io/$APP:boot-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker tag "$CONFIG" "$image"
+          time docker push --platform linux/amd64 "$image" | tee "$RUNNER_TEMP/push.log"
+          digest=$(sed -n 's/.* digest: \([^ ]*\) size:.*/\1/p' "$RUNNER_TEMP/push.log")
+          if [[ -z "$digest" ]]; then exit 1; fi
+          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "contradiction=invalid manifest digest" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          actual=$(docker buildx imagetools inspect --raw "registry.fly.io/$APP@$digest" | jq -er '.config.digest')
+          if [[ "$actual" != "$CONFIG" ]]; then
+            echo "contradiction=published config differs from booted config" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          checkout=$(git rev-parse HEAD)
+          printf 'app=%s\ncheckout=%s\nbuild=%s\ndigest=%s\n' "$APP" "$checkout" "$BUILD" "$digest" >> "$GITHUB_OUTPUT"
+          echo "Pushed $digest with booted config $CONFIG"
+      - name: Reject contradictory registry evidence
+        if: steps.publish.outputs.contradiction != ''
+        env:
+          REASON: ${{ steps.publish.outputs.contradiction }}
+        run: |
+          echo "::error::$REASON"
+          exit 1
+
   deploy:
     needs: test
     if: needs.test.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     # flyctl's remote build and rollout took 10 to 14 minutes on 25 and 26 November; 15 cancelled one at its last line.
     timeout-minutes: 25
-    env:
-      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -124,19 +200,45 @@ jobs:
           node-version-file: .nvmrc
       - name: Identify the server source commit
         id: build
-        run: echo "sha=$(node --input-type=module -e 'import { serverBuild } from "./dev/server-build.ts"; console.log(serverBuild())')" >> "$GITHUB_OUTPUT"
+        run: *identify-build
       # The app is the FLY_APP repo variable if set, else `app` in fly.toml.
       - name: Pick the app
         id: app
         env:
           FLY_APP: ${{ vars.FLY_APP }}
-        run: echo "name=${FLY_APP:-$(sed -n 's/^app *= *"\(.*\)".*/\1/p' server/fly.toml)}" >> "$GITHUB_OUTPUT"
+        run: *pick-app
       # One machine: the volume is per machine and signaling state lives in memory. Built from the repo root: the
       # image carries src/world, src/sim and the shared net modules (server/Dockerfile).
-      - run: flyctl deploy . --config server/fly.toml --dockerfile server/Dockerfile --remote-only --ha=false --app "$APP" --build-arg "BOOGLE_BUILD=$BUILD"
+      - name: Select the deploy path
+        id: select
         env:
           APP: ${{ steps.app.outputs.name }}
           BUILD: ${{ steps.build.outputs.sha }}
+          IMAGE_APP: ${{ needs.test.outputs.app }}
+          IMAGE_CHECKOUT: ${{ needs.test.outputs.checkout }}
+          IMAGE_BUILD: ${{ needs.test.outputs.build }}
+          IMAGE_DIGEST: ${{ needs.test.outputs.digest }}
+          GREEN_TREE: ${{ needs.test.outputs.green }}
+          PUBLICATION: ${{ needs.test.outputs.publication }}
+        run: node dev/ci/deploy-image.ts "$(git rev-parse HEAD)"
+      - name: Deploy the booted image
+        if: steps.select.outputs.path == 'promote'
+        env:
+          APP: ${{ steps.app.outputs.name }}
+          DIGEST: ${{ needs.test.outputs.digest }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          flyctl deploy --config server/fly.toml --ha=false --app "$APP" --image "registry.fly.io/$APP@$DIGEST"
+          actual=$(flyctl machines list --app "$APP" --json | jq -er 'if length == 1 then .[0].image_ref.digest else error("expected one machine") end')
+          echo "Deployed digest=$actual pushed digest=$DIGEST"
+          [[ "$actual" == "$DIGEST" ]]
+      - name: Build remotely and deploy
+        if: steps.select.outputs.path == 'remote'
+        run: flyctl deploy . --config server/fly.toml --dockerfile server/Dockerfile --remote-only --ha=false --app "$APP" --build-arg "BOOGLE_BUILD=$BUILD"
+        env:
+          APP: ${{ steps.app.outputs.name }}
+          BUILD: ${{ steps.build.outputs.sha }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - name: Wait for /healthz
         env:
           APP: ${{ steps.app.outputs.name }}
