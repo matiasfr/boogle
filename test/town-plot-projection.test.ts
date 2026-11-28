@@ -43,18 +43,17 @@ test('a friend in the overlap lights the nearest topper and leaves it beyond 2.2
 });
 
 test('the rendered ring follows the friend colour and the winning board pops once on acceptance', () => {
-  const file = 'src/entities/town/choice-plot-cues.ts';
   const friend = { entered: true, colorIdx: 1, avatar: { position: new Vector3(2.4, 1, 0) } };
   const pops: number[] = [];
   const create = sourceFunction<typeof import('../src/entities/town/choice-plot-cues.ts').createChoiceCues>(
-    file,
+    'src/entities/town/choice-plot-cues.ts',
     'createChoiceCues',
     {
       reducedMotion: true,
       remotes: new Map([['friend', friend]]),
       COLORS: ['#ff0000', '#19c3b3'],
-      friendBoard: sourceFunction(file, 'friendBoard', {}),
-      choicePreview: sourceFunction(file, 'choicePreview', {}),
+      friendBoard: sourceFunction('src/entities/town/choice-plot-cues.ts', 'friendBoard', {}),
+      choicePreview: sourceFunction('src/entities/town/choice-plot-cues.ts', 'choicePreview', {}),
       splash: (x: number) => pops.push(x),
       chordSound() {},
       farGain: () => 1,
