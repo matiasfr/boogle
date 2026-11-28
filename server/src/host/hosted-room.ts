@@ -18,8 +18,7 @@ import { CLOSE, MAX_MSG, encode, decode, type WireMsg } from '../../../src/net/w
 import { SERVER_ID } from '../../../src/net/ids.ts';
 import { createStepMeter } from './step-meter.ts';
 import { createRoomWorldHost } from './room-world-host.ts';
-import { RING_HANGOUT, ringAt } from '../../../src/sim/railway-ring-layout.ts';
-import { CANOPY_CHIME, GORGE_HORN, QUAY_FOGHORN } from '../../../src/sim/railway-route.ts';
+import { SIGNAL_HOUSES } from '../../../src/sim/railway-route.ts';
 import { isRailwayRoom } from '../../../src/world/railway-namespace.ts';
 import { RAILWAY_CLIENT_MESSAGES } from '../../../src/world/railway-wire.ts';
 import { validatePing, honkShape, COSMETIC_BOUND } from '../../../src/sim/social.ts';
@@ -117,7 +116,6 @@ export function createHostedRoom({
   const railway = isRailwayRoom(roomId);
   const poseAt = new Map<string, number>();
   const lastSignal = new Map<string, number>();
-  const rope = ringAt(RING_HANGOUT.u, RING_HANGOUT.lat);
   // The room's replicator (docs/plans/replication.md): a railway room's `railway` state defines its projections on it;
   // every client is subscribed on join (late join from change tick -1), and at the end of each 60 Hz step what changed
   // goes out, skipping sockets over HIGH_WATER (coalescing).
@@ -278,16 +276,9 @@ export function createHostedRoom({
     // The world channel is server-clock only. Never relay any client w:* payload.
     if (typeof t === 'string' && t.startsWith('w:')) return void c.dropped++;
     if (railway) {
-      if (t === 'bell' || t === 'echo' || t === 'chime' || t === 'foghorn') {
-        const slot = t === 'bell' ? 16 : t === 'echo' ? 32 : t === 'chime' ? 48 : 64;
-        const at =
-          t === 'bell'
-            ? { x: rope.x / 100, y: RING_HANGOUT.floor / 100 + 1, z: rope.z / 100 }
-            : t === 'echo'
-              ? GORGE_HORN
-              : t === 'chime'
-                ? CANOPY_CHIME
-                : QUAY_FOGHORN;
+      const signal = SIGNAL_HOUSES.find(site=>site.event === t);
+      if (signal) {
+        const {slot, at} = signal;
         const p = (c.d as { p?: unknown } | null)?.p;
         if (
           (m.d as WireMsg).id !== slot ||

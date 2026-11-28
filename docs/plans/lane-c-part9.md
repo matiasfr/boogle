@@ -14,7 +14,7 @@ From the foot of the Roundhouse ramp, a player crosses the apron to two blueprin
 
 The first 29-report level check found the shell, twin boards and full lane on reachable apron at 3.02 m. The town reserve clears the Wall formation by 11.21 m. The raised yard ends at a=22, its ramp at a=25 and the freight platforms at a=20. The boards stand another 13 m along a from the ramp foot and over 33 m across b from either platform. Walking to their midpoint takes roughly 2.5 s at 5.6 m/s.
 
-Two probe assumptions needed correction. The first metre of the 13.93 m walk samples the ramp slope on the metre grid. The straight roll out of the lane passes the apron edge at a=64, five metres beyond the lane end, but crosses island ground after that. No water was sampled through a=179.5. Return the ball as it crosses the lane boundary. Keep the proposed site.
+Two probe assumptions needed correction. The first metre of the 13.93 m walk samples the ramp slope on the metre grid. The straight roll out of the lane passes the apron edge at a=64, five metres beyond the lane end, but crosses island ground after that. No water was sampled through a=179.5. Intersecting the roll axis with the authored Port Isle shoreline at 0.25 m intervals puts the first outside sample at a=530, 471 m beyond the lane. The corrected level check passed all 29 reports. Return the ball as it crosses the lane boundary. Keep the proposed site.
 
 ## Widenings
 

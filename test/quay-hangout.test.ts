@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three/webgpu';
+import { sourceModule } from '../dev/level/source.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBuoyAlley } from '../src/entities/route-greybox/buoy-alley.ts';
@@ -45,3 +48,41 @@ for (const hz of [60, 120]) {
     assert.equal(alley.ball.z, 1);
   });
 }
+
+for (const mode of ['held', 'seated'] as const)
+  test('the buoy alley leaves a ' + mode + ' player and the pins alone', () => {
+    const pos = new THREE.Vector3(2.5, 1, -12);
+    const root = new THREE.Group();
+    const velocity = new THREE.Vector3(0, 0, -5);
+    const { createQuayToys } = sourceModule<typeof import('../src/entities/route-greybox/quay-town-toys.ts')>(
+      readFileSync('src/entities/route-greybox/quay-town-toys.ts', 'utf8'),
+      {
+        THREE,
+        createBuoyAlley,
+        performance,
+        inputState: { [mode]: true },
+        me: { body: { position: pos, velocity } },
+        remotes: new Map(),
+        createGhostOutlines: () => ({ box() {}, commit() {}, mesh: { visible: false } }),
+        thump() {
+          throw Error('held avatar hit pins');
+        },
+        bell() {
+          throw Error('held avatar scored');
+        },
+      },
+    );
+    const owner = { add: (...children: THREE.Object3D[]) => root.add(...children), cleanup() {} };
+    const toy = createQuayToys(
+      owner as unknown as Parameters<typeof createQuayToys>[0],
+      (x, z, y) => new THREE.Vector3(x, y, z),
+      0,
+    );
+    for (let i = 0; i < 60; i++) {
+      pos.z = -12 - i / 12;
+      const before = pos.clone();
+      toy.update(13, 0, Infinity, 1 / 60);
+      assert.deepEqual(pos, before);
+      assert.deepEqual(velocity.toArray(), [0, 0, -5]);
+    }
+  });
