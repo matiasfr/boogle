@@ -482,6 +482,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | Default — Home, Quarry and Ring Island first | [Critters second pass](brainstorms/critters-second-pass.md) | Codex | Freeze resting poses and share ball and train trigger logic across the opening places. | open |
 | 2026-11-28 | Bell pilot, then the visible Home and Ring remnants before later stops | [Shape pass](plans/shape-pass.md#design-review-2026-11-28) | plan author | Default: prove two-level massing once, then favour first-visit exposure | open |
 | 2026-11-28 | Use the area-specific construction families, card salvage and provisional desktop/phone allowances | [Shape pass](plans/shape-pass.md#design-review-2026-11-28) | plan author | Default: preserve walk and sightlines while fitting geometry to each place | open |
 | 2026-11-28 | Choose A or B for Bell; recommend B with changed bank solids around the existing transfer | [Shape pass](plans/shape-pass.md#design-review-2026-11-28) | plan author | New: owner pick required by the shape-before-surface decision | open |
@@ -537,6 +538,10 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | Default — Ambience at −18 dB, 18 m | [Critters second pass](brainstorms/critters-second-pass.md) | Codex | Keeps reactions beneath work and voice. | open |
+| 2026-11-28 | Default — 3.5/2.5/2 s habitat gaps, 0.45 s global, two voices, ±50 cents and ±1.5 dB | [Critters second pass](brainstorms/critters-second-pass.md) | Codex | One varied cue per group alarm. | open |
+| 2026-11-28 | Default — Flutters, moths and glow-motes stay silent | [Critters second pass](brainstorms/critters-second-pass.md) | Codex | Visual movement carries the reaction. | open |
+| 2026-11-28 | New — Procedural wing bursts, water plips and dry scuttles | [Critters second pass](brainstorms/critters-second-pass.md) | Codex | Makes early wildlife reactions audible. | open |
 
 ## Controls, HUD and arrival
 
