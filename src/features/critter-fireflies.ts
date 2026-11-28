@@ -4,6 +4,7 @@
 import * as THREE from 'three/webgpu';
 import { texture, vec4, instancedDynamicBufferAttribute } from 'three/tsl';
 import type { Node } from 'three/webgpu';
+import { reducedMotion } from '../constants.ts';
 import { onStart } from '../loop.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { dynAttr, instancedSprite } from '../render/sprites.ts';
@@ -68,19 +69,19 @@ spawn({
   mesh: flies,
   update: ({ dt, elapsed }) => {
     const want = skyNow.day < FLIES.night ? 1 : 0;
-    shown += (want - shown) * Math.min(1, dt * 0.5);
+    shown = reducedMotion ? want : shown + (want - shown) * Math.min(1, dt * 0.5);
     flies.visible = shown > 0.01 && F.length > 0;
     if (!flies.visible) return;
     for (let k = 0; k < F.length; k++) {
       const f = F[k]!;
-      const t = elapsed * f.sp + f.ph;
+      const t = (reducedMotion ? 0 : elapsed * f.sp) + f.ph;
       const x = f.x + Math.sin(t * 0.7) * 1.2 + Math.sin(t * 1.9) * 0.3,
         z = f.z + Math.cos(t * 0.6) * 1.2 + Math.cos(t * 2.3) * 0.3;
       pos[k * 3] = x;
       pos[k * 3 + 1] = groundHeight(x, z) + f.h + Math.sin(t * 1.3) * 0.25;
       pos[k * 3 + 2] = z;
       const up = Math.max(0, Math.sin(t * 2.2)),
-        blink = up * up * up * shown;
+        blink = reducedMotion ? 0.65 : up * up * up * shown;
       col[k * 3] = 0.85 * blink;
       col[k * 3 + 1] = 1.0 * blink;
       col[k * 3 + 2] = 0.35 * blink;

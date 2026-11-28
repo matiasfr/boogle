@@ -65,7 +65,8 @@ stub('../src/graphics-settings.ts', {
   autoRung: () => 0,
   graphicsInitial: () => detail,
 });
-stub('../src/netplay/net.ts', { remotes: new Map() });
+const friends = new Map();
+stub('../src/netplay/net.ts', { remotes: friends });
 stub('../src/physics/platforms.ts', {
   platformById: (id: string) => (id === trainId ? { body: engine } : null),
 });
@@ -142,15 +143,21 @@ test('wildlife engine IDs cover the joined line or the entire fleet and track ma
   assert.deepEqual(wildlifeEngineIds(), ['railway:T1:loco', ...RAIL_TRAINS.map((_, slot) => `railway:train${slot}-0`)]);
 });
 
-test('classic fish scatter from a ball descending at 2 m/s at both frame rates', (t) => {
+test('classic fish scatter from a descending ball and ignore relocation at three render rates', (t) => {
   t.mock.method(Math, 'random', () => 0.5);
   beach = false;
   const { P: fish } = window.__fish as { P: { x: number; z: number; scare: number }[] };
-  for (const fps of [60, 120]) {
+  for (const fps of [30, 60, 120]) {
     startFish!();
     for (const f of fish) f.scare = 0;
     const first = fish[0]!;
-    Object.assign(ball, { x: first.x - 1, y: 0.6, z: first.z });
+    beachBall.pose.v.y = 0;
+    Object.assign(ball, { x: first.x - 1, y: 30, z: first.z });
+    update('fish', 1 / fps);
+    ball.y = 0.5;
+    update('fish', 1 / fps);
+    assert.equal(first.scare, 0);
+    beachBall.pose.v.y = -2;
     update('fish', 1 / fps);
     ball.y -= 2 / fps;
     update('fish', 1 / fps);
@@ -158,15 +165,21 @@ test('classic fish scatter from a ball descending at 2 m/s at both frame rates',
   }
 });
 
-test('classic gulls take off from a ball descending at 2 m/s at both frame rates', (t) => {
+test('classic gulls take off from a descending ball and ignore relocation at three render rates', (t) => {
   t.mock.method(Math, 'random', () => 0.5);
   beach = true;
   const gulls = window.__gulls as { x: number; y: number; z: number; state: string }[];
-  for (const fps of [60, 120]) {
+  for (const fps of [30, 60, 120]) {
     gulls.length = 0;
     startGulls!();
     const { x, y, z } = gulls[0]!;
-    Object.assign(ball, { x, y: y + 0.7, z });
+    beachBall.pose.v.y = 0;
+    Object.assign(ball, { x, y: y + 30, z });
+    update('gulls', 1 / fps);
+    ball.y = y + 0.5;
+    update('gulls', 1 / fps);
+    assert.equal(gulls[0]!.state, 'idle');
+    beachBall.pose.v.y = -2;
     update('gulls', 1 / fps);
     ball.y -= 2 / fps;
     update('gulls', 1 / fps);
@@ -345,9 +358,9 @@ test('a joined engine flares the Gorge flock only when leaving the bore', () => 
   assert.equal(firstHeight(view, 'critter-gorge-flock'), height(2 * dt, 2.5));
 });
 
-test('a splash scatters the Gorge school at both sample rates', () => {
+test('a descending ball scatters the Gorge school at three render rates', () => {
   trainId = '';
-  for (const fps of [60, 120]) {
+  for (const fps of [30, 60, 120]) {
     const dt = 1 / fps;
     me.body.position = { x: 1000, z: 0 };
     update('gorge-wildlife-zone', dt);
@@ -358,8 +371,10 @@ test('a splash scatters the Gorge school at both sample rates', () => {
     me.body.position = { x: -103, z: -1988 };
     update('gorge-wildlife-zone', dt);
     update('gorge-wildlife', dt);
+    beachBall.pose.v.y = -2;
     ball.y -= 2 * dt;
     const view = update('gorge-wildlife', dt);
+    beachBall.pose.v.y = 0;
     const x = anchorX + 1.5 * Math.sin(2 * dt * 0.85);
     const z = anchorZ + 1.5 * Math.cos(2 * dt * 0.85);
     const pushX = ((x - ball.x) / Math.hypot(x - ball.x, z - ball.z)) * 3 * 2.5 * dt;
@@ -546,6 +561,103 @@ test('Bell minnows stay outside the four shore rocks while circling', () => {
     }
   }
 });
+
+for (const [place, poolName, homeX, homeZ] of [
+  ['gorge-wildlife', 'critter-gorge-flock', -103, -1988],
+  ['bell-wildlife', 'critter-bell-flock', -50, -850],
+  ['canopy-wildlife', 'canopy-perch', -1062, -307],
+  ['saltpan-skitter-crabs', 'saltpan-skitter-crabs', 0, 0],
+  ['quay-wildlife', 'harbour-pelicans', 0, 0],
+  ['notch-wildlife', 'arch-swifts', -1620, -986],
+] as const) {
+  test(place + ' sounds once for a friend approaching and ignores a blended relocation', async () => {
+    const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+    const haltName = place === 'quay-wildlife' ? 'Port Quay' : 'Saltpan Halt';
+    const halt = WORLD_LINES.find((l) => l.id === 'cave')!.halts.find((h) => h.name === haltName)!;
+    trainId = '';
+    Object.assign(me, { entered: false });
+    for (const fps of [30, 60, 120]) {
+      const zone = place + '-zone';
+      function mount() {
+        me.body.position = { x: 5000, z: 5000 };
+        update(zone, 0);
+        me.body.position = { x: homeX || halt.x / 100, z: homeZ || halt.z / 100 };
+        update(zone, 0);
+        return update(place, 0).mesh.getObjectByName(poolName) as InstancedMesh;
+      }
+      const control = mount();
+      update(place, 0);
+      for (let frame = 0; frame < 3; frame++) update(place, 1 / fps);
+      const quiet = control.instanceMatrix.array.slice();
+      for (let frame = 0; frame < fps / 2; frame++) update(place, 1 / fps);
+      const cruising = control.instanceMatrix.array.slice();
+      const mesh = mount();
+      const m = mesh.instanceMatrix.array;
+      const x = m[12]!,
+        y = m[13]!,
+        z = m[14]!;
+      const target = { x, y: Math.max(y, place === 'quay-wildlife' ? 3 : -Infinity), z };
+      Object.assign(listener, target);
+      function interval(from: number, to: number, time: number) {
+        return { a: { p: [from, target.y, z], time: time - 50 }, b: { p: [to, target.y, z], time }, over: 0 };
+      }
+      target.x = x + 100;
+      const friend = { avatar: {}, target, state: 0, pose: interval(x + 99.8, x + 100, 50) };
+      friends.set('runner', friend);
+      unlocked = true;
+      ctx.currentTime += 10;
+      const before = nodes.length;
+      try {
+        update(place, 0);
+        target.x = x;
+        // Direct relocation, a drawn blend across the site, then a stationary landing.
+        for (const pose of [interval(x - 0.2, x, 100), interval(x - 100, x + 100, 150), interval(x, x, 200)]) {
+          friend.pose = pose;
+          update(place, 1 / fps);
+        }
+        assert.equal(nodes.length, before);
+        assert.deepEqual(m, quiet);
+        for (let frame = 0; frame < fps / 2; frame++) {
+          const time = Math.floor((frame * 60) / fps) / 60;
+          const sample = Math.floor(time * 20);
+          target.x = x + 4 * time;
+          friend.pose = interval(x + sample * 0.2, x + (sample + 1) * 0.2, 250 + sample * 50);
+          update(place, 1 / fps);
+        }
+        assert.notDeepEqual(m, cruising);
+        assert.equal(nodes.length, before + 3, fps + ' FPS, three pulses in one cue');
+        if (place === 'saltpan-skitter-crabs' || place === 'notch-wildlife') {
+          // Keep the first group alarmed while a second visitor reaches the other site.
+          const x = control.instanceMatrix.array[28]!,
+            y = control.instanceMatrix.array[29]!,
+            z = control.instanceMatrix.array[30]!;
+          const target = { x, y, z };
+          const second = {
+            avatar: {},
+            target,
+            state: 0,
+            pose: { a: { p: [x - 0.2, y, z], time: 0 }, b: { p: [x, y, z], time: 50 }, over: 0 },
+          };
+          friends.set('second', second);
+          update(place, 1 / fps);
+          assert.equal(nodes.length, before + 3);
+          second.pose = { a: second.pose.b, b: { p: [x + 0.2, y, z], time: 100 }, over: 0 };
+          target.x += 0.2;
+          Object.assign(listener, target);
+          ctx.currentTime += 4;
+          update(place, 1 / fps);
+          assert.equal(nodes.length, before + 6);
+        }
+      } finally {
+        for (const node of nodes.splice(before)) node.onended?.();
+        friends.clear();
+        unlocked = false;
+        me.body.position = { x: 5000, z: 5000 };
+        update(zone, 0);
+      }
+    }
+  });
+}
 
 function mountCanopy() {
   me.body.position = { x: 1000, z: 0 };
@@ -1404,7 +1516,67 @@ test('collecting the lantern moves the post moths to the arch opening', async (t
   for (let i = 0; i < 120; i++) update('notch-wildlife', 1 / 60);
   assert.equal(atPost(), 0);
 });
+for (const [kind, load] of [
+  // @ts-expect-error Node loads a fresh module with the reduced-motion binding.
+  ['fish', () => import('../src/features/critter-fish.ts?still')],
+  // @ts-expect-error Node loads a fresh module with the reduced-motion binding.
+  ['gulls', () => import('../src/features/critter-gulls.ts?still')],
+  // @ts-expect-error Node loads a fresh module with the reduced-motion binding.
+  ['fireflies', () => import('../src/features/critter-fireflies.ts?still')],
+] as const) {
+  test('classic ' + kind + ' stays still and silent under reduced motion', async (t) => {
+    const constants = await import('../src/constants.ts');
+    const replacement = mock.module('../src/constants.ts', { exports: { ...constants, reducedMotion: true } });
+    const positions: Float32Array[] = [];
+    try {
+      if (kind === 'fireflies') {
+        stub('../src/render/sprites.ts', {
+          dynAttr: (array: Float32Array) => {
+            positions.push(array);
+            return { array };
+          },
+          instancedSprite: () => ({}),
+        });
+        Object.defineProperty(globalThis, 'document', {
+          configurable: true,
+          value: {
+            createElement: () => ({
+              getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }),
+            }),
+          },
+        });
+        (await import('../src/render/sky.ts')).skyNow.day = 0;
+      }
+      t.mock.method(Math, 'random', () => 0.5);
+      beach = kind === 'gulls';
+      await load();
+      starts.at(-1)!();
+      const view = update(kind, 1 / 60);
+      const values = () =>
+        kind === 'fireflies'
+          ? positions.map((p) => p.slice())
+          : kind === 'fish'
+            ? [(view.mesh as unknown as InstancedMesh).instanceMatrix.array.slice()]
+            : view.mesh.children.map((p) => (p as InstancedMesh).instanceMatrix.array.slice());
+      if (kind === 'fish')
+        assert.equal(
+          ((view.mesh as unknown as InstancedMesh).material as import('three/webgpu').MeshStandardNodeMaterial)
+            .positionNode,
+          null,
+        );
+      const still = values();
+      view.update({ dt: 1, elapsed: 10 });
+      assert.deepEqual(values(), still);
+      assert.equal(nodes.length, 0);
+    } finally {
+      replacement.restore();
+      if (kind === 'fireflies') (await import('../src/render/sky.ts')).skyNow.day = 1;
+    }
+  });
+}
 for (const [place, x, z, load] of [
+  // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
+  ['bell', -50, -850, () => import('../src/features/critter-bell.ts?still')],
   // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
   ['home', 0, 0, () => import('../src/features/critter-home.ts?still')],
   // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
@@ -1429,6 +1601,7 @@ for (const [place, x, z, load] of [
       Object.assign(me.body.position, { x: first[12], y: first[13], z: first[14] });
       Object.assign(listener, me.body.position);
       Object.assign(me, { entered: true, sprint: true, swimming: true });
+      if (place === 'bell') surface += 1;
       update(place + '-wildlife', 0.5);
       for (const [i, p] of pools.entries()) assert.deepEqual(p.instanceMatrix.array, poses[i]);
       assert.equal(nodes.length, 0);
@@ -1441,3 +1614,103 @@ for (const [place, x, z, load] of [
     }
   });
 }
+
+test('a re-created avatar waits for movement observed after streaming in', async (t) => {
+  const { sampleWildlifeFriends, wildlifeFriendNear } = await import('../src/place/wildlife.ts');
+  const target = { x: 0, y: 0, z: 0 };
+  const sample = (x: number, time: number) => ({ p: [x, 0, 0], time });
+  const friend = { avatar: {}, target, pose: { a: sample(-0.2, 0), b: sample(0, 50), over: 0 } };
+  friends.set('streamed', friend);
+  t.after(() => friends.clear());
+  wildlifeFriendNear(sampleWildlifeFriends(), target, 5);
+  friend.avatar = {};
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), target, 5), undefined);
+  friend.pose = { a: friend.pose.b, b: sample(0.2, 100), over: 0 };
+  target.x = 0.2;
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), target, 5), target);
+});
+
+test('Bell reads the remote roster once per frame across its two populations', (t) => {
+  const original = me.body.position;
+  me.body.position = { x: -50, z: -850 };
+  update('bell-wildlife-zone', 0);
+  t.after(() => {
+    me.body.position = { x: 5000, z: 5000 };
+    update('bell-wildlife-zone', 0);
+    me.body.position = original;
+  });
+  const reads = t.mock.method(friends, 'values');
+  update('bell-wildlife', 1 / 60);
+  assert.ok(reads.mock.callCount() <= 1, reads.mock.callCount() + ' scans');
+});
+
+test('an audible animal sounds when the camera and player straddle a site', async (t) => {
+  const { wildlifeSiteAlarms } = await import('../src/place/wildlife-alarms.ts');
+  const cue = wildlifeSiteAlarms('offset-camera-review', 'scuttle', 12);
+  const original = me.body.position;
+  const cameraBefore = { ...listener };
+  const before = nodes.length;
+  unlocked = true;
+  ctx.currentTime += 10;
+  me.body.position = { x: 0, z: 0 };
+  Object.assign(listener, { x: 8, z: 0 });
+  t.after(() => {
+    unlocked = false;
+    me.body.position = original;
+    Object.assign(listener, cameraBefore);
+    for (const node of nodes.splice(before)) node.onended?.();
+  });
+  cue.mark(0, { x: -5, z: 0 });
+  cue.mark(0, { x: 7, z: 0 });
+  cue.finish();
+  assert.equal(nodes.length, before + 3);
+});
+
+test('an overlapping runner cannot hide another friend teleporting into a crab site', async (t) => {
+  const { sampleWildlifeFriends, wildlifeFriendNear } = await import('../src/place/wildlife.ts');
+  const makeRunner = (x: number) => ({
+    avatar: {},
+    target: { x, y: 0, z: 0 },
+    pose: { a: { p: [x - 0.2, 0, 0], time: 0 }, b: { p: [x, 0, 0], time: 50 }, over: 0 },
+  });
+  const first = makeRunner(0);
+  const second = makeRunner(3);
+  friends.set('first', first);
+  friends.set('second', second);
+  t.after(() => friends.clear());
+  sampleWildlifeFriends();
+  for (const runner of [first, second]) {
+    runner.target.x += 0.2;
+    runner.pose = { a: runner.pose.b, b: { p: [runner.target.x, 0, 0], time: 75 }, over: 0 };
+  }
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), second.target, 1), second.target);
+  // The first runner satisfies both queries while the second runner relocates.
+  second.target.x = 50;
+  second.pose = { a: second.pose.b, b: { p: [50, 0, 0], time: 100 }, over: 0 };
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), first.target, 5), first.target);
+  second.pose = { a: second.pose.b, b: { p: [0, 0, 0], time: 150 }, over: 0 };
+  Object.assign(second.target, first.target);
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), first.target, 5), first.target);
+  // The next stationary sample must not count as a visit following the relocation.
+  friends.delete('first');
+  second.pose = { a: second.pose.b, b: { p: [0, 0, 0], time: 200 }, over: 0 };
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), second.target, 5, 'visit'), undefined);
+});
+
+test('a mounted site stays silent after the observer body disappears', async (t) => {
+  const { wildlifeSiteAlarms } = await import('../src/place/wildlife-alarms.ts');
+  const cue = wildlifeSiteAlarms('bodyless-observer-review', 'flock');
+  const body = me.body;
+  const before = nodes.length;
+  Object.assign(me, { body: undefined });
+  unlocked = true;
+  ctx.currentTime += 10;
+  t.after(() => {
+    me.body = body;
+    unlocked = false;
+    for (const node of nodes.splice(before)) node.onended?.();
+  });
+  cue.mark(0, listener);
+  cue.finish();
+  assert.equal(nodes.length, before);
+});

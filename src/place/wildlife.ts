@@ -12,8 +12,84 @@ import { lapSlots } from '../sim/railway-lap.ts';
 import { RAIL_TRAINS } from '../sim/railway-lines.ts';
 
 import { ball } from '../entities/ball/state.ts';
+import { remotes, type Remote } from '../netplay/net.ts';
 
 type Point3 = { x: number; y: number; z: number };
+type WildlifeVisit = {
+  point: Remote['target'];
+  run: boolean;
+  swim: boolean;
+  dive: boolean;
+  x: number;
+  y: number;
+  z: number;
+  blockedThrough: number;
+};
+const visits = new WeakMap<NonNullable<Remote['avatar']>, WildlifeVisit>();
+const frameVisits: WildlifeVisit[] = [];
+
+/** Refresh once at the start of a wildlife update. Queries share this list until the next update. */
+export function sampleWildlifeFriends(): readonly WildlifeVisit[] {
+  frameVisits.length = 0;
+  for (const friend of remotes.values()) {
+    const pose = friend.pose;
+    if (!friend.avatar || !pose) continue;
+    const { a, b } = pose;
+    const seconds = (b.time - a.time) / 1000;
+    const dx = b.p[0]! - a.p[0]!,
+      dy = b.p[1]! - a.p[1]!,
+      dz = b.p[2]! - a.p[2]!;
+    const distance = Math.hypot(dx, dy, dz);
+    const p = friend.target;
+    let visit = visits.get(friend.avatar);
+    if (!visit) {
+      visit = { point: p, run: false, swim: false, dive: false, x: p.x, y: p.y, z: p.z, blockedThrough: b.time };
+      visits.set(friend.avatar, visit);
+    }
+    const jumped = Math.hypot(p.x - visit.x, p.y - visit.y, p.z - visit.z) > 8;
+    visit.x = p.x;
+    visit.y = p.y;
+    visit.z = p.z;
+    if (jumped || distance > 8 || distance > seconds * 60 || seconds > 0.5) visit.blockedThrough = b.time;
+    if (seconds <= 0 || b.time <= visit.blockedThrough) continue;
+    if (visit.blockedThrough !== -Infinity) {
+      if (!distance) continue;
+      visit.blockedThrough = -Infinity;
+    }
+    visit.point = p;
+    visit.run = pose.over <= 100 && sampledSpeed(Math.hypot(dx, dz), seconds) >= 3;
+    visit.swim = friend.state === 2;
+    visit.dive = pose.over <= 100 && dy < -1.2 * seconds;
+    frameVisits.push(visit);
+  }
+  return frameVisits;
+}
+
+export function wildlifeFriendNear(
+  friends: readonly WildlifeVisit[],
+  point: Point3,
+  radius: number,
+  mode: 'run' | 'swim' | 'visit' | 'dive' = 'run',
+  accepts?: (p: Point3) => boolean,
+) {
+  for (const visit of friends) {
+    if (mode !== 'visit' && !visit[mode]) continue;
+    const p = visit.point;
+    if (Math.hypot(p.x - point.x, p.y - point.y, p.z - point.z) < radius && (!accepts || accepts(p))) return p;
+  }
+}
+
+export function wildlifeRunnerNear(friends: readonly WildlifeVisit[], point: Point3, radius: number) {
+  const body = me.entered && me.body;
+  if (
+    body &&
+    Math.hypot(body.velocity.x, body.velocity.z) >= 3 &&
+    Math.hypot(body.position.x - point.x, body.position.y - point.y, body.position.z - point.z) < radius
+  )
+    return body.position;
+  return wildlifeFriendNear(friends, point, radius);
+}
+
 function ballNear(x: number, y: number, z: number, radius: number) {
   const p = ball.pose.p;
   return !ball.held && Math.hypot(x - p.x, y - p.y, z - p.z) < radius;

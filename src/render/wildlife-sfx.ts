@@ -14,16 +14,20 @@ let last = -Infinity,
   voices = 0;
 export const wildlifeAudioState = () => ({ ...counts, voices, total: counts.flock + counts.school + counts.scuttle });
 
-export function playWildlifeBurst(kind: Cue, habitat: string, point: Point) {
+export function wildlifeListenerDistance(point: Point) {
+  return Math.hypot(camera.position.x - point.x, camera.position.z - point.z);
+}
+
+export function playWildlifeBurst(kind: Cue, habitat: string, point: Point, range = 18, pitchScale = 1) {
   if (reducedMotion || isMuted() || voices >= 2) return;
   const audio = getAudio('ambience');
   if (!audio) return;
   const { ctx, out } = audio,
     now = ctx.currentTime;
-  const distance = Math.hypot(camera.position.x - point.x, camera.position.z - point.z);
-  const attenuation = hearGain(distance, 18);
+  const distance = wildlifeListenerDistance(point);
+  const attenuation = hearGain(distance, range);
   if (!attenuation || now - last < 0.45 || now - (lastHabitat.get(habitat) ?? -Infinity) < cooldown[kind]) return;
-  const pitch = 2 ** (((Math.random() - 0.5) * 100) / 1200);
+  const pitch = pitchScale * 2 ** (((Math.random() - 0.5) * 100) / 1200);
   const gain =
     attenuation * dbToGain(audioSettings.wildlifeDb + (Math.random() - 0.5) * 3 - (kind === 'scuttle' ? 4 : 0));
   last = now;
@@ -65,10 +69,10 @@ export function playWildlifeBurst(kind: Cue, habitat: string, point: Point) {
   }
 }
 
-export function wildlifeAlarm(habitat: string, kind: Cue) {
+export function wildlifeAlarm(habitat: string, kind: Cue, range = 18, pitchScale = 1) {
   let active = false;
   return (point: Point | undefined) => {
-    if (point && !active) playWildlifeBurst(kind, habitat, point);
+    if (point && !active) playWildlifeBurst(kind, habitat, point, range, pitchScale);
     active = !!point;
   };
 }

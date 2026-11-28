@@ -1,14 +1,22 @@
 import * as THREE from 'three/webgpu';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import { reducedMotion } from '../constants.ts';
 import { railwayGlideOpen } from '../entities/railway/glide.ts';
-import { ballMesh } from '../entities/ball/view.ts';
+import { ball as beachBall } from '../entities/ball/state.ts';
 import { AREA_CENTRES, FREE_MORE, MOUNT_NEAR } from '../entities/route-greybox/leg2-layout.ts';
 import { gorgeAt } from '../entities/route-greybox/massing.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { waterField } from '../physics/water-field.ts';
 import { platformById } from '../physics/platforms.ts';
-import { reducedWildlife, sampledSpeed, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
+import {
+  sampleWildlifeFriends,
+  wildlifeFriendNear,
+  reducedWildlife,
+  wildlifeEngineIds,
+  wildlifePool,
+  wildlifeZone,
+} from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { LINE2 } from '../sim/railway-lines.ts';
 
@@ -25,7 +33,7 @@ function population(flying: boolean, count: number) {
     const home = gorgeAt(along + 2 * Math.sin(phase), -22 + 2 * Math.cos(phase));
     return { home, ...home, phase, alarm: 0, lift: 0, dx: 0, dz: 0 };
   });
-  return { flying, animals, pool };
+  return { flying, animals, pool, alarm: wildlifeSiteAlarms('gorge-' + kind, kind) };
 }
 
 defineKind('gorge-wildlife', { update: 1 });
@@ -41,15 +49,14 @@ function mount() {
     low = reducedWildlife();
   });
   let clock = 0;
-  let lastBallY = ballMesh.position.y;
   return spawn({
     kind: 'gorge-wildlife',
     mesh,
     update({ dt }) {
+      const friends = sampleWildlifeFriends();
       if (!reducedMotion) clock += dt;
-      const ball = ballMesh.position;
-      const splash = sampledSpeed(lastBallY - ball.y, dt) > 1.2 && ball.y < 0.6;
-      lastBallY = ball.y;
+      const ball = beachBall.pose.p;
+      const splash = beachBall.pose.v.y < -1.2 && ball.y < 0.6;
       const player = me.entered && me.body;
       const passing =
         player && (railwayGlideOpen() || Math.hypot(player.velocity.x, player.velocity.y, player.velocity.z) >= 3);
@@ -69,7 +76,7 @@ function mount() {
           closestTrain = b.position;
         }
       }
-      for (const { flying, pool, animals } of groups) {
+      for (const { flying, pool, animals, alarm } of groups) {
         pool.begin();
         pool.mesh.castShadow = flying && !low;
         for (let i = 0; i < animals.length / (low ? 2 : 1); i++) {
@@ -83,18 +90,20 @@ function mount() {
             !reducedMotion &&
             player &&
             Math.hypot(player.position.x - p.x, player.position.y - p.y, player.position.z - p.z) < (flying ? 13 : 6);
-          if (!reducedMotion && flying && (flare || (passing && near))) p.alarm = 1.4;
+          const friend = wildlifeFriendNear(friends, p, flying ? 13 : 6, flying ? 'run' : 'swim');
+          if (!reducedMotion && flying && (flare || (passing && near) || friend)) p.alarm = 1.4;
           if (!flying && !reducedMotion) {
             const source =
-              near && me.swimming
+              friend ??
+              (near && me.swimming
                 ? player.position
                 : splash && Math.hypot(ball.x - p.x, ball.y - p.y, ball.z - p.z) < 6
                   ? ball
                   : closestTrain && Math.hypot(closestTrain.x - p.x, closestTrain.y - p.y, closestTrain.z - p.z) < 30
                     ? closestTrain
-                    : null;
+                    : null);
             if (source) {
-              const swimmer = player && source === player.position;
+              const swimmer = friend || (player && source === player.position);
               if (!p.alarm || swimmer) {
                 const dx = (p.alarm ? p.x : x) - source.x,
                   dz = (p.alarm ? p.z : z) - source.z,
@@ -122,8 +131,10 @@ function mount() {
             cy = Math.cos(yaw),
             sb = Math.sin(bank),
             cb = Math.cos(bank);
+          if (p.alarm) alarm.mark(i % 3, p);
           pool.push(p.x, p.y, p.z, sy * sb, sy * cb, cy * sb, cy * cb, 1.45, 1.45, 1.45);
         }
+        alarm.finish();
         pool.end();
       }
     },

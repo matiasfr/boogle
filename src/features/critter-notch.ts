@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import { reducedMotion } from '../constants.ts';
 import { consistOf } from '../entities/railway/cars.ts';
 import { railwayWorldRead } from '../entities/railway/state.ts';
@@ -8,6 +9,9 @@ import { onGraphicsChange } from '../graphics-settings.ts';
 import { waterField } from '../physics/water-field.ts';
 import { platformById } from '../physics/platforms.ts';
 import {
+  sampleWildlifeFriends,
+  wildlifeFriendNear,
+  wildlifeRunnerNear,
   placeSchoolFish,
   reducedWildlife,
   sardinePool,
@@ -28,6 +32,7 @@ const lantern = RAIL_GRANTS[lanternIndex]!.at;
 const lx = lantern.x / 100,
   lz = lantern.z / 100,
   ly = lantern.y / 100;
+const lanternPost = { x: lx, y: ly, z: lz };
 const bay = WORLD_LINES.find((r) => r.id === 'bay')!;
 const ns = WORLD_LINES.find((r) => r.id === 'ns')!;
 
@@ -89,12 +94,18 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
   // The stopping marker locates the player flatbed. Track the nose car at its own parked station.
   const front = consistOf({ line: ROW_LINE.bay, wagon: false, steel: false })[0]!.offset;
   const train = passage(ROW_LINE.bay, bay.stops[3]! / 100 + front, true);
+  const wings = wildlifeSiteAlarms('notch-swifts', 'flock');
   let drift: number | undefined;
   let low = reducedWildlife(),
     clock = 0,
     swirl = 0,
-    flight = 0,
-    wheel = 0;
+    flight = 0;
+  const flanks = [-1, 1].map((sign) => ({
+    sign,
+    point: { x: lx, y: 21, z: -1000 + 14 * sign },
+    wheel: 0,
+    alarm: false,
+  }));
   const off = onGraphicsChange(() => {
     low = reducedWildlife();
   });
@@ -102,6 +113,7 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
     kind: 'notch-wildlife',
     mesh,
     update({ dt }) {
+      const friends = sampleWildlifeFriends();
       const read = railwayWorldRead();
       const collected = read?.whole() && !!(routeRow(read.world()).grants & (1 << lanternIndex));
       const destination = collected ? 10 : 0;
@@ -112,10 +124,15 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
       if (!reducedMotion) {
         clock += dt;
         const p = me.body?.position;
-        const near = !collected && p && Math.hypot(p.x - lx, p.z - lz, p.y - ly) < 7;
+        const near =
+          !collected &&
+          ((p && Math.hypot(p.x - lx, p.z - lz, p.y - ly) < 7) || wildlifeFriendNear(friends, lanternPost, 7, 'visit'));
         swirl = THREE.MathUtils.clamp(swirl + dt * (near ? 1.6 : -0.6), 0, 1);
         const along = train();
-        wheel = THREE.MathUtils.clamp(wheel + dt * (along === undefined ? -0.4 : 1.2), 0, 1);
+        for (const flank of flanks) {
+          flank.alarm = along !== undefined || !!wildlifeRunnerNear(friends, flank.point, 8);
+          flank.wheel = THREE.MathUtils.clamp(flank.wheel + dt * (flank.alarm ? 1.2 : -0.4), 0, 1);
+        }
         const target = THREE.MathUtils.clamp(along ?? 0, -24, 24);
         flight += THREE.MathUtils.clamp(target - flight, -18 * dt, 18 * dt);
       }
@@ -142,10 +159,15 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
       birds.begin();
       for (let i = 0; i < 16 / (low ? 2 : 1); i++) {
         const a = clock * 0.9 + i * 2.4,
-          flank = i % 2 ? 1 : -1;
+          { sign: flank, wheel, alarm } = flanks[i % 2]!;
         const rx = 3 + wheel * 12,
           rz = 1 + wheel * 9;
         const yaw = Math.atan2(-rx * Math.sin(a), rz * Math.cos(a)) / 2;
+        if (alarm)
+          wings.mark(flank, {
+            x: lx - flight + rx * Math.cos(a),
+            z: -1000 + flank * (14 - 12 * wheel) + rz * Math.sin(a),
+          });
         birds.push(
           lx - flight + rx * Math.cos(a),
           21 + (i % 4) + 2 * Math.sin(a),
@@ -159,6 +181,7 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
           1,
         );
       }
+      wings.finish();
       birds.end();
     },
     dispose() {
@@ -180,6 +203,7 @@ wildlifeZone('causeway-wildlife-zone', home.x, home.z, 120, 145, () => {
   const school = staggeredSchool(56),
     fish = sardinePool(school.length, !reducedMotion);
   fish.mesh.name = 'causeway-mullet';
+  const plip = wildlifeSiteAlarms('causeway-mullet', 'school');
   const train = passage(ROW_LINE.ns, station, false);
   let low = reducedWildlife(),
     clock = 0,
@@ -205,8 +229,10 @@ wildlifeZone('causeway-wildlife-zone', home.x, home.z, 120, 145, () => {
           z = home.z + dir.uz * along + dir.ux * side;
         const yaw =
           (Math.atan2(dir.ux, dir.uz) - 0.13 * Math.sin(clock * 0.28) + 0.065 * Math.sin(phase + i * 1.7)) / 2;
+        if (scatter > 0) plip.mark(0, { x, z });
         placeSchoolFish(fish, waterField, x, z, f.depth, yaw, f.width, f.height, f.length);
       }
+      plip.finish();
       fish.end();
     },
     dispose() {

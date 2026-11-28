@@ -1,11 +1,18 @@
 import * as THREE from 'three/webgpu';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import { positionLocal, positionGeometry, sin, time, instanceIndex, float, vec3 } from 'three/tsl';
 import { reducedMotion } from '../constants.ts';
 import { rowWorld, rowY } from '../entities/railway/row-path.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
-import { wildlifeZone, wildlifeEngineIds, reducedWildlife } from '../place/wildlife.ts';
+import {
+  sampleWildlifeFriends,
+  wildlifeFriendNear,
+  wildlifeZone,
+  wildlifeEngineIds,
+  reducedWildlife,
+} from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { createPool } from '../render/instances.ts';
 import { ROW_LINE } from '../sim/railway-route.ts';
@@ -51,6 +58,9 @@ function arriving(at: typeof mouth) {
   return false;
 }
 
+function insideHood(p: { x: number; y: number; z: number }) {
+  return underEntrance(p) || underReturn(p);
+}
 function crabGeometry() {
   const shell = new THREE.OctahedronGeometry(1).scale(0.34, 0.14, 0.23).translate(0, 0.16, 0);
   const vertices = Array.from(shell.getAttribute('position').array);
@@ -130,19 +140,17 @@ for (const mote of [true, false]) {
     const off = onGraphicsChange(() => {
       low = reducedWildlife();
     });
+    const cue = mote ? undefined : wildlifeSiteAlarms(kind, 'scuttle', 12);
     let clock = 0;
     return spawn({
       kind,
       mesh: pool.mesh,
       update({ dt }) {
+        const friends = sampleWildlifeFriends();
         if (!reducedMotion) clock += dt;
         const train = arriving(at);
         const b = me.entered && me.body;
-        const runner =
-          mote &&
-          b &&
-          Math.hypot(b.velocity.x, b.velocity.z) > 3 &&
-          (underEntrance(b.position) || underReturn(b.position));
+        const runner = mote && b && Math.hypot(b.velocity.x, b.velocity.z) > 3 && insideHood(b.position);
         pool.begin();
         for (let i = 0; i < count / (low ? 2 : 1); i++) {
           const p = animals[i]!;
@@ -150,13 +158,22 @@ for (const mote of [true, false]) {
             b &&
             (!mote || runner) &&
             Math.hypot(b.position.x - p.x, b.position.y - p.y, b.position.z - p.z) < (mote ? 8 : 5);
-          if (!reducedMotion)
-            p.wake = THREE.MathUtils.clamp(p.wake + dt * (near || (train && (mote || i % 2 === 0)) ? 3 : -0.8), 0, 1);
+          const friend = wildlifeFriendNear(
+            friends,
+            p,
+            mote ? 8 : 5,
+            mote ? 'run' : 'visit',
+            mote ? insideHood : undefined,
+          );
+          const alarm = near || friend || (train && (mote || i % 2 === 0));
+          if (!reducedMotion) p.wake = THREE.MathUtils.clamp(p.wake + dt * (alarm ? 3 : -0.8), 0, 1);
           const a = clock + p.phase + p.wake * 3;
           const r = 0.24 + 0.48 * p.wake;
           const scale = mote ? 1 + p.wake : 1;
+          const x = p.x + (mote ? r * Math.cos(a) : 1.8 * p.wake);
+          if (!reducedMotion && alarm) cue?.mark(i % 2, { x, z: p.z });
           pool.push(
-            p.x + (mote ? r * Math.cos(a) : 1.8 * p.wake),
+            x,
             p.y + (mote ? (0.24 + 0.24 * p.wake) * Math.sin(a) : 0),
             p.z + (mote ? 0.25 * Math.sin(a) : 0),
             0,
@@ -170,6 +187,7 @@ for (const mote of [true, false]) {
           if (mote) pool.mesh.setColorAt(i, color.setScalar(3 + p.wake * 7));
         }
         if (pool.mesh.instanceColor) pool.mesh.instanceColor.needsUpdate = true;
+        cue?.finish();
         pool.end();
       },
       dispose() {

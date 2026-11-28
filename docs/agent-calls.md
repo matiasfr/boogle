@@ -487,6 +487,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | Default — Friends disturb outer wildlife; larger flutters and gulls | [Critters second pass, call 10](brainstorms/critters-second-pass.md) | Codex | Home minnows follow the swell. Flutter scales are 0.52 and 0.56, and Wall gull span is 2.1 in a 12 m escort lane. Port Quay uses a 0.85 pitch multiplier for its lower pelican call. | open |
 | 2026-11-28 | Default — Home, Quarry and Ring Island first | [Critters second pass](brainstorms/critters-second-pass.md) | Codex | Freeze resting poses and share ball and train trigger logic across the opening places. | open |
 | 2026-11-28 | Bell pilot, then the visible Home and Ring remnants before later stops | [Shape pass](plans/shape-pass.md#design-review-2026-11-28) | plan author | Default: prove two-level massing once, then favour first-visit exposure | open |
 | 2026-11-28 | Use the area-specific construction families, card salvage and provisional desktop/phone allowances | [Shape pass](plans/shape-pass.md#design-review-2026-11-28) | plan author | Default: preserve walk and sightlines while fitting geometry to each place | open |

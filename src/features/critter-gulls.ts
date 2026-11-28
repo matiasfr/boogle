@@ -3,16 +3,16 @@
 // (bodies, wings). Local Math.random is fine: nothing here is read by the sim.
 // Serves DESIGN.md 9 (alive island) and 10 (running at gulls is the oldest beach toy).
 import * as THREE from 'three';
+import { reducedMotion } from '../constants.ts';
 import { onStart } from '../loop.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { createPool } from '../render/instances.ts';
 import { groundHeight } from '../island/terrain.ts';
 import { waterField } from '../physics/water-field.ts';
-import { ballMesh } from '../entities/ball/view.ts';
+import { ball } from '../entities/ball/state.ts';
 import { me } from '../player/player.ts';
 import { remotes } from '../netplay/net.ts';
 import { whileNearClassicIsland } from '../island/classic-zone.ts';
-import { sampledSpeed } from '../place/wildlife.ts';
 
 const GULLS = {
   count: 7,
@@ -149,7 +149,6 @@ const m4 = new THREE.Matrix4(),
   sc = new THREE.Vector3(),
   v3 = new THREE.Vector3(),
   off = new THREE.Vector3();
-let lastBallY = 0;
 
 defineKind('gulls', { update: 2 });
 // Only the classic island has gulls: out of the scene and not updated away from it (src/island/classic-zone.ts).
@@ -162,15 +161,17 @@ whileNearClassicIsland(() =>
       bodies.visible = wings.visible = on;
       if (!on || dt <= 0) return;
       threats();
-      const bp = ballMesh.position;
-      const ballLanding = sampledSpeed(lastBallY - bp.y, dt) > 1.8 && bp.y - groundHeight(bp.x, bp.z) < 0.7;
-      lastBallY = bp.y;
+      const bp = ball.pose.p;
+      const ballLanding = ball.pose.v.y < -1.8 && bp.y - groundHeight(bp.x, bp.z) < 0.7;
       bodyPool.begin();
       wingPool.begin();
       for (let k = 0; k < G.length; k++) {
         const g = G[k]!;
         g.t -= dt;
-        if (g.state === 'idle') {
+        if (reducedMotion) {
+          g.state = 'idle';
+          g.y = groundHeight(g.x, g.z);
+        } else if (g.state === 'idle') {
           if (scaredBy(g, ballLanding, bp)) {
             g.state = 'up';
             g.cx = g.x + rnd(-6, 6);
@@ -227,7 +228,7 @@ whileNearClassicIsland(() =>
           }
         }
         const pos = v3.set(g.x, g.y + 0.16, g.z);
-        q.setFromEuler(e.set(0, g.yaw, 0));
+        q.setFromEuler(e.set(0, g.yaw, 0, 'XYZ'));
         bodyPool.pushMatrix(m4.compose(pos, q, one));
         // wings: flap when flying, folded along the body when idle
         const flying = g.state !== 'idle';

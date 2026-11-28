@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import { reducedMotion } from '../constants.ts';
 import { CANOPY_TRUNKS } from '../content/levels/leg3.ts';
 import { railwayGlideOpen } from '../entities/railway/glide.ts';
@@ -6,7 +7,15 @@ import { AREA_CENTRES, FREE_MORE, MOUNT_NEAR } from '../entities/route-greybox/l
 import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
-import { reducedWildlife, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
+import {
+  sampleWildlifeFriends,
+  wildlifeFriendNear,
+  wildlifeRunnerNear,
+  reducedWildlife,
+  wildlifeEngineIds,
+  wildlifePool,
+  wildlifeZone,
+} from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { skyNow } from '../render/sky.ts';
 import { ROW_LINE } from '../sim/railway-route.ts';
@@ -40,7 +49,15 @@ function population(kind: Kind, count: number, colour: string) {
     }
     return { x, y, z, phase, lift: 0 };
   });
-  return { kind, pool, animals };
+  return {
+    kind,
+    pool,
+    animals,
+    cue:
+      kind === 'drift'
+        ? undefined
+        : wildlifeSiteAlarms('canopy-' + kind, kind === 'perch' ? 'scuttle' : 'flock', kind === 'perch' ? 12 : 18),
+  };
 }
 
 defineKind('canopy-wildlife', { update: 1 });
@@ -62,6 +79,7 @@ function mount() {
     kind: 'canopy-wildlife',
     mesh,
     update({ dt }) {
+      const friends = sampleWildlifeFriends();
       if (!reducedMotion) clock += dt;
       const body = me.entered && me.body;
       const wake = body && railwayGlideOpen() && Math.hypot(body.velocity.x, body.velocity.z) > 3;
@@ -79,7 +97,7 @@ function mount() {
           break;
         }
       }
-      for (const { kind, pool, animals } of groups) {
+      for (const { kind, pool, animals, cue } of groups) {
         const perch = kind === 'perch';
         const scale = kind === 'drift' ? 0.45 : perch ? 0.8 : 1.1;
         const count = kind === 'drift' && skyNow.day < 0.35 ? 0 : animals.length / (low ? 2 : 1);
@@ -89,7 +107,10 @@ function mount() {
           const p = animals[i]!;
           const near = body && Math.hypot(body.position.x - p.x, body.position.y - p.y, body.position.z - p.z) < 10;
           const alarm =
-            kind === 'perch' ? near : kind === 'flock' ? arriving : (wake && near) || (arriving && i % 2 === 0);
+            (kind === 'flock'
+              ? wildlifeRunnerNear(friends, p, 10)
+              : wildlifeFriendNear(friends, p, 10, perch ? 'visit' : 'run')) ||
+            (kind === 'perch' ? near : kind === 'flock' ? arriving : (wake && near) || (arriving && i % 2 === 0));
           if (!reducedMotion) p.lift = THREE.MathUtils.clamp(p.lift + dt * (alarm ? 2 : -0.7), 0, 1);
           const a = clock * (kind === 'flock' ? 0.85 : 1.35) + p.phase;
           const radius = kind === 'flock' ? 3 + 3 * p.lift : 1 + p.lift;
@@ -98,8 +119,10 @@ function mount() {
           const y = p.y + (perch ? 1.6 * p.lift : 0.6 * Math.sin(2 * a) + 4 * p.lift);
           const yaw = perch ? 0 : -a / 2;
           const wingSpan = perch ? 0.45 + 0.55 * Math.sin(Math.PI * p.lift) : 1;
+          if (alarm && !reducedMotion) cue?.mark(perch ? i % mothers.length : 0, { x, z });
           pool.push(x, y, z, 0, Math.sin(yaw), 0, Math.cos(yaw), scale * wingSpan, scale, scale);
         }
+        cue?.finish();
         pool.end();
       }
     },

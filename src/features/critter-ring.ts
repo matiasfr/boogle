@@ -123,7 +123,7 @@ function mount() {
             z = p.z,
             yaw = (Math.PI / 2 + a) / 2,
             bank = 0;
-          const size = g === swarm ? 0.42 : 1.15;
+          const size = g === swarm ? 0.56 : 1.15;
           if (g === flock) {
             if (p.bent && (!railheadDrawn.live || railheadDrawn.u < p.bent)) continue;
             // Rise away from the deck and travel along its seaward side.
