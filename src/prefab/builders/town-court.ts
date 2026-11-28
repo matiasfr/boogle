@@ -71,7 +71,10 @@ registerBuilder('town.dunk', () => {
   return root;
 });
 registerBuilder('town.choice-board', (params) => {
+  const board = new THREE.Group();
   const root = new THREE.Group();
+  root.name = 'choice-topper';
+  board.add(root);
   if (params.kind === 1) {
     piece(root, new THREE.CylinderGeometry(0.12, 0.15, 0.34, 10), 0xffedcd, 0, 2.61, 0);
     piece(root, new THREE.SphereGeometry(0.36, 16, 8, 0, 2 * Math.PI, 0, Math.PI / 2), 0xdb4537, 0, 2.74, 0);
@@ -107,7 +110,25 @@ registerBuilder('town.choice-board', (params) => {
     piece(root, new THREE.CylinderGeometry(0.15, 0.17, 0.1, 12), 0xffedcd, 0, 2.77, 0);
     piece(root, new THREE.ConeGeometry(0.12, 0.23, 12), 0xbd4b39, 0, 3.1, 0);
   } else brassHorn(root, 2.79, 0);
-  return root;
+  const ring = piece(root, new THREE.TorusGeometry(0.32, 0.052, 8, 24), 0xffffff, 0, 3.43, 0);
+  ring.name = 'friend-ring';
+  ring.visible = false;
+  const flags = new THREE.Group();
+  flags.name = 'choice-bunting';
+  flags.position.y = 2.3;
+  flags.visible = false;
+  board.add(flags);
+  piece(flags, new THREE.BoxGeometry(1, 0.045, 0.045), 0x78523c, 0.5, 0, 0);
+  for (let i = 0; i < 5; i++)
+    piece(
+      flags,
+      new THREE.ConeGeometry(0.09, 0.26, 3),
+      i % 2 ? 0x369f91 : 0xe15b53,
+      (i + 0.5) / 5,
+      -0.135,
+      0,
+    ).rotation.z = Math.PI;
+  return board;
 });
 registerBuilder('town.horn-pad', () => {
   const root = new THREE.Group();

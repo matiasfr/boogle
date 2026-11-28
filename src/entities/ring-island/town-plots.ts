@@ -22,6 +22,7 @@ import type { IslandGround } from './ground.ts';
 import { ringUL } from './ground.ts';
 import { RING_HANGOUT } from '../../sim/railway-ring-layout.ts';
 import { createHangoutBuilding, floor, hangoutPoint, yaw } from './hangout-building.ts';
+import { offerLines, createChoiceCues, plotFence } from '../town/choice-plot-cues.ts';
 import { paintBoard } from '../town/plot-board.ts';
 
 export function createRingPlot(owner: OwnedView, ground: IslandGround) {
@@ -67,6 +68,11 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
     record.setEnabled(false);
     return { action, begin: action.run, record, kind, name };
   });
+  const cues = createChoiceCues(
+    owner,
+    boards.map((b) => ({ kind: b.kind, root: b.record.root })),
+  );
+  const fence = plotFence(owner, hangoutPoint(0, 0, 0), yaw);
   const scopeAt = hangoutPoint(0, 0, 6);
   const eye = scopeAt.clone().add(new THREE.Vector3(0, 2.57, 0));
   const direction = new THREE.Vector3();
@@ -166,6 +172,8 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
   ropeRecord.setEnabled(false);
   let lastLabel = '';
   function hide() {
+    fence(false);
+    cues(false, false, 0, 0, 0);
     active = 0;
     release();
     targets.length = 0;
@@ -209,8 +217,7 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
       for (const b of boards) {
         b.record.setEnabled(offered);
         if (!offered) continue;
-        if (label !== lastLabel)
-          b.record.relabel('label', [b.name, '+1 rider / minute', 'Price ' + price, 'Box ' + money]);
+        if (label !== lastLabel) b.record.relabel('label', offerLines(b.name, b.kind, money, price));
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
         b.action.run = money < price ? undefined : b.begin;
         b.action.verb = held === b.kind ? 'Hold ' + Math.floor(100 * progress) + '%' : 'Hold to build';
@@ -228,8 +235,15 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
       const fraction = row.at >= 0 ? (tick - row.at) / TRADE.buildTicks : -1;
       // From the approach, show the default blueprint. At the boards, follow the Interact prompt.
       const focused = targets.length ? interactTarget() : null;
-      const choice = targets.length ? boards.find((b) => b.action.id === focused?.id)?.kind : PLOT_KIND.lookout;
-      const preview = offered ? held || choice : 0;
+      const choice = held || boards.find((b) => b.action.id === focused?.id)?.kind || 0;
+      fence(offered);
+      const preview = cues(
+        offered,
+        money >= price,
+        choice,
+        row && row.at >= 0 ? row.kind : 0,
+        performance.now() / 1000,
+      );
       tower.preview(preview === PLOT_KIND.lookout);
       house.preview(preview === PLOT_KIND.bell);
       const towerOn = tower.construction(row.kind === PLOT_KIND.lookout ? fraction : -1);

@@ -307,6 +307,13 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | New, make room-picked staked plots legible on arrival | Lane C Part 10, call 7 | Design review | Guests see both offers before spending. | open |
+| 2026-11-28 | New, alternate affordable distant ghosts every four seconds and preview either board while saving | Lane C Part 10, call 8 | Design review | A guest can inspect the purchase before contributing. | open |
+| 2026-11-28 | New, use nearby friend colours on toppers within 2.2 metres | Lane C Part 10, call 9 | Design review | Presence already supplies position and colour. | open |
+| 2026-11-28 | Default, run coral and teal pennants between the boards and bob affordable toppers | Lane C Part 10, call 10 | Design review | The pair reads as one plot while gold stays on the dashed outline. | open |
+| 2026-11-28 | Default, add the placeholder choice badge, activity subtitles and strongbox bar | Lane C Part 10, call 11 | Design review | The board explains the decision and the cost. | open |
+| 2026-11-28 | Default, stake and string outer plots, clack on a focus swap and pop the accepted choice | Lane C Part 10, call 12 | Design review | All towns share the same cues. | open |
+| 2026-11-28 | Default, keep the shortfall prompt available at Canopy | Lane C Part 10, call 13 | Design review | A guest can see how much the room still needs. | open |
 | 2026-11-28 | Default, raise the Quarry and Pier works panels above the maps and forward of the shelter posts | [Pier proof](plans/lane-b-halt-racks/pier-works.png) | Design review | The Pier post covered the giver row from standing height. | open |
 | 2026-11-28 | New, widens the Village source for Q7 to Quarry with an outward pickup | [Halt racks](plans/lane-b-halt-racks.md) | Design review | The yard can serve the Pier even when nobody calls a train. | open |
 | 2026-11-28 | Default, reserve accepted Quarry timber ahead of Home dispatch until picked up or withdrawn | [Halt racks](plans/lane-b-halt-racks.md) | Design review | The quantity announced at acceptance can travel. | open |

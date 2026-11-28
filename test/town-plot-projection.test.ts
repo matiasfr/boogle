@@ -12,6 +12,35 @@ import { HALTS, LINKS, PLOT_ROOMS, lineAt } from '../src/place/layout.ts';
 import { sourceFunction } from '../dev/level/source.ts';
 import artifact from '../content/built/prefabs.json' with { type: 'json' };
 
+test('affordable plot previews change on four-second boundaries and a focused board wins while saving', () => {
+  const preview = sourceFunction<
+    (a: number, b: number, focused: number, ready: boolean, seconds: number, still: boolean) => number
+  >('src/entities/town/choice-plot-cues.ts', 'choicePreview', {});
+  assert.deepEqual(
+    [0, 3.999, 4, 7.999, 8].map((t) => preview(10, 11, 0, true, t, false)),
+    [10, 10, 11, 11, 10],
+  );
+  assert.equal(preview(10, 11, 0, true, 4, true), 10);
+  assert.equal(preview(10, 11, 11, false, 8, true), 11);
+  assert.equal(preview(10, 11, 0, false, 0, false), 0);
+});
+
+test('a friend in the overlap lights the nearest topper and leaves it beyond 2.2 metres', () => {
+  type Point = { x: number; y: number; z: number };
+  const side = sourceFunction<(p: Point, a: Point, b: Point) => number>(
+    'src/entities/town/choice-plot-cues.ts',
+    'friendBoard',
+    {},
+  );
+  const a = { x: 0, y: 5, z: 0 },
+    b = { x: 2.4, y: 5, z: 0 };
+  assert.equal(side({ x: 1, y: 6, z: 0 }, a, b), 1);
+  assert.equal(side({ x: 1.4, y: 6, z: 0 }, a, b), 2);
+  assert.equal(side({ x: 0, y: 6, z: 2.2 }, a, b), 1);
+  assert.equal(side({ x: 0, y: 6, z: 2.201 }, a, b), 0);
+  assert.equal(side({ x: 0, y: 9, z: 0 }, a, b), 0);
+});
+
 test('plot caching survives unrelated ticks and refreshes each delivery input without mutating older reads', () => {
   const seeded = (wood: number, stone: number) => {
     const w = createRailway();

@@ -59,6 +59,11 @@ function boardView(money: number) {
       townGreeting: () => () => {},
       fixedTelescope: () => ({ stepBack() {} }),
       paintBoard() {},
+      offerLines: () => [],
+      reducedMotion: false,
+      choicePreview: sourceFunction('src/entities/town/choice-plot-cues.ts', 'choicePreview', {}),
+      createChoiceCues: () => (_offered: boolean, _ready: boolean, focus: number) => focus,
+      plotFence: () => () => {},
       createHangoutBuilding: (_owner: unknown, _ground: unknown, tower: boolean) => ({
         construction: () => false,
         preview(on: boolean) {
