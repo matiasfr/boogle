@@ -26,7 +26,9 @@ const crossStart = halt.end!.mergeCm / 100;
 const crossEnd = crossStart + (RING_END.cross.u1 - RING_END.cross.u0) / 100;
 const end = line2At(crossEnd, { x: 0, z: 0, ux: 0, uz: 1 }, true);
 // Independently measure the longest allowed consist at that accepted stop, not the arriving slot's loadout.
-const layout = consistOf({ line: LINE2, wagon: true, steel: true });
+const tailLayout = consistOf({ line: LINE2, wagon: true, steel: true }).at(-1)!;
+const nominalTailCentre = halt.s / 100 + tailLayout.offset;
+const haltPositions = halts.map((h) => h.s);
 const poses = [false, true].map((up) => {
   const tail = coachTrain(halt.s / 100, up).at(-1)!;
   const reach = (buffer: number) =>
@@ -41,15 +43,11 @@ const poses = [false, true].map((up) => {
     );
   return {
     direction: up ? 'homeward terminal' : 'outward arrival',
-    tailRole: layout.at(-1)!.role,
-    nominalTailCentre: halt.s / 100 + layout.at(-1)!.offset,
+    tailRole: tailLayout.role,
+    nominalTailCentre,
     tailBodyPastCrossoverEndPlane: reach(0),
     tailWithBufferPastCrossoverEndPlane: reach(0.2),
-    nominalTailTrackLateral: line2Lat(
-      { track: Number(up), origin: 0 },
-      halt.s / 100 + layout.at(-1)!.offset,
-      halts.map((h) => h.s),
-    ),
+    nominalTailTrackLateral: line2Lat({ track: Number(up), origin: 0 }, nominalTailCentre, haltPositions),
     tailPose: tail,
   };
 });
