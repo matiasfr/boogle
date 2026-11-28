@@ -241,8 +241,9 @@ function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed 
     : 'bash';
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'boogle-review-image-'));
   try {
+    // Git Bash on a busy Windows machine can need over 10 s here (28 November: killed at 12.4 s in a ship check).
     const result = spawnSync(bash, ['-e', '-s'], {
-      cwd: dir, encoding: 'utf8', timeout: 10_000,
+      cwd: dir, encoding: 'utf8', timeout: 60_000,
       env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_OUTPUT: 'outputs', RUNNER_TEMP: '.',
         APP: 'game', BUILD: 'source', BOOT_ID: booted, FIXTURE_CONFIG: config, STORE: store, TARGET: target, MANIFEST: manifest },
       input: [
