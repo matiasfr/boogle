@@ -39,6 +39,7 @@ function tab(id: string) {
       createOwnerSync,
       performance,
       r2,
+      lerp,
       addPresenceField: (key: string, get: typeof presence) => {
         assert.equal(key, 'quayBall');
         presence = get;
@@ -158,6 +159,19 @@ test('a position jump across the rack or tee never counts as local contact', () 
   assert.deepEqual(lane.update(1, new Map([['local', { x: 0, z: 14 }]])), quiet);
   assert.equal(lane.mask, 0);
   assert.equal(lane.ball.vz, 0);
+});
+
+test('a discontinuous owner sample snaps past the rack without a swept hit; a local pin bump takes over', () => {
+  const b = tab('b');
+  b.lane.enable(true);
+  b.hear('a', { ...wire, pins: 0 });
+  b.step(30, 9.5);
+  b.hear('a', { ...wire, pins: 0, p: [0, 0, 13], v: [0, 0, 0] });
+  assert.deepEqual(b.step(20, 9.5), quiet);
+  assert.equal(b.lane.ball.z, 13);
+  assert.equal(b.presence(), null);
+  assert.deepEqual(b.step(100, 10), { hits: 1, strike: false });
+  assert.deepEqual(b.presence(), { ...wire, e: 3, p: [0, 0, 13], v: [0, 0, 0], pins: 1 });
 });
 
 for (const hz of [30, 60, 120])

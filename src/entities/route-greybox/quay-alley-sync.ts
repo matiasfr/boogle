@@ -1,4 +1,4 @@
-import { r2 } from '../../math.ts';
+import { lerp, r2 } from '../../math.ts';
 import { addPresenceField, onRemotePresence } from '../../netplay/net.ts';
 import { createOwnerSync, type OwnerClaim } from '../../netplay/owner-sync.ts';
 import { createBuoyAlley } from './buoy-alley.ts';
@@ -9,7 +9,8 @@ const model = createBuoyAlley();
 const state = { e: 0, myE: 0, mine: false, remoteOwned: false };
 let active = false;
 let observed: object | undefined;
-let effects = { hits: 0, strike: false };
+const quiet = { hits: 0, strike: false };
+let effects = quiet;
 const owner = createOwnerSync<Sample>(state, {
   setMode() {},
   loadBody() {},
@@ -22,7 +23,7 @@ const owner = createOwnerSync<Sample>(state, {
   },
   writePose(p, a, b, u) {
     const snap = u < 1 ? a : b;
-    Object.assign(model.ball, { x: p[0]!, z: p[2]!, vx: snap.v[0]!, vz: snap.v[2]! });
+    Object.assign(model.ball, { x: p[0]!, z: p[2]!, vx: lerp(a.v[0]!, b.v[0]!, u), vz: lerp(a.v[2]!, b.v[2]!, u) });
     effects = model.follow(snap.pins, snap.resetIn ?? Infinity, observed !== snap.stream);
     observed = snap.stream;
   },
@@ -32,13 +33,14 @@ const owner = createOwnerSync<Sample>(state, {
 addPresenceField('quayBall', (): QuayBall | null => {
   if (!active || !state.mine) return null;
   const { x, z, vx, vz } = model.ball;
+  const pins = model.mask;
   return {
     e: state.myE,
     p: [r2(x), 0, r2(z)],
     v: [r2(vx), 0, r2(vz)],
     q: [0, 0, 0, 1],
-    pins: model.mask,
-    ...(model.mask === 63 ? { resetIn: r2(model.remaining) } : {}),
+    pins,
+    ...(pins === 63 ? { resetIn: r2(model.remaining) } : {}),
   };
 });
 
@@ -109,7 +111,8 @@ export const quayAlley = {
     owner.claim('sim');
   },
   update(dt: number, poses: Parameters<typeof model.contact>[1]) {
-    effects = { hits: 0, strike: false };
+    if (!active) return quiet;
+    effects = quiet;
     owner.resolve(performance.now());
     owner.sample();
     const touched = model.contact(dt, poses);
