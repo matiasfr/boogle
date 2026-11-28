@@ -3,16 +3,17 @@
 // module adds the display fields, which features read). Also the `riding` presence field, which keeps a rider steady on a
 // shared platform. Serves DESIGN.md 4.
 //
-// It reads the local player through localPresence().
+// Riding reads local presence. Collision uses the local physics body.
 import * as THREE from 'three';
 import { INTERP_MS } from '../../constants.ts';
 import { lerp, angleLerp, finiteArr, r2 } from '../../math.ts';
-import { setMask, teleport } from '../../physics/engine.ts';
+import { teleport } from '../../physics/engine.ts';
+import { me } from '../../player/state.ts';
 import { defineKind, despawn, spawn, type GameEntity } from '../../entity/entity.ts';
 import { aboard, carry, platformById, toPlatform, fromPlatform, type Local } from '../../physics/platforms.ts';
 import { makeAvatar, animateAvatar, paintAvatar } from '../../player/avatars.ts';
 import { createNameLabel } from '../../components/name-label/view.ts';
-import { chaseKinematic, makePlayerBody, NOT_SCENERY } from '../../physics/physics.ts';
+import { chaseKinematic, makePlayerBody, remotePlayerContact } from '../../physics/physics.ts';
 import {
   addPresenceField,
   localPresence,
@@ -234,6 +235,7 @@ function spawnRemotePlayer(r: Remote, time: number): GameEntity {
   const avatar = makeAvatar(r.colorIdx);
   avatar.position.copy(r.target);
   const body = makePlayerBody(true);
+  const updateContact = remotePlayerContact(body);
   teleport(body, r.target.x, r.target.y, r.target.z);
   const prevPos = r.target.clone();
   const nameLabel = createNameLabel(avatar);
@@ -267,8 +269,8 @@ function spawnRemotePlayer(r: Remote, time: number): GameEntity {
     fixedPre() {
       // A co-rider's body is an interpolated proxy, not another simulated passenger. Its catch-up velocity must
       // not shove our real rider off their common deck. Off the shared ride, ordinary player collisions return.
-      setMask(body, carry.on?.id && r.ride?.id === carry.on.id && !r.ride.leaving ? 0 : NOT_SCENERY);
       chaseKinematic(body, r.target.x, r.target.y, r.target.z);
+      updateContact(me.body, !!carry.on?.id && r.ride?.id === carry.on.id && !r.ride.leaving);
     },
     // The avatar takes its interpolated pose and walks at the speed it moved since last frame.
     update({ dt, now }) {

@@ -36,6 +36,7 @@ class Quat {
 }
 type Mat = Material & MaterialProps;
 class MBody {
+  teleports = 0;
   position = new Vec();
   velocity = new Vec();
   angularVelocity = new Vec();
@@ -282,8 +283,10 @@ export function removeBody(body: Body) {
   b.rb = null;
   b.colliders = [];
 }
+export const teleportCount = (body: Body) => m(body).teleports;
 export function teleport(body: Body, x: number, y: number, z: number) {
   const b = m(body);
+  b.teleports++;
   b.position.set(x, y, z);
   b.previousPosition.set(x, y, z);
   b.previousRotation.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w);
