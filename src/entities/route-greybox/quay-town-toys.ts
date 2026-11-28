@@ -37,6 +37,9 @@ export function createQuayToys(
   pipe(horn, 0.035, 0.035, 1.75, 2, 0, 1.83, 2);
   mesh(horn, new THREE.TorusGeometry(0.14, 0.05, 8, 20), 1, 0, 0.9, 2);
   const lamp = pipe(horn, 0.29, 0.29, 0.52, 3, 1.65, 3.5, 0);
+  lamp.material = lamp.material.clone();
+  lamp.material.emissive.setHex(0xffbd54);
+  owner.cleanup(() => lamp.material.dispose());
   pipe(horn, 0.1, 0.4, 0.25, 2, 1.65, 3.87, 0);
   const mist = mesh(horn, new THREE.TorusGeometry(0.85, 0.11, 8, 36), 3, 0, 4.8, 1.8);
   mist.visible = false;
@@ -78,6 +81,11 @@ export function createQuayToys(
       let ring = rings.find((r) => start - r.start >= 3000);
       if (!ring) {
         ring = { mesh: mist.clone(), start };
+        const vapour = mist.material.clone();
+        vapour.transparent = true;
+        vapour.depthWrite = false;
+        ring.mesh.material = vapour;
+        owner.cleanup(() => vapour.dispose());
         horn.add(ring.mesh);
         rings.push(ring);
       }
@@ -95,8 +103,9 @@ export function createQuayToys(
         if (!ring.mesh.visible) continue;
         ring.mesh.position.set(0.25 * Math.sin(t * 3), 4.8 + t * (1 + t), 1.8 + t * 3);
         ring.mesh.scale.setScalar(1 + t);
+        ring.mesh.material.opacity = 0.72 * (1 - t / 3);
       }
-      lamp.scale.setScalar(age < 800 ? 1.35 : 1);
+      lamp.material.emissiveIntensity = age < 800 ? 1.9 - age / 500 : 0.3;
       if (!lane.visible) return;
       const poses = new Map<string, { x: number; z: number }>();
       function add(id: string, p: { x: number; y: number; z: number }) {
