@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import type { Group, InstancedMesh } from 'three/webgpu';
+import { CANOPY_TRUNKS, isleGround, landPoints } from '../src/content/levels/leg3.ts';
 import { lapSlots } from '../src/sim/railway-lap.ts';
 import { ROW_LINE } from '../src/sim/railway-route.ts';
 import { LINE2, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
@@ -14,6 +15,8 @@ let trainId = '';
 const engine = { position: { x: 987, y: 1, z: 106 }, velocity: { x: 5, z: 0 } };
 let beach = false;
 let surface = 0;
+let detail = 'full';
+const detailListeners = new Set<() => void>();
 const stub = (path: string, exports: object) => mock.module(path, { exports });
 Object.defineProperty(globalThis, 'window', { value: {} });
 stub('../src/loop.ts', { onStart: (start: () => void) => starts.push(start) });
@@ -44,12 +47,16 @@ stub('../src/place/works-landing.ts', { CAMP_PAD: { x: 0, z: 0 } });
 const water: { surfaceAt(x: number, z: number): number } = { surfaceAt: () => surface };
 stub('../src/physics/water-field.ts', { waterField: water });
 stub('../src/entities/ball/view.ts', { ballMesh: { position: ball } });
-stub('../src/entities/railway/glide.ts', { railwayGlideOpen: () => false });
+let glide = false;
+stub('../src/entities/railway/glide.ts', { railwayGlideOpen: () => glide });
 stub('../src/entities/railway/state.ts', { railwayWorldRead: () => null });
 stub('../src/graphics-settings.ts', {
-  onGraphicsChange: () => () => {},
+  onGraphicsChange: (listener: () => void) => {
+    detailListeners.add(listener);
+    return () => detailListeners.delete(listener);
+  },
   autoRung: () => 0,
-  graphicsInitial: () => 'full',
+  graphicsInitial: () => detail,
 });
 stub('../src/netplay/net.ts', { remotes: new Map() });
 stub('../src/physics/platforms.ts', {
@@ -64,6 +71,7 @@ await import('../src/features/critter-home.ts');
 await import('../src/features/critter-quarry.ts');
 await import('../src/features/critter-gorge.ts');
 await import('../src/features/critter-bell.ts');
+await import('../src/features/critter-canopy.ts');
 const { sampledSpeed, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
 const [startFish, startGulls, ...startZones] = starts;
 for (const start of startZones) start();
@@ -301,7 +309,7 @@ test('a deck plunge scatters Bell fish with 60 Hz physics at 30, 60 and 120 FPS'
   for (const fps of [30, 60, 120]) {
     const frames = fps / 10;
     function pose(speed: number) {
-      return bellFishPose(fps, (frame) => 1.8 - speed * Math.floor((frame * 60) / fps) / 60, frames, -speed);
+      return bellFishPose(fps, (frame) => 1.8 - (speed * Math.floor((frame * 60) / fps)) / 60, frames, -speed);
     }
     assert.equal(pose(1), pose(0));
     assert.notEqual(pose(2), pose(0));
@@ -367,5 +375,125 @@ test('Bell minnows stay outside the four shore rocks while circling', () => {
         assert.ok(radius > 0.79, 'fish ' + i + ' inside shore rock ' + j + ' at frame ' + frame);
       }
     }
+  }
+});
+
+function mountCanopy() {
+  me.body.position = { x: 1000, z: 0 };
+  update('canopy-wildlife-zone', 0);
+  me.body.position = { x: -1062, z: -307 };
+  update('canopy-wildlife-zone', 0);
+  return update('canopy-wildlife', 0);
+}
+
+test('Canopy glide wake reads physics velocity at 30, 60 and 120 render FPS', () => {
+  trainId = '';
+  glide = true;
+  Object.assign(me, { entered: true });
+  try {
+    for (const fps of [30, 60, 120]) {
+      function pose(speed: number) {
+        const view = mountCanopy();
+        Object.assign(me.body, { velocity: { x: speed, y: 0, z: 0 } });
+        for (let frame = 1; frame <= fps; frame++) {
+          Object.assign(me.body.position, { x: -1062 + (speed * Math.floor((frame * 60) / fps)) / 60, y: 16 });
+          update('canopy-wildlife', 1 / fps);
+        }
+        return firstHeight(view, 'canopy-drift')!;
+      }
+      assert.equal(pose(2), pose(0));
+      assert.ok(Math.abs(pose(4) - pose(0) - 4) < 0.001);
+    }
+  } finally {
+    Object.assign(me, { entered: false });
+    glide = false;
+  }
+});
+
+test('an inbound joined bay engine lifts the near drift and opens the wheel', () => {
+  const slot = lapSlots(ROW_LINE.bay, true)[0]!;
+  trainId = 'railway:train' + slot + '-0';
+  engine.position = { x: -1056, y: 13, z: -339 };
+  function poses(speed: number) {
+    engine.velocity = { x: -speed, z: speed };
+    const view = mountCanopy();
+    update('canopy-wildlife', 0.5);
+    return ['drift', 'wheel'].map((kind) => firstHeight(view, 'canopy-' + kind)!);
+  }
+  try {
+    const still = poses(0);
+    assert.deepEqual(poses(-3), still);
+    assert.ok(poses(3).every((y, i) => y > still[i]! + 3.9));
+  } finally {
+    trainId = '';
+  }
+});
+
+test('every Canopy orbit clears the island, chalk walls and trunks; each perch touches bark', () => {
+  const view = mountCanopy();
+  const walls = [landPoints('wall-cn'), landPoints('wall-cs')];
+  for (let frame = 0; frame < 480; frame++) {
+    update('canopy-wildlife', 1 / 60);
+    for (const kind of ['drift', 'perch', 'wheel']) {
+      const pool = view.mesh.getObjectByName('canopy-' + kind) as InstancedMesh;
+      for (let i = 0; i < pool.count; i++) {
+        const m = pool.instanceMatrix.array,
+          at = i * 16;
+        const x = m[at + 12]!,
+          y = m[at + 13]!,
+          z = m[at + 14]!;
+        assert.ok(y - 1 > (isleGround(x, z) ?? 0));
+        const perch = kind === 'perch';
+        let touching = false;
+        for (const [, tx, tz, w, top, h] of CANOPY_TRUNKS) {
+          if (y < top - h || y > top) continue;
+          const dx = Math.abs(x - tx) - w / 2,
+            dz = Math.abs(z - tz) - w / 2;
+          assert.ok(Math.max(dx, dz) >= (perch ? 0.27 : 1));
+          if (dx <= 0 && Math.abs(tz - w / 2 - z - 0.34 * 0.8) < 0.001) touching = true;
+        }
+        if (perch) assert.ok(touching);
+        for (const ring of walls) {
+          let inside = false;
+          for (let j = 0, k = ring.length - 1; j < ring.length; k = j++) {
+            const a = ring[j]!,
+              b = ring[k]!;
+            if (a.z > z !== b.z > z && x < a.x + ((b.x - a.x) * (z - a.z)) / (b.z - a.z)) inside = !inside;
+          }
+          assert.equal(inside, false);
+        }
+      }
+    }
+  }
+});
+
+test('Canopy perches hop up the bark near a player; low Detail halves each pool and Home releases them', () => {
+  const view = mountCanopy();
+  const perch = view.mesh.getObjectByName('canopy-perch') as InstancedMesh;
+  const rest = perch.instanceMatrix.array[13]!;
+  Object.assign(me, { entered: true });
+  Object.assign(me.body.position, { x: -1050, y: 15, z: -307 });
+  try {
+    update('canopy-wildlife', 0.5);
+    assert.ok(Math.abs(perch.instanceMatrix.array[13]! - rest - 1.6) < 0.001);
+    detail = 'lowest';
+    for (const listener of detailListeners) listener();
+    update('canopy-wildlife', 0);
+    for (const [kind, count] of [
+      ['drift', 20],
+      ['perch', 6],
+      ['wheel', 8],
+    ] as const) {
+      const pool = view.mesh.getObjectByName('canopy-' + kind) as InstancedMesh;
+      assert.equal(pool.count, count);
+      assert.equal(pool.castShadow, false);
+    }
+    me.body.position = { x: 987, z: -163 };
+    update('canopy-wildlife-zone', 0);
+    assert.equal(views.has('canopy-wildlife'), false);
+  } finally {
+    Object.assign(me, { entered: false });
+    detail = 'full';
+    for (const listener of detailListeners) listener();
   }
 });
