@@ -12,6 +12,7 @@ const number = (value: number, min: number, max: number, units: string, integer 
 const fields = {
   musicDb: db(-8),
   ambienceDb: db(-12),
+  wildlifeDb: db(-18, -40, 0),
   sfxDb: db(0),
   uiDb: db(-8),
   voiceDb: db(0),

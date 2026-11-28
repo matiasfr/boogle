@@ -1,3 +1,8 @@
+import { line2At, line2Y } from '../entities/railway/line2-path.ts';
+import { consistOf } from '../entities/railway/cars.ts';
+import { ORIGIN } from '../place/layout.ts';
+import { reducedMotion } from '../constants.ts';
+import { wildlifeAlarm } from '../render/wildlife-sfx.ts';
 import * as THREE from 'three/webgpu';
 import { float, instanceIndex, positionGeometry, positionLocal, sin, time, vec3 } from 'three/tsl';
 import { defineKind, spawn } from '../entity/entity.ts';
@@ -6,7 +11,7 @@ import { onGraphicsChange } from '../graphics-settings.ts';
 import { remotes, type Remote } from '../netplay/net.ts';
 import { platformById } from '../physics/platforms.ts';
 import { H } from '../place/terrain.ts';
-import { reducedWildlife, wildlifeEngineIds, wildlifeZone, wings } from '../place/wildlife.ts';
+import { approachingTrain, reducedWildlife, wildlifeEngineIds, wildlifeZone, wings } from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { createPool } from '../render/instances.ts';
 import { patchNode } from '../render/material-patch.ts';
@@ -20,7 +25,10 @@ const sites = [
   { x: 1144, z: 75, cap: true, yaw: Math.atan2(24, 6) },
   { x: 1114, z: 102, cap: true, yaw: Math.atan2(2, 16) },
 ] as const;
-const halt = RAIL_HALTS.find((h) => h.line === LINE2 && h.name === 'Quarry')!.platforms[0];
+const halt = RAIL_HALTS.find((h) => h.line === LINE2 && h.name === 'Quarry')!;
+const parkS = halt.s / 100 + consistOf({ line: LINE2, wagon: false, steel: false })[0]!.offset;
+const frame = line2At(parkS, { x: 0, z: 0, ux: 0, uz: 0 });
+const parked = { ...frame, x: frame.x + ORIGIN.x, z: frame.z + ORIGIN.z, y: line2Y(parkS) };
 const engines = wildlifeEngineIds(LINE2);
 
 // A low faceted back, four splayed feet and a long taper for the animated tail.
@@ -68,13 +76,14 @@ function population(flying: boolean, count: number) {
     side: THREE.DoubleSide,
   });
   const beat = sin(time.mul(flying ? 9 : 5).add(float(instanceIndex).mul(1.7)));
-  patchNode(material, 'positionNode', (prev) =>
-    (prev ?? positionLocal).add(
-      flying
-        ? vec3(0, beat.mul(positionGeometry.x.abs()).mul(0.4), 0)
-        : vec3(beat.mul(positionGeometry.z.min(0)).mul(0.3), 0, 0),
-    ),
-  );
+  if (!reducedMotion)
+    patchNode(material, 'positionNode', (prev) =>
+      (prev ?? positionLocal).add(
+        flying
+          ? vec3(0, beat.mul(positionGeometry.x.abs()).mul(0.4), 0)
+          : vec3(beat.mul(positionGeometry.z.min(0)).mul(0.3), 0, 0),
+      ),
+    );
   const pool = createPool(geometry, material, count);
   pool.mesh.name = flying ? 'quarry-flock' : 'quarry-colony';
   const animals = Array.from({ length: count }, (_, i) => {
@@ -94,7 +103,8 @@ function population(flying: boolean, count: number) {
       lift: 0,
     };
   });
-  return { flying, pool, animals, material };
+  const kind = flying ? 'flock' : 'scuttle';
+  return { flying, pool, animals, material, alarm: wildlifeAlarm('quarry-' + kind, kind) };
 }
 
 defineKind('quarry-wildlife', { update: 1 });
@@ -109,6 +119,7 @@ function mount() {
   });
   let lastSeams = -1;
   function disturb(x: number, z: number, radius: number, y?: number) {
+    if (reducedMotion) return;
     for (const g of groups)
       for (const p of g.animals) {
         if (Math.hypot(x - p.x, z - p.z, y === undefined ? 0 : y - p.floor) < radius) p.alarm = 3;
@@ -121,6 +132,7 @@ function mount() {
     kind: 'quarry-wildlife',
     mesh,
     update({ dt }) {
+      if (reducedMotion) dt = 0;
       const read = railwayWorldRead();
       const seams = read?.whole() ? works(read.world()).seams : -1;
       const strike = lastSeams >= 0 && seams >= 0 && (seams & ~lastSeams) !== 0;
@@ -130,19 +142,21 @@ function mount() {
         const body = platformById(id)?.body;
         if (body && body.position.y > -30 && Math.hypot(body.velocity.x, body.velocity.z) > 0.1) {
           disturb(body.position.x, body.position.z, 22);
-          if (Math.hypot(body.position.x - halt.x / 100, body.position.z - halt.z / 100) < 18) trainAtHalt = true;
+          if (approachingTrain(body, parked, 18)) trainAtHalt = true;
         }
       }
       if (me.entered && me.body && Math.hypot(me.body.velocity.x, me.body.velocity.z) >= 3)
         disturb(me.body.position.x, me.body.position.z, 4, me.body.position.y);
       remotes.forEach(visitor);
-      for (const { flying, animals, pool } of groups) {
+      for (const { flying, animals, pool, alarm } of groups) {
+        let sounding: (typeof animals)[number] | undefined;
         pool.begin();
         pool.mesh.castShadow = flying && !low;
         for (let i = 0; i < animals.length / (low ? 2 : 1); i++) {
           const p = animals[i]!;
-          if ((strike && flying) || (trainAtHalt && p.site.cap)) p.alarm = 3;
+          if (!reducedMotion && ((strike && flying) || (trainAtHalt && p.site.cap))) p.alarm = 3;
           p.alarm = Math.max(0, p.alarm - dt);
+          if (p.alarm) sounding ??= p;
           p.lift = Math.min(1, Math.max(0, p.lift + (p.alarm ? 2.8 : -1.6) * dt));
           if (!flying && p.lift === 1) continue;
           p.phase += dt * (flying ? 1.8 : 0.3);
@@ -165,6 +179,7 @@ function mount() {
             flying ? 1 : 0.42,
           );
         }
+        alarm?.(sounding);
         pool.end();
       }
     },
