@@ -1,4 +1,4 @@
-import { HALF, CELL, FIXED, HEAD_OFFSET, PLAYER_MASS, PLAYER_R, CAVE_GROUP, SCENERY_GROUP } from '../constants.ts';
+import { HALF, CELL, FIXED, HEAD_OFFSET, PLAYER_MASS, PLAYER_R, CAVE_GROUP, SCENERY_GROUP, LOCAL_PLAYER_GROUP } from '../constants.ts';
 import { BODY, material, createBody, addBody, teleport, teleportCount, getMask, setMask } from './engine.ts';
 import { groundHeight, heights } from '../island/heights.ts';
 import type { Body } from './engine.ts';
@@ -26,7 +26,7 @@ export const ballMat = material('ball', { friction: 0.6, restitution: 0.55 });
 // Collision groups. Static scenery (the ground, trees, rocks, POI structures) is its own group so bodies that never
 // need it can skip it: kinematic bodies (they are moved by code, so contacts with static things are wasted work) and
 // anyone underground (the caves switch players and the ball to the CAVE group's colliders instead of the ground).
-export const GROUP = { DEFAULT: 1, SCENERY: SCENERY_GROUP, CAVE: CAVE_GROUP, LOCAL_PLAYER: 16 };
+export const GROUP = { DEFAULT: 1, SCENERY: SCENERY_GROUP, CAVE: CAVE_GROUP, LOCAL_PLAYER: LOCAL_PLAYER_GROUP };
 export const NOT_SCENERY = ~(GROUP.SCENERY | GROUP.CAVE); // mask for bodies moved by code
 // A conservative catch-up threshold: even sprinting at 9.5 m/s while falling at the
 // controller's 20 m/s cap is below 30 m/s (src/entities/player/state.ts).
@@ -99,7 +99,7 @@ export function makePlayerBody(kinematic: boolean) {
   return createBody({
     mass: kinematic ? 0 : PLAYER_MASS,
     type: kinematic ? BODY.KINEMATIC : BODY.DYNAMIC,
-    group: kinematic ? GROUP.DEFAULT : GROUP.LOCAL_PLAYER,
+    group: kinematic ? undefined : LOCAL_PLAYER_GROUP,
     material: playerMat,
     fixedRotation: true,
     mask: kinematic ? NOT_SCENERY : -1,
