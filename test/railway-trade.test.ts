@@ -106,8 +106,21 @@ for (const [town, slot, first, beforeStage, stage] of [
   [4, 64, 12, 'cave-mid', 'port-reached'],
   [4, 64, 12, 'cave-first-open', 'cave-first-reached'],
 ] as const)
-  test(stage + ' stakes slot ' + slot + ' and each completed choice feeds only the far queue', () => {
+  test(stage + ' stakes slot ' + slot + ' and each completed choice feeds only the far queue', async (t) => {
     const early = buildSeedWorld(beforeStage);
+    if (beforeStage === 'gorge-reached')
+      await t.test('Quarry supplies the Ring stake while the room leaves the Gorge gate shut', () => {
+        const idle = copy(early.w);
+        const s = { w: idle, t: early.t };
+        const seam = rocks(idle).find((r) => r.left >= 2)!;
+        assert.equal(act(s, 'b', 'rail.mine', { id: seam.slot }), 2);
+        assert.ok(act(s, 'b', 'rail.haltPut', { yard: 2, kind: 1 }) > 0);
+        const ring = () => idle.get(Town, idle.lookup(Town, 1)!)!;
+        const initial = ring().stone;
+        for (let tick = early.t + 1; tick <= early.t + 12000 && ring().stone < 16; tick++) railTick(idle, tick);
+        assert.equal(ring().stone, 16, 'Ring stone after 20 minutes unattended, starting from ' + initial);
+        assert.ok(ring().giftStone > 0);
+      });
     assert.deepEqual(plotsStaked(early.w, town), []);
     assert.equal(act(early, 'a', 'rail.buy', { id: slot, kind: first }), 0);
     for (const kind of [first, first + 1]) {
