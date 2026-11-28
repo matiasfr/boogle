@@ -9,6 +9,7 @@ import { TRADE } from '../../sim/railway-trade-layout.ts';
 import { railwayCommands, railwayWorldRead } from '../railway/state.ts';
 import { createHangoutBuilding } from '../ring-island/hangout-building.ts';
 import { paintBoard } from './plot-board.ts';
+import { createChoiceCues, offerLines, plotFence } from './choice-plot-cues.ts';
 
 export function outerTownBoards(
   owner: OwnedView,
@@ -28,7 +29,8 @@ export function outerTownBoards(
   const targets: Interactable[] = [];
   let held = 0,
     progress = 0,
-    lastLabel = '';
+    lastMoney = -1,
+    lastPrice = -1;
   const release = () => {
     held = 0;
     progress = 0;
@@ -70,6 +72,11 @@ export function outerTownBoards(
     record.setEnabled(false);
     return { name, kind, begin, record, action };
   });
+  const cues = createChoiceCues(
+    owner,
+    boards.map((b) => ({ kind: b.kind, root: b.record.root })),
+  );
+  const fence = plotFence(owner, point(0, -0.6, 0), yaw);
 
   return {
     targets,
@@ -83,23 +90,19 @@ export function outerTownBoards(
       const money = w?.get(Till, w.single(Till))?.boogles ?? 0;
       const price = w && read ? plotPrice(w, town, 0, read.trade().pricePct ?? 50) : 0;
       targets.length = 0;
-      const label = offered ? price + '/' + money : '';
+      fence(offered);
       for (const b of boards) {
         b.record.setEnabled(offered);
         if (!offered) continue;
-        if (label !== lastLabel)
-          b.record.relabel('label', [
-            '[Placeholder: ' + b.name + ']',
-            '+1 rider / minute',
-            'Price ' + price,
-            'Box ' + money,
-          ]);
+        if (money !== lastMoney || price !== lastPrice)
+          b.record.relabel('label', offerLines('[Placeholder: ' + b.name + ']', b.kind, money, price));
         b.action.run = money >= price ? b.begin : undefined;
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
         b.action.verb = held === b.kind ? 'Hold ' + Math.floor(progress * 100) + '%' : '[Placeholder: Hold to build]';
-        if (money >= price && near(middle) && near(b.action.at)) targets.push(...b.record.targets());
+        if (near(middle) && near(b.action.at)) targets.push(b.action);
       }
-      lastLabel = label;
+      lastMoney = offered ? money : -1;
+      lastPrice = price;
       if (held) {
         if (!targets.some((t) => t.id === prefix + held) || money < price) release();
         else if ((progress += dt) >= 1) {
@@ -108,9 +111,8 @@ export function outerTownBoards(
         }
       }
       const focused = targets.length ? interactTarget() : null;
-      const preview = offered
-        ? held || (targets.length ? boards.find((b) => b.action.id === focused?.id)?.kind : first)
-        : 0;
+      const focus = held || (focused === boards[0]!.action ? first : focused === boards[1]!.action ? first + 1 : 0);
+      const preview = cues(offered, money >= price, focus, row && row.at >= 0 ? row.kind : 0, performance.now() / 1000);
       building.preview(!!preview);
       const active = row && row.at >= 0 && building.construction((tick - row.at) / TRADE.buildTicks) ? row.kind : 0;
       if (!row || row.at < 0) building.construction(-1);

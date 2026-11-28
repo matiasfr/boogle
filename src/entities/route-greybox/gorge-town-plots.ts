@@ -15,6 +15,7 @@ import { TRADE } from '../../sim/railway-trade-layout.ts';
 import { railwayCommands, railwayWorldRead } from '../railway/state.ts';
 import { createHangoutBuilding } from '../ring-island/hangout-building.ts';
 import { gorgeHookRings, type HookRing } from '../railway/hook-path.ts';
+import { offerLines, createChoiceCues, plotFence } from '../town/choice-plot-cues.ts';
 import { paintBoard } from '../town/plot-board.ts';
 
 const vec = (p: { x: number; y: number; z: number }) => new THREE.Vector3(p.x, p.y, p.z);
@@ -29,7 +30,8 @@ export function createGorgeTownPlots(owner: OwnedView) {
   let held = 0,
     progress = 0,
     active = 0,
-    lastLabel = '',
+    lastMoney = -1,
+    lastPrice = -1,
     lastPull = -Infinity;
   const release = () => {
     held = 0;
@@ -67,6 +69,11 @@ export function createGorgeTownPlots(owner: OwnedView) {
     record.setEnabled(false);
     return { name, kind, begin, record, action };
   });
+  const cues = createChoiceCues(
+    owner,
+    boards.map((b) => ({ kind: b.kind, root: b.record.root })),
+  );
+  const fence = plotFence(owner, point(0, 0, 0), yaw);
   const hornAt = point(0, 0, 1);
   const gold = new THREE.MeshStandardMaterial({ color: 0xe7af4a, metalness: 0.5, roughness: 0.35 });
   const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.11, 1.6, 24, 1, true), gold);
@@ -183,18 +190,18 @@ export function createGorgeTownPlots(owner: OwnedView) {
       const money = w?.get(Till, w.single(Till))?.boogles ?? 0;
       const price = w && read ? plotPrice(w, 2, 0, read.trade().pricePct ?? 50) : 0;
       targets.length = 0;
-      const label = offered ? price + '/' + money : '';
+      const labelChanged = money !== lastMoney || price !== lastPrice;
       for (const b of boards) {
         b.record.setEnabled(offered);
         if (!offered) continue;
-        if (label !== lastLabel)
-          b.record.relabel('label', [b.name, '+1 rider / minute', 'Price ' + price, 'Box ' + money]);
+        if (labelChanged) b.record.relabel('label', offerLines(b.name, b.kind, money, price));
         b.action.run = money >= price ? b.begin : undefined;
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
         b.action.verb = held === b.kind ? 'Hold ' + Math.floor(progress * 100) + '%' : 'Hold to build';
         if (near(middle) && near(b.action.at)) targets.push(...b.record.targets());
       }
-      lastLabel = label;
+      lastMoney = offered ? money : -1;
+      lastPrice = price;
       if (held) {
         if (!targets.some((t) => t.id === 'gorge.plot.' + held) || money < price) release();
         else if ((progress += dt) >= 1) {
@@ -203,9 +210,14 @@ export function createGorgeTownPlots(owner: OwnedView) {
         }
       }
       const focused = targets.length ? interactTarget() : null;
-      const preview = offered
-        ? held || (targets.length ? boards.find((b) => b.action.id === focused?.id)?.kind : 8)
-        : 0;
+      fence(offered);
+      const preview = cues(
+        offered,
+        money >= price,
+        held || (focused === boards[0]!.action ? boards[0]!.kind : focused === boards[1]!.action ? boards[1]!.kind : 0),
+        row && row.at >= 0 ? row.kind : 0,
+        performance.now() / 1000,
+      );
       active = 0;
       buildings.forEach((b, i) => {
         b.preview(preview === 8 + i);

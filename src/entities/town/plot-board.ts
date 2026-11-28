@@ -7,6 +7,28 @@ export function paintBoard({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, li
   g.strokeStyle = '#edcf8c';
   g.lineWidth = ch * 0.025;
   g.strokeRect(ch * 0.04, ch * 0.04, cw - ch * 0.08, ch - ch * 0.08);
+  if (lines.length === 5) {
+    const money = Number(lines[3]),
+      price = Number(lines[4]);
+    g.textBaseline = 'middle';
+    g.textAlign = 'center';
+    g.fillStyle = money >= price ? '#369f91' : '#66584c';
+    g.fillRect(cw * 0.045, ch * 0.055, cw * 0.91, ch * 0.19);
+    const text = (line: string, y: number, size: number) => {
+      g.font = '900 ' + ch * size + 'px Figtree, system-ui, sans-serif';
+      g.fillStyle = '#fff5dc';
+      g.fillText(line, cw / 2, ch * y, cw * 0.88);
+    };
+    text(lines[0]!, 0.15, 0.14);
+    text(lines[1]!, 0.37, 0.2);
+    text(lines[2]!, 0.55, 0.15);
+    text('+1 rider/min   ' + money + ' / ' + price, 0.75, 0.15);
+    g.fillStyle = '#897968';
+    g.fillRect(cw * 0.08, ch * 0.86, cw * 0.84, ch * 0.06);
+    g.fillStyle = '#78cfbc';
+    g.fillRect(cw * 0.08, ch * 0.86, cw * 0.84 * Math.min(1, money / Math.max(1, price)), ch * 0.06);
+    return;
+  }
   if (lines.length === 4) {
     g.textBaseline = 'middle';
     g.textAlign = 'left';

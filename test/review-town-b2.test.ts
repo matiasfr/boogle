@@ -60,6 +60,8 @@ function plotsView(adapter: RailwayAdapter) {
     STONE: {},
     interactTarget: () => pickInteract(view.targets(), me.body.position.x, me.body.position.z, 0, 1),
     paintBoard() {},
+    offerLines: () => [],
+    createChoiceCues: () => (_offered: boolean, _ready: boolean, focus: number) => focus,
     splash() {},
     knock() {},
     createPrefabBatch: () => ({ mesh: { setColorAt() {}, instanceColor: {} } }),

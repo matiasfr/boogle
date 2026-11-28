@@ -91,6 +91,8 @@ Sources: [till view and interaction](../../src/entities/railway/till-view.ts),
 
 ## Buying and building
 
+Paired offer boards show what each building lets the room do and the strongbox balance against its price. Coral and teal pennants join the boards. When the box can pay, the pennants flutter and the distant dashed outline changes offer every four seconds. Reduced motion holds the first outline still. At a board, the room can inspect either offer while saving. A friend standing within 2.2 m marks the nearer board in their colour. The winning offer pops when its purchase reaches the room.
+
 The third house opens onto the ring road. Its offer opens after the room chooses its first hangout and receives 40 timber and 16 stone. Its two boards offer the remaining first-plot toy and the Frisbee Boathouse (placeholder). At the Boathouse one visitor can skim the shared disc into the hanging cans. Friends can catch and return the disc, and the rack recalls it when free.
 
 The first 150-Boogles offer has two boards. Holding one for a second buys the room's choice. The first accepted purchase spends the price once and saves the choice on the plot. Both houses bring the retired driver and one rider per minute. The Seed Shed and Horn Pavilion names and board words are placeholders.

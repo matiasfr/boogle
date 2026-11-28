@@ -1,6 +1,7 @@
 // The RoundÃ¢â‚¬â„¢s delivered freight and B2 house purchase. Local views follow accepted Plot rows; a hold only sends an intent.
 import { Color, Vector3, Matrix4, type BoxGeometry, type Mesh, type MeshStandardMaterial } from 'three/webgpu';
 import type { OwnedView } from '../../render/owned-view.ts';
+import { offerLines, createChoiceCues } from './choice-plot-cues.ts';
 import { paintBoard } from './plot-board.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { definitions } from '../../prefab/catalogue.ts';
@@ -19,8 +20,6 @@ import { railwayCommands, railwayWorldRead, onRailwayCommands } from '../railway
 import { Plot, Till } from '../../sim/railway-components.ts';
 import { loaderBuilt, plotPrice } from '../../sim/railway-queries-trade.ts';
 import { JIB_SOLIDS, LOADER_PAINT, YARD, footingHulls, shedEnvelope, type YardBox } from '../../place/yard-shape.ts';
-import { knock } from '../../render/fanfare.ts';
-import { splash } from '../../render/splash.ts';
 import { townChoice, TOWN_BOARD, townPlotBoard } from '../../place/town-plan.ts';
 import { me } from '../../player/state.ts';
 import { interactTarget, type Interactable } from '../../player/hands.ts';
@@ -29,7 +28,6 @@ const drawn = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(Number.M
 
 const TIMBER = new Color('#ab6b34'),
   STONE = new Color('#96a5ad');
-
 
 /** `opened`: the plots whose building is a walk-in room (./rooms.ts builds it, on the same clock): its site, read here
  * for the ghost and the inspection. Their board, stakes, piles and ghost stay here; their shell and hulls are the room's. */
@@ -308,7 +306,11 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
       stoneNeed,
       parts,
       choices,
-      preview: 0,
+      cues: createChoiceCues(
+        owner,
+        choices.map((c) => ({ kind: c.kind, root: c.topper.root })),
+      ),
+      winner: 0,
       offeredTargets: [] as Interactable[],
       site,
       ghost,
@@ -436,7 +438,6 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
             if (!allowed) continue;
             if (offered && near(p.at) && near(c.action.at) && (holding !== p.k || chosen === c))
               targets.push(...c.topper.targets());
-            if (p.visible && bought >= 0 && p.bought < 0) splash(c.action.at.x, c.action.at.z, 0.2, c.action.at.y - 1);
             if (
               visible &&
               (boardChanged ||
@@ -450,7 +451,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
               c.topper.relabel(
                 'label',
                 offered
-                  ? [title, '+1 rider / minute', `Price ${price}`, `Box ${money}`]
+                  ? offerLines(title, c.kind, money, price)
                   : [
                       title,
                       `Timber ${wood} / ${p.woodNeed}`,
@@ -464,6 +465,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
           if (near(p.at)) for (const target of p.offeredTargets) targets.push(target);
         }
         p.bought = bought;
+        p.winner = bought >= 0 ? row!.kind : 0;
         if (
           visible === p.visible &&
           offered === p.offered &&
@@ -511,16 +513,16 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
       for (const p of plots) {
         if (!p.choices.length) continue;
         let preview = 0;
-        if (p.ghost.mesh.visible && near(p.at)) {
+        if (p.offered && near(p.at)) {
           if (holding === p.k) preview = heldKind;
           else {
             const selected = interactTarget();
             preview = p.choices.find((c) => c.action === selected)?.kind ?? 0;
           }
         }
-        if (p.preview && preview && p.preview !== preview) knock(0.3, 0.5);
-        p.preview = preview;
-        for (const c of p.choices) c.toy.mesh.visible = preview === c.kind;
+        const shown = p.cues(p.offered, p.money >= p.price, preview, p.winner, performance.now() / 1000);
+        p.ghost.mesh.visible = !!shown;
+        for (const c of p.choices) c.toy.mesh.visible = shown === c.kind;
       }
     },
   };
