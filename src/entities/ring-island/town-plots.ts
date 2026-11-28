@@ -170,14 +170,15 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
     { owner, handlers: { 'ring.pull-bell': () => [pull] } },
   );
   ropeRecord.setEnabled(false);
-  let lastLabel = '';
+  let lastMoney = -1,
+    lastPrice = -1;
   function hide() {
     fence(false);
     cues(false, false, 0, 0, 0);
     active = 0;
     release();
     targets.length = 0;
-    lastLabel = '';
+    lastMoney = -1;
     for (const b of boards) b.record.setEnabled(false);
     tower.construction(-1);
     house.construction(-1);
@@ -212,18 +213,19 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
       const offered = row.at < 0 && plotsStaked(w, 1).includes(0);
       const money = w.get(Till, w.single(Till))!.boogles,
         price = plotPrice(w, 1, 0, read.trade().pricePct ?? 50);
-      const label = price + '/' + money;
+      const labelChanged = money !== lastMoney || price !== lastPrice;
       const body = me.body;
       for (const b of boards) {
         b.record.setEnabled(offered);
         if (!offered) continue;
-        if (label !== lastLabel) b.record.relabel('label', offerLines(b.name, b.kind, money, price));
+        if (labelChanged) b.record.relabel('label', offerLines(b.name, b.kind, money, price));
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
         b.action.run = money < price ? undefined : b.begin;
         b.action.verb = held === b.kind ? 'Hold ' + Math.floor(100 * progress) + '%' : 'Hold to build';
         if (near(b.action.at, 3.2) && near(boardAt, 3.2)) targets.push(...b.record.targets());
       }
-      lastLabel = offered ? label : '';
+      lastMoney = offered ? money : -1;
+      lastPrice = price;
       if (held) {
         if (!offered || money < price || !targets.some((t) => t === boards.find((b) => b.kind === held)?.action))
           release();

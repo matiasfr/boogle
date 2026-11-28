@@ -115,7 +115,7 @@ registerBuilder('town.choice-board', (params) => {
   ring.visible = false;
   const flags = new THREE.Group();
   flags.name = 'choice-bunting';
-  flags.position.y = 2.3;
+  flags.position.y = 3.25;
   flags.visible = false;
   board.add(flags);
   piece(flags, new THREE.BoxGeometry(1, 0.045, 0.045), 0x78523c, 0.5, 0, 0);

@@ -30,7 +30,8 @@ export function createGorgeTownPlots(owner: OwnedView) {
   let held = 0,
     progress = 0,
     active = 0,
-    lastLabel = '',
+    lastMoney = -1,
+    lastPrice = -1,
     lastPull = -Infinity;
   const release = () => {
     held = 0;
@@ -189,17 +190,18 @@ export function createGorgeTownPlots(owner: OwnedView) {
       const money = w?.get(Till, w.single(Till))?.boogles ?? 0;
       const price = w && read ? plotPrice(w, 2, 0, read.trade().pricePct ?? 50) : 0;
       targets.length = 0;
-      const label = offered ? price + '/' + money : '';
+      const labelChanged = money !== lastMoney || price !== lastPrice;
       for (const b of boards) {
         b.record.setEnabled(offered);
         if (!offered) continue;
-        if (label !== lastLabel) b.record.relabel('label', offerLines(b.name, b.kind, money, price));
+        if (labelChanged) b.record.relabel('label', offerLines(b.name, b.kind, money, price));
         b.action.run = money >= price ? b.begin : undefined;
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
         b.action.verb = held === b.kind ? 'Hold ' + Math.floor(progress * 100) + '%' : 'Hold to build';
         if (near(middle) && near(b.action.at)) targets.push(...b.record.targets());
       }
-      lastLabel = label;
+      lastMoney = offered ? money : -1;
+      lastPrice = price;
       if (held) {
         if (!targets.some((t) => t.id === 'gorge.plot.' + held) || money < price) release();
         else if ((progress += dt) >= 1) {
