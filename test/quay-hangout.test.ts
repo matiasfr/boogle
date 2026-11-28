@@ -177,7 +177,6 @@ for (const mode of ['held', 'seated'] as const)
       owner as unknown as Parameters<typeof createQuayToys>[0],
       (x, z, y) => new THREE.Vector3(x, y, z),
       0,
-      createBuoyAlley(),
     );
     for (let i = 0; i < 60; i++) {
       pos.z = -12 - i / 12;

@@ -4,13 +4,13 @@ import { createGhostOutlines } from '../../render/ghost-outline.ts';
 import { bell, thump } from '../../render/machine-sfx.ts';
 import { inputState } from '../../player/input-state.ts';
 import { me } from '../../player/state.ts';
-import type { createBuoyAlley } from './buoy-alley.ts';
+import { createBuoyAlley } from './buoy-alley.ts';
 
 export function createQuayToys(
   owner: OwnedView,
   point: (u: number, l: number, y: number) => THREE.Vector3,
   yaw: number,
-  model: Pick<ReturnType<typeof createBuoyAlley>, 'ball' | 'pins' | 'update'>,
+  model: Pick<ReturnType<typeof createBuoyAlley>, 'ball' | 'pins' | 'update'> = createBuoyAlley(),
 ) {
   const horn = new THREE.Group(),
     lane = new THREE.Group();
