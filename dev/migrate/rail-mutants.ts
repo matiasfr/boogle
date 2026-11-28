@@ -40,8 +40,8 @@ export const MUTANTS: readonly Mutant[] = [
   {
     name: 'the depot cart loads one log more',
     file: 'src/sim/railway-sys-line2.ts',
-    from: 'cartMint(w, k, Math.min(CART.load, need.logs));',
-    to: 'cartMint(w, k, Math.min(CART.load + 1, need.logs));',
+    from: 'cartMint(w, k, Math.min(CART.load, need.logs) - gift);',
+    to: 'cartMint(w, k, Math.min(CART.load, need.logs) - gift + 1);',
   },
   {
     name: 'a block signal ignored',
