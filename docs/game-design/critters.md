@@ -35,3 +35,7 @@ Inside the West hood and its return, [Placeholder: Cave Glow-Motes] drift above 
 At Port Quay, [Placeholder: Harbour Pelicans] roost on the seaward lip of the timber-faced quay wall. An approaching train or a runner on the wall lifts them into a slow glide over the basin. [Placeholder: Basin Sardines] school just below the water, flashing and splitting when a player dives among them or a beach ball splashes nearby. Full Detail draws eight birds and 56 fish in two pools. Low Detail halves both groups and turns off bird shadows. Reduced motion holds the resting poses and colours steady.
 
 At the White Wall, [Placeholder: Chalk Gulls] wheel along the six chalk faces and peel away to pace an approaching train. On the deep span, [Placeholder: Deep-Span Fish] dart sideways beneath the passing shadow. Each resident flock has 16 birds and the school has 56 fish. Low Detail halves each count and removes shadows. Reduced motion holds the formations still.
+
+At Lantern Notch, [Placeholder: Lantern Moths] circle the yellow post and drift into the arch opening in daylight. Walk up to the post and their orbits widen. [Placeholder: Arch Swifts] wheel along the limestone shoulders and sweep through the opening alongside an arriving train.
+
+On the causeway from Bell Rock to Original Island, [Placeholder: Causeway Mullet] swim in a silver school beside the bents. An approaching engine parts the school into two streams before the fish draw together again.

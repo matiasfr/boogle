@@ -6,7 +6,7 @@ import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
-import { reducedWildlife, sardinePool, wildlifeEngineIds, wildlifeZone } from '../place/wildlife.ts';
+import { placeSchoolFish, reducedWildlife, sardinePool, wildlifeEngineIds, wildlifeZone } from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { addPart, mergeParts } from '../render/geometry-parts.ts';
 import { createPool } from '../render/instances.ts';
@@ -158,7 +158,7 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
         const x = home.x + 0.8 * Math.sin(a) + side * 2.8 * split,
           z = home.z + 0.65 * Math.cos(a);
         const yaw = Math.atan2(0.8 * Math.cos(a) + side * split, -0.65 * Math.sin(a)) / 2;
-        sardines.push(x, waterField.surfaceAt(x, z) - 0.065, z, 0, Math.sin(yaw), 0, Math.cos(yaw), 0.78, 0.36, 1.3);
+        placeSchoolFish(sardines, waterField, x, z, 0.065, yaw, 0.78, 0.36, 1.3);
         sardines.mesh.setColorAt(i, gleam.setScalar(0.7 + 0.18 * Math.cos(a) + 1.6 * split));
       }
       sardines.mesh.instanceColor!.needsUpdate = true;

@@ -77,6 +77,7 @@ await import('../src/features/critter-canopy.ts');
 await import('../src/features/critter-cave.ts');
 await import('../src/features/critter-quay.ts');
 await import('../src/features/critter-wall.ts');
+await import('../src/features/critter-notch.ts');
 const { sampledSpeed, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
 const [startFish, startGulls, ...startZones] = starts;
 for (const start of startZones) start();
@@ -1067,4 +1068,111 @@ test('deep-span school detects a returning engine 50 rail metres up the bend', a
   const arriving = await wallPassage('deep');
   t.after(arriving.close);
   assert.ok(arriving.sample(50, -10).side > resting);
+});
+
+test('Notch and causeway arrivals, clearance, detail and residency across render rates', async () => {
+  const { rowAt, rowWorld, rowY } = await import('../src/entities/railway/row-path.ts');
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  for (const fish of [true, false]) {
+    const route = WORLD_LINES.find((r) => r.id === (fish ? 'ns' : 'bay'))!;
+    const line = fish ? ROW_LINE.ns : ROW_LINE.bay;
+    const s = fish ? route.stops[1]! / 100 + 266.8 : route.stops[3]! / 100;
+    const f = rowAt(line, s, { x: 0, z: 0, ux: 0, uz: 0 });
+    const kind = fish ? 'causeway-wildlife' : 'notch-wildlife';
+    const zone = kind + '-zone';
+    for (const fps of [30, 60, 120]) {
+      for (const slot of lapSlots(line, true)) {
+        for (const sign of [-1, 1]) {
+          const run = (speed: number, near: boolean) => {
+            me.body.position = { x: 2000, z: 0 };
+            update(zone, 0);
+            assert.ok(!views.has(kind));
+            me.body.position = near ? { x: -1619, z: -986 } : f;
+            Object.assign(me.body.position, { y: 7 });
+            update(zone, 0);
+            trainId = 'railway:train' + slot + '-0';
+            const at = rowWorld(line, s + 12 * sign, 2 * sign, { x: 0, z: 0 });
+            engine.position = { ...at, y: rowY(line, s) };
+            engine.velocity = { x: f.ux * speed * sign, z: f.uz * speed * sign };
+            let view = update(kind, 0);
+            for (let n = 0; n < fps * 4; n++) view = update(kind, 1 / fps);
+            const pool = view.mesh.getObjectByName(fish ? 'causeway-mullet' : 'arch-swifts') as InstancedMesh;
+            const mats = pool.instanceMatrix.array;
+            for (let i = 0; i < pool.count; i++) {
+              const k = i * 16,
+                x = mats[k + 12]!,
+                y = mats[k + 13]!,
+                z = mats[k + 14]!;
+              if (fish) {
+                assert.ok(surface - y >= 0.06 && surface - y <= 0.11);
+                assert.ok(Math.abs((x - f.x) * f.uz - (z - f.z) * f.ux) > 8.0);
+              } else {
+                assert.ok(z > -1016 && z < -984 && y > 17 && y < 30);
+              }
+            }
+            const moth = view.mesh.getObjectByName('lantern-moths') as InstancedMesh | undefined;
+            if (moth) {
+              for (let i = 0; i < moth.count; i++) {
+                const a: ArrayLike<number> = moth.instanceMatrix.array,
+                  k = i * 16;
+                assert.ok(a[k + 14]! < -983.1 && a[k + 14]! > -1016);
+                assert.ok(Math.hypot(a[k + 12]! + 1620, a[k + 14]! + 986) > 1);
+              }
+            }
+            const x = mats[12]!,
+              mx = moth?.instanceMatrix.array[12];
+            assert.equal(pool.count, fish ? 56 : 16);
+            detail = 'lowest';
+            for (const listener of detailListeners) listener();
+            update(kind, 0);
+            assert.equal(pool.count, fish ? 28 : 8);
+            assert.equal(pool.castShadow, false);
+            if (moth) assert.equal(moth.count, 20);
+            detail = 'full';
+            for (const listener of detailListeners) listener();
+            return { x, mx };
+          };
+          const parked = run(0, false);
+          assert.deepEqual(run(4, false), parked);
+          const approaching = run(-4, !fish);
+          assert.notEqual(approaching.x, parked.x);
+          if (!fish) assert.notEqual(approaching.mx, parked.mx);
+        }
+      }
+    }
+    me.body.position = { x: 2000, z: 0 };
+    update(zone, 0);
+  }
+});
+
+test('all three sardine silhouettes follow their own local swell in the visible band', async (t) => {
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const { WALL_ISLETS } = await import('../src/sim/railway-route.ts');
+  const { rowWorld } = await import('../src/entities/railway/row-path.ts');
+  const cave = WORLD_LINES.find((r) => r.id === 'cave')!;
+  const quay = cave.halts.find((h) => h.name === 'Port Quay')!;
+  const deep = rowWorld(ROW_LINE.cave, (WALL_ISLETS['wall-n1'] + cave.stops[4]!) / 200, 12, { x: 0, z: 0 });
+  const ns = WORLD_LINES.find((r) => r.id === 'ns')!;
+  const causeway = rowWorld(ROW_LINE.ns, ns.stops[1]! / 100 + 266.8, 12, { x: 0, z: 0 });
+  let tide = 0;
+  t.mock.method(water, 'surfaceAt', (x: number, z: number) => tide + 0.2 * Math.cos(x * 0.4 + z * 0.2));
+  for (const [kind, name, at] of [
+    ['quay-wildlife', 'basin-sardines', { x: quay.x / 100, z: quay.z / 100 }],
+    ['wall-wildlife-deep', 'deep-span-fish', deep],
+    ['causeway-wildlife', 'causeway-mullet', causeway],
+  ] as const) {
+    me.body.position = at;
+    update(kind + '-zone', 0);
+    for (tide of [-0.4, 0.4]) {
+      const pool = update(kind, 1 / 30).mesh.getObjectByName(name) as InstancedMesh;
+      assert.equal(pool.count, 56);
+      const m = pool.instanceMatrix.array;
+      for (let k = 12; k < m.length; k += 16) {
+        const depth = water.surfaceAt(m[k]!, m[k + 2]!) - m[k + 1]!;
+        assert.ok(depth >= 0.06 && depth <= 0.11, name);
+      }
+    }
+    me.body.position = { x: 2000, z: 0 };
+    update(kind + '-zone', 0);
+  }
 });

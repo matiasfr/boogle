@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { float, instanceIndex, positionGeometry, positionLocal, sin, time, vec3 } from 'three/tsl';
 import { addPart, mergeParts } from '../render/geometry-parts.ts';
-import { createPool } from '../render/instances.ts';
+import { createPool, type Pool } from '../render/instances.ts';
 import { patchNode } from '../render/material-patch.ts';
 import { despawn, spawn, type GameEntity } from '../entity/entity.ts';
 import { autoRung, graphicsInitial } from '../graphics-settings.ts';
@@ -41,6 +41,35 @@ export function wings() {
   );
   geometry.computeVertexNormals();
   return geometry;
+}
+
+export function placeSchoolFish(
+  pool: Pool,
+  water: { surfaceAt(x: number, z: number): number },
+  x: number,
+  z: number,
+  depth: number,
+  halfYaw: number,
+  width: number,
+  height: number,
+  length: number,
+) {
+  pool.push(x, water.surfaceAt(x, z) - depth, z, 0, Math.sin(halfYaw), 0, Math.cos(halfYaw), width, height, length);
+}
+
+export function staggeredSchool(count: number) {
+  return Array.from({ length: count }, (_, i) => {
+    const row = Math.floor(i / 14);
+    const along = ((i % 14) - 6.5) * 1.2 + (row % 2) * 0.6 + 0.66 * Math.sin(i * 2.37);
+    return {
+      along,
+      side: (row - 1.5) * 0.9 + 0.68 * Math.cos(i * 1.79) + 0.45 * Math.sin(along * 0.46),
+      depth: 0.085 + 0.018 * Math.sin(i * 1.31),
+      width: 1.02 + 0.13 * Math.sin(i * 2.17),
+      height: 0.42 + 0.065 * Math.cos(i * 1.83),
+      length: 1.48 + 0.25 * Math.sin(i * 2.71),
+    };
+  });
 }
 
 export function sardinePool(count: number, animated: boolean) {

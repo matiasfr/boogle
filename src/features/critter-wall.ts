@@ -3,9 +3,17 @@ import { reducedMotion } from '../constants.ts';
 import { rowAt, rowWorld, rowY } from '../entities/railway/row-path.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
-import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
-import { reducedWildlife, sardinePool, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
+import { platformById } from '../physics/platforms.ts';
+import {
+  placeSchoolFish,
+  reducedWildlife,
+  staggeredSchool,
+  sardinePool,
+  wildlifeEngineIds,
+  wildlifePool,
+  wildlifeZone,
+} from '../place/wildlife.ts';
 import { RAIL_LINES } from '../sim/railway-lines.ts';
 import { ROW_LINE, WALL_ISLETS } from '../sim/railway-route.ts';
 import { WORLD_LINES } from '../sim/railway-world-lines.ts';
@@ -51,20 +59,7 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
     const count = fish ? 56 : 16;
     const pool = fish ? sardinePool(count, !reducedMotion) : wildlifePool('flock', count, '#e5dcc4', !reducedMotion);
     pool.mesh.name = fish ? 'deep-span-fish' : 'chalk-gulls';
-    const school = fish
-      ? Array.from({ length: count }, (_, i) => {
-          const row = Math.floor(i / 14);
-          const along = ((i % 14) - 6.5) * 1.2 + (row % 2) * 0.6 + 0.66 * Math.sin(i * 2.37);
-          return {
-            along,
-            side: (row - 1.5) * 0.9 + 0.68 * Math.cos(i * 1.79) + 0.45 * Math.sin(along * 0.46),
-            depth: 0.085 + 0.018 * Math.sin(i * 1.31),
-            width: 1.02 + 0.13 * Math.sin(i * 2.17),
-            height: 0.42 + 0.065 * Math.cos(i * 1.83),
-            length: 1.48 + 0.25 * Math.sin(i * 2.71),
-          };
-        })
-      : undefined;
+    const school = fish ? staggeredSchool(count) : undefined;
     let low = reducedWildlife();
     const off = onGraphicsChange(() => {
       low = reducedWildlife();
@@ -125,27 +120,27 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
           const side = member ? member.side + Math.cos(phase) + wake * 4 : 1.8 * Math.cos(phase) + wake * 2;
           const px = home.x + ux * along - uz * side,
             pz = home.z + uz * along + ux * side;
-          const py = member
-            ? waterField.surfaceAt(px, pz) - member.depth
-            : 18 + (i % 5) + 0.8 * Math.sin(phase) + wake * 3;
           const front = Math.cos(phase) + heading * 2;
           const across = -Math.sin(phase);
           const yaw =
             (member
               ? schoolYaw + 0.065 * Math.sin(phase + i * 1.7)
               : Math.atan2(ux * front - uz * across, uz * front + ux * across)) / 2;
-          pool.push(
-            px,
-            py,
-            pz,
-            0,
-            Math.sin(yaw),
-            0,
-            Math.cos(yaw),
-            member?.width ?? 1.35,
-            member?.height ?? 1,
-            member?.length ?? 1,
-          );
+          if (member)
+            placeSchoolFish(pool, waterField, px, pz, member.depth, yaw, member.width, member.height, member.length);
+          else
+            pool.push(
+              px,
+              18 + (i % 5) + 0.8 * Math.sin(phase) + wake * 3,
+              pz,
+              0,
+              Math.sin(yaw),
+              0,
+              Math.cos(yaw),
+              1.35,
+              1,
+              1,
+            );
         }
         pool.end();
       },
