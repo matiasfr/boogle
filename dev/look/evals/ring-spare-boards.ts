@@ -1,4 +1,5 @@
-// Use ring-spare-staked: the host bought the first plot and ran live trains until both loads arrived.
+// npm run look -- --rail-seed ring-spare-staked --real --eval dev/look/evals/ring-spare-boards.ts --cam 1395.82,7.60,-836.34 --look 1392.20,12.3,-857.45 --fov 55 --size 1280x800 --warm 3 --wall 190 --name ring-spare-terrace --question "From the ramp foot are the two staked boards facing the approaching player?"
+// The host bought the first plot and ran live trains until both loads arrived.
 const { railReady, rw, town, plot } = (await import(
   '/dev/look/rail-read.ts' as string
 )) as typeof import('../rail-read.ts');
