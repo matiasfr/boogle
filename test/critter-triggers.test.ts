@@ -679,3 +679,26 @@ test('a crab stays clear when the walker stops on its home', async () => {
     Object.assign(me, { entered: false });
   }
 });
+
+test('a runner on top of the West hood does not wake the motes underneath', async () => {
+  const { rowWorld } = await import('../src/entities/railway/row-path.ts');
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const mouth = WORLD_LINES.find((r) => r.id === 'cave')!.ends.find((e) => e.at === 'start')!;
+  const p = rowWorld(ROW_LINE.cave, mouth.sCm / 100 - 6, 0, { x: 0, z: 0 });
+  const kind = 'cave-glow-motes';
+  Object.assign(me, { entered: true });
+  Object.assign(me.body, { position: { ...p, y: 13 }, velocity: { x: 4, z: 0 } });
+  update(kind + '-zone', 0);
+  try {
+    const mesh = update(kind, 0).mesh as unknown as InstancedMesh;
+    for (let i = 0; i < 30; i++) {
+      me.body.position.x += 4 / 60;
+      update(kind, 1 / 60);
+    }
+    assert.equal(mesh.instanceMatrix.array[0], 1);
+  } finally {
+    me.body.position = { x: 0, z: 0 };
+    update(kind + '-zone', 0);
+    Object.assign(me, { entered: false });
+  }
+});
