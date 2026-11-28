@@ -108,6 +108,13 @@ that writes the plan carries it out, so it can change the plan when a step turns
    serve the same track. Prove either with one test: the same motion at 60 and 120 FPS, or a joined-fleet slot
    (28 November: the two defects were live across four critter features that shipped on a read, and were found by
    the review of the fifth).
+17. **Place a moving thing by its whole motion, not its resting centre.** Something that orbits, grows or retreats (a
+   critter, a mote, a prop on a path) is checked against the solids round it at its largest size through its full
+   path, not at the point it rests (28 November: a minnow idling inside a shore rock at Bell Rock and a fully awake
+   mote 0.115 m into the sea cave's roof, a P2 each; both placement tests sampled the resting centre). Two more from
+   the same reviews: a thing that moved away from a player stays away while the player stands on its home (gate the
+   return on the spot being free, not on the player's speed), and a proximity trigger does not reach through a roof,
+   a wall or a deck (test the player on the far side of the solid).
 
 Report: the plan as built and where it changed, files changed, check results, the paths of the stills you looked at
 with your one-line gut check, what is unverified, and "not tested on a device" where it applies.
