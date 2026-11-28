@@ -6,7 +6,7 @@
 
 4. Drift one broad cloud field across Home’s meadow and exposed gorge slopes. Sample the existing cove tile in the ground material before the path layer. Inspect the ridge over 20 seconds and the forge in the deepest shade.
 5. Give one river bend a downstream flow cue and gather foam where the current meets one rock.
-6. Break up the wash on one beach and let foam collect around the piles of one pier.
+6. [x] Break up the wash on one beach and let foam collect around the piles of one pier.
 
 These steps use local presentation. Shared rules, wire, saves, WORLD_NS and railway files are outside this work. Low Detail retains crowns and the existing tuft batch. The near blades now use one sine in place of two and reuse the same texture samples. Thin puff emission in step 3. With reduced motion keep foliage still and omit ambient puffs.
 
@@ -80,3 +80,13 @@ Use the existing water draw and the renderer clock. Check a fixed downstream vie
 Cost by construction is zero added draws, passes and texture samples. The water shader checks a 15 m radius around the rock. Inside it, two projected coordinates shape the travelling streaks and an elliptical distance shapes the fixed rim. The existing sea-detail switch disables that work on the low grid. There is no per-frame CPU update or allocation for the cue.
 
 From downstream looking back at the footbridge, pale streaks advance into the foreground and a white edge holds against the left-bank slabs. With reduced motion the streaks occupy the same places ten seconds apart. [Flow over ten seconds](living-world/bend-motion.jpg) · [Reduced motion](living-world/bend-still.jpg).
+
+## Step 6 review
+
+Decided (1). Keep the existing cyan shallows and pale foam lip from the 10 November water decision. Both sites are on the west arrival shore, where a player can walk from the timber landing to the sand pocket.
+
+Defaults (2). Break the wash along the pocket around z 40 m into neighbouring lobes with different phases. Hold compact tongues of foam on the west-southwest sides of the landing piles, in the direction of the dominant swell. Reduced motion fixes both patterns and low Detail omits them. New calls (0).
+
+The full-detail sea shader uses the existing swell phase and shared wind. The two local masks add no draws, textures, texture samples, render passes, per-frame allocations or CPU updates.
+
+From the sand, separate crescents advance and retreat over ten seconds. From wading height, short tapered wakes stay attached to the two wet timber piles. Both new patterns hold under reduced motion. The landing geometry loads between the reduced beach frames. [Beach wash](living-world/beach-motion.jpg) ? [Beach with reduced motion](living-world/beach-reduced.jpg) ? [Pier piles](living-world/pier-motion.jpg) ? [Pier with reduced motion](living-world/pier-reduced.jpg).

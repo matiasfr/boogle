@@ -5,10 +5,11 @@
 import * as THREE from 'three/webgpu';
 import { reducedMotion, SEA } from '../../constants.ts';
 import { hemi, sun } from '../scene.ts';
+import { windAt } from '../wind.ts';
 import { seaRipples, seaU } from './state.ts';
 import { TSL, type N } from './tsl.ts';
 import { derived, scalar, vector } from './live.ts';
-import { swellNode, swellPhases } from './swell.ts';
+import { SWELL, swellNode, swellPhases } from './swell.ts';
 import type { Coast } from './coast.ts';
 import { WAVE_SIZE } from './art.ts';
 import { skyGradient } from './sky-art.ts';
@@ -179,7 +180,7 @@ export function createOcean(options: OceanOptions): Ocean {
 
   const uPhases = uniform(new THREE.Vector4());
   const uGridScale = uniform(1);
-  const bendEnabled = uniform(1);
+  const localFoamEnabled = uniform(1);
   const uSunE = uniform(new THREE.Color()); // sun colour × intensity / π: three's Lambert, as the sand is lit
   const uFill = uniform(new THREE.Color()); // hemisphere sky colour × intensity / π, for an upward normal
 
@@ -319,9 +320,33 @@ export function createOcean(options: OceanOptions): Ocean {
       .mul(smoothstep(0, 0.04, depthBelow));
     const edge = smoothstep(0, edgeFoam, sceneThick).oneMinus();
     const foam = max(lip, edge).mul(broken).toVar();
+    // The west arrival shore: the sand pocket and the two seaward posts of the timber landing.
+    const shore = xz.sub(TSL.vec2(793, 25));
+    If(localFoamEnabled.greaterThan(0).and(dot(shore, shore).lessThan(36 * 36)), () => {
+      const gust = reducedMotion ? float(0) : windAt(world);
+      const phase = reducedMotion ? float(0) : uPhases.y;
+      const beat = sin(phase.sub(xz.x.mul(SWELL[1]!.kx)).sub(xz.y.mul(SWELL[1]!.kz)).add(gust.mul(0.32)));
+      const pocket = smoothstep(31, 36, xz.y).mul(smoothstep(43, 49, xz.y).oneMinus())
+        .mul(smoothstep(8, 14, abs(xz.x.sub(799))).oneMinus());
+      const lobes = cos(xz.y.mul(1.12).add(sin(xz.y.mul(0.49))).add(beat.mul(0.65)));
+      const reach = lobes.mul(0.14).add(beat.mul(0.12)).add(0.26);
+      const froth = cos(xz.y.mul(5.2).add(sin(xz.x.mul(4.1))).add(beat)).mul(0.14).add(0.76);
+      const wash = smoothstep(0.035, 0.14, abs(depthBelow.sub(reach))).oneMinus()
+        .mul(smoothstep(-0.85, 0.12, lobes)).mul(froth);
+      foam.assign(mix(foam, max(wash, smoothstep(0.02, 0.16, depthBelow).oneMinus().mul(0.24)), pocket));
+
+      // The inland pair stands on dry ground. Project the wet pair along the dominant 200-degree swell.
+      const post = xz.sub(TSL.vec2(783, xz.y.lessThan(10).select(6.8, 13.2)));
+      const lee = dot(post, TSL.vec2(-0.94, -0.342));
+      const cross = dot(post, TSL.vec2(0.342, -0.94));
+      const tail = smoothstep(-0.32, 0.08, lee).mul(smoothstep(0.25, 1.65, lee).oneMinus());
+      const width = tail.mul(0.32).add(0.17);
+      const tongue = smoothstep(0.05, width, abs(cross.add(gust.mul(0.07)).add(beat.mul(0.06)))).oneMinus();
+      foam.assign(max(foam, tail.mul(tongue).mul(0.88)));
+    });
     // Home's first footbridge. canyon.12 stands at local (-51.73, -90.08).
     const bank = xz.sub(TSL.vec2(948.27, -90.08));
-    If(bendEnabled.greaterThan(0).and(dot(bank, bank).lessThan(225)), () => {
+    If(localFoamEnabled.greaterThan(0).and(dot(bank, bank).lessThan(225)), () => {
       const along = dot(bank, TSL.vec2(-0.60, -0.80));
       const across = dot(bank, TSL.vec2(0.80, -0.60));
       const fade = smoothstep(7, 14, abs(along)).oneMinus();
@@ -368,7 +393,7 @@ export function createOcean(options: OceanOptions): Ocean {
     setDetail(next) {
       if (next === angular) return;
       angular = next;
-      bendEnabled.value = next >= 96 ? 1 : 0;
+      localFoamEnabled.value = next >= 96 ? 1 : 0;
       rebuild();
     },
 
