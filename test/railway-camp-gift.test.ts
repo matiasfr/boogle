@@ -131,6 +131,21 @@ test('a hand feed racing an aboard gift pours only the shortage and returns exce
   assert.deepEqual(campThanks(s.w, 1), ['a', 'b']);
 });
 
+test('with four left on the bill, withdrawing four spare logs keeps all four marked for their donor', () => {
+  const s = unaudited(buildSeedWorld('q2-stocked'));
+  logs(s, 'a', 'Q2', 20);
+  offer(s, 'a', 8);
+  assert.equal(account(s.w, 'a')!.campGift, 4);
+  chopTo(s, 'b', 8);
+  assert.equal(act(s, 'b', 'rail.drop', { kind: 0, n: 4, x: 100000, y: 2000, z: 3000 }), 4);
+  assert.equal(act(s, 'b', 'rail.haltTake', { yard: 1, kind: 0 }), 4);
+  railwayCheck(s.w);
+  assert.equal(haltYardStock(s.w, 1, 0), 4);
+  assert.equal(account(s.w, 'a')!.campGift, 4);
+  until(s, () => qjob(s.w, 1).stock === 24);
+  assert.deepEqual(campThanks(s.w, 1), ['a']);
+});
+
 test('a funded Q2 sends a stale gift home without crediting its donor on the Q3 board', () => {
   const s = unaudited(buildSeedWorld('q2-stocked'));
   offer(s, 'a', 8);
