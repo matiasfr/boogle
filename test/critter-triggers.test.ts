@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import type { Group, InstancedMesh } from 'three/webgpu';
 import { lapSlots } from '../src/sim/railway-lap.ts';
+import { ROW_LINE } from '../src/sim/railway-route.ts';
 import { LINE2, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
 
 type View = { kind: string; mesh: Group; update(ctx: { dt: number; elapsed: number }): void; dispose?(): void };
@@ -62,6 +63,7 @@ await import('../src/features/critter-gulls.ts');
 await import('../src/features/critter-home.ts');
 await import('../src/features/critter-quarry.ts');
 await import('../src/features/critter-gorge.ts');
+await import('../src/features/critter-bell.ts');
 const { sampledSpeed, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
 const [startFish, startGulls, ...startZones] = starts;
 for (const start of startZones) start();
@@ -263,5 +265,107 @@ test('a swimmer passing through the Gorge school can scatter a fish from the oth
     assert.ok(matrix[8]! < 0, 'the fish should face away from the swimmer now on its east side');
   } finally {
     Object.assign(me, { entered: false, swimming: false });
+  }
+});
+
+test('both Bell lines lift the roost while only the low train disturbs the school', () => {
+  const dt = 0.1;
+  for (const line of [ROW_LINE.ns, ROW_LINE.bay]) {
+    const slot = lapSlots(line, true)[0]!;
+    trainId = 'railway:train' + slot + '-0';
+    me.body.position = { x: 1000, z: 0 };
+    update('bell-wildlife-zone', dt);
+    me.body.position = { x: -50, z: -850 };
+    update('bell-wildlife-zone', dt);
+    engine.position = { x: -44, y: line === ROW_LINE.ns ? 4 : 15, z: -872 };
+    engine.velocity = { x: 0, z: 0 };
+    const view = update('bell-wildlife', dt);
+    assert.equal(firstHeight(view, 'critter-bell-flock'), Math.fround(0.63));
+    engine.velocity.z = 4;
+    update('bell-wildlife', dt);
+    assert.equal(firstHeight(view, 'critter-bell-flock'), Math.fround(0.63 + (5.5 + 0.45 * Math.sin(0.4)) * 0.28));
+    const school = view.mesh.getObjectByName('critter-bell-school') as InstancedMesh;
+    const x = school.instanceMatrix.array[12]!;
+    engine.velocity.z = 0;
+    me.body.position = { x: 1000, z: 0 };
+    update('bell-wildlife-zone', dt);
+    me.body.position = { x: -50, z: -850 };
+    update('bell-wildlife-zone', dt);
+    update('bell-wildlife', dt);
+    const quiet = update('bell-wildlife', dt).mesh.getObjectByName('critter-bell-school') as InstancedMesh;
+    assert.equal(x === quiet.instanceMatrix.array[12], line === ROW_LINE.bay);
+  }
+});
+
+test('a deck plunge scatters Bell fish with 60 Hz physics at 30, 60 and 120 FPS', () => {
+  for (const fps of [30, 60, 120]) {
+    const frames = fps / 10;
+    function pose(speed: number) {
+      return bellFishPose(fps, (frame) => 1.8 - speed * Math.floor((frame * 60) / fps) / 60, frames, -speed);
+    }
+    assert.equal(pose(1), pose(0));
+    assert.notEqual(pose(2), pose(0));
+  }
+});
+
+function bellFishPose(fps: number, height: (frame: number) => number, frames: number, verticalSpeed = 0) {
+  const dt = 1 / fps;
+  Object.assign(me.body, { velocity: { x: 0, y: verticalSpeed, z: 0 } });
+  trainId = '';
+  Object.assign(me, { entered: true, swimming: false });
+  try {
+    me.body.position = { x: 1000, z: 0 };
+    update('bell-wildlife-zone', dt);
+    me.body.position = { x: -41, z: -868.5 };
+    Object.assign(me.body.position, { y: height(0) });
+    update('bell-wildlife-zone', dt);
+    for (let frame = 0; frame <= frames; frame++) {
+      Object.assign(me.body.position, { y: height(frame) });
+      update('bell-wildlife', dt);
+    }
+    const school = views.get('bell-wildlife')!.mesh.getObjectByName('critter-bell-school') as InstancedMesh;
+    return school.instanceMatrix.array[8];
+  } finally {
+    Object.assign(me, { entered: false });
+  }
+}
+
+test('a 1 m/s descent sampled by 60 Hz physics stays below the Bell plunge threshold', () => {
+  for (const fps of [30, 60, 120]) {
+    const frames = fps / 10;
+    const quiet = bellFishPose(fps, () => 1.8, frames);
+    assert.equal(
+      bellFishPose(fps, (frame) => 1.8 - Math.floor((frame * 60) / fps) / 60, frames),
+      quiet,
+      fps + ' FPS',
+    );
+  }
+});
+
+test('teleporting a stationary player down to the Bell school does not scatter it', () => {
+  const quiet = bellFishPose(60, () => 1.8, 1);
+  Object.assign(me.body, { velocity: { x: 0, y: 0, z: 0 } });
+  assert.equal(
+    bellFishPose(60, (frame) => (frame ? 1.8 : 15.9), 1),
+    quiet,
+  );
+});
+
+test('Bell minnows stay outside the four shore rocks while circling', () => {
+  bellFishPose(60, () => 1.8, 0);
+  const view = views.get('bell-wildlife')!;
+  const rocks = view.mesh.getObjectByName('critter-bell-shore') as InstancedMesh;
+  const fish = view.mesh.getObjectByName('critter-bell-school') as InstancedMesh;
+  for (let frame = 0; frame < 380; frame++) {
+    update('bell-wildlife', 1 / 60);
+    for (let i = 0; i < fish.count; i++) {
+      const f = fish.instanceMatrix.array.subarray(i * 16, (i + 1) * 16);
+      for (let j = 0; j < rocks.count; j++) {
+        const r = rocks.instanceMatrix.array.subarray(j * 16, (j + 1) * 16);
+        // The unit icosahedron contains a sphere of radius 0.79. All shore transforms are axis-aligned.
+        const radius = Math.hypot((f[12]! - r[12]!) / r[0]!, (f[13]! - r[13]!) / r[5]!, (f[14]! - r[14]!) / r[10]!);
+        assert.ok(radius > 0.79, 'fish ' + i + ' inside shore rock ' + j + ' at frame ' + frame);
+      }
+    }
   }
 });
