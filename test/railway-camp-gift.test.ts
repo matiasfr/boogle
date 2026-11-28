@@ -4,19 +4,25 @@ import {
   account,
   act,
   advance,
+  boiler,
   buildSeedWorld,
   cart,
   chopTo,
   leaveTimber,
   logs,
+  pilesWithIds,
   qjob,
   rocks,
   rail,
   railResume,
+  railSupplyPulse,
   rails,
   unaudited,
   type Seed,
 } from './helpers/rail.ts';
+import { railGrowthMask, RECOVERY_MINUTES } from '../src/sim/railway-supply.ts';
+import { railMaxDuration } from '../src/sim/railway-queries-line1.ts';
+import { railAwayCredit } from '../src/sim/railway-away.ts';
 import { cartCycleTicks } from '../src/sim/railway-cart.ts';
 import { campThanks } from '../src/sim/railway-queries-gift.ts';
 import { railwayCheck } from '../src/sim/railway-check.ts';
@@ -186,3 +192,65 @@ for (const [stage, k] of [
     }
   });
 }
+
+test('an away return wakes the fitted boiler after a Q5 gift loses the race to a hand feed', () => {
+  const s = unaudited(buildSeedWorld('q5-stocked'));
+  offer(s, 'a', 8);
+  until(s, () => cart(s.w).giftJob === 4);
+  logs(s, 'b', 'Q5', 24);
+  for (let left = 24; left > 0;) {
+    if (!account(s.w, 'b')!.rails) assert.ok(act(s, 'b', 'rail.depotRailTake') > 0);
+    const n = act(s, 'b', 'rail.deposit', { station: 'Q5', kind: 2, n: left });
+    assert.ok(n > 0);
+    left -= n;
+  }
+  // A short absence finishes the funded lay without crediting a whole cart trip.
+  advance(s, 300);
+  railResume(s.w, railMaxDuration(s.w), 1, s.t, railAwayCredit(310));
+  assert.equal(boiler(s.w).state, 'pedestal');
+  assert.equal(act(s, 'a', 'rail.boilerTake', { revision: boiler(s.w).revision }), 1);
+  assert.equal(act(s, 'a', 'rail.boilerFit', { revision: boiler(s.w).revision }), 1);
+  const live = unaudited(s);
+  until(live, () => rail(live.w).trains >= 0);
+  advance(s, 300);
+  railResume(s.w, railMaxDuration(s.w), 2, s.t, railAwayCredit(2 * cartCycleTicks(4)));
+  assert.equal(haltYardStock(s.w, 1, 0), 8);
+  railwayCheck(s.w);
+  assert.ok(rail(s.w).trains >= 0);
+});
+
+test('one cycle with a full minted cart leaves the next Camp gift on its second trip', () => {
+  const s = unaudited(buildSeedWorld('q1-done'));
+  until(s, () => cart(s.w).logs === 24);
+  offer(s, 'b', 8);
+  const live = unaudited(s);
+  const pause = cartCycleTicks(1) + 20;
+  advance(live, 300 + pause);
+  advance(s, 300);
+  railResume(s.w, railMaxDuration(s.w), 1, s.t, railAwayCredit(pause));
+  assert.equal(rail(s.w).depot, rail(live.w).depot);
+  assert.equal(qjob(s.w, 1).stock, qjob(live.w, 1).stock);
+});
+
+test('a Camp withdrawal feeds the Q2 frame with recovery stock while the cart funds the remaining work', () => {
+  const s = unaudited(buildSeedWorld('q2-stocked'));
+  offer(s, 'a', 8);
+  offer(s, 'b', 8);
+  chopTo(s, 'b', 8);
+  const x = 101360,
+    z = -13810;
+  assert.equal(act(s, 'b', 'rail.drop', { kind: 0, n: 8, x, y: 2400, z }), 8);
+  const pile = pilesWithIds(s.w).find((row) => row.x === x && row.z === z)!;
+  const grow = railGrowthMask([]);
+  railSupplyPulse(s.w, { marker: 100, grow, recover: [] });
+  railSupplyPulse(s.w, { marker: 100 + RECOVERY_MINUTES, grow, recover: [pile.id] });
+  assert.equal(haltYardStock(s.w, 1, 0), 24);
+  assert.equal(act(s, 'b', 'rail.haltTake', { yard: 1, kind: 0 }), 8);
+  assert.equal(act(s, 'b', 'rail.deposit', { station: 'Q2', kind: 0, n: 8 }), 8);
+  assert.equal(account(s.w, 'a')!.campGift, 8);
+  assert.equal(account(s.w, 'b')!.campGift, 8);
+  until(s, () => qjob(s.w, 1).stock === 24);
+  assert.equal(haltYardStock(s.w, 1, 0), 0);
+  assert.equal(rail(s.w).depot, 24);
+  assert.deepEqual(campThanks(s.w, 1), ['a', 'b']);
+});
