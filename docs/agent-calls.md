@@ -313,6 +313,8 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-28 | New, make room-picked staked plots legible on arrival | Lane C Part 10, call 7 | Design review | Guests see both offers before spending. | open |
+| 2026-11-28 | Default, carry the remaining strike delay with six downed pins | Lane C Part 13, shared Quay lane | Build | A new owner can finish the existing six-second countdown. | open |
+| 2026-11-28 | Default, rebaseline ball samples after 500 ms of silence or an impossible displacement, and ignore local sweeps over two metres | Lane C Part 13, shared Quay lane | Build | Reconnects, tee returns and teleports must not manufacture collisions or audio. | open |
 | 2026-11-28 | New, alternate affordable distant ghosts every four seconds and preview either board while saving | Lane C Part 10, call 8 | Design review | A guest can inspect the purchase before contributing. | open |
 | 2026-11-28 | New, use nearby friend colours on toppers within 2.2 metres | Lane C Part 10, call 9 | Design review | Presence already supplies position and colour. | open |
 | 2026-11-28 | Default, run coral and teal pennants between the boards and bob affordable toppers | Lane C Part 10, call 10 | Design review | The pair reads as one plot while gold stays on the dashed outline. | open |

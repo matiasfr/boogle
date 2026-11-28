@@ -159,6 +159,8 @@ Finishing the Stack line stakes slot 32 beside the High Gorge gangway. The two p
 
 Completing the cave line in either branch order stakes slot 64 on the Roundhouse apron. Both placeholder boards cost 150 Boogles at the default tune. The Harbour Foghorn House plays two low notes and harmonizes with a friend's honk. The Quay Buoy-Alley has a wooden ball, six striped pins, and a porch reset lever. Either finished building adds one rider per minute to the far queue. The riders travel to High Gorge at fare 34.
 
+Friends bowl on one lane. Kicking the ball, bumping a standing pin or pulling the porch lever takes control. Everyone sees the same fallen pins and the same reset. Arriving during a roll shows the pins where they fell and plays sounds only for new hits.
+
 ### Canopy Town's first choice
 
 Completing the Bell Rock–Canopy leg stakes slot 48 on the meadow off the homeward ramp. The room can hold either board for one second to spend 150 Boogles at default prices. The placeholder choices are Canopy Bounce Net, with a porch launch and three cloth hoops over a flat landing, and Treetop Wind Chime, with a four-note cascade and a chord when a friend honks within three seconds. Completion adds one rider per minute to line 2’s far queue at High Gorge. Each other built signal hangout answers a pull after 0.8 seconds and can answer once every four seconds.
