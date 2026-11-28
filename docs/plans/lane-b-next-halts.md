@@ -41,4 +41,12 @@ Park Far Head, Ring Island and High Gorge yards, remote stone and rails, and fur
 
 ## Build checks
 
-After the scope decision, run the bounded ship check after each step, the full server and network suites once, and the route loop. Rebase over the current main namespace with rule-rebase and compare fixture inputs before accepting new hashes. Open the 1200 px proof still and read its giver, quantity and destination. Record any remaining camera or timing gap. No gameplay proof has yet been captured for this plan.
+Run the bounded ship check after each step, the full server and network suites and the route loop. Rebase over the current main namespace with rule-rebase and compare fixture inputs before accepting new hashes.
+
+## As built
+
+The cart keeps its existing load and trip limits. Its manifest pins the receiving job and records each loaded log's donor. Ordinary stock still unloads onto the depot. A hand feed can fill the bill during the trip. Only the timber that fits earns delivery credit, and the cart returns the rest to the Camp bin. Away trips use the same pickup, pour and return. The rack offers a gift only while the board asks for that bill. During the lever and sea-switch steps it accepts ordinary storage.
+
+The test at Q2 starts with 24 minted logs aboard. Two people offer eight each and the second withdraws eight. Their first donor's eight remain booked, survive a checkpoint aboard, and advance the frame on the next trip. The depot still holds the 24 ordinary logs. Other witnesses cover a 22-log hand feed with eight gifted logs aboard, full hand funding before arrival, all four destinations live and away, a mixed back pressing each bin, an authenticated host edit at both distances and that guest's first accepted contribution.
+
+The [hall proof](lane-b-next-halts/camp-hall.png) uses `camp-guest`, a Q2-stocked room with eight ordinary logs left at Camp before Q1 finished. The solo guest lifts them and gives them at the Camp log bin. The hall reads “The works · Station 5”, “Thanks · player” and “On the way · 0 queued   8 aboard”, with logs still 0/24. Both clients in the earlier two-player run observed the eight aboard with one donor. Its view of the pre-train platform display was hidden, and the capture failed the harness clock check. The retained image shows the hall board. It does not measure travel time or the first-fall experience.
