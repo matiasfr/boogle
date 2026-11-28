@@ -15,10 +15,10 @@ test('Ring hangout leaves the station solids, window and summit walk clear', () 
   const spare = RING_HANGOUT_2;
   const u2 = spare.u / 100,
     lat2 = spare.lat / 100;
-  const contains = (p: { u: number; lat: number }) =>
+  const contains = (p: { u: number; lat: number }, height = 0) =>
     (p.u >= u - 3 && p.u <= u + 7 && p.lat >= lat - 2.6 && p.lat <= lat + 4.7) ||
     (p.u >= u2 - 2.8 && p.u <= u2 + 7.17 && p.lat >= lat2 - 2.6 && p.lat <= lat2 + 4.7) ||
-    (Math.abs(p.u - u2) <= 0.825 && p.lat >= lat2 + 4 && p.lat <= lat2 + 9.3);
+    (Math.abs(p.u - u2) <= 0.825 && p.lat >= lat2 + 4 && p.lat <= lat2 + 9.3 && height <= spare.floor / 100);
   for (const box of houseBoxes()) {
     for (const dx of [-box.hx, box.hx])
       for (const dy of [-box.hy, box.hy])
@@ -28,9 +28,10 @@ test('Ring hangout leaves the station solids, window and summit walk clear', () 
         }
   }
   const eye = toWorld(HOUSE.bench.x, HOUSE.bench.eye, HOUSE.bench.z);
-  for (let i = 0; i <= 100; i++) {
-    const f = i / 100;
-    assert.ok(!contains(ringUL(eye.x + f * (SHARD.x - eye.x), eye.z + f * (SHARD.z - eye.z))));
+  for (let i = 0; i <= 2000; i++) {
+    const f = i / 2000;
+    const sight = ringUL(eye.x + f * (SHARD.x - eye.x), eye.z + f * (SHARD.z - eye.z));
+    assert.ok(!contains(sight, eye.y + f * (SHARD.y - eye.y)));
   }
   const { way } = summitPath(ground, centre);
   for (let i = 1; i < way.length; i++) {
