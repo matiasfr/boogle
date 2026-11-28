@@ -625,3 +625,57 @@ test('cave residents react to local motion and both train approaches at each ren
   }
   Object.assign(me, { entered: false });
 });
+
+test('a fully awake glow-mote clears the underside of the entrance roof throughout its orbit', async () => {
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const { rowWorld } = await import('../src/entities/railway/row-path.ts');
+  const mouth = WORLD_LINES.find((r) => r.id === 'cave')!.ends.find((e) => e.at === 'start')!;
+  const home = rowWorld(ROW_LINE.cave, mouth.sCm / 100 - 6, 0, { x: 0, z: 0 });
+  const kind = 'cave-glow-motes';
+  Object.assign(me, { entered: true });
+  Object.assign(me.body, { position: { ...home, y: 5 }, velocity: { x: 4, z: 0 } });
+  update(kind + '-zone', 0);
+  try {
+    const mesh = update(kind, 0).mesh as unknown as InstancedMesh;
+    mesh.geometry.computeBoundingBox();
+    const tip = mesh.geometry.boundingBox!.max.y;
+    let highest = 0;
+    for (let i = 0; i < 420; i++) {
+      update(kind, 1 / 60);
+      const matrix = mesh.instanceMatrix.array;
+      highest = Math.max(highest, matrix[13]! + matrix[5]! * tip);
+    }
+    assert.ok(highest < 11, 'mote reaches ' + highest + ' m under the 11 m ceiling');
+  } finally {
+    me.body.position = { x: 0, z: 0 };
+    update(kind + '-zone', 0);
+    Object.assign(me, { entered: false });
+  }
+});
+
+test('a crab stays clear when the walker stops on its home', async () => {
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const halt = WORLD_LINES.find((r) => r.id === 'cave')!.halts.find((h) => h.name === 'Saltpan Halt')!;
+  const kind = 'saltpan-skitter-crabs';
+  Object.assign(me, { entered: true });
+  Object.assign(me.body, { position: { x: halt.x / 100, y: 4, z: halt.z / 100 }, velocity: { x: 1, z: 0 } });
+  update(kind + '-zone', 0);
+  try {
+    const mesh = update(kind, 0).mesh as unknown as InstancedMesh;
+    const matrix = mesh.instanceMatrix.array;
+    const x = matrix[12]!;
+    Object.assign(me.body.position, { x: x - 1, z: matrix[14] });
+    for (let i = 0; i < 60; i++) {
+      me.body.position.x += 1 / 60;
+      update(kind, 1 / 60);
+    }
+    assert.ok(matrix[12]! - x > 1);
+    Object.assign(me.body, { velocity: { x: 0, z: 0 } });
+    for (let i = 0; i < 120; i++) update(kind, 1 / 60);
+    assert.ok(Math.hypot(matrix[12]! - x, matrix[14]! - me.body.position.z) > 0.5, 'crab returned underfoot');
+  } finally {
+    me.body.position = { x: 0, z: 0 };
+    update(kind + '-zone', 0);
+    Object.assign(me, { entered: false });
+  }
+});
