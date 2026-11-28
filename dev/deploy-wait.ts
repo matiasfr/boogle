@@ -25,14 +25,18 @@ export async function waitForServerBuild(
   const started = now();
   const waitMs = waitMinutes * MINUTE_MS;
   const until = started + waitMs;
+  const elapsed = (at: number) => `+${((at - started) / 1000).toFixed(3)}s`;
   let probedAt = started;
-  let actual = '<no response>';
+  let lastBuild = '<no response>';
   let lastProbe = 'no response';
   for (let probe = started; probe < until; probe = now()) {
     probedAt = probe;
     try {
-      actual = (await readBuild(Math.min(5000, until - probedAt))) || '<empty>';
-      if (actual === expected && now() <= until) return actual;
+      const build = await readBuild(Math.min(5000, until - probedAt));
+      const observedAt = now();
+      if (build) lastBuild = `${build} at ${elapsed(observedAt)}`;
+      const actual = build || '<empty>';
+      if (actual === expected && observedAt <= until) return actual;
       lastProbe = actual === expected ? 'matching commit arrived after the deadline' : `wrong commit ${actual}`;
     } catch (error) {
       lastProbe = `endpoint unavailable: ${String(error)}`;
@@ -42,7 +46,7 @@ export async function waitForServerBuild(
   }
   throw new Error(
     `server deployment did not converge within ${waitMs / 1000}s: expected source commit ${expected}; ` +
-      `last reported commit ${actual}; last probe at +${((probedAt - started) / 1000).toFixed(3)}s: ${lastProbe}. ` +
+      `last reported commit ${lastBuild}; last probe at ${elapsed(probedAt)}: ${lastProbe}. ` +
       'Check deploy-server.yml for a failed, cancelled or superseded deploy before rerunning Smoke.',
   );
 }

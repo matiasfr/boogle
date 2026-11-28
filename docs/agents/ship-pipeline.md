@@ -55,15 +55,16 @@ relays a cosmetic honk and acknowledgment between two sockets in `smoke-node-0..
 edits a world. The script checks `/version` at once and every 15 seconds for the exact `serverBuild`. A Pages-only
 push can match on the first probe. The script retries the room round-trip once on fresh sockets for a server restart
 and rechecks the Pages build before reporting success. A server that never converges fails with the expected source
-commit, last reported commit and last probe time and result. Inspect the server deploy for failure, cancellation or
-supersession before rerunning. A second round-trip failure also fails loudly. The workflow checks boot in one headless
+commit, the last reported commit and when it was seen, and the last probe time and result. Inspect the server deploy
+for failure, cancellation or supersession before rerunning. A second round-trip failure also fails loudly. The workflow checks boot in one headless
 page and opens or updates the smoke issue on failure.
 
 The workflow defaults to long mode, with 100 minutes for server identity, 102 for the Node script and 110 for the
 live job including browser setup and boot. Set the repository Actions variable `SMOKE_WAIT_MODE` to `short` to
-restore 24/26/32 minutes. Direct script runs default to short. Smoke runs on the same ref queue behind the active
-run, with up to 100 pending runs. A queued run still checks the Pages build it was dispatched for and fails if a
-newer release superseded it.
+restore 24/26/32 minutes. Direct script runs default to short when the variable is unset. Smoke keeps one active run
+and the newest pending run per ref. A Pages-only merge that remains pending behind a server wait starts its own
+checks when the active run ends, up to 110 minutes later with long mode or 32 minutes with short. The run checks
+the Pages build it was dispatched for and fails if a newer release superseded it.
 
 The page's own build id, `version.json.build`, is the newest commit that changed a file the site's code reads
 (`dev/client-build.ts`, on the classifier below), so a docs-only merge deploys without asking an open tab to reload;

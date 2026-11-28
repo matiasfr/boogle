@@ -83,7 +83,7 @@ test('unavailable endpoint fails with the probe error and last observed commit',
   });
   await assert.rejects(
     waitForServerBuild('expected', { ...endpoint, ...short }),
-    /last reported commit previous;.*endpoint unavailable: Error: HTTP 503/,
+    /last reported commit previous at \+0\.000s;.*endpoint unavailable: Error: HTTP 503/,
   );
   assert.equal(endpoint.now(), SERVER_WAIT_MS);
 });
@@ -147,7 +147,8 @@ test('a newer dispatch replaces obsolete pending Smoke checks', () => {
   const workflow = readFileSync(new URL('../.github/workflows/smoke.yml', import.meta.url), 'utf8');
   const concurrency = workflow.match(/^concurrency:\n((?:[ \t]+[^\n]*\n)+)/m)?.[1];
   assert.ok(concurrency);
-  assert.doesNotMatch(concurrency, /^\s*queue:\s*max\b/m);
+  assert.match(concurrency, /^\s*cancel-in-progress: false\s*$/m);
+  assert.doesNotMatch(concurrency, /^\s*queue:/m);
 });
 
 test('timeout distinguishes when the last build was seen from a later failed probe', async () => {
