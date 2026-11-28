@@ -13,6 +13,8 @@
 
 9. Fly two pinned pennants above the first station bill at Camp. Inspect an uncaptioned sequence from the arrival approach.
 
+10. Expose worn timber at the lower corners of the first Camp bill. Compare the same approach before and after.
+
 These steps use local presentation. Shared rules, wire, saves, WORLD_NS and railway files are outside this work. Low Detail retains crowns and the existing tuft batch. The near blades now use one sine in place of two and reuse the same texture samples. Thin puff emission in step 3. With reduced motion keep foliage still and omit ambient puffs.
 
 ## Design review (2026-11-28)
@@ -117,3 +119,9 @@ Decided. Use the shared breeze and an opaque batch. Default. Extend the two post
 Eight sections carry each tip from hanging to lifted. Reduced motion leaves the cloth hanging. Lower Detail omits the batch. The two cloths add 30 triangles and the post extensions add 24, one draw in total. The research's 0.04 ms is an estimate. No texture samples or CPU frame update are added.
 
 From the approach the amber tip opens against the sky and folds back toward its pin. The orange tip follows beside the tower while the sign and its posts stay fixed. [Camp pennants](living-world/camp-pennants.jpg).
+
+## Step 10 review
+
+New. Pick worn timber on the Camp bill. Its lower corners are within reach on the first walk, and the exposed wood reads in daylight. Sunset and moonlit fog would require another time of day. Default. Keep the two patches asymmetric and follow the grain along the bottom edge, clear of both text rows. Use the existing painted canvas. Low Detail and reduced motion retain the static wear at the same cost as the clean bill.
+
+From the Camp approach, the clean black border breaks into two bare timber corners with lengthwise streaks. The log count remains legible. The two paths are baked into the existing sign face when its contents change. Zero added draws, triangles, texture reads, per-pixel shader work or frame updates. [Matched before and after](living-world/camp-bill-wear.jpg).
