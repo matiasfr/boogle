@@ -72,7 +72,7 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
     owner,
     boards.map((b) => ({ kind: b.kind, root: b.record.root })),
   );
-  const fence = plotFence(owner, hangoutPoint(0, 0, 0), yaw);
+  const fence = plotFence(owner, hangoutPoint(0, -0.6, 0), yaw, ground.islandH);
   const scopeAt = hangoutPoint(0, 0, 6);
   const eye = scopeAt.clone().add(new THREE.Vector3(0, 2.57, 0));
   const direction = new THREE.Vector3();

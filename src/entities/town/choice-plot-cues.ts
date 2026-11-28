@@ -1,4 +1,4 @@
-import type { Object3D, Mesh, MeshStandardMaterial, Vector3 } from 'three/webgpu';
+import { Matrix4, Quaternion, Vector3, type Object3D, type Mesh, type MeshStandardMaterial } from 'three/webgpu';
 import { COLORS, reducedMotion } from '../../constants.ts';
 import { remotes } from '../../netplay/net.ts';
 import { knock } from '../../render/fanfare.ts';
@@ -8,7 +8,7 @@ import { farGain } from '../../render/boing.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 
-export function plotFence(owner: OwnedView, centre: Vector3, yaw: number) {
+export function plotFence(owner: OwnedView, centre: Vector3, yaw: number, ground?: (x: number, z: number) => number) {
   const batch = createPrefabBatch('town.plot-stakes', 12, owner);
   const records = (['town.plot-stakes', 'town.plot-stake-bands', 'town.plot-string'] as const).map((prefab, i) =>
     instantiate(
@@ -17,9 +17,40 @@ export function plotFence(owner: OwnedView, centre: Vector3, yaw: number) {
       { owner, batch: { target: batch, index: i * 4 } },
     ),
   );
+  for (const record of records) record.setEnabled(true);
+  if (ground) {
+    const matrix = new Matrix4(),
+      pos = new Vector3(),
+      rot = new Quaternion(),
+      size = new Vector3();
+    const axis = new Vector3(),
+      across = new Vector3(),
+      along = new Vector3();
+    for (let i = 0; i < 12; i++) {
+      batch.mesh.getMatrixAt(i, matrix);
+      matrix.decompose(pos, rot, size);
+      if (i < 8) pos.y += ground(pos.x, pos.z) - centre.y;
+      else {
+        axis.set(i < 10 ? 1 : 0, 0, i < 10 ? 0 : 1);
+        across.copy(axis).applyQuaternion(rot);
+        const start = ground(pos.x - 4 * across.x, pos.z - 4 * across.z);
+        const end = ground(pos.x + 4 * across.x, pos.z + 4 * across.z);
+        pos.y += (start + end) / 2 - centre.y;
+        along.copy(across).multiplyScalar(8);
+        along.y = end - start;
+        if (i < 10) size.x *= along.length() / 8;
+        else size.z *= along.length() / 8;
+        rot.setFromUnitVectors(axis, along.normalize());
+      }
+      batch.mesh.setMatrixAt(i, matrix.compose(pos, rot, size));
+    }
+    batch.mesh.instanceMatrix.needsUpdate = true;
+    batch.mesh.computeBoundingSphere();
+    batch.mesh.computeBoundingBox();
+  }
+  batch.mesh.visible = false;
   return (visible: boolean) => {
     batch.mesh.visible = visible;
-    for (const record of records) record.setEnabled(visible);
   };
 }
 
@@ -55,9 +86,10 @@ export function createChoiceCues(owner: OwnedView, choices: { kind: number; root
       const dx = b.x - a.x,
         dz = b.z - a.z;
       left.flags.visible = true;
-      left.flags.scale.x = Math.hypot(dx, dz);
+      left.flags.scale.x = Math.hypot(dx, dz, b.y - a.y);
       left.flags.rotation.order = 'YXZ';
       left.flags.rotation.y = Math.atan2(-dz, dx) - left.root.rotation.y;
+      left.flags.rotation.z = Math.atan2(b.y - a.y, Math.hypot(dx, dz));
       left.flags.rotation.x = ready && !reducedMotion ? 0.32 * Math.sin(seconds * 5) : 0;
       for (const remote of remotes.values()) {
         if (!remote.entered || !remote.avatar) continue;
