@@ -632,12 +632,17 @@ for (const [place, poolName, homeX, homeZ] of [
             y = control.instanceMatrix.array[29]!,
             z = control.instanceMatrix.array[30]!;
           const target = { x, y, z };
-          friends.set('second', {
+          const second = {
             avatar: {},
             target,
             state: 0,
             pose: { a: { p: [x - 0.2, y, z], time: 0 }, b: { p: [x, y, z], time: 50 }, over: 0 },
-          });
+          };
+          friends.set('second', second);
+          update(place, 1 / fps);
+          assert.equal(nodes.length, before + 3);
+          second.pose = { a: second.pose.b, b: { p: [x + 0.2, y, z], time: 100 }, over: 0 };
+          target.x += 0.2;
           Object.assign(listener, target);
           ctx.currentTime += 4;
           update(place, 1 / fps);
@@ -1609,3 +1614,103 @@ for (const [place, x, z, load] of [
     }
   });
 }
+
+test('a re-created avatar waits for movement observed after streaming in', async (t) => {
+  const { sampleWildlifeFriends, wildlifeFriendNear } = await import('../src/place/wildlife.ts');
+  const target = { x: 0, y: 0, z: 0 };
+  const sample = (x: number, time: number) => ({ p: [x, 0, 0], time });
+  const friend = { avatar: {}, target, pose: { a: sample(-0.2, 0), b: sample(0, 50), over: 0 } };
+  friends.set('streamed', friend);
+  t.after(() => friends.clear());
+  wildlifeFriendNear(sampleWildlifeFriends(), target, 5);
+  friend.avatar = {};
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), target, 5), undefined);
+  friend.pose = { a: friend.pose.b, b: sample(0.2, 100), over: 0 };
+  target.x = 0.2;
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), target, 5), target);
+});
+
+test('Bell reads the remote roster once per frame across its two populations', (t) => {
+  const original = me.body.position;
+  me.body.position = { x: -50, z: -850 };
+  update('bell-wildlife-zone', 0);
+  t.after(() => {
+    me.body.position = { x: 5000, z: 5000 };
+    update('bell-wildlife-zone', 0);
+    me.body.position = original;
+  });
+  const reads = t.mock.method(friends, 'values');
+  update('bell-wildlife', 1 / 60);
+  assert.ok(reads.mock.callCount() <= 1, reads.mock.callCount() + ' scans');
+});
+
+test('an audible animal sounds when the camera and player straddle a site', async (t) => {
+  const { wildlifeSiteAlarms } = await import('../src/place/wildlife-alarms.ts');
+  const cue = wildlifeSiteAlarms('offset-camera-review', 'scuttle', 12);
+  const original = me.body.position;
+  const cameraBefore = { ...listener };
+  const before = nodes.length;
+  unlocked = true;
+  ctx.currentTime += 10;
+  me.body.position = { x: 0, z: 0 };
+  Object.assign(listener, { x: 8, z: 0 });
+  t.after(() => {
+    unlocked = false;
+    me.body.position = original;
+    Object.assign(listener, cameraBefore);
+    for (const node of nodes.splice(before)) node.onended?.();
+  });
+  cue.mark(0, { x: -5, z: 0 });
+  cue.mark(0, { x: 7, z: 0 });
+  cue.finish();
+  assert.equal(nodes.length, before + 3);
+});
+
+test('an overlapping runner cannot hide another friend teleporting into a crab site', async (t) => {
+  const { sampleWildlifeFriends, wildlifeFriendNear } = await import('../src/place/wildlife.ts');
+  const makeRunner = (x: number) => ({
+    avatar: {},
+    target: { x, y: 0, z: 0 },
+    pose: { a: { p: [x - 0.2, 0, 0], time: 0 }, b: { p: [x, 0, 0], time: 50 }, over: 0 },
+  });
+  const first = makeRunner(0);
+  const second = makeRunner(3);
+  friends.set('first', first);
+  friends.set('second', second);
+  t.after(() => friends.clear());
+  sampleWildlifeFriends();
+  for (const runner of [first, second]) {
+    runner.target.x += 0.2;
+    runner.pose = { a: runner.pose.b, b: { p: [runner.target.x, 0, 0], time: 75 }, over: 0 };
+  }
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), second.target, 1), second.target);
+  // The first runner satisfies both queries while the second runner relocates.
+  second.target.x = 50;
+  second.pose = { a: second.pose.b, b: { p: [50, 0, 0], time: 100 }, over: 0 };
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), first.target, 5), first.target);
+  second.pose = { a: second.pose.b, b: { p: [0, 0, 0], time: 150 }, over: 0 };
+  Object.assign(second.target, first.target);
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), first.target, 5), first.target);
+  // The next stationary sample must not count as a visit following the relocation.
+  friends.delete('first');
+  second.pose = { a: second.pose.b, b: { p: [0, 0, 0], time: 200 }, over: 0 };
+  assert.equal(wildlifeFriendNear(sampleWildlifeFriends(), second.target, 5, 'visit'), undefined);
+});
+
+test('a mounted site stays silent after the observer body disappears', async (t) => {
+  const { wildlifeSiteAlarms } = await import('../src/place/wildlife-alarms.ts');
+  const cue = wildlifeSiteAlarms('bodyless-observer-review', 'flock');
+  const body = me.body;
+  const before = nodes.length;
+  Object.assign(me, { body: undefined });
+  unlocked = true;
+  ctx.currentTime += 10;
+  t.after(() => {
+    me.body = body;
+    unlocked = false;
+    for (const node of nodes.splice(before)) node.onended?.();
+  });
+  cue.mark(0, listener);
+  cue.finish();
+  assert.equal(nodes.length, before);
+});

@@ -1,4 +1,4 @@
-import { wildlifeAlarm } from '../render/wildlife-sfx.ts';
+import { wildlifeAlarm, wildlifeListenerDistance } from '../render/wildlife-sfx.ts';
 import { me } from '../player/state.ts';
 
 type Point = { x: number; z: number };
@@ -13,19 +13,12 @@ export function wildlifeSiteAlarms(habitat: string, kind: 'flock' | 'school' | '
         state = { alarm: wildlifeAlarm(habitat, kind, range, pitchScale) };
         sites.set(site, state);
       }
-      const listener = me.body?.position;
-      const previous = state.source;
-      if (
-        !previous ||
-        (listener &&
-          Math.hypot(animal.x - listener.x, animal.z - listener.z) <
-            Math.hypot(previous.x - listener.x, previous.z - listener.z))
-      )
+      if (!state.source || wildlifeListenerDistance(animal) < wildlifeListenerDistance(state.source))
         state.source = animal;
     },
     finish() {
       for (const state of sites.values()) {
-        state.alarm(state.source);
+        state.alarm(me.body ? state.source : undefined);
         state.source = undefined;
       }
     },

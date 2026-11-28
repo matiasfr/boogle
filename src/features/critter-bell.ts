@@ -7,6 +7,7 @@ import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
 import {
+  sampleWildlifeFriends,
   wildlifeFriendNear,
   wildlifeRunnerNear,
   reducedWildlife,
@@ -100,6 +101,7 @@ function mount() {
     kind: 'bell-wildlife',
     mesh,
     update({ dt }) {
+      const friends = sampleWildlifeFriends();
       if (!reducedMotion) clock += dt;
       const player = me.entered && me.body ? me.body.position : null;
       const plunging = me.body && player && me.body.velocity.y < -1.2 && player.y < 2;
@@ -133,8 +135,8 @@ function mount() {
             source = player;
           source ??=
             (flying
-              ? wildlifeRunnerNear(p, 5)
-              : (wildlifeFriendNear(p, 6, 'swim') ?? wildlifeFriendNear(p, 6, 'dive'))) ?? null;
+              ? wildlifeRunnerNear(friends, p, 5)
+              : (wildlifeFriendNear(friends, p, 6, 'swim') ?? wildlifeFriendNear(friends, p, 6, 'dive'))) ?? null;
           if (!reducedMotion && source) {
             const target = Math.atan2(p.x - source.x, p.z - source.z);
             const delta = target - p.heading;

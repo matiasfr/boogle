@@ -15,24 +15,22 @@ import { ball } from '../entities/ball/state.ts';
 import { remotes, type Remote } from '../netplay/net.ts';
 
 type Point3 = { x: number; y: number; z: number };
-// A snapped or re-created avatar must move continuously before its new location counts as a visit.
-const visits = new WeakMap<
-  NonNullable<Remote['avatar']>,
-  {
-    x: number;
-    y: number;
-    z: number;
-    blockedThrough: number;
-  }
->();
+type WildlifeVisit = {
+  point: Remote['target'];
+  run: boolean;
+  swim: boolean;
+  dive: boolean;
+  x: number;
+  y: number;
+  z: number;
+  blockedThrough: number;
+};
+const visits = new WeakMap<NonNullable<Remote['avatar']>, WildlifeVisit>();
+const frameVisits: WildlifeVisit[] = [];
 
-/** Reject implausible snapshot intervals before testing the interpolated target. */
-export function wildlifeFriendNear(
-  point: Point3,
-  radius: number,
-  mode: 'run' | 'swim' | 'visit' | 'dive' = 'run',
-  accepts?: (p: Point3) => boolean,
-) {
+/** Refresh once at the start of a wildlife update. Queries share this list until the next update. */
+export function sampleWildlifeFriends(): readonly WildlifeVisit[] {
+  frameVisits.length = 0;
   for (const friend of remotes.values()) {
     const pose = friend.pose;
     if (!friend.avatar || !pose) continue;
@@ -45,7 +43,7 @@ export function wildlifeFriendNear(
     const p = friend.target;
     let visit = visits.get(friend.avatar);
     if (!visit) {
-      visit = { x: p.x, y: p.y, z: p.z, blockedThrough: distance ? -Infinity : b.time };
+      visit = { point: p, run: false, swim: false, dive: false, x: p.x, y: p.y, z: p.z, blockedThrough: b.time };
       visits.set(friend.avatar, visit);
     }
     const jumped = Math.hypot(p.x - visit.x, p.y - visit.y, p.z - visit.z) > 8;
@@ -58,15 +56,30 @@ export function wildlifeFriendNear(
       if (!distance) continue;
       visit.blockedThrough = -Infinity;
     }
-    if (Math.hypot(p.x - point.x, p.y - point.y, p.z - point.z) >= radius || (accepts && !accepts(p))) continue;
-    if (mode === 'run' && (pose.over > 100 || sampledSpeed(Math.hypot(dx, dz), seconds) < 3)) continue;
-    if (mode === 'swim' && friend.state !== 2) continue;
-    if (mode === 'dive' && (pose.over > 100 || dy >= -1.2 * seconds)) continue;
-    return p;
+    visit.point = p;
+    visit.run = pose.over <= 100 && sampledSpeed(Math.hypot(dx, dz), seconds) >= 3;
+    visit.swim = friend.state === 2;
+    visit.dive = pose.over <= 100 && dy < -1.2 * seconds;
+    frameVisits.push(visit);
+  }
+  return frameVisits;
+}
+
+export function wildlifeFriendNear(
+  friends: readonly WildlifeVisit[],
+  point: Point3,
+  radius: number,
+  mode: 'run' | 'swim' | 'visit' | 'dive' = 'run',
+  accepts?: (p: Point3) => boolean,
+) {
+  for (const visit of friends) {
+    if (mode !== 'visit' && !visit[mode]) continue;
+    const p = visit.point;
+    if (Math.hypot(p.x - point.x, p.y - point.y, p.z - point.z) < radius && (!accepts || accepts(p))) return p;
   }
 }
 
-export function wildlifeRunnerNear(point: Point3, radius: number) {
+export function wildlifeRunnerNear(friends: readonly WildlifeVisit[], point: Point3, radius: number) {
   const body = me.entered && me.body;
   if (
     body &&
@@ -74,7 +87,7 @@ export function wildlifeRunnerNear(point: Point3, radius: number) {
     Math.hypot(body.position.x - point.x, body.position.y - point.y, body.position.z - point.z) < radius
   )
     return body.position;
-  return wildlifeFriendNear(point, radius);
+  return wildlifeFriendNear(friends, point, radius);
 }
 
 function ballNear(x: number, y: number, z: number, radius: number) {

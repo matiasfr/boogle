@@ -9,6 +9,7 @@ import { onGraphicsChange } from '../graphics-settings.ts';
 import { waterField } from '../physics/water-field.ts';
 import { platformById } from '../physics/platforms.ts';
 import {
+  sampleWildlifeFriends,
   wildlifeFriendNear,
   wildlifeRunnerNear,
   placeSchoolFish,
@@ -112,6 +113,7 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
     kind: 'notch-wildlife',
     mesh,
     update({ dt }) {
+      const friends = sampleWildlifeFriends();
       const read = railwayWorldRead();
       const collected = read?.whole() && !!(routeRow(read.world()).grants & (1 << lanternIndex));
       const destination = collected ? 10 : 0;
@@ -124,11 +126,11 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
         const p = me.body?.position;
         const near =
           !collected &&
-          ((p && Math.hypot(p.x - lx, p.z - lz, p.y - ly) < 7) || wildlifeFriendNear(lanternPost, 7, 'visit'));
+          ((p && Math.hypot(p.x - lx, p.z - lz, p.y - ly) < 7) || wildlifeFriendNear(friends, lanternPost, 7, 'visit'));
         swirl = THREE.MathUtils.clamp(swirl + dt * (near ? 1.6 : -0.6), 0, 1);
         const along = train();
         for (const flank of flanks) {
-          flank.alarm = along !== undefined || !!wildlifeRunnerNear(flank.point, 8);
+          flank.alarm = along !== undefined || !!wildlifeRunnerNear(friends, flank.point, 8);
           flank.wheel = THREE.MathUtils.clamp(flank.wheel + dt * (flank.alarm ? 1.2 : -0.4), 0, 1);
         }
         const target = THREE.MathUtils.clamp(along ?? 0, -24, 24);

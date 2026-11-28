@@ -10,6 +10,7 @@ import { onGraphicsChange } from '../graphics-settings.ts';
 import { waterField } from '../physics/water-field.ts';
 import { platformById } from '../physics/platforms.ts';
 import {
+  sampleWildlifeFriends,
   wildlifeFriendNear,
   reducedWildlife,
   wildlifeEngineIds,
@@ -52,6 +53,7 @@ function mount() {
     kind: 'gorge-wildlife',
     mesh,
     update({ dt }) {
+      const friends = sampleWildlifeFriends();
       if (!reducedMotion) clock += dt;
       const ball = beachBall.pose.p;
       const splash = beachBall.pose.v.y < -1.2 && ball.y < 0.6;
@@ -88,7 +90,7 @@ function mount() {
             !reducedMotion &&
             player &&
             Math.hypot(player.position.x - p.x, player.position.y - p.y, player.position.z - p.z) < (flying ? 13 : 6);
-          const friend = wildlifeFriendNear(p, flying ? 13 : 6, flying ? 'run' : 'swim');
+          const friend = wildlifeFriendNear(friends, p, flying ? 13 : 6, flying ? 'run' : 'swim');
           if (!reducedMotion && flying && (flare || (passing && near) || friend)) p.alarm = 1.4;
           if (!flying && !reducedMotion) {
             const source =

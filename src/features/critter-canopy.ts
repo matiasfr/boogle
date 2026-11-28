@@ -8,6 +8,7 @@ import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import {
+  sampleWildlifeFriends,
   wildlifeFriendNear,
   wildlifeRunnerNear,
   reducedWildlife,
@@ -78,6 +79,7 @@ function mount() {
     kind: 'canopy-wildlife',
     mesh,
     update({ dt }) {
+      const friends = sampleWildlifeFriends();
       if (!reducedMotion) clock += dt;
       const body = me.entered && me.body;
       const wake = body && railwayGlideOpen() && Math.hypot(body.velocity.x, body.velocity.z) > 3;
@@ -105,7 +107,9 @@ function mount() {
           const p = animals[i]!;
           const near = body && Math.hypot(body.position.x - p.x, body.position.y - p.y, body.position.z - p.z) < 10;
           const alarm =
-            (kind === 'flock' ? wildlifeRunnerNear(p, 10) : wildlifeFriendNear(p, 10, perch ? 'visit' : 'run')) ||
+            (kind === 'flock'
+              ? wildlifeRunnerNear(friends, p, 10)
+              : wildlifeFriendNear(friends, p, 10, perch ? 'visit' : 'run')) ||
             (kind === 'perch' ? near : kind === 'flock' ? arriving : (wake && near) || (arriving && i % 2 === 0));
           if (!reducedMotion) p.lift = THREE.MathUtils.clamp(p.lift + dt * (alarm ? 2 : -0.7), 0, 1);
           const a = clock * (kind === 'flock' ? 0.85 : 1.35) + p.phase;

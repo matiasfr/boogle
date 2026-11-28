@@ -28,6 +28,8 @@ stub('../src/entities/railway/glide.ts', { railwayGlideOpen: () => false });
 stub('../src/entities/ball/state.ts', { ball: { pose: { p: ball, v: { x: 0, y: -2, z: 0 } }, held: false } });
 const callers: { x: number; z: number }[] = [];
 stub('../src/render/wildlife-sfx.ts', {
+  wildlifeListenerDistance: (point: { x: number; z: number }) =>
+    Math.hypot(point.x - me.body.position.x, point.z - me.body.position.z),
   wildlifeAlarm: () => (point?: { x: number; z: number }) => {
     if (point) callers.push(point);
   },

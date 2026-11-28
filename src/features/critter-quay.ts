@@ -8,6 +8,7 @@ import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
 import {
+  sampleWildlifeFriends,
   wildlifeFriendNear,
   placeSchoolFish,
   reducedWildlife,
@@ -114,6 +115,7 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
     kind: 'quay-wildlife',
     mesh,
     update({ dt }) {
+      const friends = sampleWildlifeFriends();
       if (!reducedMotion) clock += dt;
       const body = me.entered && me.body;
       const p = body && body.position;
@@ -129,7 +131,7 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
           if (
             train ||
             (near && (running || bird.wake > 0)) ||
-            wildlifeFriendNear({ ...bird, y: 2.96 }, 5, bird.wake ? 'visit' : 'run', onWallAt)
+            wildlifeFriendNear(friends, { ...bird, y: 2.96 }, 5, bird.wake ? 'visit' : 'run', onWallAt)
           )
             bird.hold = 2.2;
           else bird.hold = Math.max(0, bird.hold - dt);
@@ -170,6 +172,7 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
         if (
           splash ||
           wildlifeFriendNear(
+            friends,
             { ...school, y: surface },
             5,
             split ? 'visit' : 'dive',

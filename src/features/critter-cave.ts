@@ -6,7 +6,13 @@ import { rowWorld, rowY } from '../entities/railway/row-path.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
-import { wildlifeFriendNear, wildlifeZone, wildlifeEngineIds, reducedWildlife } from '../place/wildlife.ts';
+import {
+  sampleWildlifeFriends,
+  wildlifeFriendNear,
+  wildlifeZone,
+  wildlifeEngineIds,
+  reducedWildlife,
+} from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { createPool } from '../render/instances.ts';
 import { ROW_LINE } from '../sim/railway-route.ts';
@@ -140,6 +146,7 @@ for (const mote of [true, false]) {
       kind,
       mesh: pool.mesh,
       update({ dt }) {
+        const friends = sampleWildlifeFriends();
         if (!reducedMotion) clock += dt;
         const train = arriving(at);
         const b = me.entered && me.body;
@@ -151,7 +158,13 @@ for (const mote of [true, false]) {
             b &&
             (!mote || runner) &&
             Math.hypot(b.position.x - p.x, b.position.y - p.y, b.position.z - p.z) < (mote ? 8 : 5);
-          const friend = wildlifeFriendNear(p, mote ? 8 : 5, mote ? 'run' : 'visit', mote ? insideHood : undefined);
+          const friend = wildlifeFriendNear(
+            friends,
+            p,
+            mote ? 8 : 5,
+            mote ? 'run' : 'visit',
+            mote ? insideHood : undefined,
+          );
           const alarm = near || friend || (train && (mote || i % 2 === 0));
           if (!reducedMotion) p.wake = THREE.MathUtils.clamp(p.wake + dt * (alarm ? 3 : -0.8), 0, 1);
           const a = clock + p.phase + p.wake * 3;
