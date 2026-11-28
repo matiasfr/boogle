@@ -497,3 +497,27 @@ test('Canopy perches hop up the bark near a player; low Detail halves each pool 
     for (const listener of detailListeners) listener();
   }
 });
+
+test('a bay train returning from Lantern Notch lifts the swifts as it approaches Canopy', async () => {
+  const { rowAt, rowWorld, rowY, ROW_TRACK } = await import('../src/entities/railway/row-path.ts');
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const bay = WORLD_LINES.find((line) => line.id === 'bay')!;
+  const halt = bay.halts.find((stop) => stop.name === 'Canopy Town')!;
+  const s = bay.stops[halt.stop]! / 100 + 18;
+  const line = ROW_LINE.bay;
+  const heading = rowAt(line, s, { x: 0, z: 0, ux: 0, uz: 0 });
+  const position = rowWorld(line, s, -ROW_TRACK, { x: 0, z: 0 });
+  engine.position = { ...position, y: rowY(line, s) };
+  trainId = 'railway:train' + lapSlots(line, false)[0]! + '-0';
+  function height(speed: number) {
+    engine.velocity = { x: -heading.ux * speed, z: -heading.uz * speed };
+    const view = mountCanopy();
+    update('canopy-wildlife', 0.5);
+    return firstHeight(view, 'canopy-flock')!;
+  }
+  try {
+    assert.ok(height(3) > height(0) + 3.9, 'the flock should climb ahead of the homeward engine');
+  } finally {
+    trainId = '';
+  }
+});
