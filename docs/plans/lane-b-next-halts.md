@@ -2,9 +2,9 @@
 
 ## What travels
 
-The smallest Camp shipment with a carrier already on its route is timber for a Q2–Q5 depot job. The depot cart loads at Camp. It currently mints that timber, picks up rails at the forge and delivers to the frontier rack. A gift should advance the active bill even when its ordinary kit is already on the rack. Recommend this as the first Camp build and retain direct hand feeds during the opening.
+The depot cart collects offered timber at Camp for the active Q2–Q5 bill. A gift can call a trip even after the cart has stocked the frontier rack with the entire ordinary kit. Its marked timber pours into the bill. The cart carries any surplus home to the Camp bin.
 
-This choice needs a scope decision. It cannot deliver the requested first-fall shipment. At Jump in, `works-pad.ts` chooses Camp through T3's last lay. The same job's completion opens the Camp bins. The original yard plan records that opening as a Default since the Camp stub already exists. Opening the bin earlier is feasible. It would leave a guest's logs stationary: `cartServing` selects an unfunded Line 2 depot job without train feed, and Q2 is the first such job. The Q7 manifest belongs to a Line 2 train. Neither carrier can collect an opening gift. Using the sleeping layer to fetch its own funding would reverse the [last-log start](../decisions-controls.md#d-2026-11-28-first-fall-lands-at-the-works).
+At Jump in, `works-pad.ts` chooses Camp through T3's last lay. The same job's completion opens the Camp bins. The original yard plan records that opening as a Default since the Camp stub already exists. Earlier access to the bin alone would leave a guest's logs stationary. The first depot cart serves Q2. The Q7 manifest belongs to a Line 2 train. Using the sleeping layer to fetch its own funding would reverse the [last-log start](../decisions-controls.md#d-2026-11-28-first-fall-lands-at-the-works).
 
 From the landing at (987, −163), the existing first frame is 22.8 m away and the Camp bin site at (1013.6, −138.1) is 36.4 m away in a straight line. The [opening proof](start-landing.md) measured a direct deposit 22.4 seconds after touchdown in one bot run. It tested a hand feed. The two-minute human median and an opening rack shipment are separate proofs.
 
@@ -37,7 +37,7 @@ Park Far Head, Ring Island and High Gorge yards, remote stone and rails, and fur
 | Use the existing Camp cart first, with its marked timber pouring at Q2–Q5 | New | Widens the [28 November pre-leg pours](../decisions-rewards.md#d-2026-11-28-pre-leg-pours). Uses the cart's actual route. A full cart keeps its current job. |
 | Preserve the earliest outstanding donor when a friend withdraws part of the bin | Default | Matches the reviewed Quarry withdrawal rule and keeps the promise on the board through pickup. |
 
-**Owner question.** Should the next build use the existing Camp cart at Q2–Q5, accepting the later-room proof above, or introduce a delivery mechanic during the opening hand-fed stations? Recommend the cart. A new opening carrier changes the [hands → cart → train progression](../decisions-core-loop.md#d-2026-11-25-order-picks-sticky-trades-felt-inflation). A stationary queue until Q2 cannot help the current T1 bill. The [route contract](../research/route-contract.md) and [shared construction](../research/shared-construction.md) favor keeping the opening work gate and showing a real delivery.
+**Separate owner question.** Should an opening hand-fed station ever have another way to deliver timber? The orchestrator carries that question. A new opening carrier changes the [hands → cart → train progression](../decisions-core-loop.md#d-2026-11-25-order-picks-sticky-trades-felt-inflation). The [route contract](../research/route-contract.md) and [shared construction](../research/shared-construction.md) favor keeping the opening work gate and showing a real delivery.
 
 ## Build checks
 

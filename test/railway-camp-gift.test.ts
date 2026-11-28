@@ -12,6 +12,7 @@ import {
   qjob,
   rail,
   railResume,
+  rails,
   unaudited,
   type Seed,
 } from './helpers/rail.ts';
@@ -97,6 +98,19 @@ test('a hand feed racing an aboard gift pours only the shortage and returns exce
   assert.equal(qjob(s.w, 1).stock, 24);
   assert.equal(account(s.w, 'a')!.campGift, 0);
   assert.deepEqual(campThanks(s.w, 1), ['a', 'b']);
+});
+
+test('a funded Q2 sends a stale gift home without crediting its donor on the Q3 board', () => {
+  const s = unaudited(buildSeedWorld('q2-stocked'));
+  offer(s, 'a', 8);
+  until(s, () => cart(s.w).giftGivers.length === 16);
+  logs(s, 'b', 'Q2', 24);
+  rails(s, 'b', 'Q2', 12);
+  railwayCheck(s.w);
+  until(s, () => haltYardStock(s.w, 1, 0) === 8);
+  assert.equal(qjob(s.w, 2).stock, 0);
+  assert.deepEqual(campThanks(s.w, 2), []);
+  assert.equal(account(s.w, 'a')!.campThanks, 0);
 });
 
 for (const [stage, k] of [
