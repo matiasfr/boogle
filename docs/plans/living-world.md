@@ -11,6 +11,8 @@
 
 8. Make the first axe bite throw a visible fan of cut wood from the struck face. Capture one accepted chop at Home from player height.
 
+9. Fly two pinned pennants above the first station bill at Camp. Inspect an uncaptioned sequence from the arrival approach.
+
 These steps use local presentation. Shared rules, wire, saves, WORLD_NS and railway files are outside this work. Low Detail retains crowns and the existing tuft batch. The near blades now use one sine in place of two and reuse the same texture samples. Thin puff emission in step 3. With reduced motion keep foliage still and omit ambient puffs.
 
 ## Design review (2026-11-28)
@@ -107,3 +109,11 @@ New. Pick the ordinary starter axe bite, the first deliberate tool contact after
 Default. Aim airborne chips into the existing 2.5-radian fan around the cut normal and enlarge them by 60%. Lower Detail halves airborne births, rounded up. Reduced motion omits all chips. Three smaller flakes settle as before. Reuse the existing sprite pool, light and floor. The change adds no draw or texture sample.
 
 In the uncaptioned four-frame sequence the bare trunk gains a notch, several pale slivers burst out past the player and the lowest fall to the grass. The capture submits one starter chop in the awake room. [First chop](living-world/first-chop.jpg).
+
+## Step 9 review
+
+Decided. Use the shared breeze and an opaque batch. Default. Extend the two posts on the first station bill, which already faces the landing pad. Keep both flags above the lettering. The tapered shape and red-orange and amber colours are placeholders for the owner's look. New calls (0).
+
+Eight sections carry each tip from hanging to lifted. Reduced motion leaves the cloth hanging. Lower Detail omits the batch. The two cloths add 30 triangles and the post extensions add 24, one draw in total. The research's 0.04 ms is an estimate. No texture samples or CPU frame update are added.
+
+From the approach the amber tip opens against the sky and folds back toward its pin. The orange tip follows beside the tower while the sign and its posts stay fixed. [Camp pennants](living-world/camp-pennants.jpg).
