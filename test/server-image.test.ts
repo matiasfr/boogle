@@ -184,6 +184,15 @@ test('the disable switch selects a remote build when only the deploy job is retr
   assert.equal(selection.path, 'remote');
 });
 
+test('a deploy-only retry honors the same mixed-case disable value as the Actions publication gate', () => {
+  const selection = deployImagePath({
+    APP: 'game', IMAGE_APP: 'game', GITHUB_SHA: 'event', IMAGE_CHECKOUT: 'event',
+    BUILD: 'source', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + 'a'.repeat(64),
+    PUBLICATION: 'success', DISABLE_IMAGE_PROMOTION: 'True',
+  }, 'event');
+  assert.equal(selection.path, 'remote');
+});
+
 // Exercise the two shell bodies with local command doubles. Docker 29's containerd
 // store returns the manifest target from image inspect .Id even for just one platform.
 function publishFixture(store: 'containerd' | 'classic' | 'different' | 'failed boot' | 'unreadable' | 'local index') {
