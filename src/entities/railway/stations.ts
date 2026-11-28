@@ -3,6 +3,7 @@
 // in it piece by piece; when the frame has what it needs, those same logs roll into the machine's cradle
 // (.look/previz/visible-materials/board.md, shots 1-3). Local.
 import * as THREE from 'three/webgpu';
+import { paintCampBillWear } from './camp-bill-wear.ts';
 import { mountCampPennants } from './camp-pennants.ts';
 import { fitInstanceBounds } from '../../render/instance-bounds.ts';
 import { guardInstances } from '../../render/draw-count.ts';
@@ -477,6 +478,7 @@ export function buildStation(spec0: Station, place: FrameAt, owner: OwnedView) {
       painted = key;
       if (campBill && !marks.length) paintTwoLines(bill, big, small, { ...BILL_LOOK, smallScale: 0.36 });
       else paintMarked(bill, big, small, marks);
+      if (campBill) paintCampBillWear(bill);
       bill.painted();
     },
     /** Called every frame after drawStock with where the stretch is. A laid stretch's frame packs up (owner, 14

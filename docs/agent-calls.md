@@ -480,6 +480,8 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 28 Nov | New: expose timber where the lower corners of the Camp bill have lost paint. | [Living world](plans/living-world.md#step-10-review) | Builder | A guest passes the bill in daylight on the first walk; night fog needs a different time of day. | open |
+| 28 Nov | Default: wear through the lower corners unevenly, along the grain and clear of the lettering. | [Living world](plans/living-world.md#step-10-review) | Builder | The log count remains readable from the approach. | open |
 | 28 Nov | Default: pin two warm tapered pennants to the Camp bill posts. | [Living world](plans/living-world.md#step-9-review) | Builder | The bill already faces the landing. Shape and colours await the owner?s look. | open |
 | 28 Nov | New: prioritize a directional spray of wood on the first ordinary chop. | [Living world](plans/living-world.md#step-8-review) | Builder | A guest makes this contact directly with the starter axe. | open |
 | 28 Nov | Default: enlarge the airborne flakes by 60% and halve their count on lower Detail. | [Living world](plans/living-world.md#step-8-review) | Builder | Preserve the cut and settled flakes between strokes. | open |
