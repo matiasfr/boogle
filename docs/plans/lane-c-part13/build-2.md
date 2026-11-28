@@ -7,7 +7,9 @@
 
 ## Verification
 
-Nine focused tests cover two fake peers using the production arbiter and snapshot buffer. The network suite passed 448 checks before the final rebase.
+Thirteen focused tests exercise the production arbiter and snapshot buffer with fake peers. Both reviewer regressions failed before the fix. A tee kick now preserves the winning owner's latest pin mask and strike countdown while resuming the sampled ball. Players who already know the lane hear each newly fallen pin once across a continuous handoff. First reads and discontinuities still hydrate silently. All 22 alley and hangout tests passed. The earlier network suite passed 448 checks.
+
+One shared-arbiter limitation remains. If the former owner streams out after a strike and keeps the lowest visible peer label, another tab can wait for adoption until someone next touches the lane.
 
 Two WebGPU tabs exercised the completed alley on game commit `d96582a84`. A bought slot 64, kind 13, on the port-reached save and kicked. B then pulled the porch lever. Both tabs retained the listed state through each capture. A is on the left of each 1200 × 400 still.
 

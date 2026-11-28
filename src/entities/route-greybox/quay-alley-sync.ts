@@ -1,33 +1,61 @@
+import { INTERP_MS } from '../../constants.ts';
 import { lerp, r2 } from '../../math.ts';
-import { addPresenceField, onRemotePresence } from '../../netplay/net.ts';
+import { addPresenceField, onNetState, onRemotePresence } from '../../netplay/net.ts';
 import { createOwnerSync, type OwnerClaim } from '../../netplay/owner-sync.ts';
 import { createBuoyAlley } from './buoy-alley.ts';
 
 export type QuayBall = OwnerClaim & { pins: number; resetIn?: number };
-type Sample = QuayBall & { stream: object };
+type Stream = { peer: string; discontinuous: boolean };
+type Sample = QuayBall & { stream: Stream; receivedAt: number };
 const model = createBuoyAlley();
 const state = { e: 0, myE: 0, mine: false, remoteOwned: false };
 let active = false;
-let observed: object | undefined;
+let observed: Stream | 'local' | undefined;
+let lastKnownAt = -Infinity;
+let winning: Sample | null = null;
 const quiet = { hits: 0, strike: false };
 let effects = quiet;
+const extrapolateMs = 120;
 const owner = createOwnerSync<Sample>(state, {
-  setMode() {},
+  setMode(mode) {
+    if (mode === 'sim') {
+      observed = 'local';
+      lastKnownAt = performance.now();
+      winning = null;
+    }
+  },
   loadBody() {},
   onRelease() {},
   adoptOrphan() {
     owner.claim('sim');
   },
   onOwner(claim) {
-    if (!claim) observed = undefined;
+    winning = claim;
   },
   writePose(p, a, b, u) {
     const snap = u < 1 ? a : b;
+    let silent = false;
+    if (observed !== snap.stream) {
+      const gap = performance.now() - lastKnownAt;
+      // A new owner starts at its own sampled ball. Allow the interpolation and extrapolation
+      // windows between views, but never animate hits across a teleport or reconnect.
+      const reachable = 0.1 + (16 * (gap + INTERP_MS + extrapolateMs)) / 1000;
+      silent =
+        !observed ||
+        (observed !== 'local' && observed.peer === snap.stream.peer) ||
+        snap.stream.discontinuous ||
+        gap > 500 ||
+        Math.hypot(model.ball.x - p[0]!, model.ball.z - p[2]!) > reachable;
+    }
     Object.assign(model.ball, { x: p[0]!, z: p[2]!, vx: lerp(a.v[0]!, b.v[0]!, u), vz: lerp(a.v[2]!, b.v[2]!, u) });
-    effects = model.follow(snap.pins, snap.resetIn ?? Infinity, observed !== snap.stream);
+    effects = model.follow(snap.pins, snap.resetIn ?? Infinity, silent);
     observed = snap.stream;
+    lastKnownAt = winning!.receivedAt;
   },
-  extrapolateMs: 120,
+  extrapolateMs,
+});
+onNetState((next, prev) => {
+  if (next === 'live' && prev !== 'live') observed = undefined;
 });
 
 addPresenceField('quayBall', (): QuayBall | null => {
@@ -87,7 +115,11 @@ onRemotePresence((r, pr, time) => {
     gap < 0 ||
     Math.hypot(wire.p[0]! - last.sample.p[0]!, wire.p[2]! - last.sample.p[2]!) > 0.1 + (16 * gap) / 1000;
   if (discontinuity || wire.e !== last?.sample.e) owner.hear(r.peer, null, time);
-  const sample = { ...wire, stream: discontinuity ? {} : last!.sample.stream };
+  const sample = {
+    ...wire,
+    receivedAt: performance.now(),
+    stream: discontinuity ? { peer: r.peer, discontinuous: !!last } : last!.sample.stream,
+  };
   latest.set(r, { sample, time });
   owner.hear(r.peer, sample, time);
 });
@@ -99,6 +131,7 @@ export const quayAlley = {
     if (active === enabled) return;
     active = enabled;
     observed = undefined;
+    winning = null;
     if (!enabled) {
       owner.release();
       model.reset();
@@ -115,11 +148,25 @@ export const quayAlley = {
     effects = quiet;
     owner.resolve(performance.now());
     owner.sample();
-    const touched = model.contact(dt, poses);
+    const incoming = winning;
+    const touched = model.contact(
+      dt,
+      poses,
+      incoming
+        ? {
+            pins: incoming.pins,
+            apply() {
+              const latestHits = model.follow(incoming.pins, incoming.resetIn ?? Infinity, false);
+              effects = { hits: effects.hits + latestHits.hits, strike: effects.strike || latestHits.strike };
+            },
+          }
+        : undefined,
+    );
     if (state.mine || touched) {
       const event = model.advance(dt);
       if (!state.mine) owner.claim('sim');
-      return event;
+      lastKnownAt = performance.now();
+      return effects.hits ? { hits: effects.hits + event.hits, strike: effects.strike || event.strike } : event;
     }
     for (const pin of model.pins) if (pin.down) pin.age += dt;
     return effects;

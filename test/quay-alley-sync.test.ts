@@ -40,6 +40,8 @@ function tab(id: string) {
       createBuoyAlley,
       createOwnerSync,
       performance,
+      INTERP_MS: 100,
+      onNetState() {},
       r2,
       lerp,
       addPresenceField: (key: string, get: typeof presence) => {
@@ -213,12 +215,26 @@ test('taking control at the tee preserves a pin already reported down by the own
   assert.equal(b.presence()!.pins, 1);
 });
 
-test('the strike timer finishes when the former owner streams out but stays in the room', () => {
+test('claiming a delayed strike plays the last pin once and takes the remaining countdown', () => {
   const b = tab('b');
   b.lane.enable(true);
-  b.hear('a', { ...wire, pins: 63, resetIn: 1 });
-  b.step(16);
-  b.hear('a', undefined);
-  for (let frame = 0; frame < 180; frame++) b.step(1000 / 60);
-  assert.ok(b.lane.pins.every((pin) => !pin.down));
+  const tee = { ...wire, p: [0, 0, 1], v: [0, 0, 0] };
+  b.hear('a', { ...tee, pins: 31 });
+  assert.deepEqual(b.step(50, 0.1), quiet);
+  b.hear('a', { ...tee, pins: 63, resetIn: 1.25 });
+  assert.deepEqual(b.step(20, 0.2), { hits: 1, strike: true });
+  assert.equal(b.presence()!.resetIn, 1.23);
+  assert.deepEqual(b.step(10), quiet);
+  b.step(1230);
+  assert.equal(b.presence()!.pins, 0);
+});
+
+test('a third player hears only the newly fallen pin on a continuous handoff', () => {
+  const c = tab('c');
+  c.lane.enable(true);
+  c.hear('a', wire);
+  assert.deepEqual(c.step(16), quiet);
+  c.hear('b', { ...wire, e: 3, pins: 3 });
+  assert.deepEqual(c.step(16), { hits: 1, strike: false });
+  assert.deepEqual(c.step(16), quiet);
 });

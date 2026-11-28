@@ -39,7 +39,7 @@ export function createBuoyAlley() {
       event.hits++;
     }
   }
-  function contact(dt: number, poses: ReadonlyMap<string, Pose>) {
+  function contact(dt: number, poses: ReadonlyMap<string, Pose>, takeover?: { pins: number; apply(): void }) {
     event.hits = 0;
     event.strike = false;
     let kicked = false;
@@ -58,8 +58,18 @@ export function createBuoyAlley() {
           vz = (end.z - start.z) / start.elapsed;
         const speed = Math.hypot(vx, vz);
         if (speed >= 0.8 && speed <= 35 && Math.hypot(end.x - start.x, end.z - start.z) <= 2) {
-          scatter(start, end, 0.67);
-          if (touches(start, end, ball, 0.86)) {
+          const kickBall = touches(start, end, ball, 0.86);
+          // A follower sees the delayed rack. Test contact against the owner's newest rack,
+          // then reconcile it before applying the local hit or publishing the claim.
+          if (
+            takeover &&
+            (kickBall || pins.some((pin, i) => !(takeover!.pins & (1 << i)) && touches(start, end, pin, 0.67)))
+          ) {
+            takeover.apply();
+            takeover = undefined;
+          }
+          if (!takeover) scatter(start, end, 0.67);
+          if (kickBall) {
             const kick = Math.max(8, Math.min(16, speed * 2));
             ball.vx = (vx * kick) / speed;
             ball.vz = (vz * kick) / speed;
