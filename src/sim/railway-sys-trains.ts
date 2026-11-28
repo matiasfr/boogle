@@ -199,7 +199,7 @@ function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick:
   if (RAIL_TRAINS[slot]!.line !== LINE2) return freight;
   return (k, dir) =>
     freight(k, dir) ||
-    (r.outward && k === TRADE.yards[2].home) ||
+    (r.freightOrigin > 2 && k === TRADE.yards[r.freightOrigin - 1]!.home) ||
     (k === 1 && dir > 0 && quarryCarrier(r) && quarryQueued(w) > 0) ||
     (r.workStop !== 0 && (k === workHalt(r.workStop) || k === 0)) ||
     (k === 0 && dir < 0 && (rideableLogs(w) > 0 || w.get(Rail, railId(w))!.stoneRack > 0) && workDestination(w) > 0) ||

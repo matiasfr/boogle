@@ -120,6 +120,13 @@ for (const [town, slot, first, beforeStage, stage] of [
         for (let tick = early.t + 1; tick <= early.t + 12000 && ring().stone < 16; tick++) railTick(idle, tick);
         assert.equal(ring().stone, 16, 'Ring stone after 20 minutes unattended, starting from ' + initial);
         assert.ok(ring().giftStone > 0);
+
+        assert.equal(idle.get(Yard, yardId(idle, 3))?.slot, 3, 'outward Ringworks yard');
+        const idleSteel = { w: copy(early.w), t: early.t };
+        const delivered = () => idleSteel.w.get(Town, idleSteel.w.lookup(Town, 2)!)!.steel;
+        while (idleSteel.t < early.t + 12000 && delivered() < 16) advance(idleSteel, 1);
+        assert.ok(delivered() >= 16, 'two steel loads arrive while the room leaves the next gate shut');
+        railwayCheck(idleSteel.w, idleSteel.t);
       });
     assert.deepEqual(plotsStaked(early.w, town), []);
     assert.equal(act(early, 'a', 'rail.buy', { id: slot, kind: first }), 0);
