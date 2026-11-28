@@ -8,8 +8,8 @@ import { createStore } from '../src/store.ts';
 import { createRailwayWorldHost } from '../src/host/world-host.ts';
 import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
 import { townPlotBoard } from '../../src/place/town-plan.ts';
-import { RING_HANGOUT, ringAt } from '../../src/sim/railway-ring-layout.ts';
-import { Till } from '../../src/sim/railway-components.ts';
+import { RING_HANGOUT, RING_HANGOUT_2, RING_HANGOUT_2_BOARD, ringAt } from '../../src/sim/railway-ring-layout.ts';
+import { Till, Town, Yard } from '../../src/sim/railway-components.ts';
 import { CANOPY_BOARD, GORGE_BOARD, QUAY_BOARD } from '../../src/sim/railway-route.ts';
 import { WebSocket, createService, loadConfig } from './helpers/accounts.ts';
 import { setTune } from '../../src/sim/tune.ts';
@@ -337,6 +337,18 @@ for (const kind of [6, 7]) {
       await f.restart();
       assert.deepEqual(plot(f.w, 16), bought, 'completed building survives restart');
       assert.equal(f.h.hasSignalHouse(), kind === 7);
+      const spare = [RING_HANGOUT_2_BOARD.x, RING_HANGOUT_2.floor, RING_HANGOUT_2_BOARD.z];
+      const other = kind === 6 ? 7 : 14;
+      assert.equal(f.send({ id: 17, kind: other }, 'alice', spare).result?.status, 'rejected');
+      const ring = f.w.mut(Town, f.w.lookup(Town, 1)!)!;
+      f.w.mut(Yard, f.w.lookup(Yard, 2)!)!.made += 16 - ring.stone;
+      ring.stone = 16;
+      assert.equal(f.send({ id: 17, kind: other }, 'alice', at).result?.status, 'rejected');
+      assert.equal(f.send({ id: 17, kind: other }, 'alice', spare).result?.status, 'accepted');
+      assert.equal(f.send({ id: 17, kind: other }, 'bob', spare).result?.status, 'rejected');
+      assert.equal(plot(f.w, 17).paid, 300);
+      await f.restart();
+      assert.equal(plot(f.w, 17).kind, other);
     } finally {
       await f.close();
     }

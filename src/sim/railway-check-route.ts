@@ -15,8 +15,8 @@ import type { World } from '../ecs/index.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS } from './railway-lines.ts';
 import { RAIL_GATES, RAIL_GRANTS, RAIL_LEGS, RAIL_YARDS } from './railway-route.ts';
-import { Account, Cart, LegYard, Rail, Train } from './railway-components.ts';
-import { cartServing } from './railway-queries.ts';
+import { Account, Cart, LegYard, Rail, Town, Train } from './railway-components.ts';
+import { cartServing, ringJoined } from './railway-queries.ts';
 import { CART_PHASE, CART_ROAD } from './railway-cart.ts';
 import {
   CAMP_YARD,
@@ -90,19 +90,23 @@ export function checkRoute(w: World) {
   let queued = 0,
     stone = 0;
   let accounts = 0;
-  let quarry = 0, quarryStone = 0;
+  let quarry = 0,
+    quarryStone = 0;
   const campJob = cartServing(w);
-  let camp = 0;
+  let camp = 0,
+    thanked = 0;
   w.each([Account], (_id, a) => {
     queued += a.queuedGift;
     quarry += a.quarryGift;
     quarryStone += a.quarryStoneGift;
+    if (a.workThanks & 64) thanked++;
     if (a.campJob === campJob) camp += a.campGift;
     stone += a.queuedStone;
     accounts++;
     if (
       !railInt(a.queuedGift) ||
-      !railInt(a.quarryGift) || !railInt(a.quarryStoneGift, 16) ||
+      !railInt(a.quarryGift) ||
+      !railInt(a.quarryStoneGift, 16) ||
       !railInt(a.campJob, 4) ||
       !railInt(a.campGift, 24) ||
       (!a.campJob && a.campGift > 0) ||
@@ -122,8 +126,21 @@ export function checkRoute(w: World) {
     }
   });
   if (queued > rideableLogs(w) || stone > w.get(Rail, w.single(Rail))!.stoneRack) bad('queued gift attribution');
-  if (quarry > haltYardStock(w, QUARRY_YARD, 0) || quarryStone > haltYardStock(w, QUARRY_YARD, 1)) bad('Quarry gift attribution');
+  if (quarry > haltYardStock(w, QUARRY_YARD, 0) || quarryStone > haltYardStock(w, QUARRY_YARD, 1))
+    bad('Quarry gift attribution');
   const c = w.get(Cart, w.single(Cart))!;
+  const delivered = w.get(Town, w.lookup(Town, 1)!)!.giftStone;
+  let promised = delivered + quarryStone;
+  w.each([Train], (_id, train) => {
+    promised += train.stoneGivers.length / 2;
+  });
+  if (
+    promised > 16 ||
+    (promised > 0 && !ringJoined(w)) ||
+    thanked > delivered ||
+    Boolean(thanked) !== Boolean(delivered)
+  )
+    bad('Ring gift attribution');
   if (camp > haltYardStock(w, CAMP_YARD, 0)) bad('Camp gift attribution');
   if (
     !railInt(c.giftJob, 4) ||
@@ -149,7 +166,14 @@ export function checkRoute(w: World) {
   // kit rides ahead (its leg before reached), with cargo aboard (steel first, call 64: the mark is what keeps the
   // works' kit and a leg's apart).
   w.each([Train], (_id, t) => {
-    if (t.stoneGivers && (!t.outward || t.stoneGivers.length > 2 * t.freight || !/^(?:[0-9a-f]{2})+$/.test(t.stoneGivers) || giverList(t.stoneGivers).some(i => i >= accounts))) bad('Quarry stone manifest');
+    if (
+      t.stoneGivers &&
+      (!t.outward ||
+        t.stoneGivers.length > 2 * t.freight ||
+        !/^(?:[0-9a-f]{2})+$/.test(t.stoneGivers) ||
+        giverList(t.stoneGivers).some((i) => i >= accounts))
+    )
+      bad('Quarry stone manifest');
     if (!railInt(t.gift, t.logs) || !railInt(t.giftRails, t.rails) || ((t.gift || t.giftRails) && !t.legKit))
       bad('train gift');
     if (

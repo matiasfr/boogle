@@ -31,7 +31,7 @@ import { okTune, TUNABLES } from '../src/sim/tune.ts';
 import { checkTrade } from '../src/sim/railway-check-trade.ts';
 import { buildSeedWorld } from '../src/sim/railway-seeds.ts';
 import { railApply, railTick } from '../src/sim/railway-systems.ts';
-import { account, plot, rail, town, townClock, train, trains, yard, yards } from '../src/sim/railway-rows.ts';
+import { account, plot, rail, rocks, town, townClock, train, trains, yard, yards } from '../src/sim/railway-rows.ts';
 import {
   boxCap,
   sackCap,
@@ -50,6 +50,8 @@ import {
 } from '../src/sim/railway-queries-trade.ts';
 import { footingsOwed, kitOwed, wagonSlot, worksId } from '../src/sim/railway-queries.ts';
 import { WORKS } from '../src/sim/railway-works-layout.ts';
+import { HALT_YARDS } from '../src/sim/railway-yard-layout.ts';
+import { yardRecover } from '../src/sim/railway-sys-yard.ts';
 import { LINE2_STATIONS, Q7 } from '../src/sim/railway-line2-layout.ts';
 import { RAILWAY_MAX_INT } from '../src/sim/railway.ts';
 import { railResume } from '../src/sim/railway-sys-away.ts';
@@ -127,16 +129,60 @@ for (const [town, slot, first, beforeStage, stage] of [
     }
   });
 
-test('Ring joins before staking; a completed Ring plot sends its extra rider to the far queue only', () => {
+test('Ring joins before staking; a completed Ring plot sends its extra rider to the far queue only', async (t) => {
   const before = { w: copy(LEAF.w), t: LEAF.t };
   assert.deepEqual(plotsStaked(before.w, 1), []);
   assert.equal(act(before, 'a', 'rail.buy', { id: 16, kind: 6 }), 0);
   const seed = buildSeedWorld('ring-joined');
   assert.deepEqual(plotsStaked(seed.w, 1), [0]);
+  await t.test('a real Quarry gift survives a queued wake and a checked mid-trip restart', () => {
+    const live = { w: copy(seed.w), t: seed.t };
+    const rock = rocks(live.w).find((r) => r.left >= 2)!;
+    assert.equal(act(live, 'b', 'rail.mine', { id: rock.slot }), 2);
+    const qty = account(live.w, 'b')!.stone;
+    assert.equal(act(live, 'b', 'rail.haltPut', { yard: 2, kind: 1 }), qty);
+    const queued = copy(live.w);
+    railResume(queued, 36000, 999, live.t, railAwayCredit(36000));
+    assert.equal(account(queued, 'b')!.quarryStoneGift, qty);
+    assert.equal(town(queued, 1).giftStone, 0);
+    const runUntil = (s: typeof live, done: () => boolean) => {
+      const limit = s.t + 6000;
+      while (!done() && s.t < limit) railTick(s.w, ++s.t);
+      assert.ok(done(), 'eligible train completes trip');
+    };
+    runUntil(live, () => trains(live.w).some((r) => r.stoneGivers.length));
+    const replay = { w: createRailwayWorld(), t: live.t };
+    replay.w.load(JSON.parse(JSON.stringify(live.w.snapshot())), railwayCheck);
+    const asleep = { w: copy(live.w), t: live.t };
+    railResume(asleep.w, 36000, 999, asleep.t, railAwayCredit(36000));
+    assert.deepEqual(trains(asleep.w), trains(live.w));
+    assert.equal(town(asleep.w, 1).giftStone, 0);
+    for (const s of [live, replay, asleep, { w: queued, t: seed.t }]) {
+      runUntil(s, () => town(s.w, 1).giftStone === qty);
+      railwayCheck(s.w, s.t);
+      assert.equal(account(s.w, 'b')!.workThanks & 64, 64);
+      assert.equal(account(s.w, 'a')!.workThanks & 64, 0);
+      assert.equal(account(s.w, 'b')!.quarryStoneGift, 0);
+      assert.ok(trains(s.w).every((r) => !r.stoneGivers));
+    }
+    assert.equal(replay.w.hash(), live.w.hash());
+    assert.equal(town(asleep.w, 1).stone, town(live.w, 1).stone);
+  });
   const freightWorld = copy(seed.w);
   const slot = LINE2_SLOTS.find((k) => !train(freightWorld, k).wagon)!;
   const car = freightWorld.mut(Train, freightWorld.lookup(Train, slot)!)!;
-  Object.assign(car, { at: 1, track: 0, phase: TRAIN_PHASE.STAND, freight: 0, workStop: 0, logs: 0, rails: 0, foot: 0, steel: 0, legKit: false });
+  Object.assign(car, {
+    at: 1,
+    track: 0,
+    phase: TRAIN_PHASE.STAND,
+    freight: 0,
+    workStop: 0,
+    logs: 0,
+    rails: 0,
+    foot: 0,
+    steel: 0,
+    legKit: false,
+  });
   freightLoads(freightWorld, slot);
   assert.equal(car.freight, 8);
   assert.equal(yard(freightWorld, 2).stock, 0);
@@ -146,6 +192,146 @@ test('Ring joins before staking; a completed Ring plot sends its extra rider to 
   freightArrives(freightWorld, slot);
   assert.equal(town(freightWorld, 1).stone, 8);
   assert.equal(town(freightWorld, 0).stone, homeStone);
+  // Run every pair against one shared Quarry fixture. Each operation checks its real debit,
+  // the balances of the two independent generated yards, the mined stock and its marks.
+  const actors = ['outward', 'gift', 'hand', 'recovery', 'kiln', 'homeward'] as const;
+  for (const [i, first] of actors.entries())
+    for (const second of actors.slice(i + 1)) {
+      await t.test(first + ' / ' + second, () => {
+        const w = copy(freightWorld);
+        const car = w.mut(Train, w.lookup(Train, slot)!)!;
+        const bay = w.mut(HaltYard, w.lookup(HaltYard, 2)!)!;
+        const outward = w.mut(Yard, yardId(w, 2))!,
+          homeward = w.mut(Yard, yardId(w, 1))!;
+        const alice = w.mut(Account, w.lookup(Account, 'a')!)!,
+          bob = w.mut(Account, w.lookup(Account, 'b')!)!;
+        const kiln = w.mut(Works, worksId(w))!;
+        Object.assign(kiln, { stone: 0, lit: -1 });
+        Object.assign(alice, { carry: 0, stone: 2, quarryStoneGift: 2 });
+        Object.assign(bob, { carry: 0, stone: 3, quarryStoneGift: 0 });
+        outward.stock = homeward.stock = 8;
+        bay.stone = 4;
+        let bin = 4,
+          aMark = 2,
+          bMark = 0,
+          aStone = 2,
+          bStone = 3,
+          kilnStone = 0;
+        let outStock = 8,
+          homeStock = 8,
+          ringTotal = 8,
+          given = 0,
+          homeTotal = homeStone;
+        const send = (pid: string, op: string) => {
+          const a = account(w, pid)!;
+          return railApply(w, pid, { op, yard: 2, kind: 1, epoch: a.epoch, request: a.request + 1 }, seed.t).accepted;
+        };
+        for (const action of [first, second]) {
+          if (action === 'gift') {
+            assert.equal(send('b', 'rail.haltPut'), bStone);
+            bin += bStone;
+            bMark += Math.min(bStone, Math.max(0, 16 - ringTotal - aMark));
+            bStone = 0;
+          }
+          if (action === 'recovery') {
+            yardRecover(w, { ...HALT_YARDS[2]!, kind: 1, n: 3 });
+            bin += 3;
+          }
+          if (action === 'hand') {
+            assert.equal(send('a', 'rail.haltTake'), bin);
+            aStone += bin;
+            bin = aMark = bMark = 0;
+          }
+          if (action === 'kiln') {
+            assert.equal(send('a', 'rail.kiln'), aStone);
+            kilnStone += aStone;
+            aStone = 0;
+          }
+          if (action === 'outward' || action === 'homeward') {
+            const out = action === 'outward';
+            Object.assign(car, { at: 1, track: out ? 0 : 1 });
+            freightLoads(w, slot);
+            assert.equal(car.freight, 8);
+            freightLoads(w, slot); // already full, even if marks or ordinary stock remain
+            assert.equal(car.freight, 8);
+            if (out) {
+              const gifts = aMark + bMark;
+              outStock -= 8 - gifts;
+              bin -= gifts;
+              given += gifts;
+              ringTotal += 8;
+              aMark = bMark = 0;
+            } else {
+              homeStock -= 8;
+              homeTotal += 8;
+            }
+            car.at = out ? 5 : 0;
+            freightArrives(w, slot);
+          }
+          assert.deepEqual(
+            [bay.stone, alice.quarryStoneGift, bob.quarryStoneGift, alice.stone, bob.stone, kiln.stone],
+            [bin, aMark, bMark, aStone, bStone, kilnStone],
+          );
+          assert.deepEqual(
+            [outward.stock, homeward.stock, town(w, 1).stone, town(w, 1).giftStone, town(w, 0).stone],
+            [outStock, homeStock, ringTotal, given, homeTotal],
+          );
+          assert.equal(Boolean(alice.workThanks & 64), given > 0);
+          assert.equal(Boolean(bob.workThanks & 64), given > 2);
+        }
+      });
+    }
+  await t.test('withdrawals preserve the earliest giver and release the trailing reservation', () => {
+    const w = copy(freightWorld);
+    const alice = w.mut(Account, w.lookup(Account, 'a')!)!,
+      bob = w.mut(Account, w.lookup(Account, 'b')!)!;
+    alice.quarryStoneGift = 2;
+    bob.quarryStoneGift = 2;
+    bob.stone = 14;
+    const bin = w.mut(HaltYard, w.lookup(HaltYard, 2)!)!;
+    bin.stone = 5;
+    assert.equal(
+      railApply(w, 'b', { op: 'rail.haltTake', epoch: bob.epoch, request: bob.request + 1, yard: 2, kind: 1 }, seed.t)
+        .accepted,
+      2,
+    );
+    assert.deepEqual([bin.stone, alice.quarryStoneGift, bob.quarryStoneGift], [3, 2, 1]);
+    const carrier = w.mut(Train, w.lookup(Train, slot)!)!;
+    carrier.at = 1;
+    freightLoads(w, slot);
+    carrier.at = 5;
+    freightArrives(w, slot);
+    assert.equal(town(w, 1).giftStone, 3);
+    assert.equal(alice.workThanks & bob.workThanks & 64, 64);
+  });
+  await t.test('even a requested Quarry stand leaves loaded kits and footing work alone', () => {
+    for (const patch of [
+      { wagon: true },
+      { logs: 1 },
+      { rails: 1 },
+      { legKit: true },
+      { foot: 1 },
+      { steel: 1 },
+      { workStop: 3 },
+    ]) {
+      const w = copy(freightWorld),
+        carrier = w.mut(Train, w.lookup(Train, slot)!)!;
+      Object.assign(carrier, { at: 1 }, patch);
+      w.mut(Yard, yardId(w, 2))!.stock = 8;
+      assert.equal(freightStop(w, slot, carrier, 1, 1), false);
+      freightLoads(w, slot);
+      assert.equal(carrier.freight, 0);
+      assert.equal(yard(w, 2).stock, 8);
+    }
+    const owed = copy(freightWorld),
+      carrier = owed.mut(Train, owed.lookup(Train, slot)!)!;
+    carrier.at = 1;
+    owed.mut(Works, worksId(owed))!.pierSet--;
+    owed.mut(Yard, yardId(owed, 2))!.stock = 8;
+    assert.equal(freightStop(owed, slot, carrier, 1, 1), false);
+    freightLoads(owed, slot);
+    assert.equal(carrier.freight, 0);
+  });
   const guest = freightWorld.mut(Account, freightWorld.lookup(Account, 'b')!)!;
   guest.stone = 3;
   const put = { op: 'rail.haltPut', yard: 2, kind: 1, epoch: guest.epoch, request: guest.request + 1 };
@@ -160,7 +346,8 @@ test('Ring joins before staking; a completed Ring plot sends its extra rider to 
   assert.equal(car.freight, 3);
   assert.equal(guest.quarryStoneGift, 0);
   assert.equal(freightWorld.get(HaltYard, freightWorld.lookup(HaltYard, 2)!)!.stone, 0);
-  const replay = copy(freightWorld), asleep = copy(freightWorld);
+  const replay = copy(freightWorld),
+    asleep = copy(freightWorld);
   railResume(asleep, 36000, 99, seed.t, railAwayCredit(36000));
   assert.equal(train(asleep, slot).stoneGivers, car.stoneGivers);
   for (const world of [freightWorld, replay, asleep]) {

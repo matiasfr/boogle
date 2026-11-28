@@ -480,7 +480,12 @@ export const SIGNAL_HOUSES = [
     kind: PLOT_KIND.bell,
     at: { x: rope.x / 100, y: RING_HANGOUT.floor / 100 + 1, z: rope.z / 100 },
   },
-  { slot: 17, event: 'bell', kind: PLOT_KIND.bell, at: { x: spareRope.x / 100, y: RING_HANGOUT_2.floor / 100 + 1, z: spareRope.z / 100 } },
+  {
+    slot: 17,
+    event: 'bell',
+    kind: PLOT_KIND.bell,
+    at: { x: spareRope.x / 100, y: RING_HANGOUT_2.floor / 100 + 1, z: spareRope.z / 100 },
+  },
   { slot: 32, event: 'echo', kind: PLOT_KIND.echo, at: GORGE_HORN },
   { slot: 48, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME },
   { slot: 64, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN },

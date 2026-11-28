@@ -89,7 +89,15 @@ export const TRADE = {
     ],
     [
       { wood: 0, stone: 0, base: 300, riders: 1, after: 'ring', choices: [PLOT_KIND.lookout, PLOT_KIND.bell] },
-      { wood: 0, stone: 16, base: 300, riders: 1, after: 'ring', spare: true, choices: [PLOT_KIND.lookout, PLOT_KIND.bell, PLOT_KIND.ringtoss] },
+      {
+        wood: 0,
+        stone: 16,
+        base: 300,
+        riders: 1,
+        after: 'ring',
+        spare: true,
+        choices: [PLOT_KIND.lookout, PLOT_KIND.bell, PLOT_KIND.ringtoss],
+      },
     ],
     [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'gorge', choices: [PLOT_KIND.echo, PLOT_KIND.perch] }],
     [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'canopy', choices: [PLOT_KIND.net, PLOT_KIND.chime] }],

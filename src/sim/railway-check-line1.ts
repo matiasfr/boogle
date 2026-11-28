@@ -94,7 +94,8 @@ export function checkLine1(w: World) {
     haltYardTotals(w).stone +
     works(w).castStone +
     aboard(w, 'workStone') +
-    town(w, 1).giftStone + trains(w).reduce((n, t) => n + t.stoneGivers.length / 2, 0) +
+    town(w, 1).giftStone +
+    trains(w).reduce((n, t) => n + t.stoneGivers.length / 2, 0) +
     jobs.reduce((n, { job: j, run }) => n + j.stoneStock + run.stoneAllocation + run.stoneUsed, 0);
   if (stone !== RAIL_STONE + r0.stoneProduced) bad('stone conservation');
   const b = beam(w);

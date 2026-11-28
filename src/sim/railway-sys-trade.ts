@@ -12,7 +12,20 @@ import { defineSystem, type World } from '../ecs/index.ts';
 import { RAIL_TRAINS } from './railway-lines.ts';
 import { TRAIN_PHASE, trainDir } from './railway-train.ts';
 import { RIDER_UNIT, TRADE, validPlotKind, lineRoute, type TradePct } from './railway-trade-layout.ts';
-import { Account, Aperture, HaltYard, Leg, Plot, Rail, Till, Town, TownClock, Train, Yard, YardClock } from './railway-components.ts';
+import {
+  Account,
+  Aperture,
+  HaltYard,
+  Leg,
+  Plot,
+  Rail,
+  Till,
+  Town,
+  TownClock,
+  Train,
+  Yard,
+  YardClock,
+} from './railway-components.ts';
 import { QUARRY_YARD, giverList, takeGivers } from './railway-queries-gift.ts';
 import { railId, trainId } from './railway-queries.ts';
 import {
@@ -69,25 +82,39 @@ export function freightLoads(w: World, slot: number) {
   // Freight stays with the yard served by the slot's original cars.
   const r = w.get(Train, trainId(w, slot))!;
   if (r.phase !== TRAIN_PHASE.STAND || deckHeld(r)) return;
-  const dir = trainDir(r), y = lineYard(RAIL_TRAINS[slot]!.line, dir);
-  if (y < 0 || r.at !== TRADE.yards[y]!.stop || (r.freight && r.outward !== (dir > 0)) || (dir > 0 && !outwardAvailable(w, slot))) return;
+  const dir = trainDir(r),
+    y = lineYard(RAIL_TRAINS[slot]!.line, dir);
+  const outward = dir > 0;
+  if (
+    y < 0 ||
+    r.at !== TRADE.yards[y]!.stop ||
+    (r.freight && r.outward !== outward) ||
+    (outward && !outwardAvailable(w, slot))
+  )
+    return;
   let room = TRADE.freightCap - r.freight;
-  if (dir > 0 && room > 0) {
-    takeGivers(w, room, (_aid, index, count) => {
-      const car = w.mut(Train, trainId(w, slot))!;
-      car.outward = true;
-      car.freight += count;
-      car.stoneGivers += index.toString(16).padStart(2, '0').repeat(count);
-      w.mut(HaltYard, w.lookup(HaltYard, QUARRY_YARD)!)!.stone -= count;
-      room -= count;
-    }, 'quarryStoneGift');
+  if (outward && room > 0) {
+    takeGivers(
+      w,
+      room,
+      (_aid, index, count) => {
+        const car = w.mut(Train, trainId(w, slot))!;
+        car.outward = true;
+        car.freight += count;
+        car.stoneGivers += index.toString(16).padStart(2, '0').repeat(count);
+        w.mut(HaltYard, w.lookup(HaltYard, QUARRY_YARD)!)!.stone -= count;
+        room -= count;
+      },
+      'quarryStoneGift',
+    );
   }
-  const id = yardId(w, y), n = Math.min(room, w.get(Yard, id)!.stock);
+  const id = yardId(w, y),
+    n = Math.min(room, w.get(Yard, id)!.stock);
   if (n <= 0) return;
   w.mut(Yard, id)!.stock -= n;
   const car = w.mut(Train, trainId(w, slot))!;
   car.freight += n;
-  car.outward = dir > 0;
+  car.outward = outward;
 }
 /** Train `slot` has just come to a stand at its yard's `home` halt: its freight lands in the yard's `town`, in its
  * goods' count (today both yards' town is the Village: timber at line 1's halt, stone at line 2's). */
@@ -98,7 +125,7 @@ export function freightArrives(w: World, slot: number) {
   const y = lineYard(RAIL_TRAINS[slot]!.line, r.outward ? 1 : -1);
   if (y < 0) return;
   const yard = TRADE.yards[y]!;
-  if (r.at !== yard.home || !r.freight) return;
+  if (r.at !== yard.home) return;
   w.mut(Town, townId(w, yard.town))![yard.goods] += r.freight;
   if (r.stoneGivers) {
     const landed = new Set(giverList(r.stoneGivers));

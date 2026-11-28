@@ -131,7 +131,9 @@ export function workNeed(w: World, stop: number) {
 /** The Quarry's marked timber belongs to Q7 alone. Unmarked recovery and kiln timber stay in the bin. */
 export function quarryStoneMarked(w: World) {
   let n = 0;
-  w.each([Account], (_id, a) => { n += a.quarryStoneGift; });
+  w.each([Account], (_id, a) => {
+    n += a.quarryStoneGift;
+  });
   return n;
 }
 export function quarryStoneOffer(w: World) {

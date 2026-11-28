@@ -38,6 +38,12 @@ Each row is a test case. Use cloned states from one suite fixture. Assert exact 
 | Recovery / homeward yard | Homeward collection cannot consume the recovered pile or bin. |
 | Kiln / homeward yard | Loading the train cannot fund the kiln; feeding the kiln cannot fill the train. |
 
+## v94 replay fixtures
+
+All 541 operation labels and results match v93. The operation hashes, stage hashes, M12 trace, three headway traces, and host checkpoint/replica trace reflect the new yard and plot rows and saved train, account and town fields. The schema fixture records those fields. The host trace replays 8,620 ordered records.
+
+Of 86 stage ticks, 56 match v93. The extra Quarry pickup and Ring drop change when the original Line 2 cars reach their next stops. The first steel-kit, lit and steel-home stages keep their ticks. Waiting for every train to wear the longer boiler takes 80 ticks longer. Waiting for the second Gorge section and an aboard kit finishes 460 ticks earlier. Gorge reached through the later route finish 390 ticks earlier, as do trade-fitted and trade-held. Garage seeds waiting for a steel delivery put trade-ready 415 ticks earlier and quay-garage 175 ticks earlier. The new service changes the timetable after the join.
+
 ## Design review
 
 The [twelve numbered calls and their sources](../brainstorms/lane-c-part11.md#calls-table) apply. **6 Decided** cover room choice, delivery staking and the strongbox, walk-in buildings and station reserve, riders and price progression, optional toys and unranked Thanks, and owner copy. **3 Default** cover the 12 m site, grey crate pile and progress board, and local three-pitch ringers. **3 New** cover the outward 16-stone stake, voluntary Quarry gifts and named Thanks, and the 300-Boogle spare-or-pavilion choice. All building names, board words and prompts are owner placeholders. No new wire operation.
