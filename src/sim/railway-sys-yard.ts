@@ -25,11 +25,21 @@ import {
   Train,
   Works,
 } from './railway-components.ts';
-import { balanceOf, railId, roomOf, STONE } from './railway-queries.ts';
+import { balanceOf, cartServing, railId, roomOf, STONE } from './railway-queries.ts';
 import { haltYardId, haltYardServes, nearestOpenYard, onRack, yardKey } from './railway-queries-yard.ts';
 import { credit, pickedUp, putDown } from './railway-sys-line1.ts';
 import type { Act } from './railway-sys-core.ts';
-import { QUARRY_YARD, quarryMarked, quarryOffer, railGiftRides, takeGivers, thank } from './railway-queries-gift.ts';
+import {
+  CAMP_YARD,
+  campMarked,
+  campOffer,
+  QUARRY_YARD,
+  quarryMarked,
+  quarryOffer,
+  railGiftRides,
+  takeGivers,
+  thank,
+} from './railway-queries-gift.ts';
 import { RAILS } from './railway-line2-layout.ts';
 import { VILLAGE_YARD } from './railway-yard-layout.ts';
 
@@ -54,6 +64,15 @@ export const haltPut = defineSystem(
     if (!haltYardServes(w, 'put', e.yard, kind)) return 0;
     const n = balanceOf(w.get(Account, aid)!, kind!);
     if (n <= 0) return 0;
+    if (e.yard === CAMP_YARD && kind === 0) {
+      const job = cartServing(w);
+      const gift = Math.min(n, campOffer(w, job));
+      if (gift) {
+        const a = w.mut(Account, aid)!;
+        a.campGift = gift + (a.campJob === job ? a.campGift : 0);
+        a.campJob = job;
+      }
+    }
     if (e.yard === QUARRY_YARD && kind === 0) {
       const gift = Math.min(n, quarryOffer(w));
       w.mut(Account, aid)!.quarryGift += gift;
@@ -74,7 +93,7 @@ export const haltPut = defineSystem(
 export const haltTake = defineSystem(
   'rail.haltTake',
   {
-    reads: [Aperture, Beam, Boiler, Job, QJob, Pile, Rail, Train, Works, LegYard],
+    reads: [Aperture, Beam, Boiler, Job, QJob, Pile, Rail, Train, Works, LegYard, Forge],
     writes: [HaltYard, Account, Leg],
     phase: 'act',
     order: 81,
@@ -88,6 +107,12 @@ export const haltTake = defineSystem(
     const n = Math.min(w.get(HaltYard, id)![key], roomOf(w, w.get(Account, aid)!, kind!));
     if (n <= 0) return 0;
     w.mut(HaltYard, id)![key] -= n;
+    if (e.yard === CAMP_YARD && kind === 0) {
+      const job = cartServing(w);
+      const left = w.get(HaltYard, id)!.logs;
+      const released = campMarked(w, job) - left;
+      if (released > 0) takeGivers(w, released, () => {}, 'campGift', left, job);
+    }
     if (e.yard === QUARRY_YARD && kind === 0) {
       const released = quarryMarked(w) - w.get(HaltYard, id)!.logs;
       // Keep the same account-order prefix the board promises and the car will load.

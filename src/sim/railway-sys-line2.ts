@@ -13,6 +13,9 @@ import {
 } from './railway-line2-layout.ts';
 import { layProgress } from './railway-line-schedule.ts';
 import { CART, CART_PHASE, CART_ROAD, cartEnd } from './railway-cart.ts';
+import { LINE_TIMING } from './railway-line.ts';
+import type { LineTiming } from './railway-line-schedule.ts';
+import { CAMP_YARD, campMarked, campRoom, giverList, takeGivers } from './railway-queries-gift.ts';
 import { TRAIN, TRAIN_PHASE, TRAIN_STOPS, trainWakeAt } from './railway-train.ts';
 import { LINE2, RAIL_LINES, trainPlaces } from './railway-lines.ts';
 import { LINE_SLOTS, endMoved } from './railway-trains.ts';
@@ -32,6 +35,7 @@ import {
   DEPOT_OUT,
   Forge,
   ForgeClock,
+  HaltYard,
   Job,
   Pile,
   QJob,
@@ -216,6 +220,7 @@ export const deposit2 = defineSystem(
       jm.delivered += n;
     }
     if (spec.kitStop) a.workThanks |= 1 << spec.kitStop;
+    if (k >= 1 && k <= 4) a.campThanks = k;
     fundQ(w, k, tick, timing);
     return n;
   },
@@ -339,17 +344,59 @@ export function cartTakeRails(w: World, n: number) {
   w.mut(Rail, railId(w))!.shelfOut += n;
   w.mut(Cart, cartId(w))!.rails += n;
 }
-export function cartUnload(w: World) {
+export function cartLoadGifts(w: World, k: number) {
+  const n = Math.min(campRoom(w, k), campMarked(w, k), CART.load - w.get(Cart, cartId(w))!.logs);
+  if (!n) return 0;
+  const c = w.mut(Cart, cartId(w))!;
+  w.mut(HaltYard, w.lookup(HaltYard, CAMP_YARD)!)!.logs -= n;
+  c.giftJob = k;
+  c.logs += n;
+  takeGivers(
+    w,
+    n,
+    (_id, i, qty) => {
+      c.giftGivers += i.toString(16).padStart(2, '0').repeat(qty);
+    },
+    'campGift',
+    0,
+    k,
+  );
+  return n;
+}
+export function cartReturnGifts(w: World) {
+  const c = w.get(Cart, cartId(w))!;
+  const n = c.giftGivers.length / 2;
+  if (!n) return;
+  w.mut(HaltYard, w.lookup(HaltYard, CAMP_YARD)!)!.logs += n;
+  Object.assign(w.mut(Cart, cartId(w))!, { giftGivers: '', giftJob: 0, logs: c.logs - n });
+}
+export function cartUnload(w: World, tick: number, timing: () => LineTiming) {
   const c = w.get(Cart, cartId(w))!;
   if (!c.logs && !c.rails) return;
+  const k = c.giftJob;
+  const gifts = c.giftGivers.length / 2;
+  const n =
+    k && cartServing(w) === k ? Math.min(gifts, LINE2_STATIONS[k]!.bill[0] - w.get(QJob, qjobId(w, k))!.stock) : 0;
   const rm = w.mut(Rail, railId(w))!;
-  rm.depot += c.logs;
+  rm.depot += c.logs - gifts;
   rm.depotRails += c.rails;
-  Object.assign(w.mut(Cart, cartId(w))!, { logs: 0, rails: 0 });
+  const manifest = c.giftGivers;
+  Object.assign(w.mut(Cart, cartId(w))!, { logs: gifts - n, rails: 0, giftJob: 0, giftGivers: manifest.slice(2 * n) });
+  if (n) {
+    const credited = new Set(giverList(manifest.slice(0, 2 * n)));
+    let index = 0;
+    w.each([Account], (id) => {
+      if (credited.has(index++)) w.mut(Account, id)!.campThanks = k;
+    });
+    const j = w.mut(QJob, qjobId(w, k))!;
+    j.stock += n;
+    j.delivered += n;
+    fundQ(w, k, tick, timing());
+  }
 }
 /** The cart's trip at `tick`: each phase ends on its clock (or, at rest and at the forge, on a condition), and the next
  * starts where it ended, so the pose stays continuous and the server sends the cart only at a phase change. */
-function cartStep(w: World, tick: number) {
+function cartStep(w: World, tick: number, timing: () => LineTiming) {
   const id = cartId(w);
   const P = CART_PHASE;
   for (let guard = 0; guard < 16; guard++) {
@@ -362,9 +409,10 @@ function cartStep(w: World, tick: number) {
       case P.REST: {
         if (k < 0) return;
         const need = depotNeed(w, k, w.get(QJob, qjobId(w, k))!);
-        if (!need.logs && !need.rails) return;
+        const gift = cartLoadGifts(w, k);
+        if (!need.logs && !need.rails && !gift) return;
         next(P.LOAD, tick, { from: 0, to: CART_ROAD.rackCm(k) });
-        cartMint(w, k, Math.min(CART.load, need.logs));
+        cartMint(w, k, Math.min(CART.load, need.logs) - gift);
         continue;
       }
       case P.FORGE: {
@@ -378,7 +426,7 @@ function cartStep(w: World, tick: number) {
         const dwell = now.rails > 0 ? CART.leaveTicks : 0;
         if (tick < now.depart + dwell) return;
         if (k < 0 && !now.logs && !now.rails) next(P.HOME, tick);
-        else next(P.RUN, tick, { from: CART_ROAD.forgeCm, to: k >= 0 ? CART_ROAD.rackCm(k) : now.to });
+        else next(P.RUN, tick, { from: CART_ROAD.forgeCm, to: k >= 0 && !now.giftJob ? CART_ROAD.rackCm(k) : now.to });
         continue;
       }
       default:
@@ -387,15 +435,16 @@ function cartStep(w: World, tick: number) {
         else if (c.phase === P.OUT) next(P.FORGE, end);
         else if (c.phase === P.RUN) {
           // Its stretch funded on the way and the next one's rack is further on: the load goes on there.
-          if (k >= 0 && CART_ROAD.rackCm(k) > c.to && c.logs + c.rails > 0)
+          if (k >= 0 && !c.giftJob && CART_ROAD.rackCm(k) > c.to && c.logs + c.rails > 0)
             next(P.RUN, end, { from: c.to, to: CART_ROAD.rackCm(k) });
           else {
             next(P.DROP, end);
-            cartUnload(w);
+            cartUnload(w, tick, timing);
           }
         } else if (c.phase === P.DROP) next(P.BACK, end);
         else if (c.phase === P.BACK) next(P.HOME, end);
         else {
+          cartReturnGifts(w);
           next(P.REST, end);
           line2Wake(w, tick);
         }
@@ -450,8 +499,13 @@ export const line2Tick = defineSystem(
 /** The depot cart, after the forge has poured this tick (so a waiting cart takes a rail the tick it lands). */
 export const cartTick = defineSystem(
   'rail.cartTick',
-  { reads: [QJob, Boiler, Aperture, Leg], writes: [Cart, Rail, Forge, Train, Works], phase: 'tick', order: 2 },
-  (w, { tick }: Tick) => cartStep(w, tick),
+  {
+    reads: [Boiler, Aperture, Leg],
+    writes: [Cart, Rail, Forge, Train, Works, QJob, QJobRun, Account, HaltYard],
+    phase: 'tick',
+    order: 2,
+  },
+  (w, { tick, timing }: Tick) => cartStep(w, tick, timing ?? (() => LINE_TIMING)),
 );
 export const boilerStood = defineSystem(
   'rail.boilerStood',

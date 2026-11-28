@@ -5,6 +5,8 @@ import { RAILWAY_SUPPLY, RAILWAY_T1 as T1 } from './railway-layout.ts';
 import { LINE1_GREAT_TREE, LINE1_STATIONS } from './railway-line-layout.ts';
 import { LINE2_FORGE as FORGE, LINE2_STATIONS, RAILS } from './railway-line2-layout.ts';
 import { CART, CART_PHASE, cartCycleTicks } from './railway-cart.ts';
+import { LINE_TIMING } from './railway-line.ts';
+import type { LineTiming } from './railway-line-schedule.ts';
 import {
   railGrows,
   railGrowthAllowed,
@@ -63,7 +65,15 @@ import { STEEL } from './railway-ring-layout.ts';
 import { jobClock } from './railway-sys-core.ts';
 import { layLine1 } from './railway-sys-line1.ts';
 import { legKitRecovered, legStandInBackstop } from './railway-sys-route-kit.ts';
-import { boilerPedestal, cartMint, cartTakeRails, cartUnload, layLine2 } from './railway-sys-line2.ts';
+import {
+  boilerPedestal,
+  cartLoadGifts,
+  cartMint,
+  cartReturnGifts,
+  cartTakeRails,
+  cartUnload,
+  layLine2,
+} from './railway-sys-line2.ts';
 import { yardsAway } from './railway-sys-trade.ts';
 import { sackCap, tillRate } from './railway-queries-trade.ts';
 import { TRADE_PCT, type TradePct } from './railway-trade-layout.ts';
@@ -87,7 +97,7 @@ function tillAway(w: World, ticks: number, tick: number, pct: TradePct) {
  * yardsAway). Counted like a tick: poured and the depot's output grow with what is made. Applied before the funded job
  * finishes, so nothing is made for a stretch not yet reached. Returns the forge's and the cart's count (no caller reads
  * it). */
-function awayCredit(w: World, ticks: number, tick: number) {
+function awayCredit(w: World, ticks: number, tick: number, timing: () => LineTiming) {
   if (ticks <= 0) return 0;
   let made = 0;
   const fid = forgeId(w);
@@ -109,14 +119,19 @@ function awayCredit(w: World, ticks: number, tick: number) {
   if (trips > 0) {
     // The cart's trips while away, each transfer as the tick would make it: the load under way lands, then whole trips
     // mint logs at the camp and move rails off the (credited) forge rack, and land them. It is home again after.
-    cartUnload(w);
-    const { logs, rails } = depotNeed(w, k, w.get(QJob, qjobId(w, k))!);
-    const n = Math.min(logs, trips * CART.load);
-    cartMint(w, k, n);
-    cartTakeRails(w, Math.min(rails, trips * CART.rails, w.get(Forge, fid)!.rack));
-    cartUnload(w);
+    cartUnload(w, tick, timing);
+    cartReturnGifts(w);
+    if (cartServing(w) === k) {
+      const { logs, rails } = depotNeed(w, k, w.get(QJob, qjobId(w, k))!);
+      const gift = cartLoadGifts(w, k);
+      const n = Math.max(0, Math.min(logs, trips * CART.load) - gift);
+      cartMint(w, k, n);
+      cartTakeRails(w, Math.min(rails, trips * CART.rails, w.get(Forge, fid)!.rack));
+      cartUnload(w, tick, timing);
+      cartReturnGifts(w);
+      made += n;
+    }
     Object.assign(w.mut(Cart, cartId(w))!, { phase: CART_PHASE.REST, depart: tick, from: 0 });
-    made += n;
   }
   // Ring Island's steel works (ring-island-build2, R4): its casts while away, as steelTick makes them, never past its
   // rack or its total; counted in Steel.poured.
@@ -158,6 +173,8 @@ export const resume = defineSystem(
       Works,
       Yard,
       YardClock,
+      Account,
+      HaltYard,
       Steel,
       SteelClock,
       Till,
@@ -167,13 +184,22 @@ export const resume = defineSystem(
   },
   (
     w,
-    { ticks, marker, tick, yard, pct }: { ticks: number; marker: number; tick: number; yard: number; pct: TradePct },
+    {
+      ticks,
+      marker,
+      tick,
+      yard,
+      pct,
+      timing,
+    }: { ticks: number; marker: number; tick: number; yard: number; pct: TradePct; timing: () => LineTiming },
   ) => {
     const clock = w.mut(RailClock, railId(w))!;
     if (marker <= clock.resumeMarker) return 0;
     clock.resumeMarker = marker;
     tillAway(w, yard, tick, pct);
-    awayCredit(w, yard, tick);
+    const previouslyUnfunded = cartServing(w);
+    awayCredit(w, yard, tick, timing);
+    if (previouslyUnfunded >= 0 && w.get(QJob, qjobId(w, previouslyUnfunded))!.start >= 0) return 0;
     const slot = activeStation(w),
       id = jobId(w, slot);
     const j = w.get(Job, id)!;
@@ -204,8 +230,9 @@ export function railResume(
   tick: number,
   yard = 0,
   pct: TradePct = TRADE_PCT,
+  timing: () => LineTiming = () => LINE_TIMING,
 ): number {
-  const n = w.run(resume, { ticks, marker, tick, yard, pct });
+  const n = w.run(resume, { ticks, marker, tick, yard, pct, timing });
   w.run(jobClock, undefined);
   return n;
 }

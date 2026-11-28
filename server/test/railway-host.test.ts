@@ -22,6 +22,7 @@ import type { ServerPacket } from '../../src/world/replicate.ts';
 import { buildSeedWorld } from '../../src/sim/railway-seeds.ts';
 import { HALT_YARDS } from '../../src/sim/railway-yard-layout.ts';
 import { QUARRY_YARD, workAboard, worksThanks } from '../../src/sim/railway-queries-gift.ts';
+import { CAMP_YARD, campThanks } from '../../src/sim/railway-queries-gift.ts';
 import { haltYardStock } from '../../src/sim/railway-queries-yard.ts';
 import { works } from '../../src/sim/railway-rows.ts';
 import { WORKS_KILN, WORKS_RACK, SHED_STALL } from '../../src/sim/railway-works-layout.ts';
@@ -37,6 +38,34 @@ import { RAIL_TRAINS, LINE2 } from '../../src/sim/railway-lines.ts';
 import { TRAIN_PHASE, trainArrives } from '../../src/sim/railway-train.ts';
 
 type Obj = Record<string, unknown>;
+
+test('a Camp yard edit is reach checked and delivers the authenticated guest’s timber to Q2', async () => {
+  const f = await fixture(railwayRoomId('camp-cart-gift'), 600000);
+  try {
+    const seed = buildSeedWorld('q2-stocked');
+    while (f.host.sync.world.tick < seed.t) f.host.step(0.1);
+    await f.host.sync.whenDurable();
+    f.world().load(seed.w.snapshot(), railwayCheck);
+    f.host.rules.railway.touchAll();
+    const epoch = await f.open('b');
+    await f.harvest('b', 8, epoch);
+    const put = { op: 'rail.haltPut', yard: CAMP_YARD, kind: 0 };
+    f.pose('b', HALT_YARDS[0]!.x, HALT_YARDS[0]!.z);
+    assert.equal((await f.edit('b', put, epoch)).status, 'rejected');
+    f.pose('b', HALT_YARDS[CAMP_YARD]!.x, HALT_YARDS[CAMP_YARD]!.z);
+    assert.equal((await f.edit('b', put, epoch)).accepted, 8);
+    railwayCheck(f.world());
+    assert.deepEqual(campThanks(f.world(), 1), ['bob']);
+    for (let i = 0; qjob(f.world(), 1).stock !== 8; i++) {
+      assert.ok(i < 4500);
+      await f.step(1);
+      railwayCheck(f.world());
+    }
+    assert.deepEqual(campThanks(f.world(), 1), ['bob']);
+  } finally {
+    await f.close();
+  }
+});
 
 test('only a guest at the Quarry bin can reserve its timber for the Pier', async () => {
   const f = await fixture(railwayRoomId('quarry-pier-gift'), 600000);

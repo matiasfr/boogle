@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { account, act, advance, buildSeedWorld, cart, chopTo, leaveTimber, logs, qjob, rail, unaudited, type Seed } from './helpers/rail.ts';
+import {
+  account,
+  act,
+  advance,
+  buildSeedWorld,
+  cart,
+  chopTo,
+  leaveTimber,
+  logs,
+  qjob,
+  rail,
+  railResume,
+  unaudited,
+  type Seed,
+} from './helpers/rail.ts';
+import { cartCycleTicks } from '../src/sim/railway-cart.ts';
 import { campThanks } from '../src/sim/railway-queries-gift.ts';
 import { railwayCheck } from '../src/sim/railway-check.ts';
 import { haltYardStock } from '../src/sim/railway-queries-yard.ts';
@@ -26,12 +41,10 @@ test('a full minted Q2 cart leaves both gifts queued, withdrawal keeps the earli
   offer(s, 'b', 8);
   assert.deepEqual(campThanks(s.w, 1), ['a', 'b']);
   assert.equal(cart(s.w).giftGivers, '');
-  chopTo(s, 'b', 8);
-  const room = 16 - account(s.w, 'b')!.carry;
-  assert.equal(act(s, 'b', 'rail.haltTake', { yard: 1, kind: 0 }), room);
+  assert.equal(act(s, 'b', 'rail.haltTake', { yard: 1, kind: 0 }), 8);
   railwayCheck(s.w);
   const remaining = haltYardStock(s.w, 1, 0);
-  assert.ok(remaining >= 8 && remaining < 16);
+  assert.equal(remaining, 8);
   assert.equal(account(s.w, 'a')!.campGift, 8);
   assert.equal(account(s.w, 'b')!.campGift, remaining - 8);
   until(s, () => cart(s.w).giftGivers.length > 0);
@@ -41,7 +54,7 @@ test('a full minted Q2 cart leaves both gifts queued, withdrawal keeps the earli
   until(s, () => qjob(s.w, 1).stock === remaining);
   until(copy, () => qjob(copy.w, 1).stock === remaining);
   assert.equal(copy.w.hash(), s.w.hash());
-  assert.deepEqual(campThanks(s.w, 1), remaining === 8 ? ['a'] : ['a', 'b']);
+  assert.deepEqual(campThanks(s.w, 1), ['a']);
 });
 
 test('a hand feed racing an aboard gift pours only the shortage and returns excess to Camp', () => {
@@ -53,5 +66,27 @@ test('a hand feed racing an aboard gift pours only the shortage and returns exce
   until(s, () => haltYardStock(s.w, 1, 0) === 6);
   assert.equal(qjob(s.w, 1).stock, 24);
   assert.equal(account(s.w, 'a')!.campGift, 0);
-  assert.deepEqual(campThanks(s.w, 1), ['a','b']);
+  assert.deepEqual(campThanks(s.w, 1), ['a', 'b']);
 });
+
+for (const [stage, k] of [
+  ['q2-stocked', 1],
+  ['q3-stocked', 2],
+  ['q4-stocked', 3],
+  ['q5-stocked', 4],
+] as const) {
+  test(stage + ' credits the same donor and preserves the depot on an away trip', () => {
+    const s = unaudited(buildSeedWorld(stage));
+    const depot = rail(s.w).depot;
+    offer(s, 'b', 8);
+    const live = unaudited(s);
+    railResume(s.w, 0, 1, s.t, cartCycleTicks(k));
+    railwayCheck(s.w);
+    until(live, () => qjob(live.w, k).stock === 8);
+    for (const result of [s, live]) {
+      assert.equal(qjob(result.w, k).stock, 8);
+      assert.equal(rail(result.w).depot, depot);
+      assert.deepEqual(campThanks(result.w, k), ['b']);
+    }
+  });
+}

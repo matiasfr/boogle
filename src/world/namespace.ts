@@ -167,7 +167,7 @@
 // v89 (2026-11-28): pre-leg bill pours and donated cast batches at Quarry.
 // v90 (2026-11-28): Canopy town, plot and far rider clock.
 // v91 (2026-11-28): Quarry timber reserved for the Pier and its giver.
-// v92 (2026-11-28): Port Quay adds town 4, its rider clock and plot 64.
+// v92 (2026-11-28): Camp donations and the depot cart's saved Q2–Q5 gift manifest.
 export const WORLD_NS = 'v92';
 
 // The id a room's world lives under. The server takes [a-z0-9-]{1,32}: a room name too long to fit keeps

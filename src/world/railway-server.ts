@@ -480,10 +480,18 @@ export function install(
     },
     /** The away credit: `yard` production ticks for the yards and sack, then up to `ticks` for the job, once per marker. */
     resume(ticks: number, marker: number, yard = 0) {
-      const n = railResume(world, Math.min(ticks, railMaxDuration(world)), marker, sync.world.tick, yard, {
-        farePct: rules.railTune.get('railFarePct'),
-        riderPct: rules.railTune.get('railRiderPct'),
-      });
+      const n = railResume(
+        world,
+        Math.min(ticks, railMaxDuration(world)),
+        marker,
+        sync.world.tick,
+        yard,
+        {
+          farePct: rules.railTune.get('railFarePct'),
+          riderPct: rules.railTune.get('railRiderPct'),
+        },
+        timing,
+      );
       commit();
       return n;
     },
