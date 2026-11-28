@@ -9,6 +9,8 @@
 6. [x] Break up the wash on one beach and let foam collect around the piles of one pier.
 7. Soften distant sun glitter as the player moves along the west arrival landing. Check a moving eye-height camera and repeat its first pose at low Detail.
 
+8. Make the first axe bite throw a visible fan of cut wood from the struck face. Capture one accepted chop at Home from player height.
+
 These steps use local presentation. Shared rules, wire, saves, WORLD_NS and railway files are outside this work. Low Detail retains crowns and the existing tuft batch. The near blades now use one sine in place of two and reuse the same texture samples. Thin puff emission in step 3. With reduced motion keep foliage still and omit ambient puffs.
 
 ## Design review (2026-11-28)
@@ -97,3 +99,11 @@ From the sand, separate crescents advance and retreat over ten seconds. From wad
 New call (1). Give crossing glitter the next pass. The sea is visible on arrival before the player chops or builds, and ranks ahead of pinned station pennants. The existing sea draw filters progressively toward overlaps between the blurred borders of its two wave samples as their footprint grows. Reduced motion and lower sea Detail omit this refinement. No added draws, texture reads or CPU updates.
 
 From the west arrival landing the first pass spread the glints into broad lines. Multiplying the two blurred crests breaks them into short, faint highlights offshore. The bright net in the foreground is the seabed. [Six metres along the landing](living-world/arrival-glitter.jpg) ? [Low Detail at the first pose](living-world/arrival-glitter-low.jpg).
+
+## Step 8 review
+
+Decided. Accepted chops give immediate local feedback and the notch shows lasting progress.
+New. Pick the ordinary starter axe bite, the first deliberate tool contact after waking the layer. The research ranks it ahead of pennants.
+Default. Aim airborne chips into the existing 2.5-radian fan around the cut normal and enlarge them by 60%. Lower Detail halves airborne births, rounded up. Reduced motion omits all chips. Three smaller flakes settle as before. Reuse the existing sprite pool, light and floor. The change adds no draw or texture sample.
+
+In the uncaptioned four-frame sequence the bare trunk gains a notch, several pale slivers burst out past the player and the lowest fall to the grass. The capture submits one starter chop in the awake room. [First chop](living-world/first-chop.jpg).

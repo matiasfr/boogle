@@ -1,7 +1,7 @@
 // Local contact recipes over the shared pool. Shapes, colours and envelopes are ours; no physics bodies.
 import * as THREE from 'three/webgpu';
 import { reducedMotion } from '../constants.ts';
-import { emit, type Particle } from './particles.ts';
+import { emit, lowerParticleDetail, type Particle } from './particles.ts';
 import { camera } from './scene.ts';
 
 /** Small typed authoring surface; visual-only, never saved or sent to another player. */
@@ -125,7 +125,8 @@ const freshWood = [
  */
 export function woodChips(x: number, y: number, z: number, n: number, floor: number, settle: number, yaw: number) {
   if (reducedMotion) return;
-  chips(x, y, z, n - settle, floor, undefined, false, 1, freshWood);
+  const airborne = n - settle;
+  chips(x, y, z, lowerParticleDetail() ? Math.ceil(airborne / 2) : airborne, floor, yaw, false, 1.6, freshWood);
   chip.floor = floor + 0.025;
   for (let k = 0; k < settle; k++) {
     const a = yaw + (Math.random() - 0.5) * 2.4,

@@ -36,5 +36,7 @@ onGraphicsChange(() => {
   intervalScale = ambientIntervalScale();
 });
 
+export const lowerParticleDetail = () => intervalScale === 2;
+
 /** Owned by the resident view. A hitch can emit one puff, never a backlog. */
 export const ambientParticleBeat = (seconds: number) => particleBeat(seconds, () => intervalScale);
