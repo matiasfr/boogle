@@ -39,6 +39,8 @@ export function createQuayToys(
   const lamp = pipe(horn, 0.29, 0.29, 0.52, 3, 1.65, 3.5, 0);
   pipe(horn, 0.1, 0.4, 0.25, 2, 1.65, 3.87, 0);
   const mist = mesh(horn, new THREE.TorusGeometry(0.85, 0.11, 8, 36), 3, 0, 4.8, 1.8);
+  mist.visible = false;
+  const rings: { mesh: typeof mist; start: number }[] = [];
   const model = createBuoyAlley();
   for (const side of [-1, 1]) mesh(lane, new THREE.BoxGeometry(0.14, 0.18, 14), 0, side * 2.45, 0.09, 7);
   mesh(lane, new THREE.BoxGeometry(4.9, 0.05, 14), 0, 0, 0.025, 7);
@@ -61,7 +63,7 @@ export function createQuayToys(
   mesh(lever, new THREE.SphereGeometry(0.13), 4, 0.1, 0.87, 0);
   owner.add(horn, lane, lever);
   owner.cleanup(() => mats.forEach((m) => m.dispose()));
-  const plans = [createGhostOutlines(owner, 128), createGhostOutlines(owner, 256)] as const;
+  const plans = [createGhostOutlines(owner, 128), createGhostOutlines(owner, 896)] as const;
   const box = (index: 0 | 1, u: number, l: number, y: number, w: number, h: number, d: number) => {
     const p = point(u, l, y);
     plans[index].box(p.x, p.y, p.z, w, h, d, yaw);
@@ -72,16 +74,27 @@ export function createQuayToys(
   plans.forEach((p) => p.commit());
   return {
     reset: model.reset,
+    flash(start: number) {
+      let ring = rings.find((r) => start - r.start >= 3000);
+      if (!ring) {
+        ring = { mesh: mist.clone(), start };
+        horn.add(ring.mesh);
+        rings.push(ring);
+      }
+      ring.start = start;
+    },
     update(active: number, preview: number, age: number, dt: number) {
       horn.visible = active === 12;
       lane.visible = lever.visible = active === 13;
       plans[0].mesh.visible = preview === 12;
       plans[1].mesh.visible = preview === 13;
-      mist.visible = age < 3000;
-      if (mist.visible) {
-        const t = age / 1000;
-        mist.position.set(0.25 * Math.sin(t * 3), 4.8 + t * (1 + t), 1.8 + t * 3);
-        mist.scale.setScalar(1 + t);
+      const now = performance.now();
+      for (const ring of rings) {
+        const t = (now - ring.start) / 1000;
+        ring.mesh.visible = t < 3;
+        if (!ring.mesh.visible) continue;
+        ring.mesh.position.set(0.25 * Math.sin(t * 3), 4.8 + t * (1 + t), 1.8 + t * 3);
+        ring.mesh.scale.setScalar(1 + t);
       }
       lamp.scale.setScalar(age < 800 ? 1.35 : 1);
       if (!lane.visible) return;

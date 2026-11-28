@@ -6,7 +6,8 @@
 // Lockstep math: integers and `+ - * /`, `Math.floor`, `Math.round` and `Math.sqrt` only (docs/agents/lockstep.md).
 import type { RailPlatform } from './railway-lines.ts';
 import { railInt } from './railway.ts';
-import { RING_END, RING_S_HEAD, ringAt } from './railway-ring-layout.ts';
+import { RING_END, RING_HANGOUT, RING_S_HEAD, ringAt } from './railway-ring-layout.ts';
+import { PLOT_KIND } from './railway-trade-layout.ts';
 import { WORLD_LINES, type WorldLine } from './railway-world-lines.ts';
 
 /** One section of a leg: it lays when `logs` + `rails` are fed to its frame; `gate` (a RAIL_GATES index) shuts the frame. */
@@ -470,6 +471,18 @@ export const CANOPY_CHIME = canopyHangoutAt(0, 0, 1);
 export const GORGE_HANGOUT = { a: -11.5, c: -19.5, floor: 3.9 };
 export const GORGE_BOARD = gorgeAt(GORGE_HANGOUT.a + 4, GORGE_HANGOUT.c, GORGE_HANGOUT.floor);
 export const GORGE_HORN = gorgeAt(GORGE_HANGOUT.a, GORGE_HANGOUT.c, GORGE_HANGOUT.floor + 1);
+const rope = ringAt(RING_HANGOUT.u, RING_HANGOUT.lat);
+export const SIGNAL_HOUSES = [
+  {
+    slot: 16,
+    event: 'bell',
+    kind: PLOT_KIND.bell,
+    at: { x: rope.x / 100, y: RING_HANGOUT.floor / 100 + 1, z: rope.z / 100 },
+  },
+  { slot: 32, event: 'echo', kind: PLOT_KIND.echo, at: GORGE_HORN },
+  { slot: 48, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME },
+  { slot: 64, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN },
+] as const;
 
 // ---------------------------------------------------------------- step 3: what the rules read (greybox-route.md)
 /** A row's centimetres against its sim line's `s`: the `ring` row counts on from the pier head at its `fromCm` (74300),
