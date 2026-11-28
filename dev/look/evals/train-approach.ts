@@ -1,5 +1,5 @@
 // Run as --action, after stack-at has loaded the scenery and the camera is fixed.
-const { trainApproach } = (await import(
+const { APPROACH_CM, trainApproach } = (await import(
   '/dev/look/train-approaches.ts' as string
 )) as typeof import('../train-approaches.ts');
 const { railAt, railTrainsOf, rw, trainStops } = (await import(
@@ -27,7 +27,7 @@ capture: for (;;) {
     if (row.phase !== TRAIN_PHASE.RUN || row.track !== 0 || row.dest < stop) continue;
     const remaining = stop - trainAlong(row, line, tick);
     seen = Math.min(seen, remaining);
-    if (remaining >= 1000 && remaining <= 4400) {
+    if (remaining >= 1000 && remaining <= APPROACH_CM) {
       console.log(`TRAIN ${halt}: ${(remaining / 100).toFixed(1)} m out at server tick ${tick} (+${tick - start})`);
       break capture;
     }

@@ -5,7 +5,10 @@ import { railTrainsOf, trainStops } from '../../src/sim/railway-queries-trains.t
 import { TRAIN_PHASE, trainAlong } from '../../src/sim/railway-train.ts';
 import { cycleTicks } from '../../src/sim/railway-trains.ts';
 import { seedDoc } from './ring-mid-seed.ts';
-import type { trainApproach } from './train-approaches.ts';
+import { APPROACH_CM, type trainApproach } from './train-approaches.ts';
+
+// Allow 34 s of room time for the renderer, scenery and fixed camera to come up.
+const LEAD_TICKS = 340;
 
 /** Save a normal outward run just before the named halt, using rule ticks before opening Chromium's game page. */
 export async function buildTrainApproach({ stage, line, halt }: NonNullable<ReturnType<typeof trainApproach>>) {
@@ -15,13 +18,14 @@ export async function buildTrainApproach({ stage, line, halt }: NonNullable<Retu
   const def = RAIL_LINES[line]!;
   const stop = stops[def.halts.findIndex((h) => h.name === halt)];
   if (stop === undefined) throw new Error(`train approach: ${halt} is closed on ${stage}`);
-  const target = stop - 7000;
+  const target = stop - APPROACH_CM;
   const limit = 3 * cycleTicks(line, stops);
   for (let elapsed = 0; elapsed <= limit; elapsed++) {
     for (const row of railTrainsOf(seed.w, line)) {
       if (row.phase !== TRAIN_PHASE.RUN || row.track !== 0 || row.dest < stop) continue;
+      const captureAt = seed.t + LEAD_TICKS;
+      if (trainAlong(row, line, captureAt - 1) >= target || trainAlong(row, line, captureAt) < target) continue;
       const along = trainAlong(row, line, seed.t);
-      if (along < target || along > target + 300) continue;
       const doc = await seedDoc(seed);
       console.log(
         `train approach: ${stage}, ${halt}, ${((stop - along) / 100).toFixed(1)} m out, ` +
