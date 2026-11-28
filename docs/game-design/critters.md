@@ -29,3 +29,5 @@ Files: [critter-fish.ts](../../src/features/critter-fish.ts), [critter-gulls.ts]
 Part of the [game design document](../game-design.md) (as built). Update this file in the same commit as a change a player can see.
 
 At Canopy, [Placeholder: Canopy Flutters] rise in the glide wake around the mother trunks. [Placeholder: Bark Gliders] hop up the bark as a player nears. An inbound bay train lifts the drift beside the halt and sends [Placeholder: Cleft Swifts] wheeling wider and higher over the mouth. Full Detail draws 40, 12 and 16 respectively in three pools. Low Detail halves each group and disables critter shadows. Reduced motion holds the poses still.
+
+Inside the West hood and its return, [Placeholder: Cave Glow-Motes] drift above the rails. A runner underneath or an approaching cave train makes them brighten and swirl. At Saltpan, [Placeholder: Saltpan Skitter-Crabs] scuttle sideways across the pale crust and wet shore rim when a player walks close. An approaching train stirs the crabs beside the halt. Each habitat releases its pool on departure. Full Detail shows 40 motes or 20 crabs, low Detail halves each count, and reduced motion holds both still.
