@@ -20,6 +20,25 @@ const mouthS = route.ends.find((e) => e.at === 'start')!.sCm / 100;
 const mouth = { ...rowWorld(line, mouthS, 0, { x: 0, z: 0 }), y: rowY(line, mouthS) };
 const flat = { x: halt.x / 100, y: halt.y / 100, z: halt.z / 100 };
 
+// The two roof spans follow the straight authored chords, including at the row's smoothed bend.
+function hoodSpan(chord: number, start: number, end: number, ceiling: number) {
+  const a = route.pts[chord]!,
+    b = route.pts[chord + 1]!;
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1],
+    length = Math.hypot(dx, dz);
+  const ux = dx / length,
+    uz = dz / length;
+  return (p: { x: number; y: number; z: number }) => {
+    const x = p.x - a[0] / 100,
+      z = p.z - a[1] / 100;
+    const along = x * ux + z * uz;
+    return p.y >= -2 && p.y < ceiling && along >= start && along <= end && Math.abs(x * uz - z * ux) < 6.5;
+  };
+}
+const underEntrance = hoodSpan(0, 45, 65.3, 11);
+const underReturn = hoodSpan(1, 0, 14.7, 10.97);
+
 function arriving(at: typeof mouth) {
   for (const id of engines) {
     const b = platformById(id)?.body;
@@ -119,12 +138,18 @@ for (const mote of [true, false]) {
         if (!reducedMotion) clock += dt;
         const train = arriving(at);
         const b = me.entered && me.body;
-        const moving = b && Math.hypot(b.velocity.x, b.velocity.z) > (mote ? 3 : 0.35);
+        const runner =
+          mote &&
+          b &&
+          Math.hypot(b.velocity.x, b.velocity.z) > 3 &&
+          (underEntrance(b.position) || underReturn(b.position));
         pool.begin();
         for (let i = 0; i < count / (low ? 2 : 1); i++) {
           const p = animals[i]!;
           const near =
-            moving && Math.hypot(b.position.x - p.x, b.position.y - p.y, b.position.z - p.z) < (mote ? 8 : 5);
+            b &&
+            (!mote || runner) &&
+            Math.hypot(b.position.x - p.x, b.position.y - p.y, b.position.z - p.z) < (mote ? 8 : 5);
           if (!reducedMotion)
             p.wake = THREE.MathUtils.clamp(p.wake + dt * (near || (train && (mote || i % 2 === 0)) ? 3 : -0.8), 0, 1);
           const a = clock + p.phase + p.wake * 3;
@@ -132,7 +157,7 @@ for (const mote of [true, false]) {
           const scale = mote ? 1 + p.wake : 1;
           pool.push(
             p.x + (mote ? r * Math.cos(a) : 1.8 * p.wake),
-            p.y + (mote ? r * Math.sin(a) : 0),
+            p.y + (mote ? (0.24 + 0.24 * p.wake) * Math.sin(a) : 0),
             p.z + (mote ? 0.25 * Math.sin(a) : 0),
             0,
             0,

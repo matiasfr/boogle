@@ -626,27 +626,42 @@ test('cave residents react to local motion and both train approaches at each ren
   Object.assign(me, { entered: false });
 });
 
-test('a fully awake glow-mote clears the underside of the entrance roof throughout its orbit', async () => {
+test('every fully awake glow-mote clears both hood roofs and walls throughout its orbit', async () => {
   const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
   const { rowWorld } = await import('../src/entities/railway/row-path.ts');
   const mouth = WORLD_LINES.find((r) => r.id === 'cave')!.ends.find((e) => e.at === 'start')!;
   const home = rowWorld(ROW_LINE.cave, mouth.sCm / 100 - 6, 0, { x: 0, z: 0 });
   const kind = 'cave-glow-motes';
+  const line = ROW_LINE.cave;
+  trainId = 'railway:train' + lapSlots(line, false)[0]! + '-0';
+  engine.position = { ...rowWorld(line, mouth.sCm / 100 - 10, 2, { x: 0, z: 0 }), y: 4 };
+  engine.velocity = { x: 0, z: 4 };
   Object.assign(me, { entered: true });
   Object.assign(me.body, { position: { ...home, y: 5 }, velocity: { x: 4, z: 0 } });
   update(kind + '-zone', 0);
   try {
     const mesh = update(kind, 0).mesh as unknown as InstancedMesh;
-    mesh.geometry.computeBoundingBox();
-    const tip = mesh.geometry.boundingBox!.max.y;
-    let highest = 0;
+    const radius = mesh.geometry.boundingSphere!.radius;
     for (let i = 0; i < 420; i++) {
       update(kind, 1 / 60);
       const matrix = mesh.instanceMatrix.array;
-      highest = Math.max(highest, matrix[13]! + matrix[5]! * tip);
+      if (i < 20) continue;
+      for (let j = 0; j < mesh.count; j++) {
+        const m = 16 * j;
+        assert.equal(matrix[m], 2);
+        const exit = j % 2 === 1;
+        const dx = exit ? -125 : -6,
+          dz = exit ? 225 : 65;
+        const x = matrix[m + 12]! - (exit ? 795 : 801),
+          z = matrix[m + 14]! - (exit ? 75 : 10);
+        const reach = radius * matrix[m]!;
+        assert.ok(Math.abs(x * dz - z * dx) / Math.hypot(dx, dz) + reach < 6.5);
+        assert.ok(matrix[m + 13]! + reach < (exit ? 10.97 : 11));
+        assert.ok(matrix[m + 13]! - reach > 8);
+      }
     }
-    assert.ok(highest < 11, 'mote reaches ' + highest + ' m under the 11 m ceiling');
   } finally {
+    trainId = '';
     me.body.position = { x: 0, z: 0 };
     update(kind + '-zone', 0);
     Object.assign(me, { entered: false });
@@ -673,6 +688,9 @@ test('a crab stays clear when the walker stops on its home', async () => {
     Object.assign(me.body, { velocity: { x: 0, z: 0 } });
     for (let i = 0; i < 120; i++) update(kind, 1 / 60);
     assert.ok(Math.hypot(matrix[12]! - x, matrix[14]! - me.body.position.z) > 0.5, 'crab returned underfoot');
+    me.body.position.x += 8;
+    for (let i = 0; i < 120; i++) update(kind, 1 / 60);
+    assert.equal(matrix[12], x);
   } finally {
     me.body.position = { x: 0, z: 0 };
     update(kind + '-zone', 0);
@@ -696,6 +714,9 @@ test('a runner on top of the West hood does not wake the motes underneath', asyn
       update(kind, 1 / 60);
     }
     assert.equal(mesh.instanceMatrix.array[0], 1);
+    Object.assign(me.body.position, rowWorld(ROW_LINE.cave, mouth.sCm / 100 - 6, 7, { x: 0, z: 0 }), { y: 9.8 });
+    update(kind, 0.5);
+    assert.equal(mesh.instanceMatrix.array[0], 1, 'a runner beyond the side wall woke the mote');
   } finally {
     me.body.position = { x: 0, z: 0 };
     update(kind + '-zone', 0);
