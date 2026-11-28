@@ -7,8 +7,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { deployImagePath } from '../dev/ci/deploy-image.ts';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { builtinModules } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { runtimeSpecifiers as specifiers } from '../dev/scan/parse.ts';
@@ -154,6 +155,74 @@ test('the deploy selector rejects partial contradictions and falls back on every
   }
   for (const invalid of ['latest', 'sha256:12']) {
     assert.throws(() => choose({ IMAGE_DIGEST: invalid, IMAGE_APP: '' }), /Invalid image manifest digest/);
+  }
+});
+
+test('a failed publication cannot promote even when its outputs were already written', () => {
+  const selection = deployImagePath({
+    APP: 'game', IMAGE_APP: 'game', GITHUB_SHA: 'event', IMAGE_CHECKOUT: 'event',
+    BUILD: 'source', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + 'a'.repeat(64),
+    PUBLICATION: 'failure', GREEN_TREE: 'false',
+  }, 'event');
+  assert.equal(selection.path, 'remote');
+});
+
+test('the disable switch selects a remote build when only the deploy job is retried', () => {
+  const selectorStep = read('.github/workflows/deploy-server.yml')
+    .split('        id: select\n')[1]?.split('\n      - ')[0] ?? '';
+  const switchName = selectorStep.match(/(\w+): \$\{\{ vars\.DISABLE_IMAGE_PROMOTION \}\}/)?.[1];
+  const selection = deployImagePath({
+    APP: 'game', IMAGE_APP: 'game', GITHUB_SHA: 'event', IMAGE_CHECKOUT: 'event',
+    BUILD: 'source', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + 'a'.repeat(64),
+    PUBLICATION: 'success', GREEN_TREE: 'false', ...(switchName ? { [switchName]: 'true' } : {}),
+  }, 'event');
+  assert.equal(selection.path, 'remote');
+});
+
+// Exercise the two shell bodies with local command doubles. Docker 29's containerd
+// store returns the manifest target from image inspect .Id even for just one platform.
+test('the booted single-platform Docker 29 image passes publication on the containerd store', () => {
+  const workflow = read('.github/workflows/deploy-server.yml');
+  const body = (id: string) => {
+    const step = workflow.split('        id: ' + id + '\n')[1]?.split('\n      - ')[0];
+    const script = step?.split('        run: |\n')[1];
+    assert.ok(script, 'expected shell body for ' + id);
+    return script.replace(/^          /gm, '');
+  };
+  const manifest = 'sha256:' + '1'.repeat(64);
+  const config = 'sha256:' + '2'.repeat(64);
+  const bash = process.platform === 'win32'
+    ? path.resolve(execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(), '../../../bin/bash.exe')
+    : 'bash';
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'boogle-review-image-'));
+  try {
+    const result = spawnSync(bash, ['-e', '-s'], {
+      cwd: dir, encoding: 'utf8', timeout: 10_000,
+      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GITHUB_OUTPUT: 'outputs', RUNNER_TEMP: '.',
+        APP: 'game', BUILD: 'source', MANIFEST: manifest, FIXTURE_CONFIG: config },
+      input: [
+        'docker() { case "$1 $2" in',
+        "  'image inspect') echo \"$MANIFEST\" ;;",
+        "  'tag '*) [[ \"$2\" == \"$MANIFEST\" ]] ;;",
+        "  'push '*) echo \"boot: digest: $MANIFEST size: 720\" ;;",
+        "  'buildx imagetools') printf '{\"config\":{\"digest\":\"%s\"}}\\n' \"$FIXTURE_CONFIG\" ;;",
+        '  *) return 2 ;; esac; }',
+        'flyctl() { [[ "$*" == "auth docker" ]]; }',
+        'scripts/server-boot-check.sh() { [[ "$1" == "$MANIFEST" && "$2" == "$BUILD" ]]; }',
+        'jq() { sed -n \'s/^{"config":{"digest":"\\([^"]*\\)"}}$/\\1/p\'; }',
+        'git() { echo event; }',
+        body('boot'), 'CONFIG=$(sed -n "s/^config=//p" outputs)', body('publish'),
+      ].join('\n'),
+    });
+    const outputs = fs.readFileSync(path.join(dir, 'outputs'), 'utf8');
+    assert.equal(result.status, 0, outputs + result.stderr);
+    assert.ok(outputs.includes('digest=' + manifest));
+  } finally {
+    for (const name of ['outputs', 'push.log']) {
+      const file = path.join(dir, name);
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+    }
+    fs.rmdirSync(dir);
   }
 });
 
