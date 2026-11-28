@@ -20,6 +20,7 @@ import {
   yardRecoverySeed,
 } from './halt-yard-seed.ts';
 import { trainApproach } from './train-approaches.ts';
+import { town } from '../../src/sim/railway-rows.ts';
 import { buildTrainApproach } from './train-seed.ts';
 
 /** `maxRooms`: the store's room cap for this write; a data dir that already holds many rooms (the net suite's) needs more. */
@@ -27,7 +28,12 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
   const mid = ringMidStage(stage);
   const stack = stackStage(stage);
   const lay = layStage(stage);
-  const kind = stage === 'ring-lookout' ? PLOT_KIND.lookout : stage === 'ring-bellhouse' ? PLOT_KIND.bell : null;
+  const kind =
+    stage === 'ring-lookout' || stage === 'ring-spare-staked'
+      ? PLOT_KIND.lookout
+      : stage === 'ring-bellhouse'
+        ? PLOT_KIND.bell
+        : null;
   const recovery = ['q6-gift-queued', 'q6-gift-aboard', 'q6-gift-landed'].includes(stage)
     ? () => q6GiftSeed(stage.slice(8))
     : stage === 'q3-yard-recovery'
@@ -48,7 +54,7 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
     throw new Error(`Unknown railway seed: ${stage}`);
   const doc =
     kind !== null
-      ? await builtHangout(kind)
+      ? await builtHangout(kind, stage === 'ring-spare-staked')
       : recovery
         ? await recovery()
         : lay !== null
@@ -70,10 +76,15 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
   if (result.status !== 200) throw new Error(`rail seed ${stage}: the store refused it (${result.status})`);
 }
 
-function builtHangout(kind: number) {
+function builtHangout(kind: number, stake: boolean) {
   const seed = buildSeedWorld('ring-joined');
   if (act(seed, 'a', 'rail.buy', { id: 16, kind }) !== 1) throw new Error('Ring plot was not purchased');
   advance(seed, TRADE.buildTicks);
+  if (stake) {
+    const until = seed.t + 20000;
+    while (town(seed.w, 1).stone < 16 && seed.t < until) advance(seed, 10);
+    if (town(seed.w, 1).stone < 16) throw new Error('Outward freight never staked Ring plot 2');
+  }
   return seedDoc(seed);
 }
 

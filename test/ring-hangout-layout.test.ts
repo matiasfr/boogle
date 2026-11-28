@@ -5,7 +5,7 @@ import { RING_CONES } from '../src/proto/greybox/ring-cones.ts';
 import { houseBoxes, toWorld, SHARD, HOUSE } from '../src/proto/greybox/ring-house.ts';
 import { createIslandGround, ringUL } from '../src/entities/ring-island/ground.ts';
 import { summitPath, summitPathFoot } from '../src/entities/ring-island/path.ts';
-import { RING_HANGOUT, RING_HANGOUT_BOARD, ringAt } from '../src/sim/railway-ring-layout.ts';
+import { RING_HANGOUT, RING_HANGOUT_2, RING_HANGOUT_BOARD, ringAt } from '../src/sim/railway-ring-layout.ts';
 
 test('Ring hangout leaves the station solids, window and summit walk clear', () => {
   const centre = { x: FAR.x + ORIGIN.x, z: FAR.z + ORIGIN.z };
@@ -41,6 +41,18 @@ test('Ring hangout leaves the station solids, window and summit walk clear', () 
         );
       }
   }
+  // The second porch descends across the terrace. Its toe stays north of the first tower’s outer landing.
+  const spare = RING_HANGOUT_2;
+  const southWall = spare.u / 100 - 2.8;
+  assert.ok(southWall - (u + 6.76 + 0.41) >= 2);
+  const spareToe = ringAt(spare.u, spare.lat + 930);
+  const grade2 = (spare.floor / 100 - ground.islandH(spareToe.x / 100, spareToe.z / 100)) / 5.3;
+  assert.ok(grade2 > 0 && grade2 < 0.6);
+  for (const du of [-270, 270])
+    for (const dl of [-220, 220]) {
+      const p = ringAt(spare.u + du, spare.lat + dl);
+      assert.ok(ground.islandH(p.x / 100, p.z / 100) < spare.floor / 100);
+    }
   const foot = summitPathFoot();
   const toe = ringAt(RING_HANGOUT.u - 800, RING_HANGOUT.lat + 310);
   const toeY = ground.islandH(toe.x / 100, toe.z / 100);

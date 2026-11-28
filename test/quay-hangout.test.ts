@@ -38,7 +38,8 @@ test('Port Quay calls reach the other four towns and share their greeting cooldo
       honk = f;
       return () => {};
     },
-    plotBuilt: () => true,
+    // This room chose its bellhouse on the first Ring plot.
+    plotBuilt: (_world: unknown, slot: number) => slot !== 17,
     railwayWorldRead: () => ({
       ready: () => true,
       tick: () => 100,
@@ -112,7 +113,10 @@ test('Port Quay calls reach the other four towns and share their greeting cooldo
 });
 test('local and less frequent remote poses give the same 5 m/s kick', () => {
   for (const display of [30, 60, 120]) {
-    for (const [id, rate] of [['local', 60], ['friend', 15]] as const) {
+    for (const [id, rate] of [
+      ['local', 60],
+      ['friend', 15],
+    ] as const) {
       const alley = createBuoyAlley();
       for (let frame = 0; frame < display; frame++) {
         const sample = Math.floor((frame * rate) / display) / rate;

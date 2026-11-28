@@ -64,11 +64,11 @@ export function thump(x: number, z: number): void {
 }
 
 // A rail dropped on the sleepers: two inharmonic metal partials ringing out.
-export function clank(x: number, z: number): void {
+export function clank(x: number, z: number, pitch?: number): void {
   const a = at(x, z, 0.12);
   if (!a) return;
   const { ctx, out, g, t } = a;
-  const f = 1100 + Math.random() * 250;
+  const f = pitch === undefined ? 1100 + Math.random() * 250 : [880, 1100, 1320][pitch]!;
   for (const [mul, k] of [
     [1, 1],
     [2.76, 0.6],

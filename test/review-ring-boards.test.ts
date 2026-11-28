@@ -34,53 +34,70 @@ function boardView(money: number) {
     single: () => 0,
     get: (_: unknown, id: number) => (id === 16 ? plot : { boogles: money }),
   };
-  const create = sourceFunction<(owner: unknown, terrain: unknown) => { update(ctx: { dt: number }): void }>(
-    'src/entities/ring-island/town-plots.ts',
-    'createRingPlot',
-    {
-      THREE,
-      PLOT_KIND,
-      TRADE,
-      floor,
-      yaw: 0,
-      hangoutPoint,
-      targets,
-      me: { body: { position } },
-      Till: {},
-      Plot: {},
-      advanceHold,
-      plotsStaked: () => [0],
-      plotPrice: () => 150,
-      railwayWorldRead: () => ({ ready: () => ready, world: () => world, tick: () => 100, trade: () => ({}) }),
-      railwayCommands: () => ({
-        buy: (_: number, kind: number) => {
-          bought = kind;
-        },
-      }),
-      interactTarget: pick,
-      townGreeting: () => () => {},
-      fixedTelescope: () => ({ stepBack() {} }),
-      paintBoard() {},
-      offerLines: () => [],
-      createChoiceCues: () => (_offered: boolean, _ready: boolean, focus: number) => focus,
-      plotFence: () => (visible: boolean) => { fenceVisible = visible; },
-      createHangoutBuilding: (_owner: unknown, _ground: unknown, tower: boolean) => ({
-        construction: () => false,
-        preview(on: boolean) {
-          if (on) preview = tower ? PLOT_KIND.lookout : PLOT_KIND.bell;
-        },
-      }),
-      instantiate: (_key: string, _placement: unknown, opts: { handlers: Record<string, () => Interactable[]> }) => ({
-        setEnabled() {},
-        root: new THREE.Group(),
-        relabel() {},
-        targets: () => opts.handlers['town.plot-buy']!(),
-      }),
+  const create = sourceFunction<
+    (owner: unknown, terrain: unknown, slot: number, targets: Interactable[]) => { update(ctx: { dt: number }): void }
+  >('src/entities/ring-island/town-plots.ts', 'createPlot', {
+    THREE,
+    PLOT_KIND,
+    TRADE,
+    floor,
+    yaw: 0,
+    RING_HANGOUT,
+    ringAt,
+    me: { body: { position } },
+    Till: {},
+    Plot: {},
+    advanceHold,
+    plotsStaked: () => [0],
+    plotPrice: () => 150,
+    railwayWorldRead: () => ({ ready: () => ready, world: () => world, tick: () => 100, trade: () => ({}) }),
+    railwayCommands: () => ({
+      buy: (_: number, kind: number) => {
+        bought = kind;
+      },
+    }),
+    interactTarget: pick,
+    townGreeting: () => () => {},
+    fixedTelescope: () => ({ stepBack() {} }),
+    paintBoard() {},
+    offerLines: () => [],
+    createChoiceCues: () => (_offered: boolean, _ready: boolean, focus: number) => focus,
+    plotFence: () => (visible: boolean) => {
+      fenceVisible = visible;
     },
-  );
-  const view = create({ add() {}, cleanup() {} }, ground);
+    createHangoutBuilding: (_owner: unknown, _ground: unknown, tower: boolean) => ({
+      construction: () => false,
+      preview(on: boolean) {
+        if (on) preview = tower ? PLOT_KIND.lookout : PLOT_KIND.bell;
+      },
+    }),
+    instantiate: (_key: string, _placement: unknown, opts: { handlers: Record<string, () => Interactable[]> }) => ({
+      setEnabled() {},
+      root: new THREE.Group(),
+      relabel() {},
+      targets: () => opts.handlers['town.plot-buy']!(),
+    }),
+  });
+  const plotView = create({ add() {}, cleanup() {} }, ground, 16, targets);
+  const view = {
+    update(ctx: { dt: number }) {
+      targets.length = 0;
+      plotView.update(ctx);
+    },
+  };
   view.update({ dt: 0 });
-  return { disconnect: () => { ready = false; }, fenceVisible: () => fenceVisible, position, targets, pick, view, preview: () => preview, bought: () => bought };
+  return {
+    disconnect: () => {
+      ready = false;
+    },
+    fenceVisible: () => fenceVisible,
+    position,
+    targets,
+    pick,
+    view,
+    preview: () => preview,
+    bought: () => bought,
+  };
 }
 
 test('the building preview matches the permanent purchase when facing the other board', () => {

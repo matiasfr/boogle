@@ -6,6 +6,7 @@ import type { SignBoard } from '../../render/sign-board.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { Yard } from '../../sim/railway-components.ts';
 import { TRADE } from '../../sim/railway-trade-layout.ts';
+import { ringJoined } from '../../sim/railway-queries.ts';
 import { toWorld } from '../../place/layout.ts';
 import { H } from '../../place/terrain.ts';
 
@@ -14,6 +15,7 @@ import { H } from '../../place/terrain.ts';
 const CENTRES = [
   { x: 12.2, z: -143.64, board: { x: 13.8, z: -143.64, yaw: 0 } },
   { x: 74.98, z: 28.57, board: { x: 76.58, z: 28.48, yaw: 0.054 } },
+  { x: 75.14, z: 31.57, board: { x: 76.74, z: 31.48, yaw: 0.054 } },
 ] as const;
 const TINT = { wood: '#a8703a', stone: '#8f959c' }; // the existing train crate goods palette
 
@@ -95,7 +97,7 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
       const w = adapter.read.world();
       for (const yard of yards) {
         const id = w.lookup(Yard, yard.slot),
-          row = id === undefined ? undefined : w.get(Yard, id);
+          row = id === undefined || (yard.slot === 2 && !ringJoined(w)) ? undefined : w.get(Yard, id);
         const count = row && Number.isFinite(row.stock) ? Math.max(0, Math.floor(row.stock)) : 0;
         if (count === yard.count && !!row === yard.shown) continue;
         yard.count = count;
