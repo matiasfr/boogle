@@ -458,6 +458,11 @@ export function createCoast() {
     at,
     sync,
     sampleAt,
+    bedHeightAt(x: number, z: number) {
+      sync();
+      const region = pick(regions, x, z);
+      return read(region.grid, region.bed, x, z);
+    },
     inspect: () => {
       const { width, height } = (node.value as THREE.DataTexture).image;
       return {

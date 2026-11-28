@@ -14,6 +14,7 @@ export type WaterSample = {
   normal: readonly [number, number]; // outward coast normal, not the optical surface normal
 };
 export type WaterProvider = {
+  surfaceAt?(x: number, z: number): number;
   sampleAt(id: string, p: WaterPosition): WaterSample;
   nearby(p: WaterPosition): WaterSample;
   invalidate(id: string): void;
@@ -28,6 +29,10 @@ type Pond = {
 };
 const ponds = new Map<string, Pond>();
 const exclusions = new Map<string, (p: WaterPosition) => boolean>();
+// Height-only queries reuse a point and iterate registration snapshots on the frame path.
+const surfacePoint = { x: 0, y: Infinity, z: 0 };
+let pondList = Array.from(ponds.values());
+let exclusionList = Array.from(exclusions.values());
 let provider: WaterProvider | null = null;
 const flat = (p: WaterPosition): WaterSample => ({
   height: SEA,
@@ -39,28 +44,34 @@ const flat = (p: WaterPosition): WaterSample => ({
   age: 0,
   normal: [0, 0],
 });
-function compose(p: WaterPosition, sea: () => WaterSample) {
-  let excluded = false;
-  for (const contains of exclusions.values())
-    if (contains(p)) {
-      excluded = true;
-      break;
+function excludedAt(p: WaterPosition) {
+  for (const contains of exclusionList) if (contains(p)) return true;
+  return false;
+}
+function pondAbove(p: WaterPosition, height: number) {
+  let highest: Pond | undefined;
+  for (const pond of pondList) {
+    if (pond.level > height && pond.contains(p)) {
+      highest = pond;
+      height = pond.level;
     }
-  let sample: WaterSample = excluded ? { ...flat(p), height: -Infinity, body: 'dry', bodyId: 'dry' } : sea();
-  for (const pond of ponds.values())
-    if (pond.contains(p) && pond.level > sample.height) {
-      sample = {
-        height: pond.level,
-        verticalVelocity: 0,
-        bedHeight: pond.bedAt(p),
-        body: 'pond',
-        bodyId: pond.id,
-        valid: true,
-        age: 0,
-        normal: [0, 0],
-      };
-    }
-  return sample;
+  }
+  return highest;
+}
+function compose(p: WaterPosition, sea: () => WaterSample): WaterSample {
+  const sample: WaterSample = excludedAt(p) ? { ...flat(p), height: -Infinity, body: 'dry', bodyId: 'dry' } : sea();
+  const pond = pondAbove(p, sample.height);
+  if (!pond) return sample;
+  return {
+    height: pond.level,
+    verticalVelocity: 0,
+    bedHeight: pond.bedAt(p),
+    body: 'pond',
+    bodyId: pond.id,
+    valid: true,
+    age: 0,
+    normal: [0, 0],
+  };
 }
 
 export const waterField = {
@@ -75,7 +86,11 @@ export const waterField = {
   },
   registerPond(pond: Pond) {
     ponds.set(pond.id, pond);
-    return () => void ponds.delete(pond.id);
+    pondList = Array.from(ponds.values());
+    return () => {
+      ponds.delete(pond.id);
+      pondList = Array.from(ponds.values());
+    };
   },
   pond(id: string) {
     return ponds.get(id);
@@ -91,7 +106,11 @@ export const waterField = {
   },
   excludeSea(id: string, contains: (p: WaterPosition) => boolean) {
     exclusions.set(id, contains);
-    return () => void exclusions.delete(id);
+    exclusionList = Array.from(exclusions.values());
+    return () => {
+      exclusions.delete(id);
+      exclusionList = Array.from(exclusions.values());
+    };
   },
   sampleAt(id: string, p: WaterPosition): WaterSample {
     return compose(p, () => (provider ? provider.sampleAt(id, p) : flat(p)));
@@ -102,7 +121,13 @@ export const waterField = {
     return compose(p, () => (provider ? provider.nearby(p) : flat(p)));
   },
   surfaceAt(x: number, z: number) {
-    return this.nearby({ x, y: Infinity, z }).height;
+    surfacePoint.x = x;
+    surfacePoint.z = z;
+    let height = -Infinity;
+    if (!excludedAt(surfacePoint)) {
+      height = provider ? (provider.surfaceAt?.(x, z) ?? provider.nearby(surfacePoint).height) : SEA;
+    }
+    return pondAbove(surfacePoint, height)?.level ?? height;
   },
   invalidate(id: string) {
     provider?.invalidate(id);
