@@ -49,11 +49,12 @@ export function createQuayToys(
   mesh(lane, new THREE.BoxGeometry(4.9, 0.05, 14), 0, 0, 0.025, 7);
   mesh(lane, new THREE.TorusGeometry(0.55, 0.04, 8, 32), 3, 0, 0.07, 1).rotation.x = Math.PI / 2;
   const ball = mesh(lane, new THREE.SphereGeometry(0.49, 16, 12), 1, 0, 0.55, 1);
+  mesh(ball, new THREE.TorusGeometry(0.484, 0.026, 6, 24), 4, 0, 0, 0).rotation.x = Math.PI / 2;
   const pins = model.pins.map((p, i) => {
     const root = new THREE.Group();
     lane.add(root);
     pipe(root, 0.22, 0.36, 0.8, i % 2 ? 4 : 5, 0, 0.46, 0);
-    pipe(root, 0.245, 0.28, 0.21, 3, 0, 0.52, 0);
+    pipe(root, 0.29, 0.33, 0.21, 3, 0, 0.52, 0);
     pipe(root, 0.055, 0.22, 0.38, i % 2 ? 4 : 5, 0, 1.05, 0);
     root.position.set(p.x, 0, p.z);
     return root;
