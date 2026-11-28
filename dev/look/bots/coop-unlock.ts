@@ -41,6 +41,7 @@ const { seated, sitDown } = (await import(
 
 const query = new URLSearchParams(location.search);
 const shot = query.get('coopShot') ?? 'unlock';
+const campGift = shot === 'camp-gift' || shot === 'camp-gift-solo';
 const finder = query.get('player') === '2';
 const DEVICE = { x: LINE1_JUMP_DEVICE.x / 100, y: LINE1_JUMP_DEVICE.y / 100, z: LINE1_JUMP_DEVICE.z / 100 };
 const w = window as Window & { __coopShot?: boolean };
@@ -372,7 +373,7 @@ async function find() {
 export function start() {
   if (started) return;
   started = true;
-  if (shot === 'camp-gift' || shot === 'quarry-gift' || shot === 'quarry-stone') {
+  if (campGift || shot === 'quarry-gift' || shot === 'quarry-stone') {
     background(haltGift(), 'Halt gift co-op proof');
     return;
   }
@@ -382,8 +383,8 @@ export function start() {
 /** Player two offers the timber while the other player reads the station board. */
 async function haltGift() {
   await until(landed, 'guest entered the railway');
-  if (finder || shot === 'quarry-stone') {
-    const yardIndex = shot === 'camp-gift' ? CAMP_YARD : QUARRY_YARD;
+  if (finder || shot === 'quarry-stone' || shot === 'camp-gift-solo') {
+    const yardIndex = campGift ? CAMP_YARD : QUARRY_YARD;
     const yard = HALT_YARDS[yardIndex]!;
     const x = yard.x / 100,
       z = yard.z / 100;
@@ -403,13 +404,14 @@ async function haltGift() {
       w.__coopShot = true;
       return;
     }
-  } else {
-    // The receiver watches the same station face used by the solo Pier proof.
+  }
+  if (!finder && shot !== 'quarry-stone') {
+    // The receiver (or the solo giver after the deposit) reads the station face.
     await import('/dev/look/evals/halt-board.ts' as string);
   }
   await until(
     () =>
-      shot === 'camp-gift'
+      campGift
         ? cart(rw()).giftGivers.length === 16 && campThanks(rw(), 1).length === 1
         : workAboard(rw(), 3, false) === 8 && worksThanks(rw(), 3).length === 1,
     'named halt gift aboard',
