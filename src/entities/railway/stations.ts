@@ -3,6 +3,7 @@
 // in it piece by piece; when the frame has what it needs, those same logs roll into the machine's cradle
 // (.look/previz/visible-materials/board.md, shots 1-3). Local.
 import * as THREE from 'three/webgpu';
+import { mountCampPennants } from './camp-pennants.ts';
 import { fitInstanceBounds } from '../../render/instance-bounds.ts';
 import { guardInstances } from '../../render/draw-count.ts';
 import { material } from '../../render/materials.ts';
@@ -342,6 +343,7 @@ export function buildStation(spec0: Station, place: FrameAt, owner: OwnedView) {
   }
   bill.mesh.position.set(bx, campBill ? H(bx, bz) : (place.y ?? H(bx, bz)), bz);
   bill.mesh.rotation.y = byaw;
+  if (campBill) mountCampPennants(owner, bill.mesh, width, 0.25 + width / 2 + 0.06);
   let painted = '';
 
   const slot = new THREE.Vector3();
