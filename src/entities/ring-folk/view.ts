@@ -6,6 +6,12 @@
 // Mounted by the works seam (railway/works-live.ts) beside the Meet; reads the Aperture row and the accounts through
 // `adapter.read.world()`, re-read at the head of every entry point; keeps nothing from a world.
 import * as THREE from 'three/webgpu';
+import { completedHangout } from './cheer.ts';
+import { reducedMotion } from '../../constants.ts';
+import { onRoomReady } from '../../netplay/net.ts';
+import { plotBuilt } from '../../sim/railway-queries-trade.ts';
+import { RING_HANGOUT } from '../../sim/railway-ring-layout.ts';
+import { localTownPulls } from '../town/signal-state.ts';
 import { angleLerp } from '../../math.ts';
 import type { RailwayAdapter } from '../../adapters/railway-session.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
@@ -201,7 +207,39 @@ export function createRingFolk(adapter: RailwayAdapter, owner: OwnedView) {
     if (railwayGlideOpen() && glidingTheGap(uv)) memory.add(MEM_GLIDED);
   }
 
+  let previous: number | null = null,
+    started = -Infinity;
+  const target = worldOf({ u: RING_HANGOUT.u / 100, lat: RING_HANGOUT.lat / 100 });
+  function receive(slot: number) {
+    const now = performance.now();
+    if (
+      (slot === 16 || slot === 17) &&
+      previous !== null &&
+      ringIslandNear.mounted &&
+      firstReady() &&
+      now - started >= 3000
+    )
+      started = now;
+  }
+  localTownPulls.add(receive);
+  owner.cleanup(() => localTownPulls.delete(receive));
+  onRoomReady((room) => {
+    if (owner.alive)
+      owner.cleanup(
+        room.onMessage((raw, from) => {
+          const m = raw as { t?: unknown; id?: unknown } | null;
+          if (typeof from === 'string' && m?.t === 'bell' && (m.id === 16 || m.id === 17)) receive(m.id);
+        }),
+      );
+  });
+  function pose(g: Guy, remaining: number, dt: number) {
+    g.mood = reducedMotion ? 'wave' : 'cheer';
+    g.cheer = reducedMotion ? 0 : remaining;
+    g.yaw = angleLerp(g.yaw, Math.atan2(target.x - g.x, target.z - g.z), Math.min(1, dt * 6));
+  }
   function restore() {
+    previous = null;
+    started = -Infinity;
     lastShift = null;
   }
 
@@ -214,10 +252,18 @@ export function createRingFolk(adapter: RailwayAdapter, owner: OwnedView) {
       const mounted = ringIslandNear.mounted && firstReady();
       for (const f of [...crew, hooter]) f.guy.on = mounted;
       if (!mounted) {
+        previous = null;
+        started = -Infinity;
         wasMounted = false;
         hooterGuide.update(dt);
         return;
       }
+      const world = adapter.read.world(),
+        tick = adapter.read.tick();
+      const built = Number(plotBuilt(world, 16, tick)) + 2 * Number(plotBuilt(world, 17, tick));
+      if (completedHangout(previous, built)) receive(16);
+      previous = built;
+      const remaining = 1.4 - (performance.now() - started) / 1000;
       const shift = shiftAt(adapter.read.tick());
       // A remount (the camera came back within range) is a first look: no whistle for a swap you didn't see.
       const edge = wasMounted ? shiftChange(lastShift, shift) : 'snap';
@@ -242,6 +288,7 @@ export function createRingFolk(adapter: RailwayAdapter, owner: OwnedView) {
         } else {
           g.mood = 'idle';
           if (talking) facePlayer(f, dt);
+          else if (remaining > 0) pose(g, remaining, dt);
           else if (f.station?.kind === 'rest' && near(f, 5)) facePlayer(f, dt);
           else faceShard(f, dt);
         }
@@ -251,6 +298,7 @@ export function createRingFolk(adapter: RailwayAdapter, owner: OwnedView) {
       place(hooter);
       hooterGuide.update(dt);
       if (whistled > 0 && !hooterGuide.speaking()) hooter.guy.mood = 'wave';
+      else if (remaining > 0 && !hooterGuide.speaking()) pose(hooter.guy, remaining, dt);
       if (speaking) talk?.updateTalkCard();
     },
     lateUpdate() {

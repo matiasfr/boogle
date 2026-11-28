@@ -3013,3 +3013,5 @@ Moved and extended as [Trade](trade.md). The heading stays here so existing K2 a
 Home station's front hall has the works board in the north bay and the welcome-back board across the centreline in the south bay. Both face the square.
 
 Once a second the welcome board checks for entered friends more than 150 m from Home and within 250 m of a standing halt. The eligible friend nearest the current works picks the halt. Row five reads [placeholder: Out on the line · <Friend> at <Halt>], naming up to three friends there in first-seen order, then +N. When the last eligible friend leaves, the original Helping now row returns.
+
+At the built outer-town hangouts, Canopy hoops chime and sway for a passing friend, and three in one glide finish in a chord. The Ring Island crew turns and cheers for the bell or a newly finished hangout. High Gorge hook rings chime on the pull, with a chord for three distinct rings in ten seconds.

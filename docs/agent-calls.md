@@ -18,6 +18,9 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 28 Nov | Default 9. Canopy hoops use a 1.75 m crossing radius, 8 m relocation guard, 0.6 s cooldown and 12 s glide window. | [Outer-town toys](plans/lane-c-part13/build-1.md) | Builder | Visible friends can play the same ascending notes. | open |
+| 28 Nov | Default 10. Idle Ring crew cheer for 1.4 s with a 3 s cooldown. | [Outer-town toys](plans/lane-c-part13/build-1.md) | Builder | A grounded wave preserves the response under reduced motion. | open |
+| 28 Nov | Default 11. Distinct Gorge rings chime within a rolling ten-second span, with a 0.5 s repeat cooldown. | [Outer-town toys](plans/lane-c-part13/build-1.md) | Builder | The three accepted pulls must fit within ten seconds. | open |
 | 28 Nov | Camp cart gifts pour at Q2–Q5. (New, widens pre-leg pours) | [Next halt](plans/lane-b-next-halts.md) | Builder | This is the first carrier already loading at Camp. Its trip starts after the Camp first-fall window. | open |
 | 28 Nov | Keep the earliest outstanding Camp donor through a partial withdrawal. (Default) | [Next halt](plans/lane-b-next-halts.md) | Builder | The board and the cart should promise the same giver, as at Quarry. | open |
 | 28 Nov | Extend the four current towns locally. (New 7) | [Lane C Part 8](brainstorms/lane-c-part8.md) | Builder | Keep the existing world and its built plots. | open |

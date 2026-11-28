@@ -102,3 +102,15 @@ test('ownership survives disconnect and clears only after two ready missing seco
   assert.equal(latch(true, false, 1.9), true);
   assert.equal(latch(true, false, 0.1), false);
 });
+
+import { createGorgeChain } from '../src/entities/railway/gorge-hook-chime.ts';
+test('distinct Gorge presses sound in any order inside a ten-second span', () => {
+  const press = createGorgeChain();
+  assert.deepEqual(
+    ['summit', 'gorge-2', 'gorge-2', 'gorge-1', 'gorge-0', 'gorge-0'].map((id, i) =>
+      press(id, [0, 0, 0.49, 4, 10, 10.2][i]!),
+    ),
+    [-1, 0, -1, 1, 2, -1],
+  );
+  assert.deepEqual([press('gorge-1', 11), press('gorge-0', 18), press('gorge-2', 22)], [0, 1, 1]);
+});

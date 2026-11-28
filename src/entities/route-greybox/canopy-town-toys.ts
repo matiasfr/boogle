@@ -1,5 +1,12 @@
 import * as THREE from 'three/webgpu';
-import { PLAYER_R } from '../../constants.ts';
+import { windChime } from '../../render/machine-sfx.ts';
+import { chordSound } from '../../features/honk.ts';
+import { farGain } from '../../render/boing.ts';
+import { chips } from '../../render/particle-effects.ts';
+import { lowerParticleDetail } from '../../render/particles.ts';
+import { createHoopPass } from './canopy-hoops.ts';
+import { remotes } from '../../netplay/net.ts';
+import { reducedMotion, PLAYER_R } from '../../constants.ts';
 import { inputState } from '../../player/input-state.ts';
 import { me } from '../../player/state.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
@@ -56,11 +63,13 @@ export function createCanopyToys(
     0.12,
   );
   piece(rings, new THREE.TubeGeometry(ridge, 48, 0.055, 5, false), fibre, 0, 0, 0);
+  const hoops: THREE.Group[] = [];
   for (let i = 0; i < 3; i++) {
     const hoop = new THREE.Group();
     hoop.position.set(6 + i * 6, 8 - i * 2, 3);
     hoop.rotation.y = Math.PI / 2;
     rings.add(hoop);
+    hoops.push(hoop);
     const top = i === 1 ? 11 : 12,
       rim = hoop.position.y + 1.55;
     piece(rings, new THREE.CylinderGeometry(0.04, 0.04, top - rim, 5), fibre, hoop.position.x, (top + rim) / 2, 3);
@@ -119,6 +128,27 @@ export function createCanopyToys(
   netPlan.commit();
   chimePlan.commit();
   const pad = point(0, 3.18, 0.08);
+  const visits = new Map<string, ReturnType<typeof createHoopPass>>();
+  const local = new THREE.Vector3();
+  const centers = hoops.map((h) => rings.localToWorld(h.position.clone()));
+  const palette = leafLight.map((m) => m.color);
+  const struck = [-Infinity, -Infinity, -Infinity];
+  let now = 0;
+  function hit(i: number, finish: boolean) {
+    const { x, y, z } = centers[i]!;
+    struck[i] = now;
+    windChime(x, z, i);
+    chips(x, y, z, lowerParticleDetail() ? 4 : 8, y - 2, undefined, false, 1, palette);
+    if (finish) {
+      chordSound([392, 494, 587], 0.12 * farGain(x, z));
+      chips(x, y, z, lowerParticleDetail() ? 8 : 18, y - 2, undefined, false, 1, palette);
+    }
+  }
+  function sample(id: string, p: { x: number; y: number; z: number }, ground: boolean) {
+    let visit = visits.get(id);
+    if (!visit) visits.set(id, (visit = createHoopPass()));
+    visit(rings.worldToLocal(local.set(p.x, p.y, p.z)), now, ground, hit);
+  }
   return {
     update(active: number, preview: number, ageMs: number) {
       net.visible = rings.visible = active === 10;
@@ -126,6 +156,33 @@ export function createCanopyToys(
       netPlan.mesh.visible = preview === 10;
       chimePlan.mesh.visible = preview === 11;
       const body = me.body;
+      if (rings.visible) {
+        now = performance.now() / 1000;
+        if (body) sample('', body.position, me.coyote > 0);
+        else visits.delete('');
+        for (const id of remotes.keys()) {
+          const r = remotes.get(id)!;
+          const pose = r.pose;
+          if (
+            r.entered &&
+            r.visible &&
+            r.avatar &&
+            pose &&
+            Math.hypot(pose.a.p[0]! - pose.b.p[0]!, pose.a.p[1]! - pose.b.p[1]!, pose.a.p[2]! - pose.b.p[2]!) <= 8
+          )
+            sample(id, r.avatar.position, r.state === 0);
+          else visits.delete(id);
+        }
+        for (const id of visits.keys()) if (id && !remotes.has(id)) visits.delete(id);
+        if (!reducedMotion)
+          for (let i = 0; i < hoops.length; i++) {
+            const hoop = hoops[i]!,
+              t = now - struck[i]!;
+            hoop.rotation.z = t < 1.2 ? 0.24 * Math.sin(14 * t) * Math.exp(-3.5 * t) : 0;
+            for (let j = 1; j < hoop.children.length; j++)
+              hoop.children[j]!.scale.y = 1 + 0.25 * Math.max(0, 1 - t / 0.8);
+          }
+      } else visits.clear();
       if (
         active === 10 &&
         body &&
