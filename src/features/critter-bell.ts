@@ -22,6 +22,9 @@ const rocks = [bellAt(-31, 8.8, 0.55), bellAt(32, -8.65, 0.55), bellAt(-39, 8.8,
 function habitat(flying: boolean, i: number) {
   const phase = i * 2.4;
   if (!flying) {
+    // The west platform stops six metres short of the adjoining deck. The last pair of
+    // bents frames a pocket of water visible from the outside corner of the deck.
+    if (i % 4 === 3) return bellAt(23.2 + Math.sin(phase), -6.95 + 0.15 * Math.cos(phase), 0);
     const end = i % 2 ? -1 : 1;
     const along = (end > 0 ? -20 : 29) - end * (Math.floor(i / 2) % 4) * 1.65;
     return bellAt(along + Math.sin(phase), end * (7.75 + 0.4 * Math.cos(phase)), 0);
@@ -43,6 +46,17 @@ function population(flying: boolean, count: number) {
   const kind = flying ? 'flock' : 'school';
   const pool = wildlifePool(kind, count, flying ? '#ffedbf' : '#fd955a', !reducedMotion);
   pool.mesh.name = 'critter-bell-' + kind;
+  if (flying) {
+    // Dark primaries keep a folded wing legible against the pale upper deck.
+    const positions = pool.mesh.geometry.getAttribute('position');
+    const colors = new THREE.Float32BufferAttribute(new Float32Array(positions.count * 3), 3);
+    for (let j = 0; j < positions.count; j++) {
+      if (Math.abs(positions.getX(j)) > 0.5) colors.setXYZ(j, 0.035, 0.06, 0.09);
+      else colors.setXYZ(j, 1, 1, 1);
+    }
+    (pool.mesh.material as THREE.Material).vertexColors = true;
+    pool.mesh.geometry.setAttribute('color', colors);
+  }
   const animals = Array.from({ length: count }, (_, i) => {
     const home = habitat(flying, i);
     return { home, ...home, phase: i * 2.4, alarm: 0, lift: 0, heading: i * 2.4 };
@@ -121,7 +135,7 @@ function mount() {
             dz = Math.cos(p.heading);
           // Follow the channel length; limit lateral excursions to the open water beside the bents.
           const along = (flying ? 0 : 0.8 * Math.sin(a)) + (dx * nx + dz * nz) * (flying ? 3 : 2.3) * p.lift;
-          const across = flying ? 0 : 0.28 * Math.cos(a) + (dx * nz - dz * nx) * 0.7 * p.lift;
+          const across = flying ? 0 : 0.28 * Math.cos(a) + (dx * nz - dz * nx) * 0.4 * p.lift;
           p.x = p.home.x + nx * along + nz * across;
           p.z = p.home.z + nz * along - nx * across;
           p.y = flying
