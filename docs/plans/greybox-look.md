@@ -294,6 +294,12 @@ Areas passed over in the arrival survey:
 - High Gorge — two pale incline platforms stand over open water. Their piles and the framed opening in the sandstone give the bore a clear approach. [Upper still](greybox-look/card24-survey-cuttings.jpg)
 - Ring Island — the dark ground beside the halt is broad and plain. The pale path, sandstone cutting and suspended crystal already draw the eye beyond the crossing planks. [Lower still](greybox-look/card24-survey-cuttings.jpg)
 
+### Card 25, Ring Island’s west halt bank
+
+At rider height the broad bank left of the fingerpost was the same blue-grey as the mountain behind it. A low patch of olive turf, fading to exposed earth, now picks out the near slope below the pale summit path. This bank stood out more in card 24’s survey than the Gorge incline, where the piles and sandstone portal already frame the arrival.
+
+`src/entities/ring-island/view.ts` tints existing ground vertices at mesh construction. The change adds zero draws, instances, vertices, materials, texture samples or per-pixel noise calls. Both 1200 × 750 stills use the fixed arrival camera at (1413.2, 10.5, −794) toward (1404, 9, −839), at 62° FOV on `ring-joined`. The moving-train view was skipped and remains unverified. [Before](greybox-look/card25-before.jpg) · [After](greybox-look/card25-after.jpg)
+
 ## Design review (2026-11-27)
 
 | Call | Kind | Basis |
