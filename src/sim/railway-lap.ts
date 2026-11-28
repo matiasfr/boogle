@@ -15,8 +15,10 @@ export function runLine(slot: number, joined: boolean) {
   const origin = RAIL_TRAINS[slot]!.line;
   return joined ? (RAIL_LINES[origin]!.joins?.line ?? origin) : origin;
 }
-const joinedSlots = RAIL_LINES.map((_, line) => RAIL_TRAINS.flatMap((_, k) => (runLine(k, true) === line ? [k] : [])));
-export const originSlots = RAIL_LINES.map((_, line) => RAIL_TRAINS.flatMap((r, k) => (r.line === line ? [k] : [])));
+const slotsByLine = (joined: boolean) =>
+  RAIL_LINES.map((_, line) => RAIL_TRAINS.flatMap((_, slot) => (runLine(slot, joined) === line ? [slot] : [])));
+const joinedSlots = slotsByLine(true);
+export const originSlots = slotsByLine(false);
 export const lapSlots = (line: number, joined: boolean): readonly number[] =>
   (joined ? joinedSlots : originSlots)[line]!;
 
