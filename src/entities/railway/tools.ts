@@ -306,7 +306,7 @@ export async function createRailwayTools(
       if (!adapter.read.ready() || !p) return [];
       const targets: Interactable[] = [];
       if (axeAvailable() && inReach(AXE_AT))
-        targets.push(chestTarget('railway-axe-chest', AXE_AT, () => void adapter.openAxe()));
+        targets.push(chestTarget('railway-axe-chest', axeTarget(), () => void adapter.openAxe(), AXE_AT));
       if (packAvailable() && inReach(packAt))
         targets.push(chestTarget('railway-pack-chest', packTarget, () => void adapter.openPack()));
       if (

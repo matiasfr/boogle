@@ -78,7 +78,7 @@ spawn({
         ? 1
         : Math.max(0, Math.min(1, 1 - (performance.now() - ui.since - t.fadeAfter * 1000) / 350)),
     );
-    const { x, y, behind } = toScreen(t.at, onScreen);
+    const { x, y, behind } = toScreen(t.displayAt ?? t.at, onScreen);
     const visible = !behind && x > 0 && x < view.w && y > 0 && y < view.h;
     root.hidden = !visible;
     if (!visible) return;
