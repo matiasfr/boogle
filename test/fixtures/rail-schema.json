@@ -665,7 +665,7 @@
     ],
     [
      "quarryStoneGift",
-     "int"
+     "u8"
     ],
     [
      "campGift",

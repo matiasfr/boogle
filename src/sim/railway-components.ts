@@ -310,7 +310,7 @@ export const Account = defineComponent(
     workThanks: 'u8',
     queuedGift: 'int',
     quarryGift: 'int',
-    quarryStoneGift: 'int',
+    quarryStoneGift: 'u8',
     campGift: 'int',
     campJob: 'u8',
     campThanks: 'u8',

@@ -5,7 +5,7 @@ from Place rather than duplicated. The [slice plan](../plans/town-economy-visibl
 
 ## Quarry freight grows Ring Island
 
-After the ring joins, outward Quarry crates go to Ring Island. Build errands and footings have priority. Guests can mark mined stone for the same trip by depositing it in the Quarry stone bin while the second plot needs stone. A withdrawal uses unmarked stone first. Givers receive Thanks when their stone arrives. The two yard stocks regenerate separately. Sleeping rooms keep the train and any gift manifest in place through wake. Sixteen delivered stone and the first purchase open the spare plot for 300 Boogles at the default tune.
+After the ring joins, the original Quarry trains make automatic outward pickups for Ring Island. The extra coaches serving the later railheads can take stone on a requested stop and can stop for a guest's gift. Build errands and footings have priority across the line. Guests can mark mined stone for the same trip by depositing it in the Quarry stone bin while the second plot needs stone. A withdrawal uses unmarked stone first. Givers receive Thanks when their stone arrives. The two yard stocks regenerate separately. Sleeping rooms keep the train and any gift manifest in place through wake. Sixteen delivered stone and the first purchase open the spare plot for 300 Boogles at the default tune.
 
 ## Freight grows the Village
 

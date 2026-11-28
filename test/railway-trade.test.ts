@@ -135,6 +135,13 @@ test('Ring joins before staking; a completed Ring plot sends its extra rider to 
   assert.equal(act(before, 'a', 'rail.buy', { id: 16, kind: 6 }), 0);
   const seed = buildSeedWorld('ring-joined');
   assert.deepEqual(plotsStaked(seed.w, 1), [0]);
+  await t.test('the unattended Quarry service supplies both stake loads', () => {
+    const idle = copy(seed.w);
+    for (let tick = seed.t + 1; tick <= seed.t + 12000 && town(idle, 1).stone < 16; tick++) railTick(idle, tick);
+    assert.equal(town(idle, 1).stone, 16);
+    assert.equal(town(idle, 1).giftStone, 0);
+    railwayCheck(idle);
+  });
   await t.test('a real Quarry gift survives a queued wake and a checked mid-trip restart', () => {
     const live = { w: copy(seed.w), t: seed.t };
     const rock = rocks(live.w).find((r) => r.left >= 2)!;

@@ -26,7 +26,16 @@ import { WORKS } from './railway-works-layout.ts';
 import type { RailTrain } from './railway-train.ts';
 import { Plot, Town, Train, Works, Yard } from './railway-components.ts';
 import { quarryStoneMarked } from './railway-queries-gift.ts';
-import { footingsOwed, kitOwed, ringJoined, stopsOf, wagonSlot, worksId, type Row } from './railway-queries.ts';
+import {
+  footingsOwed,
+  kitOwed,
+  ringJoined,
+  steelNeed,
+  stopsOf,
+  wagonSlot,
+  worksId,
+  type Row,
+} from './railway-queries.ts';
 import { gorgeStop, runLine } from './railway-lap.ts';
 import { WALL_LEG } from './railway-lines.ts';
 import { legDone, legKitWaiting } from './railway-queries-route.ts';
@@ -51,6 +60,17 @@ export function outwardAvailable(w: World, slot: number) {
     !kitOwed(w, r, LINE2) &&
     !footingsOwed(w, LINE2)
   );
+}
+/** An extra Quarry stand can hold a builder behind it, even when its own train is empty. */
+function outwardBlocksBuild(w: World) {
+  const steel = steelNeed(w);
+  if (steel.logs + steel.rails > 0) return true;
+  return LINE_SLOTS[LINE2]!.some((slot) => {
+    const car = w.get(Train, w.lookup(Train, slot)!)!;
+    return (
+      car.foot > 0 || car.steel > 0 || car.workStop !== 0 || (car.logs + car.rails > 0 && !legKitWaiting(w, LINE2, car))
+    );
+  });
 }
 /** A yard's crates aboard its line's trains. */
 export const freightAboard = (w: World, yard: number) =>
@@ -112,7 +132,7 @@ export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: n
   if (y < 0) return false;
   const yard: TradeYard = TRADE.yards[y]!;
   if (k !== yard.stop || k === 0 || k >= stopsOf(w, runLine(slot, legDone(w, WALL_LEG))).length - 1) return false;
-  if (yard.after === 'ring' && !outwardAvailable(w, slot)) return false;
+  if (yard.after === 'ring' && (!outwardAvailable(w, slot) || outwardBlocksBuild(w))) return false;
   if (yard.after === 'pier' && w.get(Works, worksId(w))!.pierSet < WORKS.pier) return false;
   // Ruling D (greybox route, 12 November; amends call 4's kit exemption): no stop while a kit is owed or aboard and able
   // to unload at a halt open now; a leg kit waiting for its railhead (legKitWaiting) is no errand.
@@ -121,6 +141,14 @@ export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: n
   if (footingsOwed(w, line)) return false;
   const freight = w.get(Train, w.lookup(Train, slot)!)!.freight;
   if (dir > 0 && !freight && quarryStoneMarked(w) > 0) return true;
+  // The original Quarry trains make the automatic outward calls. The coaches added
+  // for later railheads keep the homeward service spaced, and load on requested calls.
+  if (
+    dir > 0 &&
+    RAIL_TRAINS[slot]!.shed &&
+    LINE_SLOTS[LINE2]!.some((k) => !RAIL_TRAINS[k]!.shed && outwardAvailable(w, k))
+  )
+    return false;
   return w.get(Yard, yardId(w, y))!.stock >= TRADE.loadStop && TRADE.freightCap - freight >= TRADE.loadStop;
 }
 
