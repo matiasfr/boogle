@@ -10,6 +10,7 @@ import { waterField } from '../physics/water-field.ts';
 import { platformById } from '../physics/platforms.ts';
 import {
   wildlifeFriendNear,
+  wildlifeRunnerNear,
   placeSchoolFish,
   reducedWildlife,
   sardinePool,
@@ -97,8 +98,13 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
   let low = reducedWildlife(),
     clock = 0,
     swirl = 0,
-    flight = 0,
-    wheel = 0;
+    flight = 0;
+  const flanks = [-1, 1].map((sign) => ({
+    sign,
+    point: { x: lx, y: 21, z: -1000 + 14 * sign },
+    wheel: 0,
+    alarm: false,
+  }));
   const off = onGraphicsChange(() => {
     low = reducedWildlife();
   });
@@ -113,7 +119,6 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
         drift === undefined || reducedMotion
           ? destination
           : drift + THREE.MathUtils.clamp(destination - drift, -6 * dt, 6 * dt);
-      let alarm = false;
       if (!reducedMotion) {
         clock += dt;
         const p = me.body?.position;
@@ -122,11 +127,10 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
           ((p && Math.hypot(p.x - lx, p.z - lz, p.y - ly) < 7) || wildlifeFriendNear(lanternPost, 7, 'visit'));
         swirl = THREE.MathUtils.clamp(swirl + dt * (near ? 1.6 : -0.6), 0, 1);
         const along = train();
-        alarm =
-          along !== undefined ||
-          !!wildlifeFriendNear({ x: lx, y: 21, z: -986 }, 8) ||
-          !!wildlifeFriendNear({ x: lx, y: 21, z: -1014 }, 8);
-        wheel = THREE.MathUtils.clamp(wheel + dt * (alarm ? 1.2 : -0.4), 0, 1);
+        for (const flank of flanks) {
+          flank.alarm = along !== undefined || !!wildlifeRunnerNear(flank.point, 8);
+          flank.wheel = THREE.MathUtils.clamp(flank.wheel + dt * (flank.alarm ? 1.2 : -0.4), 0, 1);
+        }
         const target = THREE.MathUtils.clamp(along ?? 0, -24, 24);
         flight += THREE.MathUtils.clamp(target - flight, -18 * dt, 18 * dt);
       }
@@ -153,7 +157,7 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
       birds.begin();
       for (let i = 0; i < 16 / (low ? 2 : 1); i++) {
         const a = clock * 0.9 + i * 2.4,
-          flank = i % 2 ? 1 : -1;
+          { sign: flank, wheel, alarm } = flanks[i % 2]!;
         const rx = 3 + wheel * 12,
           rz = 1 + wheel * 9;
         const yaw = Math.atan2(-rx * Math.sin(a), rz * Math.cos(a)) / 2;

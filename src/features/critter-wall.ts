@@ -79,7 +79,8 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
           clock += dt;
           let approaching = false;
           let nextEscort = '';
-          let target = 0;
+          let target = 0,
+            travel = 0;
           for (const id of fleet) {
             const body = platformById(id)?.body;
             if (!body) continue;
@@ -96,6 +97,7 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
               approaching = true;
               if (!fish) {
                 nextEscort = id;
+                travel = Math.sign(speed);
                 target = THREE.MathUtils.clamp(-along, -36, 36);
               }
               if (!escort || id === escort || fish) break;
@@ -107,7 +109,7 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
             const rate = escort ? 36 : 8;
             const step = THREE.MathUtils.clamp(target - flight, -rate * dt, rate * dt);
             flight += step;
-            const lean = THREE.MathUtils.clamp(step / (dt * 8), -1, 1);
+            const lean = escort ? travel : THREE.MathUtils.clamp(step / (dt * 8), -1, 1);
             heading += (lean - heading) * (1 - Math.exp(-4 * dt));
           }
           wake = THREE.MathUtils.clamp(wake + dt * (approaching ? 1.8 : -0.55), 0, 1);

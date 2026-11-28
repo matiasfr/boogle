@@ -8,6 +8,7 @@ import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
 import {
   wildlifeFriendNear,
+  wildlifeRunnerNear,
   reducedWildlife,
   wildlifeEngineIds,
   wildlifePool,
@@ -67,7 +68,9 @@ function population(flying: boolean, count: number) {
   const animals = Array.from({ length: count }, (_, i) => {
     const home = habitat(flying, i);
     const restingY = flying ? home.y + 0.08 : waterField.surfaceAt(home.x, home.z) - 0.065;
-    return { home, ...home, restingY, phase: i * 2.4, alarm: 0, lift: 0, heading: i * 2.4 };
+    const pair = Math.floor(i / 2);
+    const site = flying ? (i % 2 === 0 ? pair % rocks.length : pair < 3 ? 4 : 5 + (pair % 2)) : i % 4 === 3 ? 2 : i % 2;
+    return { home, ...home, restingY, site, phase: i * 2.4, alarm: 0, lift: 0, heading: i * 2.4 };
   });
   return { flying, pool, animals, alarm: wildlifeSiteAlarms('bell-' + kind, kind) };
 }
@@ -129,9 +132,9 @@ function mount() {
           )
             source = player;
           source ??=
-            wildlifeFriendNear(p, flying ? 5 : 6, flying ? 'run' : 'swim') ??
-            (!flying ? wildlifeFriendNear(p, 6, 'dive') : null) ??
-            null;
+            (flying
+              ? wildlifeRunnerNear(p, 5)
+              : (wildlifeFriendNear(p, 6, 'swim') ?? wildlifeFriendNear(p, 6, 'dive'))) ?? null;
           if (!reducedMotion && source) {
             const target = Math.atan2(p.x - source.x, p.z - source.z);
             const delta = target - p.heading;
@@ -157,8 +160,7 @@ function mount() {
             (!flying && !p.alarm
               ? Math.atan2(nx * Math.cos(a) - nz * 0.225 * Math.sin(a), nz * Math.cos(a) + nx * 0.225 * Math.sin(a))
               : p.heading) / 2;
-          if (p.alarm && !reducedMotion)
-            alarm.mark(flying ? (i % 2 === 0 ? Math.floor(i / 2) % 4 : 4 + (i % 2)) : i % 4 === 3 ? 2 : i % 2, p);
+          if (p.alarm && !reducedMotion) alarm.mark(p.site, p);
           pool.push(p.x, p.y, p.z, 0, Math.sin(yaw), 0, Math.cos(yaw), 1.18, 1.18, 1.18);
         }
         alarm.finish();

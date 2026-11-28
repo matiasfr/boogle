@@ -33,6 +33,12 @@ function at(along: number, lateral: number) {
   return { x: hx + ux * along + uz * lateral, z: hz + uz * along - ux * lateral };
 }
 
+function onWallAt(p: { x: number; y: number; z: number }) {
+  const edge = (p.x - hx) * uz - (p.z - hz) * ux;
+  const along = (p.x - hx) * ux + (p.z - hz) * uz;
+  return edge >= 12 && edge <= 18.5 && Math.abs(along) <= 26.5 && p.y >= 2.96 && p.y <= 5.5;
+}
+
 function approaching() {
   for (const id of engines) {
     const b = platformById(id)?.body;
@@ -99,7 +105,7 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
   const off = onGraphicsChange(() => {
     low = reducedWildlife();
   });
-  const wings = wildlifeSiteAlarms('quay-pelicans', 'flock'),
+  const wings = wildlifeSiteAlarms('quay-pelicans', 'flock', 24, 0.85),
     plip = wildlifeSiteAlarms('quay-sardines', 'school');
   let clock = 0,
     split = 0,
@@ -111,11 +117,6 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
       if (!reducedMotion) clock += dt;
       const body = me.entered && me.body;
       const p = body && body.position;
-      const onWallAt = (p: { x: number; y: number; z: number }) => {
-        const edge = (p.x - hx) * uz - (p.z - hz) * ux;
-        const along = (p.x - hx) * ux + (p.z - hz) * uz;
-        return edge >= 12 && edge <= 18.5 && Math.abs(along) <= 26.5 && p.y >= 2.96 && p.y <= 5.5;
-      };
       const onWall = p && onWallAt(p);
       const running = onWall && body && Math.hypot(body.velocity.x, body.velocity.z) > 3;
       const train = approaching();

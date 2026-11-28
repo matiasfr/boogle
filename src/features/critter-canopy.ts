@@ -9,6 +9,7 @@ import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import {
   wildlifeFriendNear,
+  wildlifeRunnerNear,
   reducedWildlife,
   wildlifeEngineIds,
   wildlifePool,
@@ -51,7 +52,10 @@ function population(kind: Kind, count: number, colour: string) {
     kind,
     pool,
     animals,
-    cue: kind === 'drift' ? undefined : wildlifeSiteAlarms('canopy-' + kind, kind === 'perch' ? 'scuttle' : 'flock'),
+    cue:
+      kind === 'drift'
+        ? undefined
+        : wildlifeSiteAlarms('canopy-' + kind, kind === 'perch' ? 'scuttle' : 'flock', kind === 'perch' ? 12 : 18),
   };
 }
 
@@ -101,7 +105,7 @@ function mount() {
           const p = animals[i]!;
           const near = body && Math.hypot(body.position.x - p.x, body.position.y - p.y, body.position.z - p.z) < 10;
           const alarm =
-            wildlifeFriendNear(p, 10, perch ? 'visit' : 'run') ||
+            (kind === 'flock' ? wildlifeRunnerNear(p, 10) : wildlifeFriendNear(p, 10, perch ? 'visit' : 'run')) ||
             (kind === 'perch' ? near : kind === 'flock' ? arriving : (wake && near) || (arriving && i % 2 === 0));
           if (!reducedMotion) p.lift = THREE.MathUtils.clamp(p.lift + dt * (alarm ? 2 : -0.7), 0, 1);
           const a = clock * (kind === 'flock' ? 0.85 : 1.35) + p.phase;

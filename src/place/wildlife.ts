@@ -12,9 +12,20 @@ import { lapSlots } from '../sim/railway-lap.ts';
 import { RAIL_TRAINS } from '../sim/railway-lines.ts';
 
 import { ball } from '../entities/ball/state.ts';
-import { remotes } from '../netplay/net.ts';
+import { remotes, type Remote } from '../netplay/net.ts';
 
 type Point3 = { x: number; y: number; z: number };
+// A snapped or re-created avatar must move continuously before its new location counts as a visit.
+const visits = new WeakMap<
+  NonNullable<Remote['avatar']>,
+  {
+    x: number;
+    y: number;
+    z: number;
+    blockedThrough: number;
+  }
+>();
+
 /** Reject implausible snapshot intervals before testing the interpolated target. */
 export function wildlifeFriendNear(
   point: Point3,
@@ -31,14 +42,39 @@ export function wildlifeFriendNear(
       dy = b.p[1]! - a.p[1]!,
       dz = b.p[2]! - a.p[2]!;
     const distance = Math.hypot(dx, dy, dz);
-    if (seconds <= 0 || seconds > 0.5 || distance > 8 || distance > seconds * 60) continue;
     const p = friend.target;
+    let visit = visits.get(friend.avatar);
+    if (!visit) {
+      visit = { x: p.x, y: p.y, z: p.z, blockedThrough: distance ? -Infinity : b.time };
+      visits.set(friend.avatar, visit);
+    }
+    const jumped = Math.hypot(p.x - visit.x, p.y - visit.y, p.z - visit.z) > 8;
+    visit.x = p.x;
+    visit.y = p.y;
+    visit.z = p.z;
+    if (jumped || distance > 8 || distance > seconds * 60 || seconds > 0.5) visit.blockedThrough = b.time;
+    if (seconds <= 0 || b.time <= visit.blockedThrough) continue;
+    if (visit.blockedThrough !== -Infinity) {
+      if (!distance) continue;
+      visit.blockedThrough = -Infinity;
+    }
     if (Math.hypot(p.x - point.x, p.y - point.y, p.z - point.z) >= radius || (accepts && !accepts(p))) continue;
-    if (mode === 'run' && (pose.over > 100 || Math.hypot(dx, dz) < 3 * seconds)) continue;
+    if (mode === 'run' && (pose.over > 100 || sampledSpeed(Math.hypot(dx, dz), seconds) < 3)) continue;
     if (mode === 'swim' && friend.state !== 2) continue;
     if (mode === 'dive' && (pose.over > 100 || dy >= -1.2 * seconds)) continue;
     return p;
   }
+}
+
+export function wildlifeRunnerNear(point: Point3, radius: number) {
+  const body = me.entered && me.body;
+  if (
+    body &&
+    Math.hypot(body.velocity.x, body.velocity.z) >= 3 &&
+    Math.hypot(body.position.x - point.x, body.position.y - point.y, body.position.z - point.z) < radius
+  )
+    return body.position;
+  return wildlifeFriendNear(point, radius);
 }
 
 function ballNear(x: number, y: number, z: number, radius: number) {

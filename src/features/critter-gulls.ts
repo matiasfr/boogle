@@ -9,11 +9,10 @@ import { defineKind, spawn } from '../entity/entity.ts';
 import { createPool } from '../render/instances.ts';
 import { groundHeight } from '../island/terrain.ts';
 import { waterField } from '../physics/water-field.ts';
-import { ballMesh } from '../entities/ball/view.ts';
+import { ball } from '../entities/ball/state.ts';
 import { me } from '../player/player.ts';
 import { remotes } from '../netplay/net.ts';
 import { whileNearClassicIsland } from '../island/classic-zone.ts';
-import { sampledSpeed } from '../place/wildlife.ts';
 
 const GULLS = {
   count: 7,
@@ -150,7 +149,6 @@ const m4 = new THREE.Matrix4(),
   sc = new THREE.Vector3(),
   v3 = new THREE.Vector3(),
   off = new THREE.Vector3();
-let lastBallY = 0;
 
 defineKind('gulls', { update: 2 });
 // Only the classic island has gulls: out of the scene and not updated away from it (src/island/classic-zone.ts).
@@ -163,9 +161,8 @@ whileNearClassicIsland(() =>
       bodies.visible = wings.visible = on;
       if (!on || dt <= 0) return;
       threats();
-      const bp = ballMesh.position;
-      const ballLanding = sampledSpeed(lastBallY - bp.y, dt) > 1.8 && bp.y - groundHeight(bp.x, bp.z) < 0.7;
-      lastBallY = bp.y;
+      const bp = ball.pose.p;
+      const ballLanding = ball.pose.v.y < -1.8 && bp.y - groundHeight(bp.x, bp.z) < 0.7;
       bodyPool.begin();
       wingPool.begin();
       for (let k = 0; k < G.length; k++) {

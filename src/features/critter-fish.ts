@@ -20,13 +20,12 @@ import { onStart } from '../loop.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { groundHeight } from '../island/terrain.ts';
 import { waterField } from '../physics/water-field.ts';
-import { ballMesh } from '../entities/ball/view.ts';
+import { ball } from '../entities/ball/state.ts';
 import { me } from '../player/player.ts';
 import { remotes } from '../netplay/net.ts';
 import { patchNode } from '../render/material-patch.ts';
 import { createPool } from '../render/instances.ts';
 import { whileNearClassicIsland } from '../island/classic-zone.ts';
-import { sampledSpeed } from '../place/wildlife.ts';
 
 const FISH = {
   count: 36,
@@ -100,7 +99,6 @@ onStart(() => {
   }
 });
 
-let lastBallY = 0;
 const scares: { x: number; z: number }[] = []; // reused every frame: the hot path allocates nothing (index loops, no destructuring)
 
 defineKind('fish', { update: 1 });
@@ -116,10 +114,9 @@ whileNearClassicIsland(() =>
       // scares: a ball that just hit the water near the surface, players swimming
       if (!reducedMotion) {
         scares.length = 0;
-        const bp = ballMesh.position;
+        const bp = ball.pose.p;
         const bs = waterField.surfaceAt(bp.x, bp.z);
-        if (bp.y < bs + 0.6 && sampledSpeed(lastBallY - bp.y, dt) > 1.2) scares.push(bp);
-        lastBallY = bp.y;
+        if (bp.y < bs + 0.6 && ball.pose.v.y < -1.2) scares.push(bp);
         if (me.swimming && me.body) scares.push(me.body.position);
         for (const r of remotes.values()) if (r.state === 2) scares.push(r.target);
         let cx = 0,

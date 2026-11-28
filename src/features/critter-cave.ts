@@ -134,7 +134,7 @@ for (const mote of [true, false]) {
     const off = onGraphicsChange(() => {
       low = reducedWildlife();
     });
-    const cue = mote ? undefined : wildlifeSiteAlarms(kind, 'scuttle');
+    const cue = mote ? undefined : wildlifeSiteAlarms(kind, 'scuttle', 12);
     let clock = 0;
     return spawn({
       kind,
@@ -143,11 +143,7 @@ for (const mote of [true, false]) {
         if (!reducedMotion) clock += dt;
         const train = arriving(at);
         const b = me.entered && me.body;
-        const runner =
-          mote &&
-          b &&
-          Math.hypot(b.velocity.x, b.velocity.z) > 3 &&
-          (underEntrance(b.position) || underReturn(b.position));
+        const runner = mote && b && Math.hypot(b.velocity.x, b.velocity.z) > 3 && insideHood(b.position);
         pool.begin();
         for (let i = 0; i < count / (low ? 2 : 1); i++) {
           const p = animals[i]!;
@@ -157,13 +153,14 @@ for (const mote of [true, false]) {
             Math.hypot(b.position.x - p.x, b.position.y - p.y, b.position.z - p.z) < (mote ? 8 : 5);
           const friend = wildlifeFriendNear(p, mote ? 8 : 5, mote ? 'run' : 'visit', mote ? insideHood : undefined);
           const alarm = near || friend || (train && (mote || i % 2 === 0));
-          if (!reducedMotion && alarm) cue?.mark(i % 2, p);
           if (!reducedMotion) p.wake = THREE.MathUtils.clamp(p.wake + dt * (alarm ? 3 : -0.8), 0, 1);
           const a = clock + p.phase + p.wake * 3;
           const r = 0.24 + 0.48 * p.wake;
           const scale = mote ? 1 + p.wake : 1;
+          const x = p.x + (mote ? r * Math.cos(a) : 1.8 * p.wake);
+          if (!reducedMotion && alarm) cue?.mark(i % 2, { x, z: p.z });
           pool.push(
-            p.x + (mote ? r * Math.cos(a) : 1.8 * p.wake),
+            x,
             p.y + (mote ? (0.24 + 0.24 * p.wake) * Math.sin(a) : 0),
             p.z + (mote ? 0.25 * Math.sin(a) : 0),
             0,

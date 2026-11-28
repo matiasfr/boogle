@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import { reducedMotion } from '../constants.ts';
 import { railwayGlideOpen } from '../entities/railway/glide.ts';
-import { ballMesh } from '../entities/ball/view.ts';
+import { ball as beachBall } from '../entities/ball/state.ts';
 import { AREA_CENTRES, FREE_MORE, MOUNT_NEAR } from '../entities/route-greybox/leg2-layout.ts';
 import { gorgeAt } from '../entities/route-greybox/massing.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
@@ -12,7 +12,6 @@ import { platformById } from '../physics/platforms.ts';
 import {
   wildlifeFriendNear,
   reducedWildlife,
-  sampledSpeed,
   wildlifeEngineIds,
   wildlifePool,
   wildlifeZone,
@@ -49,15 +48,13 @@ function mount() {
     low = reducedWildlife();
   });
   let clock = 0;
-  let lastBallY = ballMesh.position.y;
   return spawn({
     kind: 'gorge-wildlife',
     mesh,
     update({ dt }) {
       if (!reducedMotion) clock += dt;
-      const ball = ballMesh.position;
-      const splash = sampledSpeed(lastBallY - ball.y, dt) > 1.2 && ball.y < 0.6;
-      lastBallY = ball.y;
+      const ball = beachBall.pose.p;
+      const splash = beachBall.pose.v.y < -1.2 && ball.y < 0.6;
       const player = me.entered && me.body;
       const passing =
         player && (railwayGlideOpen() || Math.hypot(player.velocity.x, player.velocity.y, player.velocity.z) >= 3);
