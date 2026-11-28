@@ -11,6 +11,8 @@ import assert from 'node:assert/strict';
 import type { World } from '../src/ecs/index.ts';
 import {
   Aperture,
+  Account,
+  HaltYard,
   createRailwayWorld,
   RAIL_REPLICATED,
   Forge,
@@ -144,6 +146,34 @@ test('Ring joins before staking; a completed Ring plot sends its extra rider to 
   freightArrives(freightWorld, slot);
   assert.equal(town(freightWorld, 1).stone, 8);
   assert.equal(town(freightWorld, 0).stone, homeStone);
+  const guest = freightWorld.mut(Account, freightWorld.lookup(Account, 'b')!)!;
+  guest.stone = 3;
+  const put = { op: 'rail.haltPut', yard: 2, kind: 1, epoch: guest.epoch, request: guest.request + 1 };
+  assert.equal(railApply(freightWorld, 'b', put, seed.t).accepted, 3);
+  assert.equal(guest.quarryStoneGift, 3);
+  const queued = copy(freightWorld);
+  railResume(queued, 36000, 99, seed.t, railAwayCredit(36000));
+  assert.equal(account(queued, 'b')!.quarryStoneGift, 3);
+  assert.equal(town(queued, 1).stone, 8);
+  car.at = 1;
+  freightLoads(freightWorld, slot);
+  assert.equal(car.freight, 3);
+  assert.equal(guest.quarryStoneGift, 0);
+  assert.equal(freightWorld.get(HaltYard, freightWorld.lookup(HaltYard, 2)!)!.stone, 0);
+  const replay = copy(freightWorld), asleep = copy(freightWorld);
+  railResume(asleep, 36000, 99, seed.t, railAwayCredit(36000));
+  assert.equal(train(asleep, slot).stoneGivers, car.stoneGivers);
+  for (const world of [freightWorld, replay, asleep]) {
+    world.mut(Train, world.lookup(Train, slot)!)!.at = 5;
+    freightArrives(world, slot);
+    freightArrives(world, slot);
+    assert.equal(town(world, 1).stone, 11);
+    assert.equal(town(world, 1).giftStone, 3);
+    assert.equal(account(world, 'b')!.workThanks & 64, 64);
+    assert.equal(account(world, 'a')!.workThanks & 64, 0);
+    checkTrade(world);
+  }
+  assert.equal(replay.hash(), freightWorld.hash());
   assert.equal(act(seed, 'a', 'rail.buy', { id: 16, kind: 6 }), 1);
   const at = seed.t + TRADE.buildTicks;
   assert.equal(tillRate(seed.w, TRADE_PCT, at) - tillRate(seed.w, TRADE_PCT, at - 1), fareOf(seed.w, 0));

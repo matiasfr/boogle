@@ -12,7 +12,8 @@ import { defineSystem, type World } from '../ecs/index.ts';
 import { RAIL_TRAINS } from './railway-lines.ts';
 import { TRAIN_PHASE, trainDir } from './railway-train.ts';
 import { RIDER_UNIT, TRADE, validPlotKind, lineRoute, type TradePct } from './railway-trade-layout.ts';
-import { Aperture, Leg, Plot, Rail, Till, Town, TownClock, Train, Yard, YardClock } from './railway-components.ts';
+import { Account, Aperture, HaltYard, Leg, Plot, Rail, Till, Town, TownClock, Train, Yard, YardClock } from './railway-components.ts';
+import { QUARRY_YARD, giverList, takeGivers } from './railway-queries-gift.ts';
 import { railId, trainId } from './railway-queries.ts';
 import {
   boxCap,
@@ -70,8 +71,18 @@ export function freightLoads(w: World, slot: number) {
   if (r.phase !== TRAIN_PHASE.STAND || deckHeld(r)) return;
   const dir = trainDir(r), y = lineYard(RAIL_TRAINS[slot]!.line, dir);
   if (y < 0 || r.at !== TRADE.yards[y]!.stop || (r.freight && r.outward !== (dir > 0)) || (dir > 0 && !outwardAvailable(w, slot))) return;
-  const id = yardId(w, y),
-    n = Math.min(TRADE.freightCap - r.freight, w.get(Yard, id)!.stock);
+  let room = TRADE.freightCap - r.freight;
+  if (dir > 0 && room > 0) {
+    takeGivers(w, room, (_aid, index, count) => {
+      const car = w.mut(Train, trainId(w, slot))!;
+      car.outward = true;
+      car.freight += count;
+      car.stoneGivers += index.toString(16).padStart(2, '0').repeat(count);
+      w.mut(HaltYard, w.lookup(HaltYard, QUARRY_YARD)!)!.stone -= count;
+      room -= count;
+    }, 'quarryStoneGift');
+  }
+  const id = yardId(w, y), n = Math.min(room, w.get(Yard, id)!.stock);
   if (n <= 0) return;
   w.mut(Yard, id)!.stock -= n;
   const car = w.mut(Train, trainId(w, slot))!;
@@ -89,7 +100,15 @@ export function freightArrives(w: World, slot: number) {
   const yard = TRADE.yards[y]!;
   if (r.at !== yard.home || !r.freight) return;
   w.mut(Town, townId(w, yard.town))![yard.goods] += r.freight;
-  Object.assign(w.mut(Train, trainId(w, slot))!, { freight: 0, outward: false });
+  if (r.stoneGivers) {
+    const landed = new Set(giverList(r.stoneGivers));
+    w.mut(Town, townId(w, yard.town))!.giftStone += r.stoneGivers.length / 2;
+    let index = 0;
+    w.each([Account], (aid) => {
+      if (landed.has(index++)) w.mut(Account, aid)!.workThanks |= 64;
+    });
+  }
+  Object.assign(w.mut(Train, trainId(w, slot))!, { freight: 0, outward: false, stoneGivers: '' });
 }
 /** The yards' away credit (R2): `ticks` of production (railAwayCredit's, the same as the forge's and the cart's) gives
  * each yard `floor(ticks / everyTicks)` crates, never past its cap, while the trains are awake; `made` grows with it

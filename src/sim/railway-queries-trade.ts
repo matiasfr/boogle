@@ -25,6 +25,7 @@ import { LINE2, RAIL_LINES, RAIL_TRAINS } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
 import type { RailTrain } from './railway-train.ts';
 import { Plot, Town, Train, Works, Yard } from './railway-components.ts';
+import { quarryStoneMarked } from './railway-queries-gift.ts';
 import { footingsOwed, kitOwed, ringJoined, stopsOf, wagonSlot, worksId, type Row } from './railway-queries.ts';
 import { gorgeStop, runLine } from './railway-lap.ts';
 import { WALL_LEG } from './railway-lines.ts';
@@ -45,7 +46,7 @@ export function outwardAvailable(w: World, slot: number) {
 export const freightAboard = (w: World, yard: number) =>
   LINE_SLOTS[TRADE.yards[yard]!.line]!.reduce((n, k) => {
     const r = w.get(Train, w.lookup(Train, k)!)!;
-    return n + (r.outward === ('dir' in TRADE.yards[yard]!) ? r.freight : 0);
+    return n + (r.outward === ('dir' in TRADE.yards[yard]!) ? r.freight - r.stoneGivers.length / 2 : 0);
   }, 0);
 /** The plots on offer (staked) in `town` for its deliveries: the lowest unbought plots whose timber and stone
  * thresholds are met, at most TRADE.stakedAtOnce (call 1). A query, not state: a late joiner and a reload agree. */
@@ -107,6 +108,7 @@ export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: n
   // The ruling of 12 November: while line 2's wagon is owed footings, the economy adds no stop on that line.
   if (footingsOwed(w, line)) return false;
   const freight = w.get(Train, w.lookup(Train, slot)!)!.freight;
+  if (dir > 0 && !freight && quarryStoneMarked(w) > 0) return true;
   return w.get(Yard, yardId(w, y))!.stock >= TRADE.loadStop && TRADE.freightCap - freight >= TRADE.loadStop;
 }
 

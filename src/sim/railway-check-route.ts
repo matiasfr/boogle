@@ -90,25 +90,26 @@ export function checkRoute(w: World) {
   let queued = 0,
     stone = 0;
   let accounts = 0;
-  let quarry = 0;
+  let quarry = 0, quarryStone = 0;
   const campJob = cartServing(w);
   let camp = 0;
   w.each([Account], (_id, a) => {
     queued += a.queuedGift;
     quarry += a.quarryGift;
+    quarryStone += a.quarryStoneGift;
     if (a.campJob === campJob) camp += a.campGift;
     stone += a.queuedStone;
     accounts++;
     if (
       !railInt(a.queuedGift) ||
-      !railInt(a.quarryGift) ||
+      !railInt(a.quarryGift) || !railInt(a.quarryStoneGift, 16) ||
       !railInt(a.campJob, 4) ||
       !railInt(a.campGift, 24) ||
       (!a.campJob && a.campGift > 0) ||
       !railInt(a.campThanks, 4) ||
       !railInt(a.queuedStone) ||
       !railInt(a.thanks, thanksMax) ||
-      (a.workThanks & ~62) !== 0 ||
+      (a.workThanks & ~126) !== 0 ||
       !railInt(a.legLogs, 255) ||
       !railInt(a.legRails, 255) ||
       !railInt(a.liftLeg, RAIL_LEGS.length - 1, -1) ||
@@ -121,7 +122,7 @@ export function checkRoute(w: World) {
     }
   });
   if (queued > rideableLogs(w) || stone > w.get(Rail, w.single(Rail))!.stoneRack) bad('queued gift attribution');
-  if (quarry > haltYardStock(w, QUARRY_YARD, 0)) bad('Quarry gift attribution');
+  if (quarry > haltYardStock(w, QUARRY_YARD, 0) || quarryStone > haltYardStock(w, QUARRY_YARD, 1)) bad('Quarry gift attribution');
   const c = w.get(Cart, w.single(Cart))!;
   if (camp > haltYardStock(w, CAMP_YARD, 0)) bad('Camp gift attribution');
   if (
@@ -148,6 +149,7 @@ export function checkRoute(w: World) {
   // kit rides ahead (its leg before reached), with cargo aboard (steel first, call 64: the mark is what keeps the
   // works' kit and a leg's apart).
   w.each([Train], (_id, t) => {
+    if (t.stoneGivers && (!t.outward || t.stoneGivers.length > 2 * t.freight || !/^(?:[0-9a-f]{2})+$/.test(t.stoneGivers) || giverList(t.stoneGivers).some(i => i >= accounts))) bad('Quarry stone manifest');
     if (!railInt(t.gift, t.logs) || !railInt(t.giftRails, t.rails) || ((t.gift || t.giftRails) && !t.legKit))
       bad('train gift');
     if (
