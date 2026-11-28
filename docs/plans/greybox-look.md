@@ -281,6 +281,19 @@ From the arriving end of the decks, a single pale-green plane stretched from the
 
 Area passed over: Port Quay’s bank foot remains a narrow pale verge behind the freight apron in [card 22’s yard survey](greybox-look/card22-quay.jpg).
 
+### Card 24, Bell Rock’s upper bay platforms
+
+From the arriving end of the upper bay, the track bed and both pale platforms ran into the same grey bend beneath the freight boards. Cross-laid timber now picks out the boarding edges on all eight platform sections. The board ends show against the darker fascia, with the kit stack and West Landing sign clear above them.
+
+`src/entities/route-greybox/massing-incline.ts` fits 179 boards and 12 timber facings to the eight spans and four end ramps. They draw with the upper deck lip in one instanced mesh. The upper timber still takes one draw and one material, with no added texture samples or noise calls per pixel. The matched 1200 × 750 views use the fixed bay arrival at (−33, 17, −839) toward (−70, 15, −866), at 62° FOV on `bay-reached`. The first seeded run timed out on the shared Mac. Its retry and the after capture passed. The moving-train framing was skipped. [Before](greybox-look/card24-before.jpg) · [After](greybox-look/card24-after.jpg)
+
+Areas passed over in the arrival survey:
+
+- Village — the red canopy, hanging signs and yellow boarding edge identify the Line 1 stop before the train reaches the hall. [Upper still](greybox-look/card24-survey-stations.jpg)
+- Canopy — the near deck is pale, but a brown rubbing timber leads through the cleft toward the cloth post under the crowns. [Lower still](greybox-look/card24-survey-stations.jpg)
+- High Gorge — two pale incline platforms stand over open water. Their piles and the framed opening in the sandstone give the bore a clear approach. [Upper still](greybox-look/card24-survey-cuttings.jpg)
+- Ring Island — the dark ground beside the halt is broad and plain. The pale path, sandstone cutting and suspended crystal already draw the eye beyond the crossing planks. [Lower still](greybox-look/card24-survey-cuttings.jpg)
+
 ## Design review (2026-11-27)
 
 | Call | Kind | Basis |

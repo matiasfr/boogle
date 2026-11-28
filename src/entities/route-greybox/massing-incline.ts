@@ -44,22 +44,64 @@ export async function bellCut(owner: OwnedView, placements: readonly Placement[]
   }
   owner.add(wall);
   owner.root.name = 'bell:cut-dressing';
-  const deck = placements.find((p) => p.id === 'bell.upper-deck')!;
-  const [w, h, d] = deck.scale!;
-  const geometry = new THREE.BoxGeometry(w + 0.05, 0.42, d + 0.05);
-  const material = new THREE.MeshStandardNodeMaterial({ color: '#96714c', roughness: 0.95 });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'bell:upper-lip';
-  mesh.position.fromArray(deck.pos);
-  mesh.position.y += h / 2 - 0.24;
-  mesh.rotation.y = deck.rot![0];
-  owner.add(mesh);
+  boardUpperBay(owner, placements);
   for (const p of placements) {
     if (p.id === 'bell.lower-east' || p.id === 'bell.lower-west') boardPlatform(owner, p);
   }
+  return { update() {} };
+}
+
+function boardUpperBay(owner: OwnedView, placements: readonly Placement[]) {
+  const deck = placements.find((p) => p.id === 'bell.upper-deck')!;
+  const [w, h, d] = deck.scale!;
+  // The upper lip, platform fascias and boards share one timber batch.
+  const platforms = placements.filter((p) => p.id.startsWith('bell.upper-in-') || p.id.startsWith('bell.upper-out-'));
+  const boardCount = (p: Placement) => (p.id.endsWith('-end') ? 0 : Math.ceil((p.scale![2] - 1.4) / 0.55));
+  const count = platforms.reduce((total, p) => total + 1 + boardCount(p), 1);
+  const geometry = new THREE.BoxGeometry();
+  const material = new THREE.MeshStandardNodeMaterial({ roughness: 0.95 });
+  const timber = new THREE.InstancedMesh(geometry, material, count);
+  timber.name = 'bell:upper-lip';
+  const shades = ['#9b8167', '#937c65', '#a28a70', '#97816c'];
+  const frame = new THREE.Object3D();
+  const matrix = new THREE.Matrix4();
+  const colour = new THREE.Color();
+  let slot = 0;
+  function align(p: Placement) {
+    frame.position.fromArray(p.pos);
+    const [yaw, pitch, roll] = p.rot!;
+    frame.rotation.set(pitch, yaw, roll, 'YXZ');
+    frame.updateMatrix();
+  }
+  function box(width: number, height: number, length: number, y: number, z: number, shade: string) {
+    matrix.makeScale(width, height, length).setPosition(0, y, z).premultiply(frame.matrix);
+    timber.setMatrixAt(slot, matrix);
+    timber.setColorAt(slot++, colour.set(shade));
+  }
+  align(deck);
+  box(w + 0.05, 0.42, d + 0.05, h / 2 - 0.24, 0, '#96714c');
+  for (const p of platforms) {
+    align(p);
+    const [width, height, length] = p.scale!;
+    box(width + 0.025, height + 0.025, length + 0.025, 0, 0, '#715d4c');
+    const boards = boardCount(p);
+    if (!boards) continue;
+    // Leave a strip of the bearer exposed where neighbouring chords overlap.
+    const run = length - 1.4;
+    const pitch = run / boards;
+    for (let i = 0; i < boards; i++)
+      box(
+        width + 0.06,
+        0.15,
+        pitch - 0.017,
+        height / 2 - 0.046,
+        (i + 0.5) * pitch - run / 2,
+        shades[i % shades.length]!,
+      );
+  }
+  owner.add(timber);
   geometry.dispose();
   owner.cleanup(() => material.dispose());
-  return { update() {} };
 }
 
 /** One dark fascia and cross-laid boards fitted to the existing platform solid. */
