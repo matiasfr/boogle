@@ -44,13 +44,13 @@ const HOME_APRON = (() => {
 /** `?botTo=<stop>` ends the route after that beat: a segment, not a failure. */
 class RouteStop extends Error {}
 
-/** A guest staged at the Quarry rack lifts ordinary bin timber, then gives it at the same prompt. */
+/** A guest lifts ordinary timber at a halt and gives it at the same bin. */
 export async function giveHaltTimber(bot: Bot, yardIndex: number, stoneBin = false) {
   const bin = () => (interactTarget()?.id === `halt-yard-${yardIndex}-0` ? interactTarget() : null);
-  hookCheck(bot, await bot.until(() => bin()?.verb === 'Pick up', 12000, 'Quarry logs offered'), 'Quarry log pickup');
+  hookCheck(bot, await bot.until(() => bin()?.verb === 'Pick up', 12000, 'halt logs offered'), 'halt log pickup');
   const at = bin()!.at;
   bot.press();
-  hookCheck(bot, await bot.until(() => R.railBack().carry === 8, 10000, 'eight Quarry logs'), 'eight lifted');
+  hookCheck(bot, await bot.until(() => R.railBack().carry === 8, 10000, 'eight halt logs'), 'eight lifted');
   if (stoneBin) {
     const yard = HALT_YARDS[2]!;
     const x = (2 * yard.x) / 100 - at.x,
@@ -80,14 +80,14 @@ export async function giveHaltTimber(bot: Bot, yardIndex: number, stoneBin = fal
   // The yard suppresses its prompts during the pickup flight.
   hookCheck(
     bot,
-    await bot.until(() => bin()?.verb === 'Give to works', 12000, 'Quarry pickup flight finished'),
-    'Quarry gift prompt',
+    await bot.until(() => bin()?.verb === 'Give to works', 12000, 'pickup flight finished'),
+    'halt gift prompt',
   );
   bot.press();
   hookCheck(
     bot,
-    await bot.until(() => R.railBack().carry === 0, 10000, 'Quarry deposit settles'),
-    'Quarry gift deposited',
+    await bot.until(() => R.railBack().carry === 0, 10000, 'halt deposit settles'),
+    'halt gift deposited',
   );
 }
 

@@ -373,14 +373,14 @@ export function start() {
   if (started) return;
   started = true;
   if (shot === 'camp-gift' || shot === 'quarry-gift' || shot === 'quarry-stone') {
-    background(quarryGift(), 'Quarry gift co-op proof');
+    background(haltGift(), 'Halt gift co-op proof');
     return;
   }
   background(finder ? find() : friend(), `coop-unlock ${finder ? 'finder' : 'friend'} ${shot}`);
 }
 
-/** With --rail-seed quarry-guest, player two offers the logs and both peers see the same dispatch. */
-async function quarryGift() {
+/** Player two offers the timber while the other player reads the station board. */
+async function haltGift() {
   await until(landed, 'guest entered the railway');
   if (finder || shot === 'quarry-stone') {
     const yardIndex = shot === 'camp-gift' ? CAMP_YARD : QUARRY_YARD;
@@ -389,6 +389,12 @@ async function quarryGift() {
       z = yard.z / 100;
     teleport(me.body!, x, H(x, z) + PLAYER_R + 1.5, z);
     await giveHaltTimber(makeBot(), yardIndex, shot === 'quarry-stone');
+    if (shot === 'camp-gift') {
+      const height = H(x, z);
+      const frame = () => window.__debugCam?.set([x - 5, height + 4, z - 6], [x, height + 1.4, z], 52);
+      frame();
+      setInterval(frame, 100);
+    }
     if (shot === 'quarry-stone') {
       const frame = () => window.__debugCam?.set([x - 4, H(x, z) + 3, z - 5], [x, H(x, z) + 1, z], 52);
       frame();
@@ -406,7 +412,7 @@ async function quarryGift() {
       shot === 'camp-gift'
         ? cart(rw()).giftGivers.length === 16 && campThanks(rw(), 1).length === 1
         : workAboard(rw(), 3, false) === 8 && worksThanks(rw(), 3).length === 1,
-    'named Quarry gift aboard',
+    'named halt gift aboard',
     180000,
   );
   w.__coopShot = true;
