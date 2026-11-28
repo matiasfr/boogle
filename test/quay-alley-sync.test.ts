@@ -186,3 +186,39 @@ for (const hz of [30, 60, 120])
     }
     assert.ok(Math.abs(b.lane.ball.vz * Math.exp(0.48 / hz) - 10) < 1e-8);
   });
+
+test('a watching owner hears the pin bump that transfers control', () => {
+  const a = tab('a'),
+    b = tab('b');
+  for (const peer of [a, b]) peer.lane.enable(true);
+  a.lane.reset();
+  b.hear('a', a.presence());
+  b.step(16, 9.75);
+  assert.deepEqual(b.step(17, 9.85), { hits: 1, strike: false });
+  a.hear('b', b.presence());
+  assert.deepEqual(a.step(16), { hits: 1, strike: false });
+  assert.deepEqual(a.step(16), quiet);
+});
+
+test('taking control at the tee preserves a pin already reported down by the owner', () => {
+  const b = tab('b');
+  b.lane.enable(true);
+  const tee = { ...wire, p: [0, 0, 1], v: [0, 0, 0], pins: 0 };
+  b.hear('a', tee);
+  b.step(50, 0.1);
+  // A bumps a pin at the far end just before B reaches the stationary ball.
+  b.hear('a', { ...tee, pins: 1 });
+  b.step(17, 0.2);
+  assert.ok(b.presence()!.v[2]! > 8);
+  assert.equal(b.presence()!.pins, 1);
+});
+
+test('the strike timer finishes when the former owner streams out but stays in the room', () => {
+  const b = tab('b');
+  b.lane.enable(true);
+  b.hear('a', { ...wire, pins: 63, resetIn: 1 });
+  b.step(16);
+  b.hear('a', undefined);
+  for (let frame = 0; frame < 180; frame++) b.step(1000 / 60);
+  assert.ok(b.lane.pins.every((pin) => !pin.down));
+});
