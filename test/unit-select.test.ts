@@ -111,13 +111,13 @@ test('a heavy alphabetically last file can start in the first wave of three work
   }
 });
 
-test('the eight CI shards contain every discovered test file exactly once', () => {
+test('the ten CI shards contain every discovered test file exactly once', () => {
   const discovered = fs
     .globSync('test/**/*.test.ts', { cwd: ROOT })
     .map((f) => f.split(path.sep).join('/'))
     .sort();
   const shards = unitShards(discovered, CI_UNIT_SHARDS);
-  assert.equal(shards.length, 8);
+  assert.equal(shards.length, 10);
   assert.ok(shards.every((shard) => shard.length > 0));
   const assigned = shards.flat();
   assert.equal(new Set(assigned).size, assigned.length, 'no duplicate files across shards');
@@ -132,8 +132,8 @@ test('CLI prints the CI outputs; main and an empty diff are full', () => {
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'ignore'],
     });
-  assert.equal(run(''), 'unit_full=true\nunit_shards=[1,2,3,4,5,6,7,8]\nunit_only=\n');
-  assert.equal(run('src/sim/railway.ts\n'), 'unit_full=true\nunit_shards=[1,2,3,4,5,6,7,8]\nunit_only=\n');
+  assert.equal(run(''), 'unit_full=true\nunit_shards=[1,2,3,4,5,6,7,8,9,10]\nunit_only=\n');
+  assert.equal(run('src/sim/railway.ts\n'), 'unit_full=true\nunit_shards=[1,2,3,4,5,6,7,8,9,10]\nunit_only=\n');
   const lines = run('dev/heartbeat.sh\n').trimEnd().split('\n');
   assert.deepEqual(lines.slice(0, 2), ['unit_full=false', 'unit_shards=[1]']);
   assert.match(lines[2]!, /^unit_only=test\/\S+\.test\.ts( test\/\S+\.test\.ts)*$/);

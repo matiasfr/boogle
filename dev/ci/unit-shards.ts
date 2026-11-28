@@ -1,7 +1,7 @@
 // Full CI only; local/ship modes and the nightly's three native Node shards keep their settings.
 // Whole-file seconds rounded up from CI (docs/research/ci-unit-shard-time.md).
 // Missing/new files cost 1s until measured. Every discovered file is assigned, regardless of this table.
-export const CI_UNIT_SHARDS = 8;
+export const CI_UNIT_SHARDS = 10;
 export const CI_UNIT_CONCURRENCY = 3;
 import SECONDS from './unit-weights.json' with { type: 'json' };
 
