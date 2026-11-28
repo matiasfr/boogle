@@ -480,6 +480,9 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | Bell pilot, then the visible Home and Ring remnants before later stops | [Shape pass](plans/shape-pass.md#design-review-2026-11-28) | plan author | Default: prove two-level massing once, then favour first-visit exposure | open |
+| 2026-11-28 | Use the area-specific construction families, card salvage and provisional desktop/phone allowances | [Shape pass](plans/shape-pass.md#design-review-2026-11-28) | plan author | Default: preserve walk and sightlines while fitting geometry to each place | open |
+| 2026-11-28 | Choose A or B for Bell; recommend B with changed bank solids around the existing transfer | [Shape pass](plans/shape-pass.md#design-review-2026-11-28) | plan author | New: owner pick required by the shape-before-surface decision | open |
 | 28 Nov | Default: pin two warm tapered pennants to the Camp bill posts. | [Living world](plans/living-world.md#step-9-review) | Builder | The bill already faces the landing. Shape and colours await the owner?s look. | open |
 | 28 Nov | New: prioritize a directional spray of wood on the first ordinary chop. | [Living world](plans/living-world.md#step-8-review) | Builder | A guest makes this contact directly with the starter axe. | open |
 | 28 Nov | Default: enlarge the airborne flakes by 60% and halve their count on lower Detail. | [Living world](plans/living-world.md#step-8-review) | Builder | Preserve the cut and settled flakes between strokes. | open |
