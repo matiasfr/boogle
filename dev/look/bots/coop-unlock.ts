@@ -29,8 +29,9 @@ import { teleport } from '../../../src/physics/engine.ts';
 import { INTERP_MS, PLAYER_R } from '../../../src/constants.ts';
 import { LINE1_JUMP_DEVICE } from '../../../src/sim/railway-line-layout.ts';
 import { makeBot } from '../bot.ts';
-import { giveQuarryTimber, play } from './railway.ts';
-import { QUARRY_YARD, workAboard, worksThanks } from '../../../src/sim/railway-queries-gift.ts';
+import { giveHaltTimber, play } from './railway.ts';
+import { CAMP_YARD, campThanks, QUARRY_YARD, workAboard, worksThanks } from '../../../src/sim/railway-queries-gift.ts';
+import { cart } from '../../../src/sim/railway-rows.ts';
 import { HALT_YARDS } from '../../../src/sim/railway-yard-layout.ts';
 import { H } from '../../../src/place/terrain.ts';
 // The seat module, as far-head-seated.ts loads it: one shared copy of the page's own chairs.
@@ -371,7 +372,7 @@ async function find() {
 export function start() {
   if (started) return;
   started = true;
-  if (shot === 'quarry-gift' || shot === 'quarry-stone') {
+  if (shot === 'camp-gift' || shot === 'quarry-gift' || shot === 'quarry-stone') {
     background(quarryGift(), 'Quarry gift co-op proof');
     return;
   }
@@ -382,11 +383,12 @@ export function start() {
 async function quarryGift() {
   await until(landed, 'guest entered the railway');
   if (finder || shot === 'quarry-stone') {
-    const yard = HALT_YARDS[QUARRY_YARD]!;
+    const yardIndex = shot === 'camp-gift' ? CAMP_YARD : QUARRY_YARD;
+    const yard = HALT_YARDS[yardIndex]!;
     const x = yard.x / 100,
       z = yard.z / 100;
     teleport(me.body!, x, H(x, z) + PLAYER_R + 1.5, z);
-    await giveQuarryTimber(makeBot(), shot === 'quarry-stone');
+    await giveHaltTimber(makeBot(), yardIndex, shot === 'quarry-stone');
     if (shot === 'quarry-stone') {
       const frame = () => window.__debugCam?.set([x - 4, H(x, z) + 3, z - 5], [x, H(x, z) + 1, z], 52);
       frame();
@@ -400,7 +402,10 @@ async function quarryGift() {
     await import('/dev/look/evals/halt-board.ts' as string);
   }
   await until(
-    () => workAboard(rw(), 3, false) === 8 && worksThanks(rw(), 3).length === 1,
+    () =>
+      shot === 'camp-gift'
+        ? cart(rw()).giftGivers.length === 16 && campThanks(rw(), 1).length === 1
+        : workAboard(rw(), 3, false) === 8 && worksThanks(rw(), 3).length === 1,
     'named Quarry gift aboard',
     180000,
   );

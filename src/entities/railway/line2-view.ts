@@ -1441,6 +1441,7 @@ export async function createRailwayLine2(
     /** Which way the depot rack for stretch k is turned (its local -z end carries its boards). */
     depotYaw,
     depotSlot,
+    frameLogSlot: (k: number, n: number, out: THREE.Vector3) => frames[k]!.logSlot(n, out),
     /** Whether you sit in a railway seat (view.ts owns the seats): a rider's camera isn't turned at a hand-back. */
     riderIs(fn: () => boolean) {
       seated = fn;

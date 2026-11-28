@@ -45,8 +45,8 @@ const HOME_APRON = (() => {
 class RouteStop extends Error {}
 
 /** A guest staged at the Quarry rack lifts ordinary bin timber, then gives it at the same prompt. */
-export async function giveQuarryTimber(bot: Bot, stoneBin = false) {
-  const bin = () => (interactTarget()?.id === 'halt-yard-2-0' ? interactTarget() : null);
+export async function giveHaltTimber(bot: Bot, yardIndex: number, stoneBin = false) {
+  const bin = () => (interactTarget()?.id === `halt-yard-${yardIndex}-0` ? interactTarget() : null);
   hookCheck(bot, await bot.until(() => bin()?.verb === 'Pick up', 12000, 'Quarry logs offered'), 'Quarry log pickup');
   const at = bin()!.at;
   bot.press();
