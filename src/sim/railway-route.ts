@@ -446,6 +446,24 @@ export function canopyHangoutAt(u: number, l: number, y: number) {
   const s = CANOPY_HANGOUT;
   return { x: s.x + u * s.nz + l * s.nx, y: s.floor + y, z: s.z - u * s.nx + l * s.nz };
 }
+// Port Quay's authored halt frame. The door faces back down the apron toward the yard ramp.
+const quayLength = Math.sqrt(17.6 * 17.6 + 17.75 * 17.75);
+const quayX = 17.6 / quayLength,
+  quayZ = -17.75 / quayLength;
+export const QUAY_HANGOUT = {
+  x: 137.6 - 42 * quayX + 42 * quayZ,
+  z: 942.25 - 42 * quayZ - 42 * quayX,
+  floor: 3.02,
+  nx: quayX,
+  nz: quayZ,
+};
+export function quayHangoutAt(u: number, l: number, y: number) {
+  const s = QUAY_HANGOUT;
+  return { x: s.x + u * s.nz + l * s.nx, y: s.floor + y, z: s.z - u * s.nx + l * s.nz };
+}
+export const QUAY_BOARD = quayHangoutAt(0, 4, 0);
+export const QUAY_FOGHORN = quayHangoutAt(0, 2, 1);
+
 export const CANOPY_BOARD = canopyHangoutAt(0, 4, 0);
 export const CANOPY_CHIME = canopyHangoutAt(0, 0, 1);
 

@@ -761,6 +761,7 @@ async function reachedView(s = 1300, lat = 0, canopyLaid = 3, stackLayAt?: THREE
       worksFace: () => new THREE.Group(),
       createSignalAnswers() {},
       createGorgeTownPlots: () => ({ targets: [], update() {} }),
+      createQuayTownPlots: () => ({ targets: [], update() {} }),
       createCanopyTownPlots: () => ({ targets: [], update() {} }),
       ...gorgeLayout,
       ...junctions,

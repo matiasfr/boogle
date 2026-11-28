@@ -102,6 +102,22 @@ export function windChime(x: number, z: number, beat: number, soft = false) {
   }
 }
 
+export function foghornNote(x: number, z: number, beat: number, soft = false) {
+  const sound = at(x, z, (soft ? 0.08 : 0.24) * dbToGain(audioSettings.machineWhistleDb), soft ? 700 : 400);
+  if (!sound) return;
+  const { ctx, out, g, t } = sound;
+  const hz = [98, 123.47, 73.42][beat]!;
+  for (const harmonic of [1, 2]) {
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(hz * harmonic * 0.94, t);
+    osc.frequency.exponentialRampToValueAtTime(hz * harmonic, t + 0.13);
+    osc.connect(env(ctx, out, t, g / harmonic, 0.16, 1.05));
+    osc.start(t);
+    osc.stop(t + 1.24);
+  }
+}
+
 export function bell(x: number, z: number, range = HEAR, volume = 0.16): void {
   const a = at(x, z, volume, range);
   if (!a) return;

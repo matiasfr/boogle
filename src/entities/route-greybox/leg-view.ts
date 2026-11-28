@@ -24,6 +24,7 @@
 // on-screen objective line and this adds no HUD element. Until line 2 wears the longer boiler, the line names the
 // steel loop's step (STEEL_OBJECTIVES, from the Steel, Shed and Line rows); then the leg's.
 import * as THREE from 'three/webgpu';
+import { createQuayTownPlots } from './quay-town-plots.ts';
 import { createCanopyTownPlots } from './canopy-town-plots.ts';
 import { createSignalAnswers } from '../town/signal-answers.ts';
 import { createGorgeTownPlots } from './gorge-town-plots.ts';
@@ -1055,7 +1056,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
   };
   const nearGorge = () => near(gorgeAt(0, 0), 700);
   createSignalAnswers(owner);
-  function mountPlots(area: 'gorge' | 'canopy', create: typeof createGorgeTownPlots) {
+  function mountPlots(area: 'gorge' | 'canopy' | 'quay', create: typeof createGorgeTownPlots) {
     let view: ReturnType<typeof create> | undefined;
     let scope: OwnedView | undefined;
     owner.cleanup(() => scope?.dispose());
@@ -1075,6 +1076,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
     return () => view?.targets ?? [];
   }
   const gorgeTargets = mountPlots('gorge', createGorgeTownPlots);
+  const quayTargets = mountPlots('quay', createQuayTownPlots);
   const canopyTargets = mountPlots('canopy', createCanopyTownPlots);
 
   const concourse = { ...gorgeAt(-2, 2, GORGE_DECK - 0.25), w: 16.6, h: 0.5, d: 4, yaw: Math.atan2(0.8565, 0.5162) };
@@ -1440,7 +1442,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
       if (!p || !r || !adapter.read.ready()) return [];
       const { wd } = r,
         mine = account(wd, adapter.read.pid),
-        out: Interactable[] = [...gorgeTargets(), ...canopyTargets()];
+        out: Interactable[] = [...gorgeTargets(), ...canopyTargets(), ...quayTargets()];
       const feeding = new Set<number>();
       for (const i of r.open) {
         const o = legs[i]!,

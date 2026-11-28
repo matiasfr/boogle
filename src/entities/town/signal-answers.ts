@@ -1,8 +1,8 @@
 import * as THREE from 'three/webgpu';
 import type { OwnedView } from '../../render/owned-view.ts';
-import { windChime } from '../../render/machine-sfx.ts';
+import { foghornNote, windChime } from '../../render/machine-sfx.ts';
 import { onRoomReady } from '../../netplay/net.ts';
-import { CANOPY_CHIME, GORGE_HORN } from '../../sim/railway-route.ts';
+import { CANOPY_CHIME, GORGE_HORN, QUAY_FOGHORN } from '../../sim/railway-route.ts';
 import { RING_HANGOUT, ringAt } from '../../sim/railway-ring-layout.ts';
 import { createLimiter } from '../../sim/social.ts';
 import { Plot } from '../../sim/railway-components.ts';
@@ -22,6 +22,7 @@ export function createSignalAnswers(owner: OwnedView) {
     },
     { slot: 32, event: 'echo', kind: PLOT_KIND.echo, at: GORGE_HORN },
     { slot: 48, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME },
+    { slot: 64, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN },
   ].map((site) => {
     const material = new THREE.MeshBasicMaterial({ color: 0xffde91, transparent: true, depthWrite: false });
     const pulse = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 40), material);
@@ -59,7 +60,8 @@ export function createSignalAnswers(owner: OwnedView) {
     for (const s of sites) {
       if (s.answer.update(now)) {
         s.sounded = now;
-        windChime(s.at.x, s.at.z, 1, true);
+        const play = s.slot === 64 ? foghornNote : windChime;
+        play(s.at.x, s.at.z, 1, true);
       }
       const age = (now - s.sounded) / 1500;
       s.pulse.visible = age < 1;
