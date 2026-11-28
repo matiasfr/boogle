@@ -212,3 +212,44 @@ test('the halt school darts away from a moving joined engine', () => {
     dz = z - engine.position.z;
   assert.equal(school.instanceMatrix.array[12], Math.fround(x + (0.75 * dx) / Math.hypot(dx, dz)));
 });
+
+test('the Gorge school stays submerged at the halt', () => {
+  trainId = '';
+  me.body.position = { x: -103, z: -1988 };
+  update('gorge-wildlife-zone', 0);
+  const view = update('gorge-wildlife', 1 / 60);
+  const school = view.mesh.getObjectByName('critter-gorge-school') as InstancedMesh;
+  const vertices = school.geometry.getAttribute('position');
+  // At rest the fish only yaw, so the vertical matrix column preserves each vertex's height.
+  const matrix = school.instanceMatrix.array;
+  const top = Math.max(
+    ...Array.from({ length: vertices.count }, (_, i) => matrix[13]! + matrix[5]! * vertices.getY(i)),
+  );
+  assert.ok(top <= 0, `fish reaches ${top} m above mean sea level`);
+});
+
+test('a swimmer passing through the Gorge school can scatter a fish from the other side', () => {
+  const dt = 1 / 60;
+  trainId = '';
+  me.body.position = { x: 1000, z: 0 };
+  update('gorge-wildlife-zone', dt);
+  me.body.position = { x: -103, z: -1988 };
+  update('gorge-wildlife-zone', dt);
+  const view = update('gorge-wildlife', dt);
+  const school = view.mesh.getObjectByName('critter-gorge-school') as InstancedMesh;
+  const matrix = school.instanceMatrix.array;
+  Object.assign(me, { entered: true, swimming: true });
+  Object.assign(me.body, { velocity: { x: 3, y: 0, z: 0 } });
+  const startX = matrix[12]! - 1;
+  Object.assign(me.body.position, { x: startX, y: 0, z: matrix[14] });
+  try {
+    for (let i = 1; i <= 120; i++) {
+      me.body.position.x = startX + 3 * i * dt;
+      update('gorge-wildlife', dt);
+    }
+    assert.ok(me.body.position.x > matrix[12]!);
+    assert.ok(matrix[8]! < 0, 'the fish should face away from the swimmer now on its east side');
+  } finally {
+    Object.assign(me, { entered: false, swimming: false });
+  }
+});

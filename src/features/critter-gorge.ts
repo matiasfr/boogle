@@ -1,11 +1,12 @@
 import * as THREE from 'three/webgpu';
-import { reducedMotion } from '../constants.ts';
+import { reducedMotion, SEA } from '../constants.ts';
 import { railwayGlideOpen } from '../entities/railway/glide.ts';
 import { ballMesh } from '../entities/ball/view.ts';
 import { AREA_CENTRES, FREE_MORE, MOUNT_NEAR } from '../entities/route-greybox/leg2-layout.ts';
 import { gorgeAt } from '../entities/route-greybox/massing.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
+import { waterField } from '../physics/water-field.ts';
 import { platformById } from '../physics/platforms.ts';
 import { reducedWildlife, sampledSpeed, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
@@ -22,6 +23,8 @@ function population(flying: boolean, count: number) {
     const phase = i * 2.4;
     const along = flying ? -49 - (i % 3) * 8 : 22 + (i % 3) * 4;
     const home = gorgeAt(along + 2 * Math.sin(phase), -22 + 2 * Math.cos(phase));
+    // Sample once like Home. Reserve the full 0.335 m swell and the scaled fin height below mean sea.
+    if (!flying) home.y = Math.min(SEA, waterField.surfaceAt(home.x, home.z)) - 0.5;
     return { home, ...home, phase, alarm: 0, lift: 0, dx: 0, dz: 0 };
   });
   return { flying, animals, pool };
@@ -78,7 +81,7 @@ function mount() {
             c = Math.cos(a);
           const x = p.home.x + s * (flying ? 13 : 1.5);
           const z = p.home.z + c * (flying ? 10 : 1.5);
-          const y = flying ? 23 + 12 * Math.sin(a * 2) + (i % 4) : -0.1;
+          const y = flying ? 23 + 12 * Math.sin(a * 2) + (i % 4) : p.home.y;
           const near =
             !reducedMotion &&
             player &&
@@ -94,12 +97,19 @@ function mount() {
                     ? closestTrain
                     : null;
             if (source) {
-              if (!p.alarm) {
-                const dx = x - source.x,
-                  dz = z - source.z,
+              const swimmer = player && source === player.position;
+              if (!p.alarm || swimmer) {
+                const dx = (p.alarm ? p.x : x) - source.x,
+                  dz = (p.alarm ? p.z : z) - source.z,
                   length = Math.hypot(dx, dz);
-                p.dx = length ? dx / length : s;
-                p.dz = length ? dz / length : c;
+                let heading = length ? Math.atan2(dx, dz) : a;
+                if (p.alarm) {
+                  const current = Math.atan2(p.dx, p.dz);
+                  const delta = heading - current;
+                  heading = current + Math.atan2(Math.sin(delta), Math.cos(delta)) * -Math.expm1(-6 * dt);
+                }
+                p.dx = Math.sin(heading);
+                p.dz = Math.cos(heading);
               }
               p.alarm = 0.9;
             }
