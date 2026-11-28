@@ -979,6 +979,8 @@ export function createRingIslandView(g: IslandGround, cones: readonly Cone[], ce
     const land = new THREE.Color(LAND),
       land2 = new THREE.Color(LAND2),
       sand = new THREE.Color(SAND),
+      turf = new THREE.Color('#7b844f'),
+      earth = new THREE.Color('#706452'),
       c = new THREE.Color();
     function vertex(k: number, x: number, h: number, z: number) {
       // A hair over buildFar's faceted cones, which hide while this view is mounted (src/place/far-hills.ts).
@@ -994,6 +996,17 @@ export function createRingIslandView(g: IslandGround, cones: readonly Cone[], ce
         }
       });
       c.copy(which === 1 || which === 2 ? land2 : land);
+      // A low meadow below the summit path, on the seaward side of the west platform.
+      const west = pathFoot.x - x;
+      const seaward = z - pathFoot.z;
+      if (west > 0 && west < 100 && seaward > -3 && seaward < 48) {
+        const smooth = THREE.MathUtils.smoothstep;
+        const bank =
+          smooth(west, 0, 7) * (1 - smooth(west, 64, 100)) * smooth(seaward, -3, 9) * (1 - smooth(seaward, 30, 48));
+        const hummock = Math.sin(west * 0.23 + seaward * 0.31) + 0.65 * Math.sin(west * 0.41 - seaward * 0.15);
+        c.lerp(earth, bank);
+        c.lerp(turf, bank * smooth(h + hummock * 1.4, 3.2, 6.6));
+      }
       const shore = 1 - THREE.MathUtils.smoothstep(h, 1.6, 2.6);
       const fill = g.fillOut(x, z) < 12 && h > g.cone(x, z) + 0.2 ? 1 : 0;
       c.lerp(sand, Math.max(shore, fill * 0.85));
