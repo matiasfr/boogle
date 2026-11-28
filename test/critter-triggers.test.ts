@@ -324,3 +324,64 @@ test('a deck plunge scatters Bell fish at 60 and 120 FPS, while a stationary pla
     Object.assign(me, { entered: false });
   }
 });
+
+function bellFishPose(fps: number, height: (frame: number) => number, frames: number) {
+  const dt = 1 / fps;
+  trainId = '';
+  Object.assign(me, { entered: true, swimming: false });
+  try {
+    me.body.position = { x: 1000, z: 0 };
+    update('bell-wildlife-zone', dt);
+    me.body.position = { x: -41, z: -868.5 };
+    Object.assign(me.body.position, { y: height(0) });
+    update('bell-wildlife-zone', dt);
+    for (let frame = 0; frame <= frames; frame++) {
+      Object.assign(me.body.position, { y: height(frame) });
+      update('bell-wildlife', dt);
+    }
+    const school = views.get('bell-wildlife')!.mesh.getObjectByName('critter-bell-school') as InstancedMesh;
+    return school.instanceMatrix.array[8];
+  } finally {
+    Object.assign(me, { entered: false });
+  }
+}
+
+test('a 1 m/s descent sampled by 60 Hz physics stays below the Bell plunge threshold', () => {
+  for (const fps of [30, 60, 120]) {
+    const frames = fps / 10;
+    const quiet = bellFishPose(fps, () => 1.8, frames);
+    assert.equal(
+      bellFishPose(fps, (frame) => 1.8 - Math.floor((frame * 60) / fps) / 60, frames),
+      quiet,
+      fps + ' FPS',
+    );
+  }
+});
+
+test('teleporting a stationary player down to the Bell school does not scatter it', () => {
+  const quiet = bellFishPose(60, () => 1.8, 1);
+  Object.assign(me.body, { velocity: { x: 0, y: 0, z: 0 } });
+  assert.equal(
+    bellFishPose(60, (frame) => (frame ? 1.8 : 15.9), 1),
+    quiet,
+  );
+});
+
+test('Bell minnows stay outside the four shore rocks while circling', () => {
+  bellFishPose(60, () => 1.8, 0);
+  const view = views.get('bell-wildlife')!;
+  const rocks = view.mesh.getObjectByName('critter-bell-shore') as InstancedMesh;
+  const fish = view.mesh.getObjectByName('critter-bell-school') as InstancedMesh;
+  for (let frame = 0; frame < 380; frame++) {
+    update('bell-wildlife', 1 / 60);
+    for (let i = 0; i < fish.count; i++) {
+      const f = fish.instanceMatrix.array.subarray(i * 16, (i + 1) * 16);
+      for (let j = 0; j < rocks.count; j++) {
+        const r = rocks.instanceMatrix.array.subarray(j * 16, (j + 1) * 16);
+        // The unit icosahedron contains a sphere of radius 0.79. All shore transforms are axis-aligned.
+        const radius = Math.hypot((f[12]! - r[12]!) / r[0]!, (f[13]! - r[13]!) / r[5]!, (f[14]! - r[14]!) / r[10]!);
+        assert.ok(radius > 0.79, 'fish ' + i + ' inside shore rock ' + j + ' at frame ' + frame);
+      }
+    }
+  }
+});
