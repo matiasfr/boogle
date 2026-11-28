@@ -27,3 +27,5 @@ Files: [critter-fish.ts](../../src/features/critter-fish.ts), [critter-gulls.ts]
 ---
 
 Part of the [game design document](../game-design.md) (as built). Update this file in the same commit as a change a player can see.
+
+At Canopy, [Placeholder: Canopy Flutters] rise in the glide wake around the mother trunks. [Placeholder: Bark Gliders] hop up the bark as a player nears. An inbound bay train lifts the drift beside the halt and sends [Placeholder: Cleft Swifts] wheeling wider and higher over the mouth. Full Detail draws 40, 12 and 16 respectively in three pools. Low Detail halves each group and disables critter shadows. Reduced motion holds the poses still.
