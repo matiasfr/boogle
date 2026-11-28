@@ -418,7 +418,7 @@ test('an inbound joined bay engine lifts the near drift and opens the wheel', ()
     engine.velocity = { x: -speed, z: speed };
     const view = mountCanopy();
     update('canopy-wildlife', 0.5);
-    return ['drift', 'wheel'].map((kind) => firstHeight(view, 'canopy-' + kind)!);
+    return ['drift', 'flock'].map((kind) => firstHeight(view, 'canopy-' + kind)!);
   }
   try {
     const still = poses(0);
@@ -434,7 +434,7 @@ test('every Canopy orbit clears the island, chalk walls and trunks; each perch t
   const walls = [landPoints('wall-cn'), landPoints('wall-cs')];
   for (let frame = 0; frame < 480; frame++) {
     update('canopy-wildlife', 1 / 60);
-    for (const kind of ['drift', 'perch', 'wheel']) {
+    for (const kind of ['drift', 'perch', 'flock']) {
       const pool = view.mesh.getObjectByName('canopy-' + kind) as InstancedMesh;
       for (let i = 0; i < pool.count; i++) {
         const m = pool.instanceMatrix.array,
@@ -482,7 +482,7 @@ test('Canopy perches hop up the bark near a player; low Detail halves each pool 
     for (const [kind, count] of [
       ['drift', 20],
       ['perch', 6],
-      ['wheel', 8],
+      ['flock', 8],
     ] as const) {
       const pool = view.mesh.getObjectByName('canopy-' + kind) as InstancedMesh;
       assert.equal(pool.count, count);

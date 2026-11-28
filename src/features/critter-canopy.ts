@@ -13,7 +13,7 @@ import { ROW_LINE } from '../sim/railway-route.ts';
 
 const engines = wildlifeEngineIds(ROW_LINE.bay);
 const mothers = CANOPY_TRUNKS.filter(([id]) => id === 'mother-2' || id === 'mother-0').reverse();
-type Kind = 'drift' | 'perch' | 'wheel';
+type Kind = 'drift' | 'perch' | 'flock';
 function population(kind: Kind, count: number, colour: string) {
   const pool = wildlifePool(kind === 'drift' ? 'swarm' : 'flock', count, colour, !reducedMotion);
   pool.mesh.name = 'canopy-' + kind;
@@ -28,7 +28,7 @@ function population(kind: Kind, count: number, colour: string) {
       x = tx - 12 + 4 * Math.sin(phase);
       z = tz - 10 + 3 * Math.cos(phase);
       y = 16 + (row % 6) * 1.25;
-    } else if (kind === 'wheel') {
+    } else if (kind === 'flock') {
       x = -1060 + 6 * Math.sin(i * 1.37);
       z = -327 + 4 * Math.cos(i * 1.91);
       y = 24 + (i % 4) * 1.4;
@@ -45,7 +45,7 @@ function mount() {
   const groups = [
     population('drift', 40, '#ffce59'),
     population('perch', 12, '#f3b079'),
-    population('wheel', 16, '#503d49'),
+    population('flock', 16, '#503d49'),
   ];
   for (const { pool } of groups) mesh.add(pool.mesh);
   let low = reducedWildlife();
@@ -82,10 +82,10 @@ function mount() {
           const p = animals[i]!;
           const near = body && Math.hypot(body.position.x - p.x, body.position.y - p.y, body.position.z - p.z) < 10;
           const alarm =
-            kind === 'perch' ? near : kind === 'wheel' ? arriving : (wake && near) || (arriving && i % 2 === 0);
+            kind === 'perch' ? near : kind === 'flock' ? arriving : (wake && near) || (arriving && i % 2 === 0);
           if (!reducedMotion) p.lift = THREE.MathUtils.clamp(p.lift + dt * (alarm ? 2 : -0.7), 0, 1);
-          const a = clock * (kind === 'wheel' ? 0.85 : 1.35) + p.phase;
-          const radius = kind === 'wheel' ? 3 + 3 * p.lift : 1 + p.lift;
+          const a = clock * (kind === 'flock' ? 0.85 : 1.35) + p.phase;
+          const radius = kind === 'flock' ? 3 + 3 * p.lift : 1 + p.lift;
           const x = p.x + (perch ? 0 : Math.cos(a) * radius);
           const z = p.z + (perch ? -Math.sin(Math.PI * p.lift) * 0.7 : Math.sin(a) * radius);
           const y = p.y + (perch ? 1.6 * p.lift : 0.6 * Math.sin(2 * a) + 4 * p.lift);
