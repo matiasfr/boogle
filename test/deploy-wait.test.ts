@@ -142,3 +142,22 @@ test('a response arriving after the deadline cannot turn a timeout green', async
   await assert.rejects(waitForServerBuild('expected', { ...endpoint, ...short }), /did not converge/);
   assert.deepEqual(endpoint.sleeps, []);
 });
+
+test('a newer dispatch replaces obsolete pending Smoke checks', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/smoke.yml', import.meta.url), 'utf8');
+  const concurrency = workflow.match(/^concurrency:\n((?:[ \t]+[^\n]*\n)+)/m)?.[1];
+  assert.ok(concurrency);
+  assert.doesNotMatch(concurrency, /^\s*queue:\s*max\b/m);
+});
+
+test('timeout distinguishes when the last build was seen from a later failed probe', async () => {
+  const endpoint = fakeEndpoint((elapsed) => {
+    if (elapsed === 0) return 'previous';
+    throw new Error('HTTP 503');
+  });
+  await assert.rejects(waitForServerBuild('expected', { ...endpoint, ...short }), (error: Error) => {
+    assert.match(error.message, /previous[^;]*\+0(?:\.000)?s/);
+    assert.match(error.message, /last probe at \+1425\.000s/);
+    return true;
+  });
+});
