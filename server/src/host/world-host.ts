@@ -3,7 +3,7 @@
 import type { WorldHostOptions } from './ordinary-host.ts';
 import { plot } from '../../../src/sim/railway-rows.ts';
 import { plotBuilt } from '../../../src/sim/railway-queries-trade.ts';
-import { PLOT_KIND } from '../../../src/sim/railway-trade-layout.ts';
+import { SIGNAL_HOUSES } from '../../../src/sim/railway-route.ts';
 export { createWorldHost } from './ordinary-host.ts';
 export type { WorldHost, WorldHostOptions } from './ordinary-host.ts';
 import { createSync } from '../../../src/world/sync.ts';
@@ -160,11 +160,8 @@ export function createRailwayWorldHost({
     stats: status.stats,
     hasSignalHouse(slot = 16) {
       const w = rules.railway.world();
-      return (
-        (slot === 16 || slot === 32 || slot === 48) &&
-        plotBuilt(w, slot, sync.world.tick) &&
-        plot(w, slot).kind === (slot === 16 ? PLOT_KIND.bell : slot === 32 ? PLOT_KIND.echo : PLOT_KIND.chime)
-      );
+      const site = SIGNAL_HOUSES.find((s) => s.slot === slot);
+      return !!site && plotBuilt(w, slot, sync.world.tick) && plot(w, slot).kind === site.kind;
     },
     onSend(fn: (message: Msg) => void) {
       sent.add(fn);

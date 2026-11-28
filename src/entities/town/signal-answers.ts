@@ -1,28 +1,16 @@
 import * as THREE from 'three/webgpu';
 import type { OwnedView } from '../../render/owned-view.ts';
-import { windChime } from '../../render/machine-sfx.ts';
+import { foghornNote, windChime } from '../../render/machine-sfx.ts';
 import { onRoomReady } from '../../netplay/net.ts';
-import { CANOPY_CHIME, GORGE_HORN } from '../../sim/railway-route.ts';
-import { RING_HANGOUT, ringAt } from '../../sim/railway-ring-layout.ts';
+import { SIGNAL_HOUSES } from '../../sim/railway-route.ts';
 import { createLimiter } from '../../sim/social.ts';
 import { Plot } from '../../sim/railway-components.ts';
 import { plotBuilt } from '../../sim/railway-queries-trade.ts';
-import { PLOT_KIND } from '../../sim/railway-trade-layout.ts';
 import { railwayWorldRead } from '../railway/state.ts';
 import { localTownPulls, answerFor } from './signal-state.ts';
 
 export function createSignalAnswers(owner: OwnedView) {
-  const rope = ringAt(RING_HANGOUT.u, RING_HANGOUT.lat);
-  const sites = [
-    {
-      slot: 16,
-      event: 'bell',
-      kind: PLOT_KIND.bell,
-      at: { x: rope.x / 100, y: RING_HANGOUT.floor / 100 + 1, z: rope.z / 100 },
-    },
-    { slot: 32, event: 'echo', kind: PLOT_KIND.echo, at: GORGE_HORN },
-    { slot: 48, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME },
-  ].map((site) => {
+  const sites = SIGNAL_HOUSES.map((site) => {
     const material = new THREE.MeshBasicMaterial({ color: 0xffde91, transparent: true, depthWrite: false });
     const pulse = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 40), material);
     pulse.rotation.x = Math.PI / 2;
@@ -50,7 +38,8 @@ export function createSignalAnswers(owner: OwnedView) {
         room.onMessage((raw, from) => {
           const m = raw as { t?: unknown; id?: unknown } | null;
           const s = sites.find((s) => m?.id === s.slot && m.t === s.event);
-          if (s && typeof from === 'string' && limiter.allow(from, performance.now())) receive(s.slot);
+          if (s && typeof from === 'string' && limiter.allow(from, performance.now()))
+            for (const hear of localTownPulls) hear(s.slot);
         }),
       );
   });
@@ -59,7 +48,8 @@ export function createSignalAnswers(owner: OwnedView) {
     for (const s of sites) {
       if (s.answer.update(now)) {
         s.sounded = now;
-        windChime(s.at.x, s.at.z, 1, true);
+        const play = s.slot === 64 ? foghornNote : windChime;
+        play(s.at.x, s.at.z, 1, true);
       }
       const age = (now - s.sounded) / 1500;
       s.pulse.visible = age < 1;

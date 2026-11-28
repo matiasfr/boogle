@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three/webgpu';
 import { sourceModule } from '../dev/level/source.ts';
-import { CANOPY_CHIME, GORGE_HORN } from '../src/sim/railway-route.ts';
+import { SIGNAL_HOUSES } from '../src/sim/railway-route.ts';
 import { RING_HANGOUT, ringAt } from '../src/sim/railway-ring-layout.ts';
 import { createLimiter } from '../src/sim/social.ts';
 import { PLOT_KIND } from '../src/sim/railway-trade-layout.ts';
@@ -50,8 +50,7 @@ test('Canopy pulls reach a completed Ring bellhouse and skip the unfinished Gorg
     readFileSync('src/entities/town/signal-answers.ts', 'utf8'),
     {
       THREE,
-      CANOPY_CHIME,
-      GORGE_HORN,
+      SIGNAL_HOUSES,
       RING_HANGOUT,
       ringAt,
       PLOT_KIND,
@@ -90,7 +89,7 @@ test('Canopy pulls reach a completed Ring bellhouse and skip the unfinished Gorg
   frame();
   assert.deepEqual(
     pulses.map((p) => p.visible),
-    [true, false, false],
+    [true, false, false, false],
   );
   now = 1000;
   receive({ t: 'chime', id: 48 }, 'second');

@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { localTownPulls } from './signal-state.ts';
 import { townGreeting } from './greeting.ts';
 import { cheerAround } from '../../place/folk.ts';
 import { cheerSite } from './play.ts';
@@ -139,6 +140,7 @@ export function spawnHangout(k: number, plotDone: (k: number) => boolean) {
         pad.next = previous;
         if (!onset || now - pad.last < 600) continue;
         pad.last = now;
+        for (const hear of localTownPulls) hear(0);
         const seconds = sharedSeconds(),
           vol = farGain(pad.x, pad.z, 500) * 0.16;
         honkSound(honkNotes(i, seconds, 0)[0], vol);

@@ -10,7 +10,7 @@ import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
 import { townPlotBoard } from '../../src/place/town-plan.ts';
 import { RING_HANGOUT, ringAt } from '../../src/sim/railway-ring-layout.ts';
 import { Till } from '../../src/sim/railway-components.ts';
-import { CANOPY_BOARD, GORGE_BOARD } from '../../src/sim/railway-route.ts';
+import { CANOPY_BOARD, GORGE_BOARD, QUAY_BOARD } from '../../src/sim/railway-route.ts';
 import { WebSocket, createService, loadConfig } from './helpers/accounts.ts';
 import { setTune } from '../../src/sim/tune.ts';
 import { railwayRoomId, RAILWAY_PLAY_NS } from '../../src/world/railway-namespace.ts';
@@ -22,6 +22,7 @@ import { TRADE, TRADE_PCT } from '../../src/sim/railway-trade-layout.ts';
 import { townHas, townRead } from '../../src/sim/town-facts.ts';
 import { RAIL_PREDICTED } from '../../src/world/railway-predict.ts';
 import { intentOf, railwayActs } from '../../src/adapters/railway-intents.ts';
+import { fixture as adapterFixture } from './helpers/rail-tune.ts';
 
 type Obj = Record<string, unknown>;
 async function fixture(stage: SeedStage) {
@@ -242,6 +243,7 @@ test('buy host: two players race different plots in one tick with money for one;
 for (const [slot, first, signal, stage, board] of [
   [32, 8, 8, 'gorge-reached', GORGE_BOARD],
   [48, 10, 11, 'canopy-reached', CANOPY_BOARD],
+  [64, 12, 12, 'port-reached', QUAY_BOARD],
 ] as const)
   for (const kind of [first, first + 1])
     test('outer town r:edit persists kind ' + kind, async () => {
@@ -261,6 +263,43 @@ for (const [slot, first, signal, stage, board] of [
         await f.close();
       }
     });
+
+// Keep this with the outer-town cases so the audited port-reached seed is shared within this test process.
+test('Quay refuses 149 and races Canopy for the last 150 through the room adapters', async (t) => {
+  const f = await adapterFixture(t);
+  const seed = buildSeedWorld('port-reached');
+  const world = () => f.host.rules.railway.world();
+  while (f.host.sync.world.tick < seed.t) f.host.step(0.1);
+  await f.host.sync.whenDurable();
+  world().load(seed.w.snapshot(), railwayCheck);
+  const box = world().mut(Till, world().single(Till))!;
+  box.landed += 149 - box.boogles;
+  box.boogles = 149;
+  f.host.rules.railway.touchAll();
+  const quay = f.join('alice', false, () => QUAY_BOARD);
+  const canopy = f.join('bob', false, () => CANOPY_BOARD);
+  f.run(5);
+  assert.ok(quay.adapter.buy(64, 12));
+  f.run(1);
+  assert.equal(plot(world(), 64).at, -1);
+  assert.equal(till(world()).boogles, 149);
+  const funded = world().mut(Till, world().single(Till))!;
+  funded.boogles++;
+  funded.landed++;
+  assert.ok(quay.adapter.buy(64, 12));
+  assert.ok(canopy.adapter.buy(48, 11));
+  f.run(1);
+  assert.equal(plot(world(), 64).kind, 12);
+  assert.equal(plot(world(), 48).at, -1);
+  assert.equal(till(world()).boogles, 0);
+  const hash = world().hash();
+  await f.restart();
+  assert.equal(f.host.status().badSave, false);
+  assert.equal(world().hash(), hash);
+  const late = f.join('late', false, () => QUAY_BOARD);
+  f.run(5);
+  assert.equal(plot(late.adapter.read.world(), 64).kind, 12);
+});
 
 for (const kind of [6, 7]) {
   test(`Ring plot: racing r:edits persist kind ${kind} and debit the shared till once`, async () => {

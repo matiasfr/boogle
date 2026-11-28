@@ -102,6 +102,10 @@ registerBuilder('town.choice-board', (params) => {
     piece(root, new THREE.BoxGeometry(0.8, 0.08, 0.12), 0x805535, 0, 3.12, 0);
     for (let i = -1; i <= 1; i++)
       piece(root, new THREE.CylinderGeometry(0.065, 0.065, 0.42 + i * 0.1, 8), 0xe1bb65, i * 0.23, 2.85 - i * 0.05, 0);
+  } else if (params.kind === 13) {
+    piece(root, new THREE.CylinderGeometry(0.12, 0.21, 0.45, 12), 0xbd4b39, 0, 2.76, 0);
+    piece(root, new THREE.CylinderGeometry(0.15, 0.17, 0.1, 12), 0xffedcd, 0, 2.77, 0);
+    piece(root, new THREE.ConeGeometry(0.12, 0.23, 12), 0xbd4b39, 0, 3.1, 0);
   } else brassHorn(root, 2.79, 0);
   return root;
 });
