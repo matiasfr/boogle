@@ -516,7 +516,9 @@ test('a bay train returning from Lantern Notch lifts the swifts as it approaches
     return firstHeight(view, 'canopy-flock')!;
   }
   try {
-    assert.ok(height(3) > height(0) + 3.9, 'the flock should climb ahead of the homeward engine');
+    const parked = height(0);
+    assert.equal(height(-3), parked, 'a departing engine should leave the flock at rest');
+    assert.ok(height(3) > parked + 3.9, 'the flock should climb ahead of the homeward engine');
   } finally {
     trainId = '';
   }

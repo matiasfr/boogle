@@ -10,8 +10,13 @@ import { reducedWildlife, wildlifeEngineIds, wildlifePool, wildlifeZone } from '
 import { me } from '../player/state.ts';
 import { skyNow } from '../render/sky.ts';
 import { ROW_LINE } from '../sim/railway-route.ts';
+import { WORLD_LINES } from '../sim/railway-world-lines.ts';
 
 const engines = wildlifeEngineIds(ROW_LINE.bay);
+const halt = WORLD_LINES.find((line) => line.id === 'bay')!.halts.find((stop) => stop.name === 'Canopy Town')!;
+const haltX = halt.x / 100,
+  haltY = halt.y / 100,
+  haltZ = halt.z / 100;
 const mothers = CANOPY_TRUNKS.filter(([id]) => id === 'mother-2' || id === 'mother-0').reverse();
 type Kind = 'drift' | 'perch' | 'flock';
 function population(kind: Kind, count: number, colour: string) {
@@ -63,10 +68,12 @@ function mount() {
       let arriving = false;
       for (const id of engines) {
         const train = platformById(id)?.body;
+        if (!train) continue;
+        const dx = haltX - train.position.x;
+        const dz = haltZ - train.position.z;
         if (
-          train &&
-          train.velocity.z - train.velocity.x > 1 &&
-          Math.hypot(train.position.x + 1056, train.position.z + 339, train.position.y - 13) < 30
+          Math.hypot(dx, haltY - train.position.y, dz) < 40 &&
+          train.velocity.x * dx + train.velocity.z * dz > Math.hypot(dx, dz)
         ) {
           arriving = true;
           break;
