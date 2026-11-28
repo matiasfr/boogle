@@ -1,5 +1,7 @@
 # 6.26b Water
 
+On the west arrival beach, uneven tongues of wash advance and retreat across the wet sand. Foam trails from the timber landing piles in the direction of the swell. Reduced motion fixes these two cues and low Detail omits them.
+
 Below the Camp footbridge, narrow surface streaks follow the gorge northwest past the first low bank rock. Foam gathers on its upstream shoulder. Reduced motion holds the streaks and rim still. The lower sea-detail grid omits both.
 
 The sea as it is now is [The sea (10 November 2026)](#the-sea-10-november-2026). Sections dated before 10 November
