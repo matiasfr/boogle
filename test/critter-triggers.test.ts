@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import type { Group, InstancedMesh } from 'three/webgpu';
 import { lapSlots } from '../src/sim/railway-lap.ts';
+import { ROW_LINE } from '../src/sim/railway-route.ts';
 import { LINE2, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
 
 type View = { kind: string; mesh: Group; update(ctx: { dt: number; elapsed: number }): void; dispose?(): void };
@@ -62,6 +63,7 @@ await import('../src/features/critter-gulls.ts');
 await import('../src/features/critter-home.ts');
 await import('../src/features/critter-quarry.ts');
 await import('../src/features/critter-gorge.ts');
+await import('../src/features/critter-bell.ts');
 const { sampledSpeed, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
 const [startFish, startGulls, ...startZones] = starts;
 for (const start of startZones) start();
@@ -263,5 +265,62 @@ test('a swimmer passing through the Gorge school can scatter a fish from the oth
     assert.ok(matrix[8]! < 0, 'the fish should face away from the swimmer now on its east side');
   } finally {
     Object.assign(me, { entered: false, swimming: false });
+  }
+});
+
+test('both Bell lines lift the roost while only the low train disturbs the school', () => {
+  const dt = 0.1;
+  for (const line of [ROW_LINE.ns, ROW_LINE.bay]) {
+    const slot = lapSlots(line, true)[0]!;
+    trainId = 'railway:train' + slot + '-0';
+    me.body.position = { x: 1000, z: 0 };
+    update('bell-wildlife-zone', dt);
+    me.body.position = { x: -50, z: -850 };
+    update('bell-wildlife-zone', dt);
+    engine.position = { x: -44, y: line === ROW_LINE.ns ? 4 : 15, z: -872 };
+    engine.velocity = { x: 0, z: 0 };
+    const view = update('bell-wildlife', dt);
+    assert.equal(firstHeight(view, 'critter-bell-flock'), Math.fround(0.63));
+    engine.velocity.z = 4;
+    update('bell-wildlife', dt);
+    assert.equal(firstHeight(view, 'critter-bell-flock'), Math.fround(0.63 + (5.5 + 0.45 * Math.sin(0.4)) * 0.28));
+    const school = view.mesh.getObjectByName('critter-bell-school') as InstancedMesh;
+    const x = school.instanceMatrix.array[12]!;
+    engine.velocity.z = 0;
+    me.body.position = { x: 1000, z: 0 };
+    update('bell-wildlife-zone', dt);
+    me.body.position = { x: -50, z: -850 };
+    update('bell-wildlife-zone', dt);
+    update('bell-wildlife', dt);
+    const quiet = update('bell-wildlife', dt).mesh.getObjectByName('critter-bell-school') as InstancedMesh;
+    assert.equal(x === quiet.instanceMatrix.array[12], line === ROW_LINE.bay);
+  }
+});
+
+test('a deck plunge scatters Bell fish at 60 and 120 FPS, while a stationary player above them does not', () => {
+  const body = me.body;
+  trainId = '';
+  surface = 0;
+  Object.assign(me, { entered: true, swimming: false });
+  try {
+    for (const fps of [60, 120]) {
+      const dt = 1 / fps;
+      function secondPose(speed: number) {
+        body.position = { x: 1000, z: 0 };
+        update('bell-wildlife-zone', dt);
+        // Beside the first school at the end of the east platform.
+        Object.assign(body.position, { x: -41, y: 1.8, z: -868.5 });
+        update('bell-wildlife-zone', dt);
+        update('bell-wildlife', dt);
+        Object.assign(body.position, { y: 1.8 - speed * dt });
+        const view = update('bell-wildlife', dt);
+        return (view.mesh.getObjectByName('critter-bell-school') as InstancedMesh).instanceMatrix.array[8];
+      }
+      const resting = secondPose(0);
+      assert.equal(secondPose(1), resting);
+      assert.notEqual(secondPose(2), resting);
+    }
+  } finally {
+    Object.assign(me, { entered: false });
   }
 });

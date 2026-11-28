@@ -18,6 +18,8 @@ On Ring Island, [Placeholder: Crossing Gulls] lift from shore rocks and the oute
 
 At High Gorge, [Placeholder: Canyon Swallows] circle and dive through the split, flaring up near fast passes and trains emerging from the incline. [Placeholder: Split-Water Fish] dart away from swimmers, ball splashes and moving engines by the halt. Each fish follows the swell with its centre 0.065 m below the local surface, so its back shows from the platform. Its fish keep turning away as a swimmer passes through. Full Detail draws 18 and 36 respectively. Low Detail halves both populations and disables shadows. Reduced motion holds both groups still.
 
+At Bell Rock, [Placeholder: Skerry Terns] roost on the lower shore rocks and upper bay lip, rising when a train on either level passes. [Placeholder: Tide-Pool Minnows] follow the swell between the lower bents and scatter from plunging players, swimmers and passing lower trains. Full Detail draws 18 birds and 36 fish. Low Detail halves each group and disables critter shadows.
+
 Files: [critter-fish.ts](../../src/features/critter-fish.ts), [critter-gulls.ts](../../src/features/critter-gulls.ts),
 [critter-fireflies.ts](../../src/features/critter-fireflies.ts). Related research:
 [research/creature-ai-and-ecosystems.md](../research/creature-ai-and-ecosystems.md).
