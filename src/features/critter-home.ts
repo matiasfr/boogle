@@ -4,7 +4,15 @@ import * as THREE from 'three/webgpu';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { railwayWorldRead } from '../entities/railway/state.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
-import { ballMovingNear, reducedWildlife, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
+import {
+  sardinePool,
+  placeSchoolFish,
+  ballMovingNear,
+  reducedWildlife,
+  wildlifeEngineIds,
+  wildlifePool,
+  wildlifeZone,
+} from '../place/wildlife.ts';
 import { remotes, type Remote } from '../netplay/net.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
@@ -126,7 +134,10 @@ function swim(p: Animal, index: number, clock: number, dt: number) {
 }
 function population(kind: Species) {
   const color = kind === 'school' ? '#f67530' : kind === 'flock' ? '#f5f1de' : '#ffb633';
-  const pool = wildlifePool(kind, counts[kind], color, !reducedMotion);
+  const pool =
+    kind === 'school'
+      ? sardinePool(counts[kind], !reducedMotion)
+      : wildlifePool(kind, counts[kind], color, !reducedMotion);
   pool.mesh.name = 'critter-home-' + kind;
   return {
     alarm: kind === 'swarm' ? undefined : wildlifeSiteAlarms('home-' + kind, kind),
@@ -240,7 +251,7 @@ function mount() {
           p.clock += dt * (bird ? 1.7 : 1);
           if (aquatic) {
             swim(p, i, schoolClock, dt);
-            pool.push(p.px, p.y, p.pz, 0, Math.sin(p.yaw / 2), 0, Math.cos(p.yaw / 2), 1, 1, 1);
+            placeSchoolFish(pool, waterField, p.px, p.pz, 0.065, p.yaw / 2, 1, 0.45, 1);
             continue;
           }
           const lift = (p.lift = Math.min(1, p.alarm, p.lift + dt * 2.8));
@@ -251,7 +262,7 @@ function mount() {
           p.px = x;
           p.pz = z;
           const yaw = (Math.PI / 2 + p.clock) * 0.5,
-            size = bird ? 1 : 0.34;
+            size = bird ? 1 : 0.52;
           pool.push(x, y, z, 0, Math.sin(yaw), 0, Math.cos(yaw), size, size, size);
         }
         alarm?.finish();

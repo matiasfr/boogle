@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import { float, instanceIndex, positionGeometry, positionLocal, sin, time, vec3 } from 'three/tsl';
 import { BALL_R, reducedMotion } from '../constants.ts';
 import { ball } from '../entities/ball/state.ts';
@@ -6,7 +7,14 @@ import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
-import { placeSchoolFish, reducedWildlife, sardinePool, wildlifeEngineIds, wildlifeZone } from '../place/wildlife.ts';
+import {
+  wildlifeFriendNear,
+  placeSchoolFish,
+  reducedWildlife,
+  sardinePool,
+  wildlifeEngineIds,
+  wildlifeZone,
+} from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { addPart, mergeParts } from '../render/geometry-parts.ts';
 import { createPool } from '../render/instances.ts';
@@ -91,6 +99,8 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
   const off = onGraphicsChange(() => {
     low = reducedWildlife();
   });
+  const wings = wildlifeSiteAlarms('quay-pelicans', 'flock'),
+    plip = wildlifeSiteAlarms('quay-sardines', 'school');
   let clock = 0,
     split = 0,
     flash = 0;
@@ -101,9 +111,12 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
       if (!reducedMotion) clock += dt;
       const body = me.entered && me.body;
       const p = body && body.position;
-      const edge = p ? (p.x - hx) * uz - (p.z - hz) * ux : 0;
-      const along = p ? (p.x - hx) * ux + (p.z - hz) * uz : 0;
-      const onWall = p && edge >= 12 && edge <= 18.5 && Math.abs(along) <= 26.5 && p.y >= 2.96 && p.y <= 5.5;
+      const onWallAt = (p: { x: number; y: number; z: number }) => {
+        const edge = (p.x - hx) * uz - (p.z - hz) * ux;
+        const along = (p.x - hx) * ux + (p.z - hz) * uz;
+        return edge >= 12 && edge <= 18.5 && Math.abs(along) <= 26.5 && p.y >= 2.96 && p.y <= 5.5;
+      };
+      const onWall = p && onWallAt(p);
       const running = onWall && body && Math.hypot(body.velocity.x, body.velocity.z) > 3;
       const train = approaching();
       pelicans.begin();
@@ -112,7 +125,12 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
         const bird = birds[i]!;
         const near = onWall && p && Math.hypot(p.x - bird.x, p.z - bird.z) < 5;
         if (!reducedMotion) {
-          if (train || (near && (running || bird.wake > 0))) bird.hold = 2.2;
+          if (
+            train ||
+            (near && (running || bird.wake > 0)) ||
+            wildlifeFriendNear({ ...bird, y: 2.96 }, 5, bird.wake ? 'visit' : 'run', onWallAt)
+          )
+            bird.hold = 2.2;
           else bird.hold = Math.max(0, bird.hold - dt);
           bird.wake = THREE.MathUtils.clamp(bird.wake + dt * (bird.hold ? 1.15 : -0.55), 0, 1);
         }
@@ -123,6 +141,7 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
         const front = 1 - w + w * Math.cos(a),
           sideways = -w * Math.sin(a);
         const yaw = Math.atan2(uz * front + ux * sideways, -ux * front + uz * sideways);
+        if (bird.hold) wings.mark(0, { x: bird.x + uz * lateral + ux * drift, z: bird.z - ux * lateral + uz * drift });
         pelicans.push(
           bird.x + uz * lateral + ux * drift,
           2.96 + w * (2.2 + 0.45 * Math.cos(a)),
@@ -136,6 +155,7 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
           1,
         );
       }
+      wings.finish();
       pelicans.end();
       const surface = waterField.surfaceAt(school.x, school.z);
       const inSchool = p && Math.hypot(p.x - school.x, p.z - school.z) < 5 && Math.abs(p.y - surface) < 1.4;
@@ -146,7 +166,17 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
         Math.abs(bp.y - surface) < BALL_R + 0.18 &&
         Math.hypot(bp.x - school.x, bp.z - school.z) < 5;
       if (!reducedMotion) {
-        if (splash || (inSchool && body && (body.velocity.y < -1.2 || split > 0))) flash = 1.1;
+        if (
+          splash ||
+          wildlifeFriendNear(
+            { ...school, y: surface },
+            5,
+            split ? 'visit' : 'dive',
+            (p) => Math.abs(p.y - surface) < 1.4,
+          ) ||
+          (inSchool && body && (body.velocity.y < -1.2 || split > 0))
+        )
+          flash = 1.1;
         else flash = Math.max(0, flash - dt);
         split = THREE.MathUtils.clamp(split + dt * (flash ? 3 : -0.8), 0, 1);
       }
@@ -158,10 +188,12 @@ wildlifeZone('quay-wildlife-zone', hx, hz, 135, 160, () => {
         const x = home.x + 0.8 * Math.sin(a) + side * 2.8 * split,
           z = home.z + 0.65 * Math.cos(a);
         const yaw = Math.atan2(0.8 * Math.cos(a) + side * split, -0.65 * Math.sin(a)) / 2;
+        if (flash) plip.mark(0, { x, z });
         placeSchoolFish(sardines, waterField, x, z, 0.065, yaw, 0.78, 0.36, 1.3);
         sardines.mesh.setColorAt(i, gleam.setScalar(0.7 + 0.18 * Math.cos(a) + 1.6 * split));
       }
       sardines.mesh.instanceColor!.needsUpdate = true;
+      plip.finish();
       sardines.end();
     },
     dispose() {

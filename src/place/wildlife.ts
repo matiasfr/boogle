@@ -12,8 +12,35 @@ import { lapSlots } from '../sim/railway-lap.ts';
 import { RAIL_TRAINS } from '../sim/railway-lines.ts';
 
 import { ball } from '../entities/ball/state.ts';
+import { remotes } from '../netplay/net.ts';
 
 type Point3 = { x: number; y: number; z: number };
+/** Reject implausible snapshot intervals before testing the interpolated target. */
+export function wildlifeFriendNear(
+  point: Point3,
+  radius: number,
+  mode: 'run' | 'swim' | 'visit' | 'dive' = 'run',
+  accepts?: (p: Point3) => boolean,
+) {
+  for (const friend of remotes.values()) {
+    const pose = friend.pose;
+    if (!friend.avatar || !pose) continue;
+    const { a, b } = pose;
+    const seconds = (b.time - a.time) / 1000;
+    const dx = b.p[0]! - a.p[0]!,
+      dy = b.p[1]! - a.p[1]!,
+      dz = b.p[2]! - a.p[2]!;
+    const distance = Math.hypot(dx, dy, dz);
+    if (seconds <= 0 || seconds > 0.5 || distance > 8 || distance > seconds * 60) continue;
+    const p = friend.target;
+    if (Math.hypot(p.x - point.x, p.y - point.y, p.z - point.z) >= radius || (accepts && !accepts(p))) continue;
+    if (mode === 'run' && (pose.over > 100 || Math.hypot(dx, dz) < 3 * seconds)) continue;
+    if (mode === 'swim' && friend.state !== 2) continue;
+    if (mode === 'dive' && (pose.over > 100 || dy >= -1.2 * seconds)) continue;
+    return p;
+  }
+}
+
 function ballNear(x: number, y: number, z: number, radius: number) {
   const p = ball.pose.p;
   return !ball.held && Math.hypot(x - p.x, y - p.y, z - p.z) < radius;

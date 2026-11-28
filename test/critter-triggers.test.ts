@@ -65,7 +65,8 @@ stub('../src/graphics-settings.ts', {
   autoRung: () => 0,
   graphicsInitial: () => detail,
 });
-stub('../src/netplay/net.ts', { remotes: new Map() });
+const friends = new Map();
+stub('../src/netplay/net.ts', { remotes: friends });
 stub('../src/physics/platforms.ts', {
   platformById: (id: string) => (id === trainId ? { body: engine } : null),
 });
@@ -546,6 +547,56 @@ test('Bell minnows stay outside the four shore rocks while circling', () => {
     }
   }
 });
+
+for (const [place, poolName, homeX, homeZ] of [
+  ['gorge-wildlife', 'critter-gorge-flock', -103, -1988],
+  ['bell-wildlife', 'critter-bell-flock', -50, -850],
+  ['canopy-wildlife', 'canopy-perch', -1062, -307],
+  ['saltpan-skitter-crabs', 'saltpan-skitter-crabs', 0, 0],
+  ['quay-wildlife', 'harbour-pelicans', 0, 0],
+  ['notch-wildlife', 'arch-swifts', -1620, -986],
+] as const) {
+  test(place + ' sounds once for a friend approaching and ignores a blended relocation', async () => {
+    const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+    const haltName = place === 'quay-wildlife' ? 'Port Quay' : 'Saltpan Halt';
+    const halt = WORLD_LINES.find((l) => l.id === 'cave')!.halts.find((h) => h.name === haltName)!;
+    trainId = '';
+    Object.assign(me, { entered: false });
+    for (const fps of [30, 60, 120]) {
+      const zone = place + '-zone';
+      me.body.position = { x: 5000, z: 5000 };
+      update(zone, 0);
+      me.body.position = { x: homeX || halt.x / 100, z: homeZ || halt.z / 100 };
+      update(zone, 0);
+      const mesh = update(place, 0).mesh.getObjectByName(poolName) as InstancedMesh;
+      const m = mesh.instanceMatrix.array;
+      const x = m[12]!,
+        y = m[13]!,
+        z = m[14]!;
+      const target = { x, y: Math.max(y, place === 'quay-wildlife' ? 3 : -Infinity), z };
+      Object.assign(listener, target);
+      const a = { p: [x - 100, y, z], time: 0 },
+        b = { p: [x, y, z], time: 50 };
+      friends.set('runner', { avatar: {}, target, speed: 4, state: 0, pose: { a, b, over: 0 } });
+      unlocked = true;
+      ctx.currentTime += 10;
+      const before = nodes.length;
+      try {
+        update(place, 1 / fps);
+        assert.equal(nodes.length, before);
+        a.p[0] = x - 0.2;
+        for (let frame = 0; frame < fps / 2; frame++) update(place, 1 / fps);
+        assert.equal(nodes.length, before + 3, fps + ' FPS, three pulses in one cue');
+      } finally {
+        for (const node of nodes.splice(before)) node.onended?.();
+        friends.clear();
+        unlocked = false;
+        me.body.position = { x: 5000, z: 5000 };
+        update(zone, 0);
+      }
+    }
+  });
+}
 
 function mountCanopy() {
   me.body.position = { x: 1000, z: 0 };
@@ -1404,7 +1455,60 @@ test('collecting the lantern moves the post moths to the arch opening', async (t
   for (let i = 0; i < 120; i++) update('notch-wildlife', 1 / 60);
   assert.equal(atPost(), 0);
 });
+for (const kind of ['fish', 'gulls', 'fireflies'] as const) {
+  test('classic ' + kind + ' stays still and silent under reduced motion', async (t) => {
+    const constants = await import('../src/constants.ts');
+    const replacement = mock.module('../src/constants.ts', { exports: { ...constants, reducedMotion: true } });
+    const positions: Float32Array[] = [];
+    try {
+      if (kind === 'fireflies') {
+        stub('../src/render/sprites.ts', {
+          dynAttr: (array: Float32Array) => {
+            positions.push(array);
+            return { array };
+          },
+          instancedSprite: () => ({}),
+        });
+        Object.defineProperty(globalThis, 'document', {
+          configurable: true,
+          value: {
+            createElement: () => ({
+              getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }),
+            }),
+          },
+        });
+        (await import('../src/render/sky.ts')).skyNow.day = 0;
+      }
+      t.mock.method(Math, 'random', () => 0.5);
+      beach = kind === 'gulls';
+      await import('../src/features/critter-' + kind + '.ts?still');
+      starts.at(-1)!();
+      const view = update(kind, 1 / 60);
+      const values = () =>
+        kind === 'fireflies'
+          ? positions.map((p) => p.slice())
+          : kind === 'fish'
+            ? [(view.mesh as unknown as InstancedMesh).instanceMatrix.array.slice()]
+            : view.mesh.children.map((p) => (p as InstancedMesh).instanceMatrix.array.slice());
+      if (kind === 'fish')
+        assert.equal(
+          ((view.mesh as unknown as InstancedMesh).material as import('three/webgpu').MeshStandardNodeMaterial)
+            .positionNode,
+          null,
+        );
+      const still = values();
+      view.update({ dt: 1, elapsed: 10 });
+      assert.deepEqual(values(), still);
+      assert.equal(nodes.length, 0);
+    } finally {
+      replacement.restore();
+      if (kind === 'fireflies') (await import('../src/render/sky.ts')).skyNow.day = 1;
+    }
+  });
+}
 for (const [place, x, z, load] of [
+  // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
+  ['bell', -50, -850, () => import('../src/features/critter-bell.ts?still')],
   // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
   ['home', 0, 0, () => import('../src/features/critter-home.ts?still')],
   // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
@@ -1429,6 +1533,7 @@ for (const [place, x, z, load] of [
       Object.assign(me.body.position, { x: first[12], y: first[13], z: first[14] });
       Object.assign(listener, me.body.position);
       Object.assign(me, { entered: true, sprint: true, swimming: true });
+      if (place === 'bell') surface += 1;
       update(place + '-wildlife', 0.5);
       for (const [i, p] of pools.entries()) assert.deepEqual(p.instanceMatrix.array, poses[i]);
       assert.equal(nodes.length, 0);

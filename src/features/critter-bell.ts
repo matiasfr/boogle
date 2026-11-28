@@ -1,11 +1,18 @@
 import * as THREE from 'three/webgpu';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import { reducedMotion } from '../constants.ts';
 import { AREA_CENTRES, FREE_MORE, MOUNT_NEAR } from '../entities/route-greybox/leg2-layout.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
 import { platformById } from '../physics/platforms.ts';
 import { waterField } from '../physics/water-field.ts';
-import { reducedWildlife, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
+import {
+  wildlifeFriendNear,
+  reducedWildlife,
+  wildlifeEngineIds,
+  wildlifePool,
+  wildlifeZone,
+} from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { createPool } from '../render/instances.ts';
 import { ROW_LINE } from '../sim/railway-route.ts';
@@ -59,9 +66,10 @@ function population(flying: boolean, count: number) {
   }
   const animals = Array.from({ length: count }, (_, i) => {
     const home = habitat(flying, i);
-    return { home, ...home, phase: i * 2.4, alarm: 0, lift: 0, heading: i * 2.4 };
+    const restingY = flying ? home.y + 0.08 : waterField.surfaceAt(home.x, home.z) - 0.065;
+    return { home, ...home, restingY, phase: i * 2.4, alarm: 0, lift: 0, heading: i * 2.4 };
   });
-  return { flying, pool, animals };
+  return { flying, pool, animals, alarm: wildlifeSiteAlarms('bell-' + kind, kind) };
 }
 
 type Point = { x: number; y: number; z: number };
@@ -97,7 +105,7 @@ function mount() {
         const b = platformById(id)?.body;
         if (b && b.position.y > 0 && Math.hypot(b.velocity.x, b.velocity.z) > 0.1) trains[trainCount++] = b.position;
       }
-      for (const { flying, pool, animals } of groups) {
+      for (const { flying, pool, animals, alarm } of groups) {
         pool.begin();
         pool.mesh.castShadow = flying && !low;
         for (let i = 0; i < animals.length / (low ? 2 : 1); i++) {
@@ -120,13 +128,17 @@ function mount() {
             Math.hypot(player.x - p.x, player.y - p.y, player.z - p.z) < 6
           )
             source = player;
+          source ??=
+            wildlifeFriendNear(p, flying ? 5 : 6, flying ? 'run' : 'swim') ??
+            (!flying ? wildlifeFriendNear(p, 6, 'dive') : null) ??
+            null;
           if (!reducedMotion && source) {
             const target = Math.atan2(p.x - source.x, p.z - source.z);
             const delta = target - p.heading;
             p.heading += Math.atan2(Math.sin(delta), Math.cos(delta)) * -Math.expm1(-7 * dt);
             p.alarm = flying ? 2 : 0.9;
           }
-          p.lift = THREE.MathUtils.clamp(p.lift + dt * (p.alarm ? 2.8 : -0.9), 0, 1);
+          p.lift = reducedMotion ? 0 : THREE.MathUtils.clamp(p.lift + dt * (p.alarm ? 2.8 : -0.9), 0, 1);
           p.alarm = Math.max(0, p.alarm - dt);
           const a = p.phase + clock;
           const dx = Math.sin(p.heading),
@@ -136,15 +148,20 @@ function mount() {
           const across = flying ? 0 : 0.18 * Math.cos(a) + (dx * nz - dz * nx) * 0.22 * p.lift;
           p.x = p.home.x + nx * along + nz * across;
           p.z = p.home.z + nz * along - nx * across;
-          p.y = flying
-            ? p.home.y + 0.08 + (5.5 + 0.45 * Math.sin(a * 2)) * p.lift
-            : waterField.surfaceAt(p.x, p.z) - 0.065;
+          p.y = reducedMotion
+            ? p.restingY
+            : flying
+              ? p.home.y + 0.08 + (5.5 + 0.45 * Math.sin(a * 2)) * p.lift
+              : waterField.surfaceAt(p.x, p.z) - 0.065;
           const yaw =
             (!flying && !p.alarm
               ? Math.atan2(nx * Math.cos(a) - nz * 0.225 * Math.sin(a), nz * Math.cos(a) + nx * 0.225 * Math.sin(a))
               : p.heading) / 2;
+          if (p.alarm && !reducedMotion)
+            alarm.mark(flying ? (i % 2 === 0 ? Math.floor(i / 2) % 4 : 4 + (i % 2)) : i % 4 === 3 ? 2 : i % 2, p);
           pool.push(p.x, p.y, p.z, 0, Math.sin(yaw), 0, Math.cos(yaw), 1.18, 1.18, 1.18);
         }
+        alarm.finish();
         pool.end();
       }
     },

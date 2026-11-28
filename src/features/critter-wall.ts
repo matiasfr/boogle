@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { wildlifeSiteAlarms } from '../place/wildlife-alarms.ts';
 import { reducedMotion } from '../constants.ts';
 import { rowAt, rowWorld, rowY } from '../entities/railway/row-path.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
@@ -56,6 +57,7 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
   const home = rowWorld(line, s, offset, { x: 0, z: 0 });
   const kind = 'wall-wildlife-' + id;
   wildlifeZone(kind + '-zone', x, z, Math.abs(offset) + 95, Math.abs(offset) + 115, () => {
+    const cue = wildlifeSiteAlarms(kind, fish ? 'school' : 'flock');
     const count = fish ? 56 : 16;
     const pool = fish ? sardinePool(count, !reducedMotion) : wildlifePool('flock', count, '#e5dcc4', !reducedMotion);
     pool.mesh.name = fish ? 'deep-span-fish' : 'chalk-gulls';
@@ -117,7 +119,9 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
           const phase = clock * (fish ? 0.8 : 0.45) + i * (fish ? 0.08 : 2.4);
           const member = school?.[i];
           const along = member ? member.along + Math.sin(phase) : 4 * Math.sin(phase) + flight;
-          const side = member ? member.side + Math.cos(phase) + wake * 4 : 1.8 * Math.cos(phase) + wake * 2;
+          const side = member
+            ? member.side + Math.cos(phase) + wake * 4
+            : 1.8 * Math.cos(phase) + wake * (-offset - 12);
           const px = home.x + ux * along - uz * side,
             pz = home.z + uz * along + ux * side;
           const front = Math.cos(phase) + heading * 2;
@@ -126,6 +130,7 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
             (member
               ? schoolYaw + 0.065 * Math.sin(phase + i * 1.7)
               : Math.atan2(ux * front - uz * across, uz * front + ux * across)) / 2;
+          if (wake > 0) cue.mark(0, { x: px, z: pz });
           if (member)
             placeSchoolFish(pool, waterField, px, pz, member.depth, yaw, member.width, member.height, member.length);
           else
@@ -137,11 +142,12 @@ function habitat(id: string, s: number, offset: number, fish: boolean) {
               Math.sin(yaw),
               0,
               Math.cos(yaw),
-              1.35,
+              2.1,
               1,
               1,
             );
         }
+        cue.finish();
         pool.end();
       },
       dispose() {

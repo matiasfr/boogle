@@ -2,6 +2,10 @@
 
 All are Local cosmetics (Math.random allowed). The fish and gulls belong to the classic island: they are in the scene and updated only while the player is within 160 m of its centre (out past 190 m), see [classic-zone.ts](../../src/island/classic-zone.ts).
 
+At the six outer places, a nearby friend's movement can disturb local animals. Birds lift, schools scatter, and crabs and bark gliders scuttle. Each reacting group can sound once at its site. Flutters, moths and glow-motes stay silent. A jump between distant presence snapshots does not count as an approach. Classic fish, gulls and fireflies hold their resting poses with reduced motion.
+
+Home's minnows follow the live swell at 0.065 m depth with the silver sardine shape. Home and Ring flutter spans use scales of 0.52 and 0.56. The White Wall gulls spread 2.1-scale wings and escort trains in a lane centred 12 m from the track.
+
 | Critter | What | Numbers |
 |---|---|---|
 | Fish | A boids school in water at least 0.4 m deep (the sea or the cave pond); scatters from swimmers and a splashing ball. | 36 fish, 1.8 m/s cruise, 6 m/s flee, scare within 3.5 m. |

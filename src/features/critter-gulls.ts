@@ -3,6 +3,7 @@
 // (bodies, wings). Local Math.random is fine: nothing here is read by the sim.
 // Serves DESIGN.md 9 (alive island) and 10 (running at gulls is the oldest beach toy).
 import * as THREE from 'three';
+import { reducedMotion } from '../constants.ts';
 import { onStart } from '../loop.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { createPool } from '../render/instances.ts';
@@ -170,7 +171,10 @@ whileNearClassicIsland(() =>
       for (let k = 0; k < G.length; k++) {
         const g = G[k]!;
         g.t -= dt;
-        if (g.state === 'idle') {
+        if (reducedMotion) {
+          g.state = 'idle';
+          g.y = groundHeight(g.x, g.z);
+        } else if (g.state === 'idle') {
           if (scaredBy(g, ballLanding, bp)) {
             g.state = 'up';
             g.cx = g.x + rnd(-6, 6);
@@ -227,7 +231,7 @@ whileNearClassicIsland(() =>
           }
         }
         const pos = v3.set(g.x, g.y + 0.16, g.z);
-        q.setFromEuler(e.set(0, g.yaw, 0));
+        q.setFromEuler(e.set(0, g.yaw, 0, 'XYZ'));
         bodyPool.pushMatrix(m4.compose(pos, q, one));
         // wings: flap when flying, folded along the body when idle
         const flying = g.state !== 'idle';
