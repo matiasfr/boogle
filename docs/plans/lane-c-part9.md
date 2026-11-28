@@ -38,3 +38,9 @@ Port Quay Offer 1 extends item 3 of the [25 November delivery-staking decision](
 | 12. Fourteen-metre curbed lane with six striped pins and local ball and avatar contacts | Default | Lever restores six pins immediately, or automatically six seconds after a strike |
 
 Six Decided, three Default and three New. A late arrival reads the completed plot before mounting its toy. The ramp approach gives solo players and friends the same doorway. The alley tee and a lever provide a repeatable return without a score or a movement reward.
+
+## As built
+
+Port Quay uses world v92, after the halt racks at v91. All 86 railway seed stages occur at the same ticks in both versions. The two new kinds use the existing trade clock, purchase and checkpoint paths. The shared board and pull-chain code also serves Canopy Town.
+
+From the foot of the ramp, both [board titles and prices](lane-c-part9/boards.png) are visible. The [foghorn](lane-c-part9/foghorn.png) stands above the roofline. The [alley](lane-c-part9/buoy-alley.png) has six pins with white bands visible from the tee. The [motion sheet](lane-c-part9/pin-scatter.png) follows the kick through contact, the six falling pins and the ball returning to the tee. A separate moving-train run triggered the harbour greeting. Its frame shows the response with the train outside the shot.
