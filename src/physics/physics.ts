@@ -1,5 +1,5 @@
-import { HALF, CELL, FIXED, HEAD_OFFSET, PLAYER_MASS, PLAYER_R, CAVE_GROUP, SCENERY_GROUP } from '../constants.ts';
-import { BODY, material, createBody, addBody, teleport } from './engine.ts';
+import { HALF, CELL, FIXED, HEAD_OFFSET, PLAYER_MASS, PLAYER_R, CAVE_GROUP, SCENERY_GROUP, LOCAL_PLAYER_GROUP } from '../constants.ts';
+import { BODY, material, createBody, addBody, teleport, teleportCount, getMask, setMask } from './engine.ts';
 import { groundHeight, heights } from '../island/heights.ts';
 import type { Body } from './engine.ts';
 
@@ -26,8 +26,43 @@ export const ballMat = material('ball', { friction: 0.6, restitution: 0.55 });
 // Collision groups. Static scenery (the ground, trees, rocks, POI structures) is its own group so bodies that never
 // need it can skip it: kinematic bodies (they are moved by code, so contacts with static things are wasted work) and
 // anyone underground (the caves switch players and the ball to the CAVE group's colliders instead of the ground).
-export const GROUP = { DEFAULT: 1, SCENERY: SCENERY_GROUP, CAVE: CAVE_GROUP };
+export const GROUP = { DEFAULT: 1, SCENERY: SCENERY_GROUP, CAVE: CAVE_GROUP, LOCAL_PLAYER: LOCAL_PLAYER_GROUP };
 export const NOT_SCENERY = ~(GROUP.SCENERY | GROUP.CAVE); // mask for bodies moved by code
+// A conservative catch-up threshold: even sprinting at 9.5 m/s while falling at the
+// controller's 20 m/s cap is below 30 m/s (src/entities/player/state.ts).
+const RELOCATION_SPEED = 30;
+
+// A kinematic Buddy can appear inside ours when either page places a player. Only arm
+// contact once the two bodies are clear. Already-solid players keep their ordinary nudge.
+export function remotePlayerContact(proxy: Body) {
+  let waiting = true;
+  let lastLocal: Body | null = null;
+  let localTeleports = -1;
+  let proxyTeleports = -1;
+  return (local: Body | null, sharedRide: boolean) => {
+    const disabled = sharedRide || !local || !(getMask(local) & GROUP.DEFAULT);
+    const placedLocal = local ? teleportCount(local) : -1;
+    const placedProxy = teleportCount(proxy);
+    const v = proxy.velocity;
+    const relocating = Math.hypot(v.x, v.y, v.z) > RELOCATION_SPEED;
+    if (relocating || disabled || local !== lastLocal || placedLocal !== localTeleports || placedProxy !== proxyTeleports)
+      waiting = true;
+    lastLocal = local;
+    localTeleports = placedLocal;
+    proxyTeleports = placedProxy;
+    if (local && waiting && !disabled && !relocating) {
+      const a = local.position;
+      const b = proxy.position;
+      const dy = Math.abs(a.y - b.y);
+      const nearestY = Math.min(dy, Math.abs(dy - HEAD_OFFSET));
+      waiting = Math.hypot(a.x - b.x, nearestY, a.z - b.z) < 2 * PLAYER_R;
+    }
+    let mask = NOT_SCENERY;
+    if (sharedRide) mask = 0;
+    else if (!disabled && waiting) mask &= ~GROUP.LOCAL_PLAYER;
+    if (getMask(proxy) !== mask) setMask(proxy, mask);
+  };
+}
 
 // Height of the ground below a point. The terrain, unless a feature with ground under the terrain (the caves) says
 // the point is underground. `netted(x, z)`: false where a feature owns what is below the terrain (the caves have their
@@ -64,6 +99,7 @@ export function makePlayerBody(kinematic: boolean) {
   return createBody({
     mass: kinematic ? 0 : PLAYER_MASS,
     type: kinematic ? BODY.KINEMATIC : BODY.DYNAMIC,
+    group: kinematic ? undefined : LOCAL_PLAYER_GROUP,
     material: playerMat,
     fixedRotation: true,
     mask: kinematic ? NOT_SCENERY : -1,

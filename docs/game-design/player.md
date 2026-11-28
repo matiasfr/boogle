@@ -103,7 +103,8 @@ same rate; landing above 3 m/s tumbles you (the tumble flop).
 Deck acceleration and turns transport an attached rider before their own steering; a descending deck is not a jump.
 Boarding can close a small air gap, but only actual walkable contact refreshes jump eligibility.
 On a shared deck, a partner's interpolated collision proxy cannot push its co-rider off. Ordinary player collisions
-return when they stop sharing that deck.
+return when they stop sharing that deck and have room to stand apart. When two players arrive on the same
+spot, each keeps their footing and can walk clear before ordinary collisions resume.
 
 ## Camera
 
