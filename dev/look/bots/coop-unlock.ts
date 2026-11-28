@@ -34,6 +34,8 @@ import { CAMP_YARD, campThanks, QUARRY_YARD, workAboard, worksThanks } from '../
 import { cart } from '../../../src/sim/railway-rows.ts';
 import { HALT_YARDS } from '../../../src/sim/railway-yard-layout.ts';
 import { H } from '../../../src/place/terrain.ts';
+import { HALL, HALL_BOARD } from '../../../src/place/home-station.ts';
+import { ORIGIN, SPAWN } from '../../../src/place/layout.ts';
 // The seat module, as far-head-seated.ts loads it: one shared copy of the page's own chairs.
 const { seated, sitDown } = (await import(
   '/src/entities/railway/seat.ts' as string
@@ -406,8 +408,19 @@ async function haltGift() {
     }
   }
   if (!finder && shot !== 'quarry-stone') {
-    // The receiver (or the solo giver after the deposit) reads the station face.
-    await import('/dev/look/evals/halt-board.ts' as string);
+    if (campGift) {
+      const dx = SPAWN.x - HALL_BOARD.x,
+        dz = SPAWN.z - HALL_BOARD.z;
+      const length = Math.hypot(dx, dz);
+      const x = ORIGIN.x + HALL_BOARD.x,
+        z = HALL_BOARD.z,
+        y = HALL.floor + 1.5;
+      const eye: [number, number, number] = [x + (3.3 * dx) / length, y + 0.1, z + (3.3 * dz) / length];
+      teleport(me.body!, eye[0] + dx / length, HALL.floor + PLAYER_R + 0.3, eye[2] + dz / length);
+      const frame = () => window.__debugCam?.set(eye, [x, y, z], 46);
+      frame();
+      setInterval(frame, 80);
+    } else await import('/dev/look/evals/halt-board.ts' as string);
   }
   await until(
     () =>
