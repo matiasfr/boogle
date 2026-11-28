@@ -6,7 +6,7 @@
 // The rules stay pure (state, action, tick): railApply and railTick are the same functions R1b's prediction runs.
 // Validation reads the facts the action carried (the actor's own position and action clock) through `Actor`.
 import { townPlotBoard, TOWN_BOARD } from '../place/town-plan.ts';
-import { RING_HANGOUT_BOARD, RING_HANGOUT_2_BOARD } from '../sim/railway-ring-layout.ts';
+import { RING_HANGOUT, RING_HANGOUT_BOARD, RING_HANGOUT_2, RING_HANGOUT_2_BOARD } from '../sim/railway-ring-layout.ts';
 import { CANOPY_BOARD, GORGE_BOARD, QUAY_BOARD } from '../sim/railway-route.ts';
 import { HALL, TILL } from '../place/home-station.ts';
 import { railInt, railYaw, railSource, RAILWAY_MAX_INT, type RailAction, type RailResult } from '../sim/railway.ts';
@@ -300,7 +300,8 @@ export function railValid(w: World, e: RailAction, actor: Actor, tick = 0): bool
       if (!railInt(e.id) || !TRADE.plots[Math.floor(e.id / 16)]?.[e.id % 16]) return false;
       if (e.id === 16 || e.id === 17) {
         const board = e.id === 16 ? RING_HANGOUT_BOARD : RING_HANGOUT_2_BOARD;
-        return actor.reach(board.x, board.z, TOWN_BOARD.reach * 100);
+        const terrace = e.id === 16 ? RING_HANGOUT : RING_HANGOUT_2;
+        return height(terrace.floor) && actor.reach(board.x, board.z, TOWN_BOARD.reach * 100);
       }
       if (e.id === 32 || e.id === 48 || e.id === 64) {
         const board = e.id === 32 ? GORGE_BOARD : e.id === 48 ? CANOPY_BOARD : QUAY_BOARD;
