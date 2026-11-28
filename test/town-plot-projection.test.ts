@@ -13,6 +13,64 @@ import { HALTS, LINKS, PLOT_ROOMS, lineAt } from '../src/place/layout.ts';
 import { sourceFunction } from '../dev/level/source.ts';
 import artifact from '../content/built/prefabs.json' with { type: 'json' };
 
+test('Port Quay offers both previews while saving and clears them when its reader disconnects', () => {
+  let ready = true;
+  const me = { body: { position: new Vector3(1.2, 1, 4) } };
+  const labels: number[] = [];
+  const fences: boolean[] = [];
+  const world = {
+    lookup: () => 64,
+    single: () => 0,
+    get: (_: unknown, id: number) => (id === 64 ? { at: -1, kind: 0 } : { boogles: 20 }),
+  };
+  const create = sourceFunction<typeof import('../src/entities/town/outer-town-boards.ts').outerTownBoards>(
+    'src/entities/town/outer-town-boards.ts',
+    'outerTownBoards',
+    {
+      THREE: { Vector3 },
+      me,
+      Plot: {},
+      Till: {},
+      paintBoard() {},
+      createHangoutBuilding: () => ({ preview() {}, construction() {}, interior() {} }),
+      instantiate: () => ({ root: new Group(), setEnabled() {}, relabel() {} }),
+      offerLines: (_: string, kind: number) => {
+        labels.push(kind);
+        return [];
+      },
+      plotFence: () => (shown: boolean) => fences.push(shown),
+      createChoiceCues: () => (offered: boolean, _ready: boolean, focus: number) => (offered ? focus : 0),
+      plotsStaked: () => [0],
+      plotPrice: () => 150,
+      railwayWorldRead: () => ({ ready: () => ready, world: () => world, tick: () => 0, trade: () => ({}) }),
+      interactTarget: () => view.targets[1],
+    },
+  );
+  const view = create(
+    {} as Parameters<typeof create>[0],
+    { floor: 0, nx: 0, nz: 1 },
+    (u, l, y) => new Vector3(u, y, l),
+    4,
+    12,
+    ['Harbour Foghorn House', 'Quay Buoy-Alley'],
+    'quay.plot.',
+  );
+  assert.equal(view.update(0).preview, 13);
+  assert.deepEqual(
+    view.targets.map((t) => [t.id, t.blocked, t.run]),
+    [
+      ['quay.plot.12', 'Need 130 more Boogles', undefined],
+      ['quay.plot.13', 'Need 130 more Boogles', undefined],
+    ],
+  );
+  view.update(0);
+  assert.deepEqual(labels, [12, 13]);
+  ready = false;
+  assert.equal(view.update(0).preview, 0);
+  assert.equal(view.targets.length, 0);
+  assert.deepEqual(fences, [true, true, false]);
+});
+
 test('affordable plot previews change on four-second boundaries and a focused board wins while saving', () => {
   const preview = sourceFunction<
     (a: number, b: number, focused: number, ready: boolean, seconds: number, still: boolean) => number
