@@ -10,6 +10,7 @@ type View = { kind: string; mesh: Group; update(ctx: { dt: number; elapsed: numb
 const views = new Map<string, View>();
 const starts: (() => void)[] = [];
 const ball = { x: 0, y: 0, z: 0 };
+const beachBall = { pose: { p: ball, v: { y: 0 } }, held: false };
 const me = { body: { position: { x: 0, z: 0 } } };
 let trainId = '';
 const engine = { position: { x: 987, y: 1, z: 106 }, velocity: { x: 5, z: 0 } };
@@ -47,6 +48,7 @@ stub('../src/place/works-landing.ts', { CAMP_PAD: { x: 0, z: 0 } });
 const water: { surfaceAt(x: number, z: number): number } = { surfaceAt: () => surface };
 stub('../src/physics/water-field.ts', { waterField: water });
 stub('../src/entities/ball/view.ts', { ballMesh: { position: ball } });
+stub('../src/entities/ball/state.ts', { ball: beachBall });
 let glide = false;
 stub('../src/entities/railway/glide.ts', { railwayGlideOpen: () => glide });
 stub('../src/entities/railway/state.ts', { railwayWorldRead: () => null });
@@ -73,6 +75,7 @@ await import('../src/features/critter-gorge.ts');
 await import('../src/features/critter-bell.ts');
 await import('../src/features/critter-canopy.ts');
 await import('../src/features/critter-cave.ts');
+await import('../src/features/critter-quay.ts');
 const { sampledSpeed, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
 const [startFish, startGulls, ...startZones] = starts;
 for (const start of startZones) start();
@@ -722,4 +725,201 @@ test('a runner on top of the West hood does not wake the motes underneath', asyn
     update(kind + '-zone', 0);
     Object.assign(me, { entered: false });
   }
+});
+
+test('Port Quay pelicans lift only for arrivals and runners on their side of the wall', async () => {
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const { rowWorld, rowAt, rowY } = await import('../src/entities/railway/row-path.ts');
+  const route = WORLD_LINES.find((r) => r.id === 'cave')!;
+  const halt = route.halts.find((h) => h.name === 'Port Quay')!,
+    line = ROW_LINE.cave;
+  const kind = 'quay-wildlife',
+    zone = kind + '-zone';
+  function mount() {
+    me.body.position = { x: 0, z: 0 };
+    update(zone, 0);
+    Object.assign(me, { entered: true });
+    Object.assign(me.body, { position: { x: halt.x / 100, y: 4, z: halt.z / 100 }, velocity: { x: 0, y: 0, z: 0 } });
+    update(zone, 0);
+    return update(kind, 0).mesh.getObjectByName('harbour-pelicans') as InstancedMesh;
+  }
+  try {
+    for (const fps of [30, 60, 120]) {
+      for (const side of [-1, 1]) {
+        const s = route.stops[halt.stop]! / 100 + side * 18;
+        const dir = rowAt(line, s, { x: 0, z: 0, ux: 0, uz: 0 });
+        const fleet = lapSlots(LINE2, true);
+        const homeSlot = lapSlots(line, false)[0]!;
+        const guestSlot = fleet.find((slot) => !lapSlots(line, false).includes(slot))!;
+        for (const slot of fps === 60 && side === 1 ? fleet : [side < 0 ? homeSlot : guestSlot]) {
+          trainId = 'railway:train' + slot + '-0';
+          engine.position = { ...rowWorld(line, s, side * 2, { x: 0, z: 0 }), y: rowY(line, s) };
+          engine.velocity = { x: 0, z: 0 };
+          const pool = mount();
+          for (const speed of [0, -4, 4]) {
+            engine.velocity = { x: -side * speed * dir.ux, z: -side * speed * dir.uz };
+            for (let f = 0; f < fps / 2; f++) update(kind, 1 / fps);
+            assert.equal(pool.instanceMatrix.array[13]! > 3.5, speed > 0);
+          }
+        }
+      }
+      trainId = '';
+      const pool = mount(),
+        m = pool.instanceMatrix.array;
+      const home = { x: m[12]!, z: m[14]! };
+      Object.assign(me.body, { position: { ...home, y: 1.6 }, velocity: { x: 4, z: 0, y: 0 } });
+      update(kind, 0.5);
+      assert.equal(m[13], Math.fround(2.96), 'runner beneath slab');
+      Object.assign(me.body.position, { y: 4 });
+      for (let f = 0; f < fps / 2; f++) {
+        me.body.position.x += ((Math.floor(((f + 1) * 60) / fps) - Math.floor((f * 60) / fps)) * 4) / 60;
+        update(kind, 1 / fps);
+      }
+      assert.ok(m[13]! > 3.5);
+      Object.assign(me.body, { position: { ...home, y: 4 }, velocity: { x: 0, z: 0, y: 0 } });
+      for (let f = 0; f < fps * 4; f++) update(kind, 1 / fps);
+      assert.ok(m[13]! > 4.6, 'roost occupied');
+      me.body.position.x += 30;
+      for (let f = 0; f < fps * 5; f++) update(kind, 1 / fps);
+      assert.equal(m[13], Math.fround(2.96));
+    }
+  } finally {
+    trainId = '';
+    Object.assign(me, { entered: false });
+    me.body.position = { x: 0, z: 0 };
+    update(zone, 0);
+  }
+});
+
+test('basin sardines split and flash on a dive or ball splash at each render rate', () => {
+  const kind = 'quay-wildlife',
+    zone = kind + '-zone';
+  surface = 0;
+  for (const fps of [30, 60, 120]) {
+    for (const source of ['dive', 'splash', 'deck', 'held', 'slow']) {
+      beachBall.pose.v.y = 0;
+      me.body.position = { x: 137.6, z: 942.25 };
+      update(zone, 0);
+      const pool = update(kind, 0).mesh.getObjectByName('basin-sardines') as InstancedMesh;
+      const m = pool.instanceMatrix.array;
+      const x = m[12]! + 1,
+        z = m[14]! + 1;
+      const left = m[12]!,
+        right = m[7 * 16 + 12]!;
+      Object.assign(me, { entered: true });
+      Object.assign(me.body, { position: { x, y: source === 'dive' ? 0 : 4, z }, velocity: { x: 0, y: -2, z: 0 } });
+      Object.assign(ball, { x, y: source === 'dive' || source === 'deck' ? 5 : 0.45, z });
+      beachBall.held = source === 'held';
+      beachBall.pose.v.y = source === 'slow' ? -0.5 : -2;
+      for (let f = 0; f < fps / 2; f++) {
+        const fall = ((Math.floor(((f + 1) * 60) / fps) - Math.floor((f * 60) / fps)) * 2) / 60;
+        if (source === 'dive') Object.assign(me.body.position, { y: (-2 * Math.floor(((f + 1) * 60) / fps)) / 60 });
+        if (source === 'splash') ball.y -= fall;
+        update(kind, 1 / fps);
+      }
+      const reacts = source === 'splash' || source === 'dive';
+      assert.equal(m[12]! < left - 1.5 && m[7 * 16 + 12]! > right + 1.5, reacts);
+      assert.equal(pool.instanceColor!.array[0]! > 2, reacts);
+      if (source === 'dive') {
+        Object.assign(me.body, { velocity: { x: 0, y: 0, z: 0 } });
+        update(kind, 3);
+        assert.ok(pool.instanceColor!.array[0]! > 2);
+      }
+      me.body.position = { x: 0, z: 0 };
+      update(zone, 0);
+      assert.equal(views.has(kind), false);
+    }
+  }
+  Object.assign(me, { entered: false });
+  beachBall.held = false;
+  beachBall.pose.v.y = 0;
+});
+
+test('quay roosts, glides and split schools stay in their harbour strips at both detail counts', async () => {
+  const { QUAY_HANGOUT: plot, QUAY_BOARD: board } = await import('../src/sim/railway-route.ts');
+  const { rowWorld } = await import('../src/entities/railway/row-path.ts');
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const route = WORLD_LINES.find((r) => r.id === 'cave')!,
+    halt = route.halts.find((h) => h.name === 'Port Quay')!;
+  const track = Array.from({ length: 121 }, (_, i) =>
+    rowWorld(ROW_LINE.cave, route.stops[halt.stop]! / 100 + i - 60, 0, { x: 0, z: 0 }),
+  );
+  const kind = 'quay-wildlife',
+    zone = kind + '-zone';
+  const listeners = detailListeners.size;
+  const { prefabs } = await import('../src/content/prefabs/leg4-lands.ts');
+  const ring = prefabs.find((entry) => entry.key === 'greybox.quay-lands')!.colliders[0]!.vertices;
+  const points = (ring.length / 3 - 1) / 2;
+  // The east-facing segments beside the basin carry beaches extending 8.5 m beyond this land prism.
+  const shore = Array.from({ length: points }, (_, i) => {
+    const j = (i + 1) % points,
+      x = ring[3 * i]!,
+      z = ring[3 * i + 2]!;
+    return { x, z, dx: ring[3 * j]! - x, dz: ring[3 * j + 2]! - z };
+  }).filter((e) => Math.hypot(e.x - halt.x / 100, e.z - halt.z / 100) < 100);
+  me.body.position = { x: halt.x / 100, z: halt.z / 100 };
+  update(zone, 0);
+  const view = update(kind, 0);
+  const birds = view.mesh.getObjectByName('harbour-pelicans') as InstancedMesh,
+    fish = view.mesh.getObjectByName('basin-sardines') as InstancedMesh;
+  const wings = birds.geometry.getAttribute('position');
+  fish.geometry.computeBoundingBox();
+  const fishTop = fish.geometry.boundingBox!.max.y;
+  // The shader moves wing tips vertically. Include the lowest possible beat at each vertex.
+  let lowestBird = Infinity;
+  for (let i = 0; i < wings.count; i++) {
+    lowestBird = Math.min(lowestBird, wings.getY(i) - 0.24 * Math.max(0, Math.abs(wings.getX(i)) - 0.43));
+  }
+  trainId = 'railway:train' + lapSlots(ROW_LINE.cave, false)[0] + '-0';
+  engine.position = { x: halt.x / 100 + 12, y: 3, z: halt.z / 100 - 12 };
+  engine.velocity = { x: -3, z: 3 };
+  Object.assign(ball, { x: fish.instanceMatrix.array[12], y: 0.1, z: fish.instanceMatrix.array[14] });
+  beachBall.pose.v.y = -2;
+  try {
+    for (const low of [false, true]) {
+      detail = low ? 'lowest' : 'full';
+      for (const fn of detailListeners) fn();
+      for (let frame = 0; frame <= 100; frame++) {
+        update(kind, frame === 0 ? 0 : 0.1);
+        assert.equal(birds.count, low ? 4 : 8);
+        assert.equal(fish.count, low ? 28 : 56);
+        assert.equal(birds.castShadow, !low);
+        assert.equal(fish.castShadow, false);
+        for (const pool of [birds, fish]) {
+          const m = pool.instanceMatrix.array;
+          for (let i = 0; i < pool.count; i++) {
+            const x = m[i * 16 + 12]!,
+              y = m[i * 16 + 13]!,
+              z = m[i * 16 + 14]!;
+            const along = -(x - halt.x / 100) * plot.nx - (z - halt.z / 100) * plot.nz;
+            const lateral = -(x - halt.x / 100) * plot.nz + (z - halt.z / 100) * plot.nx;
+            assert.ok(Math.hypot(x - board.x, z - board.z) > 14 && Math.hypot(x - plot.x, z - plot.z) > 14);
+            const reach = pool.geometry.boundingSphere!.radius + pool.geometry.boundingSphere!.center.length();
+            // One-metre track samples, including room for the animal, the bed and the interval between samples.
+            for (const p of track) assert.ok((x - p.x) ** 2 + (z - p.z) ** 2 > (reach * 1.3 + 3.8 + 4 + 0.5) ** 2);
+            if (pool === birds) {
+              assert.ok(along >= -26 && along <= -10 && lateral >= 17.34 && lateral < 25);
+              assert.ok(y + lowestBird * m[i * 16 + 5]! >= Math.fround(2.96));
+            } else {
+              assert.ok(along > -29 && along < -13 && lateral > 25 && lateral < 40);
+              assert.equal(y, Math.fround(surface - 0.065));
+              assert.ok(y + fishTop * m[i * 16 + 5]! < surface);
+              for (const e of shore) {
+                const t = Math.max(0, Math.min(1, ((x - e.x) * e.dx + (z - e.z) * e.dz) / (e.dx ** 2 + e.dz ** 2)));
+                assert.ok((x - e.x - t * e.dx) ** 2 + (z - e.z - t * e.dz) ** 2 > (8.5 + reach * 1.3) ** 2);
+              }
+            }
+          }
+        }
+      }
+    }
+  } finally {
+    trainId = '';
+    beachBall.pose.v.y = 0;
+    me.body.position = { x: 0, z: 0 };
+    update(zone, 0);
+    detail = 'full';
+    for (const fn of detailListeners) fn();
+  }
+  assert.equal(detailListeners.size, listeners);
 });
