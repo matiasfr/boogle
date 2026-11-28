@@ -5,7 +5,7 @@ import { net, onRoomReady } from '../../netplay/net.ts';
 import { createLimiter } from '../../sim/social.ts';
 import { townGreeting } from './greeting.ts';
 import { localTownPulls, townHonks } from './signal-state.ts';
-import { chimeCalls } from './signal-timing.ts';
+import type { chimeCalls } from './signal-timing.ts';
 
 type Pull = {
   slot: number;
