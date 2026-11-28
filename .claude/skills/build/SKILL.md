@@ -116,6 +116,18 @@ that writes the plan carries it out, so it can change the plan when a step turns
    the same reviews: a thing that moved away from a player stays away while the player stands on its home (gate the
    return on the spot being free, not on the player's speed), and a proximity trigger does not reach through a roof,
    a wall or a deck (test the player on the far side of the solid).
+18. **A crossing trigger survives a jump, a hitch and a train going the other way.** A reaction that fires when a
+   tracked position crosses something (a hoop, a waterline, a pin, a landing) compares this frame with the last, so
+   it must not read a relocation as a crossing: when the position moves further than the thing could travel in that
+   time (a teleport, a remount, a reconnect, a stale previous sample), reset the previous sample and fire nothing.
+   A remote avatar is blended between presence snapshots, so its drawn position passes through everything between
+   two far points; guard on the snapshot jump, not on the blended pose. An episode (a glide, a roll, a chain) ends
+   on state, not on catching the frame it ended in: a landing inside a frame hitch still ends it. An approach
+   trigger measures a train against where that engine parks, and is tested arriving, leaving and coming back the
+   other way. One test each (28 November: a friend’s teleport played Canopy’s hoop chord, a hitched landing kept
+   the old glide, a train backing out of Lantern Notch lifted the swifts and a train coming back to Canopy lifted
+   nothing: four findings in three branches, a fix round each; a relocated ball lifting the classic gulls is still
+   in the leftovers).
 
 Report: the plan as built and where it changed, files changed, check results, the paths of the stills you looked at
 with your one-line gut check, what is unverified, and "not tested on a device" where it applies.
