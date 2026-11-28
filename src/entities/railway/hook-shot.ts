@@ -1,4 +1,10 @@
 // The shared hook fact grants an Owner pull. Local targeting/presentation never changes the railway ledger.
+import { windChime } from '../../render/machine-sfx.ts';
+import { chordSound } from '../../features/honk.ts';
+import { farGain } from '../../render/boing.ts';
+import { chips } from '../../render/particle-effects.ts';
+import { lowerParticleDetail } from '../../render/particles.ts';
+import { createGorgeChain } from './gorge-hook-chime.ts';
 import * as THREE from 'three/webgpu';
 import type { RailwayAdapter } from '../../adapters/railway-session.ts';
 import { line2Routes } from '../../sim/railway-line2-layout.ts';
@@ -173,6 +179,8 @@ export async function createRailwayHook(adapter: RailwayAdapter, owner: OwnedVie
     }
     endPull();
   }
+  const chain = createGorgeChain();
+  const glints = [new THREE.Color(0xffdc77), new THREE.Color(0xfff6ce)];
   function press(ring: HookRing | null = pick) {
     if (!canPress()) return;
     if (pull) {
@@ -189,6 +197,16 @@ export async function createRailwayHook(adapter: RailwayAdapter, owner: OwnedVie
     pulls++;
     playMark('hook pulled', { ring: ring.id, authority: 'local' });
     view.fire(ring);
+    const beat = chain(ring.id, performance.now() / 1000);
+    if (beat >= 0) {
+      const { x, y, z } = ring.at;
+      windChime(x, z, beat);
+      chips(x, y, z, lowerParticleDetail() ? 3 : 6, y - 1, undefined, false, 1, glints);
+      if (beat === 2) {
+        chordSound([392, 494, 587], 0.12 * farGain(x, z));
+        chips(x, y, z, lowerParticleDetail() ? 6 : 14, y - 1, undefined, false, 1, glints);
+      }
+    }
   }
   const controls: Active = { press: () => press(), cancel, pulling: () => !!pull, ring: () => pull?.ring.id ?? null };
   const targetAt = new THREE.Vector3();
