@@ -19,7 +19,7 @@ import type { Car } from './car.ts';
 import { cartOn, cartTagLine } from './cart-tag.ts';
 import { playMark } from '../../proto/mark.ts';
 import { line2Active, line2CartStatus, line2Served } from '../../sim/railway-queries-line2.ts';
-import { cart as cartRow, rail as railRow } from '../../sim/railway-rows.ts';
+import { cart as cartRow, qjob, rail as railRow } from '../../sim/railway-rows.ts';
 import { prefabAsset } from '../../prefab/catalogue.ts';
 import type { PropPart } from '../../render/prop-kit.ts';
 
@@ -41,6 +41,7 @@ export async function createRailwayCart(
   depotYaw: (k: number) => number,
   depotSlot: (k: number, n: number, out: THREE.Vector3) => THREE.Vector3,
   shelfSlot: (k: number, n: number, out: THREE.Vector3) => THREE.Vector3,
+  frameSlot: (k: number, n: number, out: THREE.Vector3) => THREE.Vector3,
 ) {
   const [layout, home, rail, pieces, flatMod, look, kit, props, common] = await Promise.all([
     import('../../place/layout.ts'),
@@ -184,7 +185,7 @@ export async function createRailwayCart(
   const rackAt = new THREE.Vector3();
 
   // ---------------------------------------------------------------- unloads and the cart's sounds, from state
-  let last: { phase: number; logs: number; rails: number } | null = null;
+  let last: { phase: number; logs: number; rails: number; gifts: number; job: number } | null = null;
   let heard: { x: number; z: number } | null = null,
     roll = 0,
     push = 0,
@@ -221,8 +222,10 @@ export async function createRailwayCart(
       if (unloading) unloading.elapsed += dt;
       // The unload: what was aboard is heaved onto the rack and shelf, in a stream.
       if (last && c.phase === CART_PHASE.DROP && last.phase !== CART_PHASE.DROP && last.logs + last.rails > 0) {
-        const k = active;
+        const k = last.job || active;
         if (k >= 0) {
+          const poured = last.gifts - c.giftGivers.length / 2;
+          const ordinary = last.logs - last.gifts;
           depotPlace(k, rackAt);
           // Even Q5's full 48-piece shipment must land before the server's 2.2 s stop ends. Keep the
           // smaller loads' rhythm, with 0.15 s to settle before departure; this changes only the drawing.
@@ -232,15 +235,18 @@ export async function createRailwayCart(
           );
           unloading = { elapsed: 0, logs: last.logs, rails: last.rails, stagger };
           cartLook.updateWorldMatrix(true, false);
-          const firstLog = Math.max(0, stock.depot - last.logs);
-          const deliveredLogs = last.logs;
-          flyingLogs += last.logs;
-          for (let i = 0; i < last.logs; i++) {
+          const firstLog = Math.max(0, stock.depot - ordinary);
+          const deliveredLogs = ordinary + poured;
+          flyingLogs += ordinary;
+          for (let i = 0; i < deliveredLogs; i++) {
             const slot = last.logs - i - 1;
             const from = cartLook.localToWorld(
               new THREE.Vector3(((slot % 4) - 1.5) * 0.3, SIZE.top + 0.15 + Math.floor(slot / 4) * 0.27, 0),
             );
-            const to = depotSlot(k, firstLog + i, new THREE.Vector3());
+            const to =
+              i < ordinary
+                ? depotSlot(k, firstLog + i, new THREE.Vector3())
+                : frameSlot(k, qjob(w, k).delivered - deliveredLogs + i, new THREE.Vector3());
             pieces.send(
               'log',
               from,
@@ -251,7 +257,7 @@ export async function createRailwayCart(
                 apex: 1.6,
                 size: [2.2, 2.2],
                 land: () => {
-                  flyingLogs = Math.max(0, flyingLogs - 1);
+                  if (i < ordinary) flyingLogs = Math.max(0, flyingLogs - 1);
                   if (i % 3 === 0) common.pop(Math.min(7, i / 3), 0.35);
                   if (i === deliveredLogs - 1) thump(rackAt.x, rackAt.z);
                 },
@@ -296,7 +302,7 @@ export async function createRailwayCart(
         if (launched >= unloading.logs + unloading.rails) unloading = null;
       }
       if (last && c.phase === CART_PHASE.LOAD && last.phase !== CART_PHASE.LOAD) clank(car.x, car.z);
-      last = { phase: c.phase, logs: c.logs, rails: c.rails };
+      last = { phase: c.phase, logs: c.logs, rails: c.rails, gifts: c.giftGivers.length / 2, job: c.giftJob };
       // Rolling and shoving, by the distance it actually travelled (Place depot.ts).
       const run = c.phase === CART_PHASE.OUT || c.phase === CART_PHASE.RUN || c.phase === CART_PHASE.BACK;
       const travelled = heard ? Math.hypot(car.x - heard.x, car.z - heard.z) : 0;

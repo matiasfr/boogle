@@ -69,7 +69,7 @@ export function checkSteel(w: World, tick: number) {
     legRails += l.loadedRails;
   });
   if (
-    r0.depot + rackLogs + c.logs + aboard(w, 'logs') + s.yardLogs >
+    r0.depot + rackLogs + c.logs - c.giftGivers.length / 2 + aboard(w, 'logs') + s.yardLogs >
     r0.depotProduced +
       r0.giftOut +
       r0.depotGiftDelivered +

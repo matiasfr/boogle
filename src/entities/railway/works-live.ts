@@ -22,6 +22,9 @@ import { createStationGuides } from './station-guides.ts';
 import { createRouteGuides } from '../route-greybox/phase-guides.ts';
 import {
   giftQueued,
+  campMarked,
+  campRoom,
+  campThanks,
   quarryQueued,
   giftInTransit,
   giftRides,
@@ -33,7 +36,8 @@ import {
 
 import { railwayMirror, rules } from '../../world/game-world.ts';
 import { roomWorks, WORKS_STEPS } from '../../sim/railway-queries-room.ts';
-import { boiler, works as worksRow, type ReadWorld } from '../../sim/railway-rows.ts';
+import { boiler, cart, works as worksRow, type ReadWorld } from '../../sim/railway-rows.ts';
+import { LINE2_STATIONS } from '../../sim/railway-line2-layout.ts';
 import { createWorksSignal } from './works-signal.ts';
 import { islandGround } from '../ring-island/state.ts';
 import { createWorksBoard } from './works-board-state.ts';
@@ -85,23 +89,33 @@ export async function createRailwayWorksLive(
       routeGuides.read(world as ReadWorld, current);
       const routeSection = routeSections.has(current.site);
       const stop = current.kind === 'footing' ? 4 : workSite.findIndex((site) => site === current!.site);
-      const names =
-        routeSection || stop > 0
+      const job = LINE2_STATIONS.findIndex((s) => s.id === current!.site);
+      const camp = job >= 1 && job <= 4;
+      const donors = camp
+        ? campThanks(world, job)
+        : routeSection || stop > 0
           ? worksThanks(world, Math.max(0, stop))
-              .map((pid) => {
-                const ordinal = rules.roster.indexOf(pid);
-                return ordinal < 0 ? undefined : rules.roster.nameOf(ordinal);
-              })
-              .filter((name): name is string => !!name)
-              .slice(0, 6)
           : [];
-      const queued = stop > 0 ? workQueued(world, stop) + (stop === 3 ? quarryQueued(world) : 0) : 0;
-      const aboard = stop > 0 ? workAboard(world, stop, false) : 0;
+      const names = donors
+        .map((pid) => {
+          const ordinal = rules.roster.indexOf(pid);
+          return ordinal < 0 ? undefined : rules.roster.nameOf(ordinal);
+        })
+        .filter((name): name is string => !!name)
+        .slice(0, 6);
+      const queued = camp
+        ? Math.min(campMarked(world, job), campRoom(world, job))
+        : stop > 0
+          ? workQueued(world, stop) + (stop === 3 ? quarryQueued(world) : 0)
+          : 0;
+      const c = cart(world);
+      const aboard =
+        camp && c.giftJob === job ? c.giftGivers.length / 2 : stop > 0 ? workAboard(world, stop, false) : 0;
       const rails = giftInTransit(world, 'giftRails');
       updateBoard(
         current,
         names,
-        stop > 0
+        stop > 0 || camp
           ? queued || aboard || rails
             ? [queued, aboard, rails]
             : undefined

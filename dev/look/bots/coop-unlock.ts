@@ -29,10 +29,13 @@ import { teleport } from '../../../src/physics/engine.ts';
 import { INTERP_MS, PLAYER_R } from '../../../src/constants.ts';
 import { LINE1_JUMP_DEVICE } from '../../../src/sim/railway-line-layout.ts';
 import { makeBot } from '../bot.ts';
-import { giveQuarryTimber, play } from './railway.ts';
-import { QUARRY_YARD, workAboard, worksThanks } from '../../../src/sim/railway-queries-gift.ts';
+import { giveHaltTimber, play } from './railway.ts';
+import { CAMP_YARD, campThanks, QUARRY_YARD, workAboard, worksThanks } from '../../../src/sim/railway-queries-gift.ts';
+import { cart } from '../../../src/sim/railway-rows.ts';
 import { HALT_YARDS } from '../../../src/sim/railway-yard-layout.ts';
 import { H } from '../../../src/place/terrain.ts';
+import { HALL, HALL_BOARD } from '../../../src/place/home-station.ts';
+import { ORIGIN, SPAWN } from '../../../src/place/layout.ts';
 // The seat module, as far-head-seated.ts loads it: one shared copy of the page's own chairs.
 const { seated, sitDown } = (await import(
   '/src/entities/railway/seat.ts' as string
@@ -40,6 +43,7 @@ const { seated, sitDown } = (await import(
 
 const query = new URLSearchParams(location.search);
 const shot = query.get('coopShot') ?? 'unlock';
+const campGift = shot === 'camp-gift' || shot === 'camp-gift-solo';
 const finder = query.get('player') === '2';
 const DEVICE = { x: LINE1_JUMP_DEVICE.x / 100, y: LINE1_JUMP_DEVICE.y / 100, z: LINE1_JUMP_DEVICE.z / 100 };
 const w = window as Window & { __coopShot?: boolean };
@@ -371,22 +375,29 @@ async function find() {
 export function start() {
   if (started) return;
   started = true;
-  if (shot === 'quarry-gift' || shot === 'quarry-stone') {
-    background(quarryGift(), 'Quarry gift co-op proof');
+  if (campGift || shot === 'quarry-gift' || shot === 'quarry-stone') {
+    background(haltGift(), 'Halt gift co-op proof');
     return;
   }
   background(finder ? find() : friend(), `coop-unlock ${finder ? 'finder' : 'friend'} ${shot}`);
 }
 
-/** With --rail-seed quarry-guest, player two offers the logs and both peers see the same dispatch. */
-async function quarryGift() {
+/** Player two offers the timber while the other player reads the station board. */
+async function haltGift() {
   await until(landed, 'guest entered the railway');
-  if (finder || shot === 'quarry-stone') {
-    const yard = HALT_YARDS[QUARRY_YARD]!;
+  if (finder || shot === 'quarry-stone' || shot === 'camp-gift-solo') {
+    const yardIndex = campGift ? CAMP_YARD : QUARRY_YARD;
+    const yard = HALT_YARDS[yardIndex]!;
     const x = yard.x / 100,
       z = yard.z / 100;
     teleport(me.body!, x, H(x, z) + PLAYER_R + 1.5, z);
-    await giveQuarryTimber(makeBot(), shot === 'quarry-stone');
+    await giveHaltTimber(makeBot(), yardIndex, shot === 'quarry-stone');
+    if (shot === 'camp-gift') {
+      const height = H(x, z);
+      const frame = () => window.__debugCam?.set([x - 5, height + 4, z - 6], [x, height + 1.4, z], 52);
+      frame();
+      setInterval(frame, 100);
+    }
     if (shot === 'quarry-stone') {
       const frame = () => window.__debugCam?.set([x - 4, H(x, z) + 3, z - 5], [x, H(x, z) + 1, z], 52);
       frame();
@@ -395,13 +406,28 @@ async function quarryGift() {
       w.__coopShot = true;
       return;
     }
-  } else {
-    // The receiver watches the same station face used by the solo Pier proof.
-    await import('/dev/look/evals/halt-board.ts' as string);
+  }
+  if (!finder && shot !== 'quarry-stone') {
+    if (campGift) {
+      const dx = SPAWN.x - HALL_BOARD.x,
+        dz = SPAWN.z - HALL_BOARD.z;
+      const length = Math.hypot(dx, dz);
+      const x = ORIGIN.x + HALL_BOARD.x,
+        z = HALL_BOARD.z,
+        y = HALL.floor + 1.5;
+      const eye: [number, number, number] = [x + (3.3 * dx) / length, y + 0.1, z + (3.3 * dz) / length];
+      teleport(me.body!, eye[0] + dx / length, HALL.floor + PLAYER_R + 0.3, eye[2] + dz / length);
+      const frame = () => window.__debugCam?.set(eye, [x, y, z], 46);
+      frame();
+      setInterval(frame, 80);
+    } else await import('/dev/look/evals/halt-board.ts' as string);
   }
   await until(
-    () => workAboard(rw(), 3, false) === 8 && worksThanks(rw(), 3).length === 1,
-    'named Quarry gift aboard',
+    () =>
+      campGift
+        ? cart(rw()).giftGivers.length === 16 && campThanks(rw(), 1).length === 1
+        : workAboard(rw(), 3, false) === 8 && worksThanks(rw(), 3).length === 1,
+    'named halt gift aboard',
     180000,
   );
   w.__coopShot = true;

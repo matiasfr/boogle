@@ -1,6 +1,6 @@
 import type { World } from '../ecs/index.ts';
-import { Account, LegYard, QJob, Rail, Shed, Steel, Train, Works } from './railway-components.ts';
-import { kitJob, ringJoined, LINE2_SLOTS, trainId } from './railway-queries.ts';
+import { Account, Cart, LegYard, QJob, Rail, Shed, Steel, Train, Works } from './railway-components.ts';
+import { cartServing, gateDown, kitJob, ringJoined, LINE2_SLOTS, trainId } from './railway-queries.ts';
 import { LINE2_STATIONS } from './railway-line2-layout.ts';
 import { STEEL } from './railway-ring-layout.ts';
 import { WORKS } from './railway-works-layout.ts';
@@ -39,6 +39,40 @@ export function giftPourRoom(w: World, k: number, mark: 'gift' | 'giftRails' = '
 }
 // Destinations are the existing Line 2 stops. Zero is an unmarked car.
 export const QUARRY_YARD = HALT_YARDS.findIndex((y) => y.id === 'quarry');
+export const CAMP_YARD = HALT_YARDS.findIndex((y) => y.id === 'camp');
+export function campMarked(w: World, job: number) {
+  let n = 0;
+  w.each([Account], (_id, a) => {
+    if (a.campJob === job) n += a.campGift;
+  });
+  return n;
+}
+export function campRoom(w: World, job: number) {
+  if (job < 1 || job > 4 || cartServing(w) !== job) return 0;
+  // The works board asks for the quarry lever before Q4, and the hook and sea switch before Q5.
+  if (!gateDown(w, LINE2_STATIONS[job]!) || (job === 4 && !w.get(Rail, w.single(Rail))!.hook)) return 0;
+  const c = w.get(Cart, w.single(Cart))!;
+  const aboard = c.giftJob === job ? c.giftGivers.length / 2 : 0;
+  return Math.max(0, LINE2_STATIONS[job]!.bill[0] - w.get(QJob, w.lookup(QJob, job)!)!.stock - aboard);
+}
+export function campOffer(w: World, job = cartServing(w)) {
+  const room = campRoom(w, job);
+  return room && Math.max(0, room - campMarked(w, job));
+}
+export function campThanks(w: World, job: number) {
+  const c = w.get(Cart, w.single(Cart))!;
+  const aboard = new Set(c.giftJob === job ? giverList(c.giftGivers) : []);
+  let left = campRoom(w, job);
+  const names: string[] = [];
+  let index = 0;
+  w.each([Account], (_id, a) => {
+    const n = a.campJob === job ? Math.min(left, a.campGift) : 0;
+    left -= n;
+    if (n || aboard.has(index) || a.campThanks === job) names.push(a.pid);
+    index++;
+  });
+  return names;
+}
 export const workSite = ['', 'kiln', 'Q6', 'Q7', 'stall', 'steelworks'] as const;
 export function workAboard(w: World, stop: number, includeReturns = true) {
   let n = 0;
@@ -197,14 +231,16 @@ export function takeGivers(
   w: World,
   count: number,
   take: (aid: number, index: number, n: number) => void,
-  key: 'queuedGift' | 'queuedStone' | 'quarryGift' = 'queuedGift',
+  key: 'queuedGift' | 'queuedStone' | 'quarryGift' | 'campGift' = 'queuedGift',
   reserved = 0,
+  campJob = 0,
 ) {
   let index = 0;
   w.each([Account], (aid, a) => {
-    const keep = Math.min(reserved, a[key]);
+    const available = key === 'campGift' && a.campJob !== campJob ? 0 : a[key];
+    const keep = Math.min(reserved, available);
     reserved -= keep;
-    const n = Math.min(count, a[key] - keep);
+    const n = Math.min(count, available - keep);
     if (n) {
       w.mut(Account, aid)![key] -= n;
       take(aid, index, n);

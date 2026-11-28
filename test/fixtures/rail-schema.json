@@ -1,5 +1,5 @@
 {
- "worldNs": "v92",
+ "worldNs": "v93",
  "components": [
   {
    "kind": "rail",
@@ -664,6 +664,18 @@
      "int"
     ],
     [
+     "campGift",
+     "int"
+    ],
+    [
+     "campJob",
+     "u8"
+    ],
+    [
+     "campThanks",
+     "u8"
+    ],
+    [
      "queuedStone",
      "int"
     ],
@@ -715,6 +727,14 @@
    "requires": [],
    "defaults": {},
    "fields": [
+    [
+     "giftJob",
+     "u8"
+    ],
+    [
+     "giftGivers",
+     "str"
+    ],
     [
      "phase",
      "u8"

@@ -15,8 +15,18 @@ import type { World } from '../ecs/index.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS } from './railway-lines.ts';
 import { RAIL_GATES, RAIL_GRANTS, RAIL_LEGS, RAIL_YARDS } from './railway-route.ts';
-import { Account, LegYard, Rail, Train } from './railway-components.ts';
-import { CAST, giftInTransit, giverList, QUARRY_YARD, rideableLogs, thanksStep } from './railway-queries-gift.ts';
+import { Account, Cart, LegYard, Rail, Train } from './railway-components.ts';
+import { cartServing } from './railway-queries.ts';
+import { CART_PHASE, CART_ROAD } from './railway-cart.ts';
+import {
+  CAMP_YARD,
+  CAST,
+  giftInTransit,
+  giverList,
+  QUARRY_YARD,
+  rideableLogs,
+  thanksStep,
+} from './railway-queries-gift.ts';
 import { haltYardStock } from './railway-queries-yard.ts';
 import {
   SERVED_LEGS,
@@ -81,14 +91,21 @@ export function checkRoute(w: World) {
     stone = 0;
   let accounts = 0;
   let quarry = 0;
+  const campJob = cartServing(w);
+  let camp = 0;
   w.each([Account], (_id, a) => {
     queued += a.queuedGift;
     quarry += a.quarryGift;
+    if (a.campJob === campJob) camp += a.campGift;
     stone += a.queuedStone;
     accounts++;
     if (
       !railInt(a.queuedGift) ||
       !railInt(a.quarryGift) ||
+      !railInt(a.campJob, 4) ||
+      !railInt(a.campGift, 24) ||
+      (!a.campJob && a.campGift > 0) ||
+      !railInt(a.campThanks, 4) ||
       !railInt(a.queuedStone) ||
       !railInt(a.thanks, thanksMax) ||
       (a.workThanks & ~62) !== 0 ||
@@ -105,6 +122,18 @@ export function checkRoute(w: World) {
   });
   if (queued > rideableLogs(w) || stone > w.get(Rail, w.single(Rail))!.stoneRack) bad('queued gift attribution');
   if (quarry > haltYardStock(w, QUARRY_YARD, 0)) bad('Quarry gift attribution');
+  const c = w.get(Cart, w.single(Cart))!;
+  if (camp > haltYardStock(w, CAMP_YARD, 0)) bad('Camp gift attribution');
+  if (
+    !railInt(c.giftJob, 4) ||
+    (c.giftJob && !c.giftGivers) ||
+    (c.giftJob && (c.to !== CART_ROAD.rackCm(c.giftJob) || c.phase < CART_PHASE.LOAD || c.phase > CART_PHASE.RUN)) ||
+    (!c.giftJob && c.giftGivers && (c.phase < CART_PHASE.DROP || c.logs * 2 !== c.giftGivers.length)) ||
+    c.giftGivers.length > 2 * c.logs ||
+    !/^(?:[0-9a-f]{2})*$/.test(c.giftGivers) ||
+    giverList(c.giftGivers).some((i) => i >= accounts)
+  )
+    bad('Camp cart manifest');
   RAIL_LEGS.forEach((leg, k) => {
     const row = legRow(w, k);
     if (row.heldLogs !== lifts[k]!.logs || row.heldRails !== lifts[k]!.rails) bad('leg held');

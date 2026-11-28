@@ -142,8 +142,10 @@ export function railwayAtQ1Funded(): Seed {
 }
 /** Players `a` and `b`, at Q2 with nothing delivered there yet. */
 export function railwayAtQ2(): Seed {
-  const s = railwayAtQ1Funded(),
-    w = s.w;
+  return finishQ1(railwayAtQ1Funded());
+}
+export function finishQ1(s: Seed): Seed {
+  const w = s.w;
   // The Rail yoke is made as Q1's bill goes in and stands beside the forge rail rack: taken there, as a player meets
   // it (the axe lesson: a seed that skips a pickup breaks the bots past it). Every stage from Q2 on carries 16 rails.
   need(act(s, 'a', 'rail.yoke') === 1, 'the rail yoke');

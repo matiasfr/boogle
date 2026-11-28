@@ -40,7 +40,9 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
             ? () => pierGiftSeed(stage === 'quarry-pier-gift' ? 2 : 0)
             : stage === 'quarry-guest' || stage === 'quarry-stone'
               ? () => quarryGuestSeed(stage === 'quarry-stone')
-              : null;
+              : stage === 'camp-guest'
+                ? (await import('./halt-yard-seed.ts')).campGuestSeed
+                : null;
   const approach = trainApproach(stage);
   if (kind === null && !recovery && mid === null && stack === null && lay === null && !isSeedStage(stage) && !approach)
     throw new Error(`Unknown railway seed: ${stage}`);

@@ -95,6 +95,8 @@ export const Beam = defineComponent(
 );
 /** The depot cart (./railway-cart.ts): sent only when its phase changes; its place on the road follows from the tick. */
 export const Cart = defineComponent('cart', {
+  giftJob: 'u8',
+  giftGivers: 'str',
   phase: 'u8',
   depart: 'int',
   from: 'int',
@@ -306,6 +308,9 @@ export const Account = defineComponent(
     workThanks: 'u8',
     queuedGift: 'int',
     quarryGift: 'int',
+    campGift: 'int',
+    campJob: 'u8',
+    campThanks: 'u8',
     queuedStone: 'int',
     legLogs: 'u8',
     legRails: 'u8',

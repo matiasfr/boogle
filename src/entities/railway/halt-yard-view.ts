@@ -32,7 +32,14 @@ import { outOf } from '../../place/sites.ts';
 import { binPut } from './halt-yard-prompt.ts';
 import { yardFlights, type YardSources, type Bin } from './halt-yard-flights.ts';
 import { createPennant } from './works-signal.ts';
-import { giftRides, QUARRY_YARD, quarryOffer, railGiftRides } from '../../sim/railway-queries-gift.ts';
+import {
+  CAMP_YARD,
+  campOffer,
+  giftRides,
+  QUARRY_YARD,
+  quarryOffer,
+  railGiftRides,
+} from '../../sim/railway-queries-gift.ts';
 import { yardRecoveries } from './halt-yard-recovery.ts';
 
 type Box = import('../../render/boxes.ts').Box;
@@ -122,11 +129,16 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
   pennant.position.copy(sources.villageBins[LOGS]!);
   pennant.position.x -= 0.65;
   pennant.visible = false;
-  const quarryPennant = createPennant(owner);
-  quarryPennant.scale.copy(pennant.scale);
-  quarryPennant.position.copy(bays.find((bay) => bay.k === QUARRY_YARD)!.at[LOGS]!);
-  quarryPennant.position.x -= 0.65;
-  quarryPennant.visible = false;
+  function yardPennant(k: number) {
+    const flag = createPennant(owner);
+    flag.scale.copy(pennant.scale);
+    flag.position.copy(bays.find((bay) => bay.k === k)!.at[LOGS]!);
+    flag.position.x -= 0.65;
+    flag.visible = false;
+    return flag;
+  }
+  const quarryPennant = yardPennant(QUARRY_YARD);
+  const campPennant = yardPennant(CAMP_YARD);
   const railBase = sources.villageBins[RAILS]!;
   // Use the same short bearers and legs as the out-halt shelf.
   const shelfStart = boxes.length;
@@ -222,6 +234,7 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
       publication = w;
       pennant.visible = giftRides(w) || railGiftRides(w);
       quarryPennant.visible = quarryOffer(w) > 0;
+      campPennant.visible = campOffer(w) > 0;
     }
     recover(w);
     for (const pointer of pointers) {
@@ -327,6 +340,7 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
         else if (mine![kind] > 0) {
           const gift =
             (bay.k === QUARRY_YARD && kind === LOGS && quarryOffer(w) > 0) ||
+            (bay.k === CAMP_YARD && kind === LOGS && campOffer(w) > 0) ||
             (bay.k === 0 && (kind === RAILS ? railGiftRides(w) : giftRides(w, kind === STONE)));
           target = { id, at, ...binPut(adapter, bay.k, kind, mine!, gift) };
         } else if (stock > 0) target = { id, at, note, verb: 'Pick up', blocked: KIND_FULL[kind]! };

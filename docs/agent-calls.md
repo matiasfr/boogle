@@ -18,6 +18,8 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 28 Nov | Camp cart gifts pour at Q2–Q5. (New, widens pre-leg pours) | [Next halt](plans/lane-b-next-halts.md) | Builder | This is the first carrier already loading at Camp. Its trip starts after the Camp first-fall window. | open |
+| 28 Nov | Keep the earliest outstanding Camp donor through a partial withdrawal. (Default) | [Next halt](plans/lane-b-next-halts.md) | Builder | The board and the cart should promise the same giver, as at Quarry. | open |
 | 28 Nov | Extend the four current towns locally. (New 7) | [Lane C Part 8](brainstorms/lane-c-part8.md) | Builder | Keep the existing world and its built plots. | open |
 | 28 Nov | Toy hits award no first contribution or fares. (New 8) | [Lane C Part 8](brainstorms/lane-c-part8.md) | Builder | Guests can play before or after helping. | open |
 | 28 Nov | Built signal hangouts answer a honk within 260 m after 0.4 s, sharing the four-second pull cooldown. (New 9) | [Lane C Part 8](brainstorms/lane-c-part8.md) | Builder | A passing train can greet a town without starting a chain. | open |

@@ -56,7 +56,7 @@ test('each bin labels and sends only its selected material with a mixed back', (
     for (const kind of [0, 1, 2] as const) {
       const calls: number[][] = [];
       const adapter = { haltPut: (y: number, k: number) => !!calls.push([y, k]) };
-      const prompt = binPut(adapter, yard, kind, [8, 2, 4], yard === QUARRY_YARD && kind === 0);
+      const prompt = binPut(adapter, yard, kind, [8, 2, 4], (yard === QUARRY_YARD || HALT_YARDS[yard]!.id === 'camp') && kind === 0);
       assert.equal(prompt.note, ['8 logs', '2 stone', '4 rails'][kind]);
       prompt.run();
       assert.deepEqual(calls, [[yard, kind]]);

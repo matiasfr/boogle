@@ -1,11 +1,11 @@
 // q3-done with two newly abandoned log piles, aged by the same accepted whole-minute pulse as the host.
 // Leave both on the ground at age 21 so the host must choose their destinations when the proof room opens.
 import { buildSeedWorld } from '../../src/sim/railway-seeds.ts';
-import { act, advance, leaveTimber } from '../../src/sim/railway-seed-route.ts';
+import { act, advance, finishQ1, leaveTimber, railwayAtQ1Funded } from '../../src/sim/railway-seed-route.ts';
 import { buildWorksStage, chopTo } from '../../src/sim/railway-seed-works.ts';
 import { legRow } from '../../src/sim/railway-queries-route.ts';
 import { giftAboard, workAboard } from '../../src/sim/railway-queries-gift.ts';
-import { account, rocks, trees } from '../../src/sim/railway-rows.ts';
+import { account, rail, rocks, trees } from '../../src/sim/railway-rows.ts';
 import { RAILWAY_SOURCES } from '../../src/sim/railway-layout.ts';
 import { railSupplyPulse } from '../../src/sim/railway-sys-away.ts';
 import { railGrowthMask, RECOVERY_MINUTES } from '../../src/sim/railway-supply.ts';
@@ -110,4 +110,16 @@ export function yardRecoverySeed() {
   railSupplyPulse(seed.w, { marker, grow, recover: [] });
   need(invariant(seed.w) === null, 'halt yard recovery seed');
   return seedDoc(seed);
+}
+
+export function campGuestSeed() {
+  const s = railwayAtQ1Funded();
+  chopTo(s, 'a', 8);
+  leaveTimber(s, 'a', 1, 8);
+  finishQ1(s);
+  for (let ticks = 0; ticks < 4000; ticks++) {
+    if (rail(s.w).depot === 24) return seedDoc(s);
+    advance(s, 1);
+  }
+  throw new Error('Q2 cart did not stock the depot');
 }

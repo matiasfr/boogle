@@ -14,6 +14,7 @@ import { firstContribution } from '../src/proto/playdata/first-contribution.ts';
 
 for (const [act, intent] of [
   ['gift hand-in', { op: 'rail.haltPut', yard: 0, kind: 0 }],
+  ['Camp cart gift', { op: 'rail.haltPut', yard: 1, kind: 0 }],
   ['first boiler fitting', { op: 'rail.boilerFit', revision: 1 }],
 ] as const) {
   test(`first contribution counts ${act} once for the actor`, () => {

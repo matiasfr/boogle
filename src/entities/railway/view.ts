@@ -123,6 +123,7 @@ export async function createRailwayView(adapter: RailwayAdapter) {
     line2.depotYaw,
     line2.depotSlot,
     shelf.railSlot,
+    line2.frameLogSlot,
   );
   const trains = await createRailwayTrains(adapter, owner, line2.depotPlace, sources.villageBins, () =>
     haltYards.logBin(QUARRY_YARD),

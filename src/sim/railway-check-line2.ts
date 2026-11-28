@@ -120,7 +120,7 @@ export function checkLine2(w: World) {
   const c = cart(w);
   // Logs aboard are a stretch's kit or, after the rivet, the steel works' (made at the Village: outLogs).
   if (
-    r0.depot + rackLogs + c.logs + line2Aboard(w, 'logs') >
+    r0.depot + rackLogs + c.logs - c.giftGivers.length / 2 + line2Aboard(w, 'logs') >
     r0.depotProduced +
       r0.giftOut +
       depotGift +

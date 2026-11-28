@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import { sourceModule } from '../dev/level/source.ts';
 import { WORKS_STEPS, roomWorks, type RoomWorks } from '../src/sim/railway-queries-room.ts';
 import * as giftReads from '../src/sim/railway-queries-gift.ts';
+import { LINE2_STATIONS } from '../src/sim/railway-line2-layout.ts';
 import { advance, unaudited } from './helpers/rail.ts';
 import { RAIL_GATES, RAIL_GRANTS, RAIL_LEGS } from '../src/sim/railway-route.ts';
 import { laySection, railwayAtLegs } from '../src/sim/railway-seed-legs.ts';
@@ -38,6 +39,7 @@ import {
   accounts,
   boiler,
   buildSeedWorld,
+  cart,
   pilesWithIds,
   rail,
   railJobs,
@@ -1131,6 +1133,8 @@ async function observeWorks(read: unknown, confirmed: Client['mirror']['confirme
     {
       ...shells,
       ...giftReads,
+      LINE2_STATIONS,
+      cart,
       roomWorks,
       WORKS_STEPS,
       railwayMirror: { confirmed },
