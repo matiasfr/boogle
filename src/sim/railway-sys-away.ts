@@ -69,7 +69,7 @@ import {
   boilerPedestal,
   cartLoadGifts,
   cartMint,
-  cartReturnGifts,
+  cartArriveHome,
   cartTakeRails,
   cartUnload,
   layLine2,
@@ -116,14 +116,15 @@ function awayCredit(w: World, ticks: number, tick: number, timing: () => LineTim
   }
   const k = cartServing(w);
   const c = w.get(Cart, cartId(w))!;
-  // Finish the trip home when a hand feed closed the last bill while its gift was on the road.
-  const route = k < 0 && c.giftGivers ? LINE2_STATIONS.findIndex((_, i) => CART_ROAD.rackCm(i) === c.to) : k;
+  // A funded bill stops dispatch. The cart already on the road still finishes its trip.
+  const route =
+    k < 0 && c.phase !== CART_PHASE.REST ? LINE2_STATIONS.findIndex((_, i) => CART_ROAD.rackCm(i) === c.to) : k;
   const trips = route >= 0 ? Math.floor(ticks / cartCycleTicks(route)) : 0;
   if (trips > 0) {
     // The cart's trips while away, each transfer as the tick would make it: the load under way lands, then whole trips
     // mint logs at the camp and move rails off the (credited) forge rack, and land them. It is home again after.
     cartUnload(w, tick, timing);
-    cartReturnGifts(w);
+    cartArriveHome(w, tick, tick);
     if (k >= 0 && cartServing(w) === k) {
       const { logs, rails } = depotNeed(w, k, w.get(QJob, qjobId(w, k))!);
       const gift = cartLoadGifts(w, k);
@@ -131,10 +132,10 @@ function awayCredit(w: World, ticks: number, tick: number, timing: () => LineTim
       cartMint(w, k, n);
       cartTakeRails(w, Math.min(rails, trips * CART.rails, w.get(Forge, fid)!.rack));
       cartUnload(w, tick, timing);
-      cartReturnGifts(w);
+      cartArriveHome(w, tick, tick);
       made += n;
     }
-    Object.assign(w.mut(Cart, cartId(w))!, { phase: CART_PHASE.REST, depart: tick, from: 0 });
+    w.mut(Cart, cartId(w))!.from = 0;
   }
   // Ring Island's steel works (ring-island-build2, R4): its casts while away, as steelTick makes them, never past its
   // rack or its total; counted in Steel.poured.

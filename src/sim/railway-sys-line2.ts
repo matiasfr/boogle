@@ -365,7 +365,7 @@ export function cartLoadGifts(w: World, k: number) {
   );
   return n;
 }
-export function cartReturnGifts(w: World) {
+function cartReturnGifts(w: World) {
   const c = w.get(Cart, cartId(w))!;
   const n = c.giftGivers.length / 2;
   if (!n) return;
@@ -395,6 +395,11 @@ export function cartUnload(w: World, tick: number, timing: () => LineTiming) {
     j.delivered += n;
     fundQ(w, k, tick, timing());
   }
+}
+export function cartArriveHome(w: World, depart: number, tick: number) {
+  cartReturnGifts(w);
+  Object.assign(w.mut(Cart, cartId(w))!, { phase: CART_PHASE.REST, depart });
+  line2Wake(w, tick);
 }
 /** The cart's trip at `tick`: each phase ends on its clock (or, at rest and at the forge, on a condition), and the next
  * starts where it ended, so the pose stays continuous and the server sends the cart only at a phase change. */
@@ -445,11 +450,7 @@ function cartStep(w: World, tick: number, timing: () => LineTiming) {
           }
         } else if (c.phase === P.DROP) next(P.BACK, end);
         else if (c.phase === P.BACK) next(P.HOME, end);
-        else {
-          cartReturnGifts(w);
-          next(P.REST, end);
-          line2Wake(w, tick);
-        }
+        else cartArriveHome(w, end, tick);
     }
   }
 }
