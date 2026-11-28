@@ -8,7 +8,9 @@ This choice needs a scope decision. It cannot deliver the requested first-fall s
 
 From the landing at (987, −163), the existing first frame is 22.8 m away and the Camp bin site at (1013.6, −138.1) is 36.4 m away in a straight line. The [opening proof](start-landing.md) measured a direct deposit 22.4 seconds after touchdown in one bot run. It tested a hand feed. The two-minute human median and an opening rack shipment are separate proofs.
 
-## Implementation and witnesses if the cart slice is chosen
+The Q2–Q5 cart slice was selected on 28 November. Its proof starts from q2-stocked. The opening carrier question goes to the owner separately.
+
+## Implementation and witnesses
 
 1. Test the Camp log bin, the cart and job demand before editing rules. Use two permanent accounts and an independent hand feeder. In each transfer assert physical balances, reservations, displayed Thanks and `railwayCheck`. Interrupt a trip with a checkpoint and compare replay hashes through arrival and return.
 2. Keep `rail.haltPut` and its host reach check. In the yard and gift queries mark just the eligible Camp logs and retain the account-order prefix after withdrawal. In the cart's load, unload and away paths distinguish contributed timber from ordinary minted stock. Pin the recipient on pickup. Retire only the accepted gift on arrival and return stale excess to the source. Update the material ledger and `railway-check-route.ts`. Test live, away and restart at the same tick. Exercise a real host edit from inside and outside reach.
