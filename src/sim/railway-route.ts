@@ -6,7 +6,7 @@
 // Lockstep math: integers and `+ - * /`, `Math.floor`, `Math.round` and `Math.sqrt` only (docs/agents/lockstep.md).
 import type { RailPlatform } from './railway-lines.ts';
 import { railInt } from './railway.ts';
-import { RING_END, RING_HANGOUT, RING_S_HEAD, ringAt } from './railway-ring-layout.ts';
+import { RING_END, RING_HANGOUT, RING_HANGOUT_2, RING_S_HEAD, ringAt } from './railway-ring-layout.ts';
 import { PLOT_KIND } from './railway-trade-layout.ts';
 import { WORLD_LINES, type WorldLine } from './railway-world-lines.ts';
 
@@ -472,6 +472,7 @@ export const GORGE_HANGOUT = { a: -11.5, c: -19.5, floor: 3.9 };
 export const GORGE_BOARD = gorgeAt(GORGE_HANGOUT.a + 4, GORGE_HANGOUT.c, GORGE_HANGOUT.floor);
 export const GORGE_HORN = gorgeAt(GORGE_HANGOUT.a, GORGE_HANGOUT.c, GORGE_HANGOUT.floor + 1);
 const rope = ringAt(RING_HANGOUT.u, RING_HANGOUT.lat);
+const spareRope = ringAt(RING_HANGOUT_2.u, RING_HANGOUT_2.lat);
 export const SIGNAL_HOUSES = [
   {
     slot: 16,
@@ -479,6 +480,7 @@ export const SIGNAL_HOUSES = [
     kind: PLOT_KIND.bell,
     at: { x: rope.x / 100, y: RING_HANGOUT.floor / 100 + 1, z: rope.z / 100 },
   },
+  { slot: 17, event: 'bell', kind: PLOT_KIND.bell, at: { x: spareRope.x / 100, y: RING_HANGOUT_2.floor / 100 + 1, z: spareRope.z / 100 } },
   { slot: 32, event: 'echo', kind: PLOT_KIND.echo, at: GORGE_HORN },
   { slot: 48, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME },
   { slot: 64, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN },

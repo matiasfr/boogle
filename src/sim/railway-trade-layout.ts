@@ -47,6 +47,7 @@ export const PLOT_KIND = {
   chime: 11,
   foghorn: 12,
   skittles: 13,
+  ringtoss: 14,
 } as const;
 export type TradePlot = {
   wood: number;
@@ -86,7 +87,10 @@ export const TRADE = {
       },
       { wood: 56, stone: 24, base: 800, riders: 1, choices: [PLOT_KIND.golf, PLOT_KIND.dunk] },
     ],
-    [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'ring', choices: [PLOT_KIND.lookout, PLOT_KIND.bell] }],
+    [
+      { wood: 0, stone: 0, base: 300, riders: 1, after: 'ring', choices: [PLOT_KIND.lookout, PLOT_KIND.bell] },
+      { wood: 0, stone: 16, base: 300, riders: 1, after: 'ring', spare: true, choices: [PLOT_KIND.lookout, PLOT_KIND.bell, PLOT_KIND.ringtoss] },
+    ],
     [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'gorge', choices: [PLOT_KIND.echo, PLOT_KIND.perch] }],
     [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'canopy', choices: [PLOT_KIND.net, PLOT_KIND.chime] }],
     [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'quay', choices: [PLOT_KIND.foghorn, PLOT_KIND.skittles] }],

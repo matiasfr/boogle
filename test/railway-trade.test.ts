@@ -174,6 +174,8 @@ test('Ring joins before staking; a completed Ring plot sends its extra rider to 
     checkTrade(world);
   }
   assert.equal(replay.hash(), freightWorld.hash());
+  const buy2 = (kind: number) => sendBuy(seed.w, seed.t, 17, 'a', 50, kind);
+  assert.equal(buy2(14).accepted, 0);
   assert.equal(act(seed, 'a', 'rail.buy', { id: 16, kind: 6 }), 1);
   const at = seed.t + TRADE.buildTicks;
   assert.equal(tillRate(seed.w, TRADE_PCT, at) - tillRate(seed.w, TRADE_PCT, at - 1), fareOf(seed.w, 0));
@@ -181,6 +183,16 @@ test('Ring joins before staking; a completed Ring plot sends its extra rider to 
   queues.wait0 = queues.wait1 = 0;
   for (let i = 0; i < 600; i++) seed.w.run(tradeTick, { tick: at + i, headPct: 100, ...TRADE_PCT });
   assert.deepEqual([queues.wait0, queues.wait1], [2, 3]);
+  assert.equal(buy2(14).accepted, 0);
+  seed.w.mut(Town, seed.w.lookup(Town, 1)!)!.stone = 16;
+  seed.w.mut(Yard, yardId(seed.w, 2))!.made += 16;
+  assert.equal(buy2(6).accepted, 0);
+  for (const kind of [7, 14]) {
+    const choice = copy(seed.w);
+    assert.equal(sendBuy(choice, seed.t, 17, 'a', 50, kind).accepted, 1);
+    assert.equal(plot(choice, 17).paid, 300);
+    assert.equal(housesOf(choice, 1, at), 2);
+  }
   seed.w.mut(Plot, seed.w.lookup(Plot, 16)!)!.at = 0;
   assert.throws(() => checkTrade(seed.w, at), /plot before arrival/);
 });

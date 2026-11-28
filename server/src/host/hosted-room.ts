@@ -276,12 +276,12 @@ export function createHostedRoom({
     // The world channel is server-clock only. Never relay any client w:* payload.
     if (typeof t === 'string' && t.startsWith('w:')) return void c.dropped++;
     if (railway) {
-      const signal = SIGNAL_HOUSES.find((site) => site.event === t);
-      if (signal) {
+      if (SIGNAL_HOUSES.some((site) => site.event === t)) {
+        const signal = SIGNAL_HOUSES.find((site) => site.event === t && site.slot === (m.d as WireMsg).id);
+        if (!signal) return void c.dropped++;
         const { slot, at } = signal;
         const p = (c.d as { p?: unknown } | null)?.p;
         if (
-          (m.d as WireMsg).id !== slot ||
           !Array.isArray(p) ||
           !p.slice(0, 3).every(Number.isFinite) ||
           p.length < 3 ||
