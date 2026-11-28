@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { pickInteract, FACING } from '../src/sim/interact-pick.ts';
 import type { InteractTarget } from '../src/sim/interact-pick.ts';
+import { chestTarget } from '../src/entities/railway/chest-target.ts';
 
 type Target = InteractTarget & { id: string };
 
@@ -19,6 +21,33 @@ const blocked = (id: string, x: number, z: number): Target => ({ id, at: { x, z 
 test('the nearest target wins', () => {
   assert.equal(pick([at('far', 2, 0), at('near', -1.5, 0)]).id, 'near');
   assert.equal(pick([at('near', 1, 0), at('far', 0, -2.2)]).id, 'near');
+});
+
+for (const part of ['railway-breaker', 'railway-boiler']) {
+  test(`the closed axe chest yields to ${part} on the shared pedestal`, () => {
+    const pedestal = at(part, 0, -1, { r: 1.3 });
+    const head = { x: 0.4, z: -1.74 };
+    const axe = chestTarget('railway-axe-chest', head, run, pedestal.at);
+    assert.equal(axe.at, pedestal.at);
+    assert.equal(axe.displayAt, head);
+    assert.equal(pick([axe, pedestal]).id, part);
+    assert.equal(pick([pedestal, axe]).id, part);
+    assert.equal(pick([axe]).id, axe.id);
+  });
+}
+
+test('the axe Open chip points to the posed axe head', () => {
+  // The chest helper's display point follows the posed head. Check the provider wiring
+  // without constructing the WebGPU scene in a unit test.
+  const provider = readFileSync(new URL('../src/entities/railway/tools.ts', import.meta.url), 'utf8');
+  const anchor = provider.match(/chestTarget\('railway-axe-chest',\s*(.*?),/)?.[1];
+  assert.equal(anchor, 'axeTarget()');
+});
+
+test('a loose ball at your feet beats the unopened pack across the path', () => {
+  const pack = chestTarget('railway-pack-chest', { x: 0, z: -3 }, run);
+  assert.equal(pick([pack, at('ball', 0.5, 0)]).id, 'ball');
+  assert.equal(pick([pack]).id, pack.id);
 });
 
 test('a target straight ahead beats a slightly nearer one beside you, but not a much nearer one', () => {

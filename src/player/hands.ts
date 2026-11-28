@@ -64,6 +64,8 @@ export type Interactable = InteractTarget & {
   /** A line over the chip that is not a refusal: a bill and its progress (the kiln). Shown blocked or not. */
   note?: string;
   at: THREE.Vector3;
+  /** Optional point for the floating prompt when its subject is offset from the interaction's scoring point. */
+  displayAt?: THREE.Vector3;
   click?: boolean;
   show?: (html: string) => void; // draws the prompt itself (the Boogler's name tag); src/features/prompt.ts
   fadeAfter?: number; // seconds before the floating hint fades; the interaction stays available

@@ -18,6 +18,7 @@ import { readableUnlit, readableIntensity } from '../../render/readable-unlit.ts
 import { emit } from '../../render/particles.ts';
 import { AXE_REWARD, JUMP_REWARD, PACK_REWARD, YOKE_REWARD } from './reward-data.ts';
 import { AXE_AT, PACK_HEAD_Y, axeHeadAt, axeLeans, yokeAt, yokeAvailable } from './forge-rewards.ts';
+import { chestTarget } from './chest-target.ts';
 import { airJumpApexForce } from '../player/apex-float.ts';
 import { linePanels } from '../../sim/railway-line-layout.ts';
 import { LINE2_PACK } from '../../sim/railway-line2-layout.ts';
@@ -305,21 +306,9 @@ export async function createRailwayTools(
       if (!adapter.read.ready() || !p) return [];
       const targets: Interactable[] = [];
       if (axeAvailable() && inReach(AXE_AT))
-        targets.push({
-          id: 'railway-axe-chest',
-          verb: 'Open',
-          at: axeTarget(),
-          r: 3.4,
-          run: () => void adapter.openAxe(),
-        });
+        targets.push(chestTarget('railway-axe-chest', axeTarget(), () => void adapter.openAxe(), AXE_AT));
       if (packAvailable() && inReach(packAt))
-        targets.push({
-          id: 'railway-pack-chest',
-          verb: 'Open',
-          at: packTarget,
-          r: 3.4,
-          run: () => void adapter.openPack(),
-        });
+        targets.push(chestTarget('railway-pack-chest', packTarget, () => void adapter.openPack()));
       if (
         jumpAvailable() &&
         Math.hypot(p.x - deviceAt.x, p.z - deviceAt.z) <= 3 &&
