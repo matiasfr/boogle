@@ -22,6 +22,7 @@ import { TRADE, TRADE_PCT } from '../../src/sim/railway-trade-layout.ts';
 import { townHas, townRead } from '../../src/sim/town-facts.ts';
 import { RAIL_PREDICTED } from '../../src/world/railway-predict.ts';
 import { intentOf, railwayActs } from '../../src/adapters/railway-intents.ts';
+import { fixture as adapterFixture } from './helpers/rail-tune.ts';
 
 type Obj = Record<string, unknown>;
 async function fixture(stage: SeedStage) {
@@ -262,6 +263,43 @@ for (const [slot, first, signal, stage, board] of [
         await f.close();
       }
     });
+
+// Keep this with the outer-town cases so the audited port-reached seed is shared within this test process.
+test('Quay refuses 149 and races Canopy for the last 150 through the room adapters', async (t) => {
+  const f = await adapterFixture(t);
+  const seed = buildSeedWorld('port-reached');
+  const world = () => f.host.rules.railway.world();
+  while (f.host.sync.world.tick < seed.t) f.host.step(0.1);
+  await f.host.sync.whenDurable();
+  world().load(seed.w.snapshot(), railwayCheck);
+  const box = world().mut(Till, world().single(Till))!;
+  box.landed += 149 - box.boogles;
+  box.boogles = 149;
+  f.host.rules.railway.touchAll();
+  const quay = f.join('alice', false, () => QUAY_BOARD);
+  const canopy = f.join('bob', false, () => CANOPY_BOARD);
+  f.run(5);
+  assert.ok(quay.adapter.buy(64, 12));
+  f.run(1);
+  assert.equal(plot(world(), 64).at, -1);
+  assert.equal(till(world()).boogles, 149);
+  const funded = world().mut(Till, world().single(Till))!;
+  funded.boogles++;
+  funded.landed++;
+  assert.ok(quay.adapter.buy(64, 12));
+  assert.ok(canopy.adapter.buy(48, 11));
+  f.run(1);
+  assert.equal(plot(world(), 64).kind, 12);
+  assert.equal(plot(world(), 48).at, -1);
+  assert.equal(till(world()).boogles, 0);
+  const hash = world().hash();
+  await f.restart();
+  assert.equal(f.host.status().badSave, false);
+  assert.equal(world().hash(), hash);
+  const late = f.join('late', false, () => QUAY_BOARD);
+  f.run(5);
+  assert.equal(plot(late.adapter.read.world(), 64).kind, 12);
+});
 
 for (const kind of [6, 7]) {
   test(`Ring plot: racing r:edits persist kind ${kind} and debit the shared till once`, async () => {
