@@ -1,0 +1,114 @@
+import * as THREE from 'three/webgpu';
+import { reducedMotion } from '../constants.ts';
+import { rowAt, rowWorld, rowY } from '../entities/railway/row-path.ts';
+import { defineKind, spawn } from '../entity/entity.ts';
+import { onGraphicsChange } from '../graphics-settings.ts';
+import { platformById } from '../physics/platforms.ts';
+import { waterField } from '../physics/water-field.ts';
+import { reducedWildlife, wildlifeEngineIds, wildlifePool, wildlifeZone } from '../place/wildlife.ts';
+import { RAIL_LINES } from '../sim/railway-lines.ts';
+import { ROW_LINE, WALL_ISLETS } from '../sim/railway-route.ts';
+import { WORLD_LINES } from '../sim/railway-world-lines.ts';
+
+const line = ROW_LINE.cave;
+const route = WORLD_LINES.find((r) => r.id === 'cave')!;
+const fleet = wildlifeEngineIds(RAIL_LINES[line]!.joins!.line);
+const canopy = route.stops[3]! / 100;
+const last = WALL_ISLETS['wall-n1'] / 100;
+// Along-row stations nearest the mapped shore and the distance to its face.
+// The two central islets rise out of Canopy's 12 m terrace.
+const shores = [
+  ['s2', WALL_ISLETS['wall-s2'] / 100 - 60, 40],
+  ['s1', WALL_ISLETS['wall-s1'] / 100 + 98, 62],
+  ['cs', canopy + 35, 115],
+  ['cn', canopy + 409, 189],
+  ['n2', WALL_ISLETS['wall-n2'] / 100 + 30, 63],
+  ['n1', last, 22],
+] as const;
+
+defineKind('wall-wildlife-s2', { update: 1 });
+defineKind('wall-wildlife-s2-zone', { update: 3 });
+defineKind('wall-wildlife-s1', { update: 1 });
+defineKind('wall-wildlife-s1-zone', { update: 3 });
+defineKind('wall-wildlife-cs', { update: 1 });
+defineKind('wall-wildlife-cs-zone', { update: 3 });
+defineKind('wall-wildlife-cn', { update: 1 });
+defineKind('wall-wildlife-cn-zone', { update: 3 });
+defineKind('wall-wildlife-n2', { update: 1 });
+defineKind('wall-wildlife-n2-zone', { update: 3 });
+defineKind('wall-wildlife-n1', { update: 1 });
+defineKind('wall-wildlife-n1-zone', { update: 3 });
+defineKind('wall-wildlife-deep', { update: 1 });
+defineKind('wall-wildlife-deep-zone', { update: 3 });
+
+function habitat(id: string, s: number, offset: number, fish: boolean) {
+  const { x, z, ux, uz } = rowAt(line, s, { x: 0, z: 0, ux: 0, uz: 0 });
+  const y = rowY(line, s);
+  const home = rowWorld(line, s, offset, { x: 0, z: 0 });
+  const kind = 'wall-wildlife-' + id;
+  wildlifeZone(kind + '-zone', x, z, Math.abs(offset) + 95, Math.abs(offset) + 115, () => {
+    const count = fish ? 56 : 16;
+    const pool = wildlifePool(fish ? 'school' : 'flock', count, fish ? '#93c6ce' : '#e5dcc4', !reducedMotion);
+    pool.mesh.name = fish ? 'deep-span-fish' : 'chalk-gulls';
+    let low = reducedWildlife();
+    const off = onGraphicsChange(() => {
+      low = reducedWildlife();
+    });
+    let clock = 0,
+      wake = 0,
+      direction = 1;
+    return spawn({
+      kind,
+      mesh: pool.mesh,
+      update({ dt }) {
+        if (!reducedMotion) {
+          clock += dt;
+          let approaching = false;
+          for (const id of fleet) {
+            const body = platformById(id)?.body;
+            if (!body) continue;
+            const dx = x - body.position.x,
+              dz = z - body.position.z;
+            const along = ux * dx + uz * dz;
+            const speed = ux * body.velocity.x + uz * body.velocity.z;
+            if (
+              Math.abs(along) < 55 &&
+              Math.abs(dx * uz - dz * ux) < 8 &&
+              Math.abs(y - body.position.y) < 6 &&
+              speed * Math.sign(along) > 1
+            ) {
+              approaching = true;
+              direction = Math.sign(speed);
+              break;
+            }
+          }
+          wake = THREE.MathUtils.clamp(wake + dt * (approaching ? 1.8 : -0.55), 0, 1);
+        }
+        pool.begin();
+        pool.mesh.castShadow = !fish && !low;
+        for (let i = 0; i < count / (low ? 2 : 1); i++) {
+          const phase = clock * (fish ? 0.8 : 0.45) + i * (fish ? 0.08 : 2.4);
+          const along = fish ? ((i % 14) - 6.5) * 1.2 + Math.sin(phase) : 4 * Math.sin(phase) + direction * wake * 8;
+          const side = fish ? (Math.floor(i / 14) - 1.5) * 0.9 + Math.cos(phase) + wake * 4 : 1.8 * Math.cos(phase) + wake * 2;
+          const px = home.x + ux * along - uz * side,
+            pz = home.z + uz * along + ux * side;
+          const py = fish ? waterField.surfaceAt(px, pz) - 0.11 : 18 + (i % 5) + 0.8 * Math.sin(phase) + wake * 3;
+          const front = Math.cos(phase) + (fish ? 0 : direction * wake * 2);
+          const across = -Math.sin(phase) + (fish ? wake : 0);
+          const yaw = Math.atan2(ux * front - uz * across, uz * front + ux * across) / 2;
+          pool.push(px, py, pz, 0, Math.sin(yaw), 0, Math.cos(yaw), 1.35, fish ? 0.45 : 1, fish ? 2 : 1);
+        }
+        pool.end();
+      },
+      dispose() {
+        off();
+        pool.mesh.dispose();
+        pool.mesh.geometry.dispose();
+        (pool.mesh.material as THREE.Material).dispose();
+      },
+    });
+  });
+}
+
+for (const [id, s, distance] of shores) habitat(id, s, 7 - distance, false);
+habitat('deep', (last + route.stops[4]! / 100) / 2, 12, true);

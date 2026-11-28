@@ -76,6 +76,7 @@ await import('../src/features/critter-bell.ts');
 await import('../src/features/critter-canopy.ts');
 await import('../src/features/critter-cave.ts');
 await import('../src/features/critter-quay.ts');
+await import('../src/features/critter-wall.ts');
 const { sampledSpeed, wildlifeEngineIds } = await import('../src/place/wildlife.ts');
 const [startFish, startGulls, ...startZones] = starts;
 for (const start of startZones) start();
@@ -922,4 +923,85 @@ test('quay roosts, glides and split schools stay in their harbour strips at both
     for (const fn of detailListeners) fn();
   }
   assert.equal(detailListeners.size, listeners);
+});
+
+test('Wall flocks and the deep school respond only to incoming fleet engines', async () => {
+  const { rowWorld, rowY, rowAt } = await import('../src/entities/railway/row-path.ts');
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const { WALL_ISLETS: islands } = await import('../src/sim/railway-route.ts');
+  const { prefabs } = await import('../src/content/prefabs/wall-lands.ts');
+  const line = ROW_LINE.cave;
+  const stops = WORLD_LINES.find((r) => r.id === 'cave')!.stops;
+  const sites = [
+    ['s2', islands['wall-s2'] / 100 - 60],
+    ['s1', islands['wall-s1'] / 100 + 98],
+    ['cs', stops[3]! / 100 + 35],
+    ['cn', stops[3]! / 100 + 409],
+    ['n2', islands['wall-n2'] / 100 + 30],
+    ['n1', islands['wall-n1'] / 100],
+    ['deep', (islands['wall-n1'] + stops[4]!) / 200],
+  ] as const;
+  const rings = prefabs
+    .map((p) => {
+      const c = p.colliders[0]!;
+      if (c.shape !== 'trimesh') throw Error('Expected chalk prism');
+      return c.vertices
+        .flatMap((x, i, a) => (i % 3 === 0 && a[i + 1] === 120 ? [{ x, z: a[i + 2]! }] : []))
+        .slice(0, -1);
+    })
+    .concat([landPoints('wall-cs'), landPoints('wall-cn')]);
+  const listeners = detailListeners.size;
+  for (const [id, s] of sites) {
+    const fish = id === 'deep',
+      count = fish ? 56 : 16;
+    const kind = 'wall-wildlife-' + id,
+      zone = kind + '-zone';
+    const frame = rowAt(line, s, { x: 0, z: 0, ux: 0, uz: 0 });
+    for (const fps of [30, 60, 120])
+      for (const side of [-1, 1]) {
+        const run = (speed: number, slot = lapSlots(LINE2, true)[0]!) => {
+          me.body.position = frame;
+          update(zone, 0);
+          trainId = 'railway:train' + slot + '-0';
+          engine.position = { ...rowWorld(line, s + side * 10, 0, { x: 0, z: 0 }), y: rowY(line, s) };
+          engine.velocity = { x: -side * speed * frame.ux, z: -side * speed * frame.uz };
+          const mesh = update(kind, 0).mesh as unknown as InstancedMesh;
+          for (let f = 0; f < fps; f++) update(kind, 1 / fps);
+          assert.equal(mesh.count, count);
+          const a = mesh.instanceMatrix.array;
+          for (let i = 0; i < count; i++) {
+            const x = a[i * 16 + 12]!,
+              y = a[i * 16 + 13]!,
+              z = a[i * 16 + 14]!;
+            assert.ok(Math.abs((x - frame.x) * frame.uz - (z - frame.z) * frame.ux) > 8);
+            if (fish) assert.ok(y + 0.06 < water.surfaceAt(x, z));
+            for (const ring of rings) {
+              let inside = false;
+              for (let j = 0, k = ring.length - 1; j < ring.length; k = j++) {
+                const p = ring[j]!,
+                  q = ring[k]!;
+                if (p.z > z !== q.z > z && x < ((q.x - p.x) * (z - p.z)) / (q.z - p.z) + p.x) inside = !inside;
+              }
+              assert.equal(inside, false, id);
+            }
+          }
+          const response = fish ? -frame.uz * a[12]! + frame.ux * a[14]! : a[13]!;
+          detail = 'lowest';
+          for (const fn of detailListeners) fn();
+          update(kind, 0);
+          assert.equal(mesh.count, count / 2);
+          assert.equal(mesh.castShadow, false);
+          detail = 'full';
+          me.body.position = { x: 0, z: 0 };
+          update(zone, 0);
+          assert.ok(!views.has(kind));
+          assert.equal(detailListeners.size, listeners);
+          return response;
+        };
+        const idle = run(0);
+        assert.equal(run(-4), idle);
+        for (const slot of lapSlots(LINE2, true)) assert.ok(run(4, slot) > idle + 2, id);
+      }
+  }
+  trainId = '';
 });
