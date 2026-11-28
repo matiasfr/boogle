@@ -1,5 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { reducedMotion } from '../constants.ts';
+import { consistOf } from '../entities/railway/cars.ts';
+import { railwayWorldRead } from '../entities/railway/state.ts';
 import { rowAt, rowWorld, rowY } from '../entities/railway/row-path.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { onGraphicsChange } from '../graphics-settings.ts';
@@ -16,10 +18,13 @@ import {
 } from '../place/wildlife.ts';
 import { me } from '../player/state.ts';
 import { createPool } from '../render/instances.ts';
+import { readableUnlit } from '../render/readable-unlit.ts';
+import { routeRow } from '../sim/railway-queries-route.ts';
 import { RAIL_GRANTS, ROW_LINE } from '../sim/railway-route.ts';
 import { WORLD_LINES } from '../sim/railway-world-lines.ts';
 
-const lantern = RAIL_GRANTS.find((g) => g.id === 'lantern')!.at;
+const lanternIndex = RAIL_GRANTS.findIndex((g) => g.id === 'lantern');
+const lantern = RAIL_GRANTS[lanternIndex]!.at;
 const lx = lantern.x / 100,
   lz = lantern.z / 100,
   ly = lantern.y / 100;
@@ -66,12 +71,14 @@ defineKind('causeway-wildlife', { update: 1 });
 wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
   const moths = createPool(
     new THREE.IcosahedronGeometry(0.105),
-    new THREE.MeshBasicNodeMaterial({
-      color: '#ffba52',
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
+    readableUnlit(
+      new THREE.MeshBasicNodeMaterial({
+        color: '#ffba52',
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    ),
     40,
   );
   const birds = wildlifePool('flock', 16, '#333942', !reducedMotion);
@@ -79,7 +86,10 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
   birds.mesh.name = 'arch-swifts';
   const mesh = new THREE.Group();
   mesh.add(moths.mesh, birds.mesh);
-  const train = passage(ROW_LINE.bay, bay.stops[3]! / 100, true);
+  // The stopping marker locates the player flatbed. Track the nose car at its own parked station.
+  const front = consistOf({ line: ROW_LINE.bay, wagon: false, steel: false })[0]!.offset;
+  const train = passage(ROW_LINE.bay, bay.stops[3]! / 100 + front, true);
+  let drift: number | undefined;
   let low = reducedWildlife(),
     clock = 0,
     swirl = 0,
@@ -92,10 +102,17 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
     kind: 'notch-wildlife',
     mesh,
     update({ dt }) {
+      const read = railwayWorldRead();
+      const collected = read?.whole() && !!(routeRow(read.world()).grants & (1 << lanternIndex));
+      const destination = collected ? 10 : 0;
+      drift =
+        drift === undefined || reducedMotion
+          ? destination
+          : drift + THREE.MathUtils.clamp(destination - drift, -6 * dt, 6 * dt);
       if (!reducedMotion) {
         clock += dt;
         const p = me.body?.position;
-        const near = p && Math.hypot(p.x - lx, p.z - lz, p.y - ly) < 7;
+        const near = !collected && p && Math.hypot(p.x - lx, p.z - lz, p.y - ly) < 7;
         swirl = THREE.MathUtils.clamp(swirl + dt * (near ? 1.6 : -0.6), 0, 1);
         const along = train();
         wheel = THREE.MathUtils.clamp(wheel + dt * (along === undefined ? -0.4 : 1.2), 0, 1);
@@ -110,7 +127,7 @@ wildlifeZone('notch-wildlife-zone', lx, lz, 160, 180, () => {
         moths.push(
           lx + r * Math.cos(a),
           ly + 4 + (i % 7) * 0.48 + 0.65 * Math.sin(a * 2),
-          lz - (opening ? 10 : 0) + r * Math.sin(a),
+          lz - (opening ? 10 : drift) + r * Math.sin(a),
           0,
           0,
           0,

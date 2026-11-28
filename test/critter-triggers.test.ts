@@ -20,6 +20,7 @@ let detail = 'full';
 const detailListeners = new Set<() => void>();
 const stub = (path: string, exports: object) => mock.module(path, { exports });
 Object.defineProperty(globalThis, 'window', { value: {} });
+stub('../src/dev-preferences.ts', { tuningVisit: false });
 stub('../src/loop.ts', { onStart: (start: () => void) => starts.push(start) });
 stub('../src/entity/entity.ts', {
   defineKind() {},
@@ -51,7 +52,10 @@ stub('../src/entities/ball/view.ts', { ballMesh: { position: ball } });
 stub('../src/entities/ball/state.ts', { ball: beachBall });
 let glide = false;
 stub('../src/entities/railway/glide.ts', { railwayGlideOpen: () => glide });
-stub('../src/entities/railway/state.ts', { railwayWorldRead: () => null });
+let visibleGrants: number | undefined;
+const routeWorld = { single: () => 1, get: () => ({ grants: visibleGrants }) };
+const routeRead = { whole: () => true, world: () => routeWorld };
+stub('../src/entities/railway/state.ts', { railwayWorldRead: () => (visibleGrants === undefined ? null : routeRead) });
 stub('../src/graphics-settings.ts', {
   onGraphicsChange: (listener: () => void) => {
     detailListeners.add(listener);
@@ -1175,4 +1179,69 @@ test('all three sardine silhouettes follow their own local swell in the visible 
     me.body.position = { x: 2000, z: 0 };
     update(kind + '-zone', 0);
   }
+});
+
+test('a Notch train backing out from its parked consist does not launch the swifts', async () => {
+  const { consistOf } = await import('../src/entities/railway/cars.ts');
+  const { rowAt, rowWorld, rowY } = await import('../src/entities/railway/row-path.ts');
+  const { WORLD_LINES } = await import('../src/sim/railway-world-lines.ts');
+  const line = ROW_LINE.bay;
+  const stop = WORLD_LINES.find((r) => r.id === 'bay')!.stops[3]! / 100;
+  const front = consistOf({ line, wagon: false, steel: false })[0]!.offset;
+  const f = rowAt(line, stop, { x: 0, z: 0, ux: 0, uz: 0 });
+  const kind = 'notch-wildlife';
+  const run = (depart: boolean, fps: number) => {
+    me.body.position = f;
+    update(kind + '-zone', 0);
+    trainId = 'railway:train' + lapSlots(line, false)[0]! + '-0';
+    for (let n = 0; n <= fps; n++) {
+      const t = n / fps;
+      const speed = depart ? -3 * t : 0;
+      engine.position = {
+        ...rowWorld(line, stop + front + (speed * t) / 2, -2, { x: 0, z: 0 }),
+        y: rowY(line, stop),
+      };
+      engine.velocity = { x: f.ux * speed, z: f.uz * speed };
+      update(kind, n ? 1 / fps : 0);
+    }
+    const birds = views.get(kind)!.mesh.getObjectByName('arch-swifts') as InstancedMesh;
+    const x = birds.instanceMatrix.array[12];
+    me.body.position = { x: 2000, z: 0 };
+    update(kind + '-zone', 0);
+    return x;
+  };
+  const rates = [30, 60, 120];
+  assert.deepEqual(
+    rates.map((fps) => run(true, fps)),
+    rates.map((fps) => run(false, fps)),
+  );
+});
+
+test('lantern moths opt into display-range unlit exposure compensation', () => {
+  me.body.position = { x: -1620, z: -986 };
+  update('notch-wildlife-zone', 0);
+  const moths = update('notch-wildlife', 0).mesh.getObjectByName('lantern-moths') as InstancedMesh;
+  me.body.position = { x: 2000, z: 0 };
+  update('notch-wildlife-zone', 0);
+  assert.ok((moths.material as import('three/webgpu').MeshBasicNodeMaterial).colorNode);
+});
+
+test('collecting the lantern moves the post moths to the arch opening', async (t) => {
+  const { RAIL_GRANTS } = await import('../src/sim/railway-route.ts');
+  visibleGrants = 0;
+  me.body.position = { x: -1620, z: -986 };
+  update('notch-wildlife-zone', 0);
+  t.after(() => {
+    visibleGrants = undefined;
+    me.body.position = { x: 2000, z: 0 };
+    update('notch-wildlife-zone', 0);
+  });
+  const moths = update('notch-wildlife', 0).mesh.getObjectByName('lantern-moths') as InstancedMesh;
+  const atPost = () =>
+    Array.from({ length: moths.count }, (_, i) => moths.instanceMatrix.array[16 * i + 14]!).filter((z) => z > -991)
+      .length;
+  assert.equal(atPost(), 30);
+  visibleGrants = 1 << RAIL_GRANTS.findIndex((g) => g.id === 'lantern');
+  for (let i = 0; i < 120; i++) update('notch-wildlife', 1 / 60);
+  assert.equal(atPost(), 0);
 });
