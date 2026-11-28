@@ -1362,16 +1362,19 @@ test('collecting the lantern moves the post moths to the arch opening', async (t
   for (let i = 0; i < 120; i++) update('notch-wildlife', 1 / 60);
   assert.equal(atPost(), 0);
 });
-for (const [place, x, z] of [
-  ['home', 0, 0],
-  ['quarry', 1051, 80],
-  ['ring', 1350, -1010],
+for (const [place, x, z, load] of [
+  // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
+  ['home', 0, 0, () => import('../src/features/critter-home.ts?still')],
+  // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
+  ['quarry', 1051, 80, () => import('../src/features/critter-quarry.ts?still')],
+  // @ts-expect-error Node's query loads a fresh feature with the reduced-motion binding.
+  ['ring', 1350, -1010, () => import('../src/features/critter-ring.ts?still')],
 ] as const) {
   test(place + ' holds resting poses and stays silent under reduced motion', async () => {
     const constants = await import('../src/constants.ts');
     const replacement = mock.module('../src/constants.ts', { exports: { ...constants, reducedMotion: true } });
     try {
-      await import('../src/features/critter-' + place + '.ts?still');
+      await load();
       starts.at(-1)!();
       Object.assign(me.body, { position: { x, y: 1, z }, velocity: { x: 5, y: 0, z: 0 } });
       surface = 2;
