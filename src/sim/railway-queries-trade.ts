@@ -119,20 +119,20 @@ function outwardBlocksBuild(w: World) {
     return !!next && (next.logs > row.rackLogs + row.heldLogs || next.rails > row.rackRails + row.heldRails);
   });
 }
+// True while a discretionary stop would change the timetable of a future kit.
+export function outwardKitOwed(w: World, yard: TradeYard) {
+  const k = yard.protectKitLeg;
+  if (k === undefined || legDone(w, k)) return false;
+  const remaining = legHeldRoom(w, k),
+    held = heldKit(w, k),
+    rack = legRow(w, k);
+  return remaining.logs > rack.rackLogs + held.logs || remaining.rails > rack.rackRails + held.rails;
+}
 export function outwardAvailable(w: World, slot: number, yard?: TradeYard, extraStop = false) {
   const car = w.get(Train, w.lookup(Train, slot)!)!;
-  if (!ringJoined(w)) return false;
-  const protectedLeg = yard?.protectKitLeg;
-  if (extraStop && protectedLeg !== undefined && !legDone(w, protectedLeg)) {
-    // A player can feed the next frame at any tick. An extra brake and dwell now would
-    // put the kit behind its original timetable even if the current rack is full.
-    const remaining = legHeldRoom(w, protectedLeg),
-      held = heldKit(w, protectedLeg),
-      rack = legRow(w, protectedLeg);
-    if (remaining.logs > rack.rackLogs + held.logs || remaining.rails > rack.rackRails + held.rails) return false;
-  }
+  if (!ringJoined(w) || (extraStop && yard && outwardKitOwed(w, yard))) return false;
   const waitingKit =
-    protectedLeg !== undefined &&
+    yard?.protectKitLeg !== undefined &&
     !car.wagon &&
     !car.workStop &&
     !car.foot &&

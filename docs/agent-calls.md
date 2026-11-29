@@ -109,7 +109,6 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Default, preserve the Wall kit timetable after a player pause | [Outward freight rule](game-design/trade.md#outward-freight-and-build-kit), Part 15 review | Builder | A full current rack can hide a later bill aboard both cave trains. The pre-review rule put the next kit 10.6 s behind its v95 arrival. | open |
 | 2026-11-28 | New, Keep Saltpan freight running across the Wall join | [Part 15](plans/lane-c-part15.md), call 9 | Design review | The same salt must reach Port Quay when cave stops and direction reverse. | open |
 | 2026-11-28 | Default, queued and aboard Ring stone wait for an awake train trip | [Part 11](plans/lane-c-part11.md) | Builder | Applies RC-393 and R2 to Quarry freight. | open |
 | 2026-11-28 | Default, use the original Quarry trains for automatic outward calls and let the later coaches collect on requested stops or for a gift | [Part 11](plans/lane-c-part11.md) | Builder | Keeps the Village freight wait within its existing limit as the Stack fleet expands. Build deliveries have priority across the line. | open |
@@ -319,6 +318,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | Default, outward freight preserves every build kit's arrival time | [Trade](game-design/trade.md#outward-freight-and-build-kit), Part 15 review | Builder | While the cave trains hold future Wall kit, a platform call can fetch salt. An idle Quay received eight salt 92.6 s after a call. Without calls, the first eight arrived 76 s after the last Wall rack filled and the full sixteen after 464.4 s. Automatic salt stops on the preloaded cars would serve an idle room but made the next Wall kit 10.6 s late. The owner can reverse this choice. | open |
 | 2026-11-28 | New, Stake Port Quay slot 65 with 16 automatic Saltpan salt after v95 | [Part 15](plans/lane-c-part15.md), call 7 | Design review | Two full outward loads open the plot. The refactor first preserves kit priority and shut-gate service. | open |
 | 2026-11-28 | New, Offer the other first building or [Placeholder: Quay Bell-Crane] for 300 Boogles | [Part 15](plans/lane-c-part15.md), call 8 | Design review | One atomic purchase from the shared box gives the room another activity. | open |
 | 2026-11-28 | Default, Centre Plot 2 at (42, −55) with boards at (38, −55) | [Part 15](plans/lane-c-part15.md), call 10 | Design review | The two plots share a flat walking route from the yard ramp. | open |
