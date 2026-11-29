@@ -33,6 +33,7 @@ const aloft = () => [...waiters].some((holds) => holds());
 // One chip for every pull-out: Interact's glyph, ringed, with a skip mark. On touch the Grab button lights instead.
 let chip: HTMLElement | null = null;
 let chipOwner: object | null = null;
+export const shotSkipOffered = () => chipOwner !== null;
 function showSkip(owner: object, on: boolean) {
   if (!on && chipOwner !== owner) return;
   chipOwner = on ? owner : null;
