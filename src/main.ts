@@ -35,6 +35,7 @@ import { prefetchAssets } from './render/asset-manifest.ts';
 import { background } from './async.ts';
 import { AssetDownloadError, isChunkFetchError } from './boot/asset-fetch.ts';
 import { bootFailed } from './boot/failure.ts';
+import { graphicsNoticePaint } from './boot/graphics-notice.ts';
 
 // Every feature module in src/features/ registers its own hooks (see src/loop.ts).
 import.meta.glob('./features/*.{js,ts}', { eager: true });
@@ -127,15 +128,18 @@ window.boogle = { THREE, scene, camera, me, ball, net, remotes, inspect } as Win
 start();
 splashStage(0.3, 0.45);
 let failed = false;
-const startupFailed = (e: unknown) => {
+const startupFailed = (e: unknown, rendererInit = false) => {
   if (failed) return;
   failed = true;
   if (e instanceof AssetDownloadError || isChunkFetchError(e)) return bootFailed(e);
   console.error('[boot] startup failed:', e); // the lobby note can't say what went wrong
-  graphicsFailed();
-  splashDone(true);
+  const visible = graphicsFailed();
+  splashDone(
+    true,
+    graphicsNoticePaint(rendererInit, 'gpu' in navigator, () => !document.hidden && visible(), requestAnimationFrame),
+  );
 };
 // The shader warm-up starts with the GPU; play() waits for physics only before the first frame. Rapier failing to load
 // still fails the start at once, not after the warm-up.
-rendererReady.then(play).catch(startupFailed);
+rendererReady.then(play, (e: unknown) => startupFailed(e, true)).catch(startupFailed);
 physicsReady.catch(startupFailed);

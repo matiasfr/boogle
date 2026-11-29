@@ -136,7 +136,7 @@ export function splashProgress(f: number) {
   at = Math.max(at, Math.min(1, f));
 }
 
-export function splashDone(failed = false) {
+export function splashDone(failed = false, afterRemoval?: () => void) {
   if (done) return;
   if (failed) bootMark('failed');
   done = true;
@@ -147,6 +147,7 @@ export function splashDone(failed = false) {
   setTimeout(
     () => {
       root.remove();
+      afterRemoval?.();
     },
     reduced ? 0 : 500,
   );

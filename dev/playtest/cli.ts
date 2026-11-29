@@ -79,7 +79,11 @@ function printList(list: PlaySession[]) {
 }
 
 try {
-  const list = await listSessions();
+  const guestsOnly = !all && !comparing && (!args[0] || args[0] === 'latest');
+  const list =
+    comparing || (args[0] && args[0] !== 'latest')
+      ? await server.listForLookup()
+      : await listSessions({ excludeBots: guestsOnly });
   if (comparing) {
     const [a, b] = args;
     if (!a || !b) throw new Error('--compare needs two sessions');
@@ -93,12 +97,15 @@ try {
     const session = await download(row.id);
     // Others in the same room at the same time.
     const mates: Session[] = [];
-    if (!solo && str(row.meta?.room))
-      for (const o of list) {
+    if (!solo && str(row.meta?.room)) {
+      // The guest list already covers people. Room-mates can also be automated browsers.
+      const bots = guestsOnly ? (await listSessions()).filter((s) => s.meta?.bot === true) : [];
+      for (const o of [...list, ...bots]) {
         if (o.id === row.id || str(o.meta?.room) !== str(row.meta?.room)) continue;
         if (Date.parse(o.first) > session.end || Date.parse(o.last) < session.start) continue;
         mates.push(await download(o.id));
       }
+    }
     const sketch = await sketchOf(session.card);
     const places = sketch?.places ?? [];
     const lines = [UNTRUSTED, '', ...summarize(session, mates, places)];
