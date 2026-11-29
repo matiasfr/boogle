@@ -110,8 +110,9 @@ export function museumParts(p: JsonObject): { parts: Part[] } {
       const x = p.x as number;
       return {
         parts: [
-          ['c', x, high / 2, d / 2 + 1.5, 0.34, high, 0.34, STONE],
-          ['b', x, 0.1, d / 2 + 1.5, 0.95, 0.2, 0.95, STONE2],
+          // The plinth and capital close the shaft. The apron supports the plinth at 0.10 m.
+          ['tube', x, high / 2, d / 2 + 1.5, 0.34, high - 0.4, 0.34, STONE],
+          ['b', x, 0.15, d / 2 + 1.5, 0.95, 0.1, 0.95, STONE2],
           ['b', x, high - 0.1, d / 2 + 1.5, 0.95, 0.22, 0.95, STONE2],
         ],
       };

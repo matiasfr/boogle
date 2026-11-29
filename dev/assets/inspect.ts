@@ -6,24 +6,20 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dequantize } from '@gltf-transform/functions';
 import { MeshoptDecoder } from 'meshoptimizer';
+import { Matrix4, Vector3 } from 'three';
+import { findZfights, type Face } from '../../src/geometry/zfight.ts';
 import { ROOT, sha } from './manifest.ts';
 
 const args = process.argv.slice(2);
-if (args.length !== 4 || args.includes('--help')) {
+const scanOnly = args.length === 2 && args[0] === '--coplanar';
+if ((!scanOnly && args.length !== 4) || args.includes('--help')) {
   console.log(
-    'node dev/assets/inspect.ts <built.glb> <new-output-dir> <ortho-metres> <centre-x,y,z>\nFixed game-axis frame; four columns front/side/back/three, rows clay/parts/wire/material. Run Blender outside the Codex sandbox.',
+    'node dev/assets/inspect.ts <built.glb> <new-output-dir> <ortho-metres> <centre-x,y,z>\nnode dev/assets/inspect.ts --coplanar <built.glb>\nFixed game-axis frame; four columns front/side/back/three, rows clay/parts/wire/material. Run Blender outside the Codex sandbox.',
   );
   process.exit(args.includes('--help') ? 0 : 1);
 }
-const input = path.resolve(args[0]!),
-  out = path.resolve(args[1]!);
-const scale = Number(args[2]),
-  centre = args[3]!.split(',').map(Number);
-if (!(scale > 0 && Number.isFinite(scale)) || centre.length !== 3 || !centre.every(Number.isFinite))
-  throw new Error('Expected positive ortho metres and finite x,y,z centre');
+const input = path.resolve(scanOnly ? args[1]! : args[0]!);
 const bytes = fs.readFileSync(input);
-fs.mkdirSync(out, { recursive: false }); // Never conceal a failed run by overwriting it.
-fs.writeFileSync(path.join(out, 'built.glb'), bytes);
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 const doc = await io.readBinary(new Uint8Array(bytes));
@@ -34,6 +30,39 @@ for (const mesh of doc.getRoot().listMeshes())
     triangles += (primitive.getIndices()?.getCount() ?? primitive.getAttribute('POSITION')!.getCount()) / 3;
   }
 await doc.transform(dequantize());
+// Inspect each scene independently in its authored pose. A triangle ID also catches
+// overlapping faces within one indexed primitive.
+const coplanar = doc
+  .getRoot()
+  .listScenes()
+  .flatMap((scene, sceneIndex) => {
+    const faces: Face[] = [];
+    scene.traverse((node) => {
+      const matrix = new Matrix4().fromArray(node.getWorldMatrix());
+      for (const [part, primitive] of (node.getMesh()?.listPrimitives() ?? []).entries()) {
+        const positions = primitive.getAttribute('POSITION')!;
+        const indices = primitive.getIndices();
+        const solid = `${node.getName()}[${doc.getRoot().listNodes().indexOf(node)}]/${part}`;
+        const vertices = Array.from({ length: positions.getCount() }, (_, i) =>
+          new Vector3().fromArray(positions.getElement(i, [])).applyMatrix4(matrix).toArray(),
+        );
+        for (let i = 0; i < (indices?.getCount() ?? vertices.length); i += 3) {
+          const points = [i, i + 1, i + 2].map((j) => vertices[indices?.getScalar(j) ?? j]!);
+          faces.push({ piece: `${solid}/${i / 3}`, solid, points });
+        }
+      }
+    });
+    return findZfights(faces).map(({ a, b, area, separation }) => ({ sceneIndex, a, b, area, separation }));
+  });
+console.log(`${path.basename(input)}: ${coplanar.length} potentially visible coplanar triangle pairs (authored pose)`);
+if (scanOnly) process.exit(0);
+const out = path.resolve(args[1]!);
+const scale = Number(args[2]),
+  centre = args[3]!.split(',').map(Number);
+if (!(scale > 0 && Number.isFinite(scale)) || centre.length !== 3 || !centre.every(Number.isFinite))
+  throw new Error('Expected positive ortho metres and finite x,y,z centre');
+fs.mkdirSync(out, { recursive: false });
+fs.writeFileSync(path.join(out, 'built.glb'), bytes);
 for (const extension of doc.getRoot().listExtensionsUsed())
   if (extension.extensionName === 'EXT_meshopt_compression') extension.dispose();
 await io.write(path.join(out, 'decoded.glb'), doc);
@@ -44,6 +73,7 @@ const settings = {
   hash: sha(bytes),
   bytes: bytes.length,
   triangles,
+  coplanar,
   materials: doc.getRoot().listMaterials().length,
   scale,
   centre,
