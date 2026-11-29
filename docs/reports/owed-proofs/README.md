@@ -1,5 +1,47 @@
 # Two-player proofs on Music Man
 
+## Steam card and fresh two-player Q6 · Music Man · 2026-11-29
+
+Both proofs started from clean `origin/main` at `f4bd520d614e6ced26750bcb42b595151d424385`, using Node 26.13.0 and Chromium WebGPU on Metal.
+
+### Fresh route through Q6
+
+```sh
+BOOGLE_BOT_CONCURRENCY=1 BOOGLE_BOT_MAX_LOAD=6 caffeinate -dimsu npm run playthrough -- --players 2 --to Q6 --warp-speed 2 --long --name quiet-mac-q6
+```
+
+**PASS, under load at finish.** The verdict recorded 763.050 wall s and an additional 663.837 s in queue. The 2× clock sample covered 748.70 wall s and 1497.40 game s. Both bots reached “Q6 laid” at tick 15041 and finished at tick 15073. Their railway hashes matched across all 1,799 shared server-step samples. No bot `NEVER:` marks, harness errors or graphics errors. Both end stills show the Q6 completion mark.
+
+| Mark | Observed |
+| --- | --- |
+| Q1 laid | Leader tick 6121 |
+| Q4 laid | Both tick 9389 |
+| Sea-jamb and sea gate | Leader cleared `hook: sea-jamb` at 953.3 game s and reached the sea gate at tick 9632 |
+| Far Head | Leader tick 11366 |
+| Boiler, then TRAINS | Leader ticks 12373 and 12961 |
+| Friend put away the boiler card | Follower at 1294.5 game s |
+
+The exclusive run started at load 4.42 and finished at 7.45. Interim one-minute load samples reached 8.78. Both world clocks achieved 2.00× with peak deficits of 0.083 and 0.000 game s against the server. The browser clocks reported transient peak deficits of 7.774 and 1.752 game s at ticks 7231 and 2410, then recovered. The surrounding samples at ticks 9620 and 9640 showed at most 0.003 game s of positive browser-clock deficit around the sea gate. Largest peer tick gap was 3. Server peak clock deficit was 0.003 game s.
+
+The Windows “picked nothing, too far, 26.0 m” miss from #2247 did not reproduce on this build at 2×. This establishes route completion and peer agreement on the Mac. The cause of the earlier failure remains open because the build, platform and warp rate differed. The load and transient drift preclude a timing or feel claim.
+
+### Friend's Steam card
+
+Two live players at 1× from the `boiler-camp` seed, using `dev/look/evals/railway-boiler-fit.ts`. The eval stages the fitter near the boiler and drives the usual take and fit interactions. These are the friend's views. Desktop was captured at 1200 × 820. Touch was emulated at 390 × 844, and the portrait exports are scaled proportionally to a 1200 px long edge.
+
+| View | Inspected still |
+| --- | --- |
+| Desktop, normal | “You got steam!”, “Trains run both lines.” and the E hint fit below Buddy with no HUD overlap. [Still](cutscenes/steam-friend-desktop-normal.png) |
+| Desktop, reduced | Both lines fit below Buddy with no HUD overlap. The still precedes the dismiss hint. [Still](cutscenes/steam-friend-desktop-reduced.png) |
+| Phone, normal | The caption covers Buddy's torso, with both lines, eyes and boiler visible. It clears Ping, Grab, Glide, Hook and Jump. [Still](cutscenes/steam-friend-phone-normal.png) |
+| Phone, reduced | The caption and dismiss chevron fit above the touch controls. The caption covers most of Buddy's torso and sits just below the eyes. The boiler remains visible. [Still](cutscenes/steam-friend-phone-reduced.png) |
+
+The desktop normal-motion trace recorded one forge turn and 6.98 s of boiler camera before the friend's card held input. The eval recorded one forge cue per page, at 4.51 s for the friend and 4.50 s for the fitter. With reduced motion, the eval saw no boiler camera or preceding boiler flourish and reported the friend's card 3.17 s after the trains edge on desktop and 3.12 s on the phone. Those are browser trace readings from the capture runs. Audible output, real-time motion quality and dismissal by physical touch remain unverified.
+
+The first normal-motion phone attempt failed when the fitter's Steam card appeared with the boiler camera still active. Both pages tracked 1× with peak world-clock deficits of 0.083 and 0.275 game s. The normal-motion phone retake produced readable framing, but both page clocks and tick readouts reset mid-run before recovering to tick 3467. Use that still for layout only. Two normal desktop attempts and one reduced-motion phone retake were interrupted by Chromium loopback errors during clamshell sleep transitions despite `caffeinate`. The later captures had no page, console or graphics errors.
+
+Not tested on a device.
+
 ## Friend reward card on touch — 2026-11-29
 
 Two WebGPU Chromium players on Windows, with touch emulated at 390 × 844. The finder woke the track layer. The friend received one multi-axe card, with its prompt above Ping, Grab and Jump. The still shows a touch held on Grab. Zero pointer-down events reached the button, and lifting the finger dismissed the card. Not tested on a device. [Friend holding Grab](friend-card-grab.png)
