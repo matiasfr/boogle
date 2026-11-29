@@ -8,6 +8,8 @@
 //   query or refactor with goldens and WORLD_NS unchanged — the orchestrator reads it and ships with --orchestrator-read).
 // - Review-path tests: `read` when the diff only touches import bindings (same module), comments, `{ timeout }` options,
 //   a removed skip or lines moved verbatim between test files; `review` on any other assertion change or added skip.
+// - New top-level unit tests reaching review source only indirectly through client code are `read` when review source and
+//   fixtures are unchanged. Added skips and binary test changes still require review.
 // The stamp: `git patch-id --stable` of the branch's diff from its merge base with origin/main, restricted to the files
 // the gate classed (`review` and `read`) when any needs review, first 12 hex. Line numbers are not part of a patch id, so rebasing onto main commits that touch other
 // files keeps it; any change to those files' diff (a fix pushed after the review) changes it. Prints each file with the
@@ -44,22 +46,38 @@ const isTest = (f: string) => /(?:^|\/)test\/|\.test\.ts$/.test(f) || f.startsWi
 export type FileChange = { file: string; patch: string; text: string };
 export type Verdict = { file: string; review: boolean; rule: string };
 
-// A test file is a sim, net or server test when it lives with the server or net tests or under a review path, is a
-// shared test helper or fixture (what they assert with: test/helpers/fuzz.ts sets every sweep's stride), or reaches a
-// review-path file through its imports (test/railway-set-down.test.ts through test/helpers/rail.ts). `root` is the
-// checkout the imports are walked in; without it only the file's own loads count.
-function assertsReviewCode(c: FileChange, root?: string): boolean {
-  if (underReview(c.file) || /^(?:server\/|dev\/peer-test\/|test\/(?:helpers|fixtures)\/)/.test(c.file)) return true;
+const reviewHarness = (f: string) => /^(?:server\/|dev\/peer-test\/|test\/(?:helpers|fixtures)\/)/.test(f);
+const binaryTestChange = (patch: string) => /^(?:Binary files |GIT binary patch$)/m.test(patch);
+
+// Treat tests importing shared assertion helpers as before. The relaxed case is a unit test whose review-source
+// dependency comes through client code. Without a checkout, only the file's own loads count.
+function reviewTestScope(c: FileChange, root?: string): 'strict' | 'indirect' | undefined {
+  if (underReview(c.file) || reviewHarness(c.file) || binaryTestChange(c.patch)) return 'strict';
   const dir = path.posix.dirname(c.file);
   const targets = relativeLoads(c.text).map((s) => path.posix.normalize(path.posix.join(dir, s)));
-  if (targets.some(underReview)) return true;
-  return root !== undefined && [...importClosure(targets, root)].some(underReview);
+  if (targets.some(underReview)) return 'strict';
+  if (root === undefined) return;
+  if (!/^test\/[^/]+\.test\.ts$/.test(c.file))
+    return [...importClosure(targets, root)].some(underReview) ? 'strict' : undefined;
+  const clientTarget = (f: string) => f.startsWith('src/');
+  if (
+    [
+      ...importClosure(
+        targets.filter((f) => !clientTarget(f)),
+        root,
+      ),
+    ].some(underReview)
+  )
+    return 'strict';
+  if ([...importClosure(targets.filter(clientTarget), root)].some(underReview)) return 'indirect';
 }
 
 // A skip: a `{ skip: … }` / `{ todo: … }` option on a test, or a `t.skip()` / `t.todo()` / `test.skip(` call. Only
 // removing one is ignorable; adding one turns coverage off, which is a review.
 const SKIP_OPTION = /\{\s*(?:skip|todo)\s*:[^{}]*\}\s*,\s*/g;
 const SKIP_CALL = /^(?:t|test|it|describe)\.(?:skip|todo)\s*\(/;
+const SKIP_ENABLED = /(?:^|[{,]\s*)(?:skip|todo)\s*:(?!\s*false\s*(?:[,}]|$))/;
+const COMMENTS_OR_STRINGS = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g;
 const unskipped = (line: string) => line.replace(SKIP_OPTION, '');
 // A numeric `{ timeout: N }, ` test option (inline or on its own line): adding, raising or removing alone is `read`.
 const TIMEOUT_OPTION = /\{\s*timeout\s*:\s*[\d_]+\s*\}\s*,\s*/g;
@@ -83,7 +101,7 @@ function changedLines(patch: string): { sign: '+' | '-'; line: string }[] {
 
 // What a test file's diff does beyond imports, comments, timeout options, removed skips and verbatim moves, or undefined.
 function assertionChange(c: FileChange, pool: Record<'+' | '-', Map<string, number>>, kinds: Set<string>) {
-  if (/^(?:Binary files |GIT binary patch$)/m.test(c.patch)) return 'binary fixture change';
+  if (binaryTestChange(c.patch)) return 'binary fixture change';
   const left: { sign: '+' | '-'; line: string }[] = [];
   for (const { sign, line } of changedLines(c.patch)) {
     const other = sign === '+' ? '-' : '+';
@@ -157,6 +175,9 @@ export function reviewVerdicts(changes: readonly FileChange[], root?: string): V
     if (isTest(c.file))
       for (const { sign, line } of changedLines(c.patch)) pool[sign].set(line, (pool[sign].get(line) ?? 0) + 1);
   const testVerdicts = new Map<FileChange, Verdict>();
+  const touchesReviewSourceOrFixture = changes.some(
+    ({ file }) => !isDocs(file) && (isGoldenOrFixture(file) || (underReview(file) && !isTest(file))),
+  );
   let touchesRiskyCompanion = false;
   for (const c of changes) {
     if (isDocs(c.file)) continue;
@@ -164,11 +185,26 @@ export function reviewVerdicts(changes: readonly FileChange[], root?: string): V
       if (alwaysReviewSource(c.file)) touchesRiskyCompanion = true;
       continue;
     }
-    if (!assertsReviewCode(c, root)) continue;
+    const scope = reviewTestScope(c, root);
+    if (!scope) continue;
     let v: Verdict;
-    if (/^--- \/dev\/null$/m.test(c.patch))
+    if (/^--- \/dev\/null$/m.test(c.patch)) {
       v = { file: c.file, review: true, rule: 'a new test file (new assertions)' };
-    else if (/^\+\+\+ \/dev\/null$/m.test(c.patch))
+      if (scope === 'indirect' && !touchesReviewSourceOrFixture) {
+        const code = changedLines(c.patch)
+          .filter(({ sign }) => sign === '+')
+          .map(({ line }) => line)
+          .join('\n')
+          .replace(COMMENTS_OR_STRINGS, (token) => (token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : "''"));
+        const skip = code
+          .split('\n')
+          .map((line) => line.trim())
+          .find((line) => SKIP_CALL.test(line) || SKIP_ENABLED.test(line));
+        v = skip
+          ? { file: c.file, review: true, rule: `adds a skip: ${skip.slice(0, 80)}` }
+          : { file: c.file, review: false, rule: 'new test reaches review source only through client code' };
+      }
+    } else if (/^\+\+\+ \/dev\/null$/m.test(c.patch))
       v = { file: c.file, review: true, rule: 'a deleted test file (assertions removed)' };
     else {
       const kinds = new Set<string>();

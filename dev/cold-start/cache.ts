@@ -2,16 +2,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
+import { windowsChromiumProcesses } from '../look/windows-chromium.ts';
 
 /** Read-only inventory. Shared bundle caches are deliberately never deleted. */
 export function hostAudit() {
   let processes = 'unavailable';
   let cacheRoot = 'unavailable';
   try {
-    processes = execFileSync('ps', ['-axo', 'pid,command'], { encoding: 'utf8' })
-      .split('\n')
-      .filter((s) => /Chromium|chrome.*(?:testing|helper)|dev\/(?:look|scenarios)|look-broker/i.test(s))
-      .join('\n');
+    processes =
+      process.platform === 'win32'
+        ? (windowsChromiumProcesses()?.join('\n') ?? 'unavailable')
+        : execFileSync('ps', ['-axo', 'pid,command'], { encoding: 'utf8' })
+            .split('\n')
+            .filter((s) => /Chromium|chrome.*(?:testing|helper)|dev\/(?:look|scenarios)|look-broker/i.test(s))
+            .join('\n');
   } catch {
     /* sandbox */
   }

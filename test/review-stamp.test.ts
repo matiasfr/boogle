@@ -170,6 +170,48 @@ test('test helpers and fixtures count, and so does a test reaching the sim throu
   assert.equal(reviewVerdicts([viaHelper], ROOT)[0]!.review, true);
 });
 
+test('new tests reaching review paths only through client code are read unless review source or fixtures change', () => {
+  const repo = scratchRepo('review-stamp-client-');
+  try {
+    repo.write('src/features/hud.ts', "export { a } from '../world/query.ts';\n");
+    repo.write('src/world/query.ts', 'export const a = 1;\n');
+    const file = 'test/hud.test.ts';
+    const source = "import { a } from '../src/features/hud.ts';\n";
+    const removed = change(file, ['assert.deepEqual(a, wire.p);'], [], source);
+    assert.equal(reviewVerdicts([removed], repo.dir)[0]?.review, true, 'removing an assertion needs review');
+    const added = change(file, [], ['assert.equal(a, 2);'], source, { added: true });
+    assert.equal(reviewVerdicts([added], repo.dir)[0]?.review, false);
+    for (const companion of ['src/world/query.ts', 'test/fixtures/golden.json']) {
+      assert.equal(reviewVerdicts([added, change(companion, ['1'], ['2'], '')], repo.dir)[0]?.review, true);
+    }
+    const direct = { ...added, text: "import { a } from '../src/world/query.ts';\n" };
+    const binary = { ...added, patch: 'Binary files a/test/hud.test.ts and b/test/hud.test.ts differ\n', text: '' };
+    for (const c of [direct, binary]) {
+      assert.equal(reviewVerdicts([c], repo.dir)[0]?.review, true);
+    }
+    for (const line of [
+      "test.skip('hud', () => {});",
+      "it.skip('hud', () => {});",
+      't.skip();',
+      '{ skip: true },',
+      "test('hud // variant', { skip: true }, () => {});",
+    ]) {
+      assert.equal(reviewVerdicts([change(file, [], [line], source, { added: true })], repo.dir)[0]?.review, true);
+    }
+    for (const line of [
+      "// test('hud', { skip: true }, () => {});",
+      "test('hud', { skip: false }, () => {});",
+      "test('hud', () => {});// { skip: true }",
+    ]) {
+      assert.equal(reviewVerdicts([change(file, [], [line], source, { added: true })], repo.dir)[0]?.review, false);
+    }
+    const blockComment = change(file, [], ['/*', "test.skip('hud', () => {});", '*/'], source, { added: true });
+    assert.equal(reviewVerdicts([blockComment], repo.dir)[0]?.review, false);
+  } finally {
+    repo.remove();
+  }
+});
+
 // One stamp covers every classed file once anything needs review: a test line added after the review changes it.
 test('the stamp covers read files beside reviewed ones', () => {
   const repo = scratchRepo('review-stamp-');

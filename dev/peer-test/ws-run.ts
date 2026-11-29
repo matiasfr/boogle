@@ -1,5 +1,5 @@
 // End-to-end test of the server room (src/net/ws-room.ts, `npm run test:net`): the real server in-process, hosting
-// random rooms, and headless pages running ws-page.ts with the world sync on the home land. WS_LOAD=1 adds an 8-page
+// random rooms, and headless pages running ws-page.ts with the world sync on the home land. --load (or WS_LOAD=1) adds an 8-page
 // load run that prints the server's CPU share. Plan: docs/plans/server-host.md, step 8.
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -15,6 +15,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 const args = process.argv.slice(2);
+const load = args.includes('--load') || Boolean(process.env.WS_LOAD);
 const option = (flag: string) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
 const controlUrl = option('--url');
 const root = option('--root');
@@ -54,7 +55,7 @@ async function control(command: string) {
 }
 async function serve(env: Record<string, string> = {}) {
   if (controlUrl) {
-    if (Object.keys(env).length) throw new Error('Broker net does not support WS_LOAD');
+    if (Object.keys(env).length) throw new Error('Broker net does not support load mode');
     port = (await control('start')).port;
     return {
       close: async ({ save }: { save: boolean }) => {
@@ -312,7 +313,7 @@ async function runSuite() {
   check('after a crash every page reconnects to the clock within 5 s', syncMs >= 0, syncMs + ' ms');
 
   // 9. WS_LOAD=1: 8 pages at 20 Hz for 20 s
-  if (process.env.WS_LOAD) {
+  if (load) {
     for (const p of [B, C, D]) await p.page.close();
     await svc.close({ save: false });
     svc = await serve({ MAX_PLAYERS: '8' });
@@ -355,7 +356,7 @@ async function runSuite() {
 
   // 11. WS_LOAD=1: R1a's and R1b's measurements (2, 4, 6 players at 0, 100, 200 ms added latency, normal and 5x
   // churn). WS_LOAD_PLAYERS=6 / WS_LOAD_LAT=200 / WS_LOAD_CHURN=5x pick rows.
-  if (process.env.WS_LOAD) {
+  if (load) {
     await svc.close({ save: false });
     svc = await serve({ MAX_PLAYERS: '8', SERVER_SAVE_MS: '2000', UPGRADES_PER_MIN: '1000' }); // every page is one IP
     const list = (v: string | undefined) => v?.split(',').map(Number);
