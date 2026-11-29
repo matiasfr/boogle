@@ -7,9 +7,11 @@ import {
   camera,
   renderer,
   rendererReady,
+  gfx,
   renderFrame,
   graphicsFailed,
   guardGraphicsFrame,
+  isGraphicsStopped,
   drawable,
 } from './render/scene.ts';
 import { shouldRender } from './render/quality.ts';
@@ -49,7 +51,7 @@ physicsReady.then(
   () => {},
 );
 rendererReady.then(
-  () => bootMark('gpu'),
+  () => bootMark('gpu', { backend: gfx()! }),
   () => {},
 );
 onRoomReady(() => bootMark('room'));
@@ -99,7 +101,7 @@ function start() {
 }
 
 async function play() {
-  await Promise.all([waterReady, avatarReady]); // the real body and frozen sky precede the shader escape deadline
+  // Graphics, the real body and the frozen sky are ready before the shader escape deadline.
   await drawable; // a first load with no size yet (a hidden pane) builds its screen targets once it has one
   // A cold Metal cache takes about 14 s on an M1 Max (docs/research/water-metal-cold.md). Slow GPUs (and software
   // rendering) can take longer: past 16 s the game opens anyway and the rest builds on.
@@ -108,6 +110,7 @@ async function play() {
   await Promise.race([precompile(null, splashProgress), giveUp]);
   shadersMark();
   await physicsReady; // the warm-up needs only the GPU: on a slow link it runs while Rapier's WASM is still coming
+  if (isGraphicsStopped()) return;
   lobbyReady(); // a returning player joins here, so their avatar's first draw is behind the loading screen too
   last = performance.now();
   // three resets its info, ticks the TSL clock, then runs ours: one loop, one order
@@ -117,6 +120,7 @@ async function play() {
   bootMark('first');
   // A recent return is placed behind the loading screen (src/features/return-cover.ts): nobody is seen at Home first.
   await coverReleased(10000);
+  if (isGraphicsStopped()) return;
   splashDone();
   bootMark('interactive');
   prefetchAssets(); // the content manifest's `soon` files, in idle time (src/render/asset-manifest.ts)
@@ -129,9 +133,9 @@ start();
 splashStage(0.3, 0.45);
 let failed = false;
 const startupFailed = (e: unknown, rendererInit = false) => {
-  if (failed) return;
+  if (failed || isGraphicsStopped()) return;
   failed = true;
-  if (e instanceof AssetDownloadError || isChunkFetchError(e)) return bootFailed(e);
+  if (!rendererInit || e instanceof AssetDownloadError || isChunkFetchError(e)) return bootFailed(e);
   console.error('[boot] startup failed:', e); // the lobby note can't say what went wrong
   const visible = graphicsFailed();
   splashDone(
@@ -141,5 +145,9 @@ const startupFailed = (e: unknown, rendererInit = false) => {
 };
 // The shader warm-up starts with the GPU; play() waits for physics only before the first frame. Rapier failing to load
 // still fails the start at once, not after the warm-up.
-rendererReady.then(play, (e: unknown) => startupFailed(e, true)).catch(startupFailed);
+const initialized = rendererReady.catch((error: unknown) => {
+  startupFailed(error, true);
+  throw error;
+});
+Promise.all([initialized, waterReady, avatarReady]).then(play).catch(startupFailed);
 physicsReady.catch(startupFailed);

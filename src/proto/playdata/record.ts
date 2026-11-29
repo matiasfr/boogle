@@ -20,7 +20,7 @@ import { inv } from '../../player/inventory.ts';
 import { carry } from '../../physics/platforms.ts';
 import { interactTarget, onInteractPress } from '../../player/hands.ts';
 import { actionIds, wrapAction } from '../../player/controls.ts';
-import { renderer, rendererReady, gfx } from '../../render/scene.ts';
+import { renderer, rendererReady, gfx, webglInfo } from '../../render/scene.ts';
 import { net, getRoomId, onNetState, onPeopleChanged, remotes } from '../../netplay/net.ts';
 import { coarseUa, firstFrame, scrub } from '../../netplay/report-format.ts';
 import { BUILD } from '../../build-id.ts';
@@ -249,13 +249,18 @@ background(
   'playdata seed',
 );
 
-void rendererReady.then(() => {
-  const info = (
-    renderer.backend as unknown as { device?: { adapterInfo?: { vendor?: string; architecture?: string } } }
-  ).device?.adapterInfo;
-  gpu = [info?.vendor, info?.architecture].filter(Boolean).join(' ').slice(0, 80);
-  sayWho();
-});
+void rendererReady.then(
+  () => {
+    const gl = webglInfo();
+    const info = gl
+      ? undefined
+      : (renderer.backend as unknown as { device?: { adapterInfo?: { vendor?: string; architecture?: string } } })
+          .device?.adapterInfo;
+    gpu = (gl ? [gl.vendor, gl.renderer] : [info?.vendor, info?.architecture]).filter(Boolean).join(' ').slice(0, 80);
+    sayWho();
+  },
+  () => {},
+);
 
 let lastPeers = '';
 onPeopleChanged(() => {

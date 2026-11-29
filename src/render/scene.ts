@@ -7,23 +7,28 @@ import { graphicsInitial, registerGraphics } from '../graphics-settings.ts';
 import { playMark } from '../proto/mark.ts';
 import { bootMark } from '../boot/timeline.ts';
 import { splashDone } from '../boot/splash.ts';
+import { showRoomLink } from '../boot/graphics-notice.ts';
 import { atLeastOneDevicePixel, clampTargetSize, drawableBox } from './drawable-size.ts';
+
+import { backendName, glInfo, probeSceneSamples, waitForGL } from './webgl-support.ts';
 
 export const canvas = document.getElementById('view') as HTMLCanvasElement; // in index.html
 
-// WebGPU only: no WebGL 2 fallback, so every feature may use compute, storage buffers and the rest of WebGPU without a
-// second path (src/render/README.md). A browser without WebGPU gets a note in the lobby instead of the island.
-// render() throws until init() resolves, so main.ts starts the game from rendererReady.
+// Enable automatic fallback once particles and sky/water have passed the rollout checks.
+const automaticWebGLFallback = false;
 const params = new URLSearchParams(location.search);
 const msaaDefault = !isTouch; // Owner call, 4 November: touch devices skip scene MSAA; desktop keeps 4x.
-const msaa = graphicsInitial('msaa', [true, false], msaaDefault) === true;
+const forceWebGL = params.get('forceWebGL') === '1';
+const msaa = params.get('msaa') !== '0' && graphicsInitial('msaa', [true, false], msaaDefault) === true;
 export const renderer = new THREE.WebGPURenderer({
   canvas,
+  forceWebGL,
   antialias: msaa,
   powerPreference: 'high-performance',
-  trackTimestamp: Number(params.get('prof')) > 0, // GPU ms per frame in the ?prof=1 overlay (src/debug/prof-overlay.ts)
+  trackTimestamp: !forceWebGL && Number(params.get('prof')) > 0, // WebGPU timestamps for the profiler
 });
-(renderer as unknown as { _getFallback: null })._getFallback = null; // three would quietly swap in its WebGL 2 backend when WebGPU can't start; fail instead
+if (!automaticWebGLFallback && !forceWebGL && params.get('webglFallback') !== '1')
+  (renderer as unknown as { _getFallback: null })._getFallback = null;
 // Pinned three passes an object here; its declarations still describe the older string callback.
 // Keep its console error (and the harness failure), plus a bounded, untruncated-enough diagnostic mark.
 const errorSource = renderer as unknown as {
@@ -69,12 +74,43 @@ const lobbyNote = (text: string) => {
   document.getElementById('lobby')?.removeAttribute('hidden'); // a returning visit hides the card (src/player/hud.ts)
   return sub;
 };
-// The backend three is drawing with: 'webgpu' once rendererReady resolves, null before (telemetry, the harness).
-let started = false;
-export const gfx = () => (started ? 'webgpu' : null);
+let active: ReturnType<typeof backendName> | null = null;
+export const gfx = () => active;
+export const isWebGLBackend = () => active === 'webgl2';
+const webgl = () => (renderer.backend as unknown as { gl: WebGL2RenderingContext }).gl;
+const webgpu = () => (renderer.backend as unknown as { device: GPUDevice }).device;
+export function webglInfo() {
+  if (!isWebGLBackend()) return null;
+  const gl = webgl();
+  // r187 stores ordinary and explicit MSAA framebuffers separately.
+  const backend = renderer.backend as unknown as {
+    get(target: THREE.RenderTarget): {
+      msaaFrameBuffer?: WebGLFramebuffer;
+      framebuffers?: Record<string, WebGLFramebuffer>;
+    };
+  };
+  const target = backend.get(scenePass.renderTarget);
+  const frame = target.msaaFrameBuffer ?? Object.values(target.framebuffers ?? {})[0];
+  let framebufferSamples: number | null = null; // No scene draw yet.
+  if (frame && !gl.isContextLost()) {
+    const previous = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+    try {
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, frame);
+      framebufferSamples = Number(gl.getParameter(gl.SAMPLES));
+    } finally {
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, previous);
+    }
+  }
+  return { ...glInfo(gl, renderer.samples), framebufferSamples };
+}
+export function gpuDone(): Promise<void> {
+  if (graphicsStopped || !active) return Promise.reject(new Error('Graphics unavailable'));
+  return isWebGLBackend() ? waitForGL(webgl(), isGraphicsStopped) : webgpu().queue.onSubmittedWorkDone();
+}
 
 // Local failure latch: the server still owns the room. Never reset it or automatically navigate away.
 let graphicsStopped = false;
+export const isGraphicsStopped = () => graphicsStopped;
 // One bad submission can recover. Only 60 consecutive GPU-checked draw submissions may latch the fallback.
 // Not seconds, rAFs or console-message counts: a clean draw (or an unobserved gap) breaks the streak.
 const FAILED_DRAW_LIMIT = 60;
@@ -109,7 +145,7 @@ function stopGraphics(cause: string, message: string) {
   if (graphicsStopped) return;
   playMark('graphics stopped', { cause, message: message.slice(0, 2000), ...graphicsContext() });
   graphicsStopped = true;
-  lobbyNote('The graphics stopped. Reload to keep playing in this room.');
+  const sub = lobbyNote('The graphics stopped. Reload to keep playing in this room.');
   splashDone(true);
   document.exitPointerLock?.();
   const enter = document.getElementById('enter') as HTMLButtonElement | null;
@@ -121,6 +157,18 @@ function stopGraphics(cause: string, message: string) {
       playMark('graphics reload', graphicsContext());
       location.reload();
     });
+    // Pause or a wardrobe dialog can already occupy the top layer when the context is lost.
+    if (sub) {
+      const recovery = document.createElement('dialog');
+      recovery.className = 'card';
+      recovery.setAttribute('aria-labelledby', sub.id);
+      recovery.append(sub, enter);
+      recovery.addEventListener('cancel', (event) => event.preventDefault());
+      document.body.append(recovery);
+      document.getElementById('lobby')?.setAttribute('hidden', '');
+      recovery.showModal();
+      enter.focus();
+    }
   }
 }
 
@@ -130,8 +178,7 @@ export const guardGraphicsFrame = (frame: (now: number) => void) => (now: number
   frameAt = performance.now();
   // Scopes only after an uncaptured error. Include compute before the draw, and fence submitted work without
   // awaiting it in the game loop. Bound in-flight checks; an unchecked draw invalidates the streak, never proves failure.
-  const device =
-    checkGpuFrames && gpuChecks < MAX_GPU_CHECKS ? (renderer.backend as unknown as { device: GPUDevice }).device : null;
+  const device = active === 'webgpu' && checkGpuFrames && gpuChecks < MAX_GPU_CHECKS ? webgpu() : null;
   const calls = renderer.info.render.calls;
   const version = gpuErrorVersion;
   const generation = gpuCheckGeneration;
@@ -152,7 +199,7 @@ export const guardGraphicsFrame = (frame: (now: number) => void) => (now: number
         device.popErrorScope(),
         device.popErrorScope(),
         device.popErrorScope(),
-        device.queue.onSubmittedWorkDone(),
+        gpuDone(),
       ]).then(
         (values) => ({ errors: values.slice(0, 3) as (GPUError | null)[] }),
         (error: unknown) => ({ unavailable: String(error) }),
@@ -204,6 +251,7 @@ export function graphicsFailed() {
     enter.textContent = "Can't draw the island";
     enter.disabled = true;
   }
+  if (sub) showRoomLink(sub, location.href);
   const notice = sub?.textContent;
   return () =>
     !!(enter?.disabled && enter.getClientRects().length && sub?.getClientRects().length && sub.textContent === notice);
@@ -215,22 +263,24 @@ const initializeRenderer = async () => {
     await (await import('./portable-device.ts')).installPortableDevice(renderer);
   return renderer.init();
 };
-export const rendererReady = initializeRenderer().then(
-  (r) => {
-    started = true;
+export const rendererReady = initializeRenderer().then((r) => {
+  const name = backendName(renderer.backend as Parameters<typeof backendName>[0]);
+  if (name === 'webgl2') {
+    const samples = probeSceneSamples(webgl(), renderer.samples);
+    // r187 reads this getter-only field for offscreen targets (including PassNode).
+    (renderer as unknown as { _samples: number })._samples = samples;
+    (renderer.backend as unknown as { trackTimestamp: boolean }).trackTimestamp = false;
+  } else {
     // three ignores deliberate destruction. Observe it too so a forced loss exercises the real recovery path.
-    const device = (renderer.backend as unknown as { device: GPUDevice }).device;
+    const device = webgpu();
     void device.lost.then((info) => {
       if (info.reason === 'destroyed')
         renderer.onDeviceLost({ api: 'WebGPU', reason: info.reason, message: info.message, originalEvent: info });
     });
-    return r;
-  },
-  (e) => {
-    graphicsFailed();
-    throw e;
-  },
-);
+  }
+  active = name;
+  return r;
+});
 
 // Preserve three's lost-device guard; replacing it used to leave compute/render using the dead device.
 const reportDeviceLost = renderer.onDeviceLost.bind(renderer);

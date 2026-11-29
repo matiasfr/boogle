@@ -26,7 +26,7 @@ export interface BoogleHandle {
   // Added by features' onStart hooks (src/features/debug-handle.ts, prof.ts), so these are there once a page is in a room.
   sync: SyncHandle;
   prof: typeof prof;
-  gfx: 'webgpu' | null;
+  gfx: 'webgpu' | 'webgl2' | null;
   dev?: import('./debug/dev/types.ts').DevApi;
   [more: string]: any; // oxlint-disable-line typescript/no-explicit-any -- the grab bag, as above
 }

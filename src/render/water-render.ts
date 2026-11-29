@@ -127,10 +127,13 @@ function createRealSea() {
   waterRuntime.inspect = () => entity.describe!();
   waterRuntime.dispose = () => despawn(entity);
   // Compile while the frozen sky is baking; the warm-up below awaits this INSIDE its existing deadline.
-  const prepared = rendererReady.then(async () => {
-    if (disposed || !entity.alive) return;
-    await post.prepare();
-  });
+  const prepared = rendererReady.then(
+    async () => {
+      if (disposed || !entity.alive) return;
+      await post.prepare();
+    },
+    () => {},
+  ); // Main owns renderer initialization failure.
   // No coast bake here: Place's and Ring Island's shores still register after this, in the warm-up's preparations
   // (measured on 10 November: the first frame always baked again), and every bake redoes
   // every region, so one made now was thrown away (docs/research/cold-start.md). The coast bakes on its next read

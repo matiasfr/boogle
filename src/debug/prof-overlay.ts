@@ -1,7 +1,7 @@
 // Debug-only measurements, shared by ?prof=1 and dev/look/perf.ts. See ultra-water.md, audit and recommendation 2.
 // Never render an extra frame: RenderPipeline's scene pass only runs once per animation frame.
 import { onFrame, onStart, prof } from '../loop.ts';
-import { camera, renderer, rendererReady, scenePass } from '../render/scene.ts';
+import { camera, renderer, rendererReady, scenePass, gfx, webglInfo } from '../render/scene.ts';
 import { CARD, productionRailway, protoV } from '../proto/flags.ts';
 import { gpuInfo } from './gpu-info.ts';
 import { bootDone, bootLine } from '../boot/timeline.ts';
@@ -51,10 +51,10 @@ type Backend = {
   trackTimestamp?: boolean;
   timestampQueryPool?: Partial<Record<'render' | 'compute', QueryPool>>;
 };
-const backend = renderer.backend as unknown as Backend;
+const activeBackend = () => renderer.backend as unknown as Backend;
 
 function textureInfo(texture: Texture) {
-  const data = backend.get(texture);
+  const data = activeBackend().get(texture);
   const describe = (t: GpuTexture) => ({
     width: t.width,
     height: t.height,
@@ -74,6 +74,7 @@ function textureInfo(texture: Texture) {
 /** Observe only work that really executes. Stop in finally; counts can use this without enabling timestamps/UI. */
 export async function observeGpu() {
   await rendererReady;
+  const backend = activeBackend();
   const placeLook = productionRailway ? (await import('../place/look.ts')).LOOK : null;
   const targets = new Map<RenderTarget, Context>();
   let frame = -1,
@@ -125,15 +126,18 @@ export async function observeGpu() {
         devicePixelRatio,
         rendererPixelRatio: renderer.getPixelRatio(),
         msaaSamples: Math.max(1, scenePass.renderTarget.samples),
-        adapter: backend.device?.adapterInfo
-          ? {
-              vendor: backend.device.adapterInfo.vendor ?? null,
-              architecture: backend.device.adapterInfo.architecture ?? null,
-              device: backend.device.adapterInfo.device ?? null,
-              description: backend.device.adapterInfo.description ?? null,
-              isFallbackAdapter: backend.device.adapterInfo.isFallbackAdapter ?? null,
-            }
-          : null,
+        backend: gfx(),
+        webgl: webglInfo(),
+        adapter:
+          gfx() === 'webgpu' && backend.device?.adapterInfo
+            ? {
+                vendor: backend.device.adapterInfo.vendor ?? null,
+                architecture: backend.device.adapterInfo.architecture ?? null,
+                device: backend.device.adapterInfo.device ?? null,
+                description: backend.device.adapterInfo.description ?? null,
+                isFallbackAdapter: backend.device.adapterInfo.isFallbackAdapter ?? null,
+              }
+            : null,
         workCountScope:
           'backend beginRender contexts and compute dispatches; excludes internal copy/clear/mipmap passes and XR layer splits',
         renderTargets: [...targets].map(([target, context]) => ({
@@ -277,6 +281,7 @@ function stats(values: number[]) {
 // Never use resolveTimestampsAsync's return value: it sums passes and can be cached. Only raw fresh readbacks count.
 async function resolveGpu(type: 'render' | 'compute') {
   if (pending[type]) return pending[type];
+  const backend = activeBackend();
   const pool = backend.timestampQueryPool?.[type];
   if (!backend.trackTimestamp || !pool || (!pool.currentQueryIndex && !pool.pendingResolve)) return;
   watchSpans(pool, type);
@@ -331,7 +336,7 @@ function summarize(timing: Timing) {
       ),
     );
     return {
-      status: !backend.trackTimestamp
+      status: !activeBackend().trackTimestamp
         ? 'unavailable: timestamp-query not supported/enabled'
         : !eligible.length
           ? 'no observed work'

@@ -111,7 +111,7 @@ export function bootLine() {
   const at = tl.marks.map((m) => `${m.name}=${m.t}`).join(' ');
   const sh = tl.marks.find((m) => m.name === 'shaders')?.detail;
   const shaders = sh
-    ? ` | shaders ${sh.programs}p ${sh.pipelines}pl ${sh.ms}ms wgsl=${sh.wgsl} mod=${sh.shaderModule}`
+    ? ` | shaders ${sh.programs}p ${sh.pipelines}pl ${sh.ms}ms ${sh.glsl === undefined ? 'wgsl' : 'glsl'}=${sh.glsl ?? sh.wgsl} mod=${sh.shaderModule}`
     : '';
   return (
     `boot b=${tl.build} nav=${tl.nav} sw=${tl.sw} ${at}${shaders} | ${tl.req} req (${tl.fromSw} sw) ` +

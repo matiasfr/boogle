@@ -21,7 +21,7 @@
 //                         so its shadow pipelines build too (Buddy). `{ defer: 'near' }`: built in pass 2, after the
 //                         camera's surroundings
 import * as THREE from 'three/webgpu';
-import { renderer, scene, camera, rendererReady, renderFrame } from './scene.ts';
+import { renderer, scene, camera, rendererReady, renderFrame, gpuDone, isWebGLBackend } from './scene.ts';
 import { bootInteractive, bootMark, bootSpan, bootSpanMs } from '../boot/timeline.ts';
 import { startupWork } from '../boot/startup-frames.ts';
 import { defineKind, despawn, spawn } from '../entity/entity.ts';
@@ -156,6 +156,7 @@ rendererReady.then(
         }
       };
     }
+    if (isWebGLBackend()) return; // WebGPU-only texture recreation workaround.
     type Backend = {
       get(o: object): { initialized?: boolean; externalTexture?: boolean };
       createTexture(t: THREE.Texture, o?: object): void;
@@ -190,6 +191,7 @@ rendererReady.then(
 let deferring = false;
 const heldMarks = typeof location !== 'undefined' && new URLSearchParams(location.search).get('startup') === '1';
 const HELD_STEP = 8; // held objects a compileAsync: the nearest show first
+const shaderLanguage = () => (isWebGLBackend() ? 'glsl' : 'wgsl');
 const SHADOW_WGSL_MS = 8; // shadow-shader generation a frame may spend before more casters wait for the next
 const building = new Set<Promise<unknown>>();
 const track = (p: Promise<unknown>) => {
@@ -267,9 +269,9 @@ rendererReady.then(
           const frame = renderer.info.frame;
           if (frame !== budgetFrame) {
             budgetFrame = frame;
-            wgslAtFrame = bootSpanMs('wgsl');
+            wgslAtFrame = bootSpanMs(shaderLanguage());
           }
-          if (bootSpanMs('wgsl') - wgslAtFrame >= SHADOW_WGSL_MS) return;
+          if (bootSpanMs(shaderLanguage()) - wgslAtFrame >= SHADOW_WGSL_MS) return;
         } else if (missing) {
           holding.add(object);
           late.held++;
@@ -341,15 +343,17 @@ rendererReady.then(
             return build();
           } finally {
             const ms = performance.now() - t;
-            bootSpan('wgsl', ms);
-            startupWork('WGSL generation', ms);
+            bootSpan(shaderLanguage(), ms);
+            startupWork(shaderLanguage().toUpperCase() + ' generation', ms);
             // A shader generated inside a frame after the warm-up: which object (cold-launch reads these).
             if (deferring && ms > 20) {
               const { object, material } = b as unknown as { object?: THREE.Object3D; material?: THREE.Material };
               const path: string[] = [];
               for (let p = object ?? null; p && path.length < 4; p = p.parent) path.push(p.name || `${p.type}#${p.id}`);
               performance.mark(
-                'startup:frame-wgsl:' +
+                'startup:frame-' +
+                  shaderLanguage() +
+                  ':' +
                   JSON.stringify({
                     ms: Math.round(ms),
                     material: material?.name || material?.type,
@@ -363,8 +367,8 @@ rendererReady.then(
           let t = performance.now();
           const paused = async () => {
             const ms = performance.now() - t;
-            bootSpan('wgsl', ms);
-            startupWork('WGSL generation', ms);
+            bootSpan(shaderLanguage(), ms);
+            startupWork(shaderLanguage().toUpperCase() + ' generation', ms);
             await y();
             t = performance.now();
           };
@@ -372,8 +376,8 @@ rendererReady.then(
             return await buildAsync(paused);
           } finally {
             const ms = performance.now() - t;
-            bootSpan('wgsl', ms);
-            startupWork('WGSL generation', ms);
+            bootSpan(shaderLanguage(), ms);
+            startupWork(shaderLanguage().toUpperCase() + ' generation', ms);
           }
         };
         return b;
@@ -406,16 +410,13 @@ export function shadersMark() {
     ms: Math.round(performance.now() - warmStart),
     programs: p ? p.programs.vertex.size + p.programs.fragment.size + p.programs.compute.size : -1,
     pipelines: p ? p.caches.size : -1,
-    wgsl: bootSpanMs('wgsl'),
+    [shaderLanguage()]: bootSpanMs(shaderLanguage()),
     shaderModule: bootSpanMs('shaderModule'),
   });
 }
 
 /** Resolves when the GPU has finished what was submitted so far, compiles a frame needed included. */
-export function gpuDone(): Promise<void> {
-  const { device } = renderer.backend as unknown as { device: { queue: { onSubmittedWorkDone(): Promise<void> } } };
-  return device.queue.onSubmittedWorkDone();
-}
+export { gpuDone };
 
 // r187 has no RenderPipeline.compileAsync. Visit its REAL draw path (QuadMesh installs its vertex node
 // temporarily; RTT/shadow/fullscreen passes choose their own target and MSAA), but compile asynchronously.
@@ -557,14 +558,14 @@ function castShadows(casters: THREE.Object3D[]) {
   return new Promise<void>((resolve) => {
     let next = 0,
       size = 4,
-      wgsl = bootSpanMs('wgsl');
+      wgsl = bootSpanMs(shaderLanguage());
     const unculled: THREE.Object3D[] = [];
     const warm = spawn({
       kind: 'shader-warm',
       lateUpdate() {
         for (const o of unculled) o.frustumCulled = true;
         unculled.length = 0;
-        const spent = bootSpanMs('wgsl') - wgsl;
+        const spent = bootSpanMs(shaderLanguage()) - wgsl;
         size = spent > 6 ? Math.max(1, size >> 1) : spent < 2 ? Math.min(256, size * 2) : size;
         if (next >= casters.length) {
           despawn(warm);
@@ -577,7 +578,7 @@ function castShadows(casters: THREE.Object3D[]) {
             unculled.push(o);
           }
         }
-        wgsl = bootSpanMs('wgsl');
+        wgsl = bootSpanMs(shaderLanguage());
       },
     });
   });
@@ -585,7 +586,7 @@ function castShadows(casters: THREE.Object3D[]) {
 
 async function compileRest() {
   const start = performance.now();
-  const wgsl0 = bootSpanMs('wgsl');
+  const wgsl0 = bootSpanMs(shaderLanguage());
   const left = new Set<THREE.Object3D>();
   scene.traverse((o) => void (drawable(o) && left.add(o)));
   // Each chunk is the nearest of what is left to the camera as it is then, so once the player jumps in, the arrival's
@@ -626,7 +627,7 @@ async function compileRest() {
     ms: Math.round(performance.now() - start),
     pipelines: p ? p.caches.size : -1,
     programs: renderer.info.memory.programs ?? -1,
-    wgsl: bootSpanMs('wgsl') - wgsl0,
+    [shaderLanguage()]: bootSpanMs(shaderLanguage()) - wgsl0,
     late: late.pipelines,
     held: late.held,
   });

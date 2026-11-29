@@ -14,12 +14,12 @@
   [sky comparison](../research/sky-comparison.md) is historical evidence. Classic retains its own sea/sky
   under the owner's scenario-cost exception. `water=new` and `water=old` no longer select a renderer.
 
-- **What.** The island draws with WebGPU only: Chrome and Edge, Safari 26 on iPhone, iPad and Mac, Firefox on
-  Windows and Apple Silicon. Any other browser sees a note in the lobby naming the browsers that work. A loading screen
+- **What.** Regular room links use WebGPU. During the fallback rollout, `?forceWebGL=1` selects WebGL 2 and
+  `?webglFallback=1` allows it when WebGPU initialization fails. Both use the same scene and renderer. A loading screen
   (key art, the title, a progress bar and a gear that keeps turning: download, graphics device, shaders) paints before the game's code arrives and
   covers the lobby while the graphics device, player's body, shaders and first GPU frame prepare; the room connects meanwhile ([src/boot/](../../src/boot/)).
-  A readiness or startup failure removes the loading screen and shows the existing graphics failure note in the lobby,
-  with Jump in disabled. This recovery is Local.
+  Graphics initialization failure uncovers the lobby notice with Jump in disabled and the exact room URL available to copy.
+  A startup or mount exception shows the island-load failure message. This recovery is Local.
   A physics download returning HTTP 503 gets two retries after 0.5 and 1.5 seconds, without delaying successful loads.
   Exhaustion shows a physics-download message in that same lobby, with the HTTP status and a request to reload;
   an HTTP error page is never passed to the WASM compiler. Game-chunk download failures also use the lobby failure route.
@@ -66,8 +66,8 @@
   a `?room=` or `?proto=` is remembered and a bare launch of the app goes back there (a first visit in the app offers
   "Continue in room x · prototype y" under Jump in instead) ([src/features/home-app.ts](../../src/features/home-app.ts)).
   Hidden tabs skip the game frame callback, including compute and drawing; the existing background world clock remains.
-  A lost GPU device, thrown game frame or 60 consecutive GPU-checked failing draw submissions stops local frame work and shows
-  "The graphics stopped. Reload to keep playing in this room." with a Reload button in the lobby.
+  A lost GPU device or WebGL context, thrown game frame or 60 consecutive GPU-checked failing draw submissions stops local frame work and shows
+  "The graphics stopped. Reload to keep playing in this room." in a dialog above any open menus. Reload stays available after context restoration.
   It never automatically reloads or resets the room. Reload uses the same URL and existing server-owned progress;
   it does not promise to restore unsaved personal state. The renderer's own lost-device guard is retained.
   Visibility transitions and failures record cause, visibility, time since transition and draw counts in session marks.

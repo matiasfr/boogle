@@ -124,7 +124,11 @@ export function installStartupRecorder() {
       end: ended ?? performance.now(),
       stopped,
       build: document.querySelector('meta[name="boogle-build"]')?.getAttribute('content'),
-      capabilities: { observer: PerformanceObserver.supportedEntryTypes, gpuHooks: !!gpu },
+      capabilities: {
+        observer: PerformanceObserver.supportedEntryTypes,
+        gpuHooks: !!gpu,
+        backend: window.boogle?.gfx ?? null,
+      },
       limits: [
         'Pipeline API elapsed time includes JS scheduling, not isolated compiler time.',
         'Water time is splash-removal proxy; confirm water pixels in captures.',
@@ -247,7 +251,7 @@ declare global {
         end: number;
         stopped: boolean;
         build: string | null | undefined;
-        capabilities: { observer: readonly string[]; gpuHooks: boolean };
+        capabilities: { observer: readonly string[]; gpuHooks: boolean; backend: Window['boogle']['gfx'] };
         limits: string[];
         firstVisibleWaterProxy: number | null;
         frames: { t: number; dt: number }[];

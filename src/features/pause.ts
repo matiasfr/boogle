@@ -19,7 +19,7 @@ import { me } from '../player/player.ts';
 import { dom } from '../player/dom.ts';
 import { remotes, getRoomId, net, onNetState } from '../netplay/net.ts';
 import { requestLock } from '../player/input.ts';
-import { canvas } from '../render/scene.ts';
+import { canvas, isGraphicsStopped } from '../render/scene.ts';
 import { openModal, closeModal, modalOpen } from '../player/modal.ts';
 import { conversation } from '../player/conversation.ts';
 import { registerAction, onMenuKey, menuSlot } from '../player/controls.ts';
@@ -608,7 +608,7 @@ const expired = () => accountStatus().state === 'revoked' || net.error === 'unau
 const hideIsland = () => dlg.classList.toggle('session-expired', expired());
 
 export function openPause(start?: Page) {
-  if (!me.entered || open || superseded()) return false;
+  if (!me.entered || open || superseded() || isGraphicsStopped()) return false;
   if (!dlg) build();
   if (!openModal({ onKey, onPad })) return false;
   open = true;
