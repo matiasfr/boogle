@@ -35,3 +35,46 @@ HOTBOX's Canopy and Roundhouse counts came from separate headless samples. The H
 Raw logs and load verdicts are in `.look/mac-frame-readings/` on Music Man. An initial Canopy run raised two resource 404s, so the table uses the clean rerun with the harness's Chromium channel selected. The completed Canopy sample was retained after its cleanup hung.
 
 not tested on a phone
+
+## 29 November 2026 · Greybox route and cliff views
+
+Music Man ran the 10-second samples below in the exclusive bot slot with `caffeinate -dimsu npm run perf -- --hardware`.
+The machine was on AC power at 100%, running macOS 27.2 (26B123) on an Apple M1 Max with 32 GPU cores and 32 GiB of
+memory. Node 26.13.0 and visible Chrome for Testing 156.0.8078.4 used non-fallback Apple Metal WebGPU, a 960 × 600
+viewport and render buffer, DPR 1, and 4× MSAA. Load is the Mac's one-minute average at slot acquisition and sample
+end. The quiet cutoff was 6. Spotlight activity delayed the first benchmark. Process snapshots showed no competing
+harness runs during sampling.
+
+Build `0f0dea6c` was `0f0dea6c27e402c858e0b2a4a2faca3329765e1b`, the main tip fetched at the start. Build
+`8628cf0d` was `8628cf0d38f351e66710c0c120863d9cb62b90ea`, after the Gorge bore change in #2926.
+Timings are average / p95 in ms. Draw calls and triangles include shadows. The 120 Hz shortfall is estimated over
+observed callback intervals. The harness has no display presentation timestamps.
+
+| View and seed | Draw calls | Triangles | Completed frames | Callback interval | CPU frame | GPU render | GPU span | 120 Hz callback shortfall | Load | Build | Graphics errors | Verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| High Gorge jump-in attempt · `gorge-reached` | 193 | 477,783 | 958 | 10.45 / 24.72 | 8.17 / 12.25 | 1.11 / 1.14 | 5.50 / 6.13 | ~243 | 4.71 → 6.31 | `0f0dea6c` | 0 | excluded |
+| High Gorge after bore change · `gorge-reached` | 1,060 | 1,826,944 | 723 | 13.83 / 17.67 | 13.37 / 14.88 | 3.97 / 4.08 | 15.96 / 17.50 | ~476 | 3.12 → 5.55 | `8628cf0d` | 0 | pass |
+| High Gorge halt and bore mouth · `gorge-reached` | 1,060 | 1,827,548 | 719 | 13.96 / 17.78 | 13.48 / 14.97 | 3.84 / 4.01 | 15.88 / 17.60 | ~485 | 3.39 → 4.51 | `0f0dea6c` | 0 | pass |
+| Bell Rock lower transfer · `bay-reached` | 215 | 726,998 | 1,194 | 8.38 / 9.71 | 7.76 / 9.95 | 1.67 / 1.69 | 6.25 / 6.79 | ~6 | 2.59 → 3.59 | `0f0dea6c` | 0 | pass |
+| Lantern Notch · `notch-reached` | 151 | 537,819 | 1,199 | 8.35 / 9.72 | 7.45 / 9.73 | 1.03 / 1.05 | 4.53 / 4.88 | ~2 | 5.89 → 2.66 | `0f0dea6c` | 0 | pass |
+| Ending causeway · `island-reached` | 370 | 753,172 | 995 | 10.05 / 17.01 | 9.64 / 11.67 | 1.80 / 1.83 | 7.88 / 8.25 | ~205 | 3.97 → 2.17 | `0f0dea6c` | 0 | pass |
+| Far Head sea view · `ring-joined` | 265 | 934,252 | 1,198 | 8.35 / 9.66 | 7.04 / 8.70 | 2.76 / 2.83 | 6.59 / 6.98 | ~3 | 2.17 → 2.07 | `0f0dea6c` | 0 | pass |
+| Telescope / summit camera · fresh room | 348 | 1,237,580 | 1,008 | 9.95 / 16.68 | 6.95 / 8.72 | 3.43 / 3.89 | 7.45 / 9.75 | ~195 | 2.07 → 2.73 | `0f0dea6c` | 0 | pass |
+
+High Gorge's first attempt used the normal jump-in camera. It completed the timing window but crossed the quiet
+cutoff and reported one `net::ERR_NETWORK_IO_SUSPENDED` browser console error, so its timings are excluded. The fixed
+High Gorge camera looks across the halt into the bore mouth with Buddy on the north platform. The Bell Rock sample
+uses the west-platform view and lower-deck stand from [leg2-bell-lower.ts](../../dev/look/beats/leg2-bell-lower.ts).
+Both fixed poses were supplied by an ignored local preset file. They use the standard perf staging, counters and timing
+code. The stills show the bore mouth and the lower transfer deck, and the harness logged the Gorge and Bell areas mounted.
+
+Far Head used the built-in `far-head` sea-facing camera with `ring-joined`. The `telescope` preset shares the cliff
+census summit's camera position and aim, with a 24° FOV and the standard fresh-room spawn. Its longest callback gap
+was 225.08 ms. The exact cliff-kit canyon, shore, gorge rim, gorge mouth and summit stand from the
+[cliff census](../../dev/look/evals/cliff-counts.ts) were skipped. The shipped perf command lacks those staged views
+and has no `--cam` or `--look` override. Cliff-kit-only cost remains unmeasured.
+
+The streaming desktop and phone-profile runs are recorded in [World streaming](../plans/world-streaming.md).
+Raw logs, verdicts and the local preset file are under `.look/mac-world-streaming-and-route-perf/` on Music Man.
+
+not tested on a device
