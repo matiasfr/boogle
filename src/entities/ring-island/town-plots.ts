@@ -25,12 +25,21 @@ import { RING_HANGOUT, RING_HANGOUT_2, ringAt } from '../../sim/railway-ring-lay
 import { ringStake, ringToss } from './second-plot.ts';
 import { createHangoutBuilding, yaw } from './hangout-building.ts';
 import { offerLines, createChoiceCues, plotFence } from '../town/choice-plot-cues.ts';
+import { townReadyCue } from '../town/town-ready-cue.ts';
 import { paintBoard } from '../town/plot-board.ts';
 
 export function createRingPlot(owner: OwnedView, ground: IslandGround) {
-  const plots = [createPlot(owner, ground, 16, ringPlotTargets), createPlot(owner, ground, 17, ringPlotTargets)];
+  const entry = ringAt(46800, -1100);
+  const x = entry.x / 100,
+    z = entry.z / 100;
+  const cue = townReadyCue(owner, { x, y: ground.islandH(x, z), z }, yaw);
+  const plots = [
+    createPlot(owner, ground, 16, ringPlotTargets, cue),
+    createPlot(owner, ground, 17, ringPlotTargets, cue),
+  ];
   return {
     hide() {
+      cue.reset();
       ringPlotTargets.length = 0;
       for (const p of plots) p.hide();
     },
@@ -38,13 +47,20 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
       plots[slot - 16]?.incoming();
     },
     update(ctx: FrameCtx) {
+      cue.reset();
       ringPlotTargets.length = 0;
       for (const p of plots) p.update(ctx);
     },
   };
 }
 
-function createPlot(owner: OwnedView, ground: IslandGround, slot: 16 | 17, targets: Interactable[]) {
+function createPlot(
+  owner: OwnedView,
+  ground: IslandGround,
+  slot: 16 | 17,
+  targets: Interactable[],
+  cue: ReturnType<typeof townReadyCue>,
+) {
   const second = slot === 17,
     centre = second ? RING_HANGOUT_2 : RING_HANGOUT;
   const floor = centre.floor / 100;
@@ -257,6 +273,7 @@ function createPlot(owner: OwnedView, ground: IslandGround, slot: 16 | 17, targe
       const body = me.body;
       for (const b of boards) {
         const shown = offered && (!second || b.kind !== picked);
+        if (shown) cue.board(b.record.root.position, money >= price);
         b.record.setEnabled(shown);
         if (!shown) continue;
         if (labelChanged) b.record.relabel('label', offerLines(b.name, b.kind, money, price));
@@ -279,7 +296,7 @@ function createPlot(owner: OwnedView, ground: IslandGround, slot: 16 | 17, targe
       // From the approach, show the default blueprint. At the boards, follow the Interact prompt.
       const focused = targets.length ? interactTarget() : null;
       const choice = held || boards.find((b) => b.action.id === focused?.id)?.kind || 0;
-      fence(offered);
+      fence(offered || (second && row.at < 0));
       const preview = cues(
         offered,
         money >= price,

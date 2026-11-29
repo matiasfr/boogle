@@ -2,12 +2,13 @@
 import { Color, Vector3, Matrix4, type BoxGeometry, type Mesh, type MeshStandardMaterial } from 'three/webgpu';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { offerLines, createChoiceCues } from './choice-plot-cues.ts';
-import { paintBoard } from './plot-board.ts';
+import { townReadyCue } from './town-ready-cue.ts';
+import { growingLines, paintBoard } from './plot-board.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { definitions } from '../../prefab/catalogue.ts';
 import { loadLevelArtifact } from '../../prefab/validate.ts';
 import level from '../../../content/built/levels/town-plot-stakes.json' with { type: 'json' };
-import { TOWN_CENTRE, TOWN_PLOTS, TOWN_SLOTS, townBuilding, townLocal } from '../../place/town-plan.ts';
+import { slotPoint, TOWN_CENTRE, TOWN_PLOTS, TOWN_SLOTS, townBuilding, townLocal } from '../../place/town-plan.ts';
 import { HALL } from '../../place/home-station.ts';
 import { toWorld } from '../../place/layout.ts';
 import { H } from '../../place/terrain.ts';
@@ -21,6 +22,7 @@ import { Plot, Till } from '../../sim/railway-components.ts';
 import { loaderBuilt, plotPrice } from '../../sim/railway-queries-trade.ts';
 import { JIB_SOLIDS, LOADER_PAINT, YARD, footingHulls, shedEnvelope, type YardBox } from '../../place/yard-shape.ts';
 import { townChoice, TOWN_BOARD, townPlotBoard } from '../../place/town-plan.ts';
+import { heldId } from '../../player/inventory.ts';
 import { me } from '../../player/state.ts';
 import { interactTarget, type Interactable } from '../../player/hands.ts';
 
@@ -85,6 +87,13 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
     });
   }
 
+  const entry = slotPoint(70, 14.5);
+  const x = toWorld(entry.x);
+  const cue = townReadyCue(
+    owner,
+    { x, y: H(x, entry.z), z: entry.z },
+    Math.atan2(toWorld(HALL.x) - x, HALL.z - entry.z),
+  );
   const plots = prices.map((need, k) => {
     const building = townBuilding(TOWN_PLOTS.order[k]!);
     // Ring plots are approached from the ring road; the road plot beside the hall faces arrivals from the
@@ -208,6 +217,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
     }
     ghost.commit();
     ghost.mesh.visible = false;
+    // The choice face quotes the cumulative freight gate. Other plots retain their incremental piles.
     const previous = prices[k - 1];
     const woodNeed = need.wood - (previous?.wood ?? 0),
       stoneNeed = need.stone - (previous?.stone ?? 0);
@@ -217,7 +227,12 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
         ? need.choices.map((kind, i) => {
             const point = layout.boards[k === 2 ? Number(kind === 3) : i]!;
             const position = new Vector3(toWorld(point.x), at.y - 0.85, point.z);
-            const action: Interactable = { id: `town.plot.${k}.${kind}`, verb: 'Hold to build', at: position, release };
+            const action: Interactable & { growingPlot?: boolean } = {
+              id: `town.plot.${k}.${kind}`,
+              verb: 'Hold to build',
+              at: position,
+              release,
+            };
             const begin = () => start(kind);
             const topper = instantiate(
               'town.choice-board',
@@ -321,6 +336,8 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
       offered: false,
       wood: -1,
       stone: -1,
+      deliveredWood: -1,
+      deliveredStone: -1,
       price: -1,
       money: -1,
       bought: -1,
@@ -352,6 +369,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
       })),
     update(read: TownLook['plots'] | null, dt = 0) {
       targets.length = 0;
+      cue.reset();
       const facade = railwayWorldRead();
       if (!facade || facade.status() === 'connecting' || facade.status() === 'starting') {
         waiting = -1;
@@ -425,18 +443,41 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
           p.percent = percent;
           p.target.verb = percent < 0 ? 'Hold to build' : `Hold ${percent}%`;
         }
+        const freight = prices[p.k]!;
+        const deliveredWood = Math.min(freight.wood, drawn(read?.wood ?? 0));
+        const deliveredStone = Math.min(freight.stone, drawn(read?.stone ?? 0));
         const wood = Math.min(p.woodNeed, drawn((read?.wood ?? 0) - (p.previous?.wood ?? 0)));
         const stone = Math.min(p.stoneNeed, drawn((read?.stone ?? 0) - (p.previous?.stone ?? 0)));
         if (p.choices.length) {
           for (const c of p.choices) {
-            c.action.blocked = p.target.blocked;
+            const growing = visible && !offered && p.k >= 2;
+            // Empty hands can inspect a click target; occupied hands keep their touch action.
+            c.action.growingPlot = growing;
+            c.action.click = growing;
+            c.action.blocked = growing
+              ? '[Placeholder: Needs ' +
+                ([
+                  deliveredWood < freight.wood ? freight.wood - deliveredWood + ' more timber' : '',
+                  deliveredStone < freight.stone ? freight.stone - deliveredStone + ' more stone' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' / ') || 'town choice') +
+                ']'
+              : p.target.blocked;
             c.action.run = p.target.run ? c.begin : undefined;
-            c.action.verb = holding === p.k && heldKind === c.kind ? p.target.verb : 'Hold to build';
-            const allowed = validPlotKind(prices[p.k]!, c.kind, firstKind);
+            c.action.verb = growing
+              ? '[Placeholder: Preview]'
+              : holding === p.k && heldKind === c.kind
+                ? p.target.verb
+                : 'Hold to build';
+            // The disc is guaranteed on the spare plot even before the first house chooses the other board.
+            const allowed =
+              validPlotKind(freight, c.kind, firstKind) || (growing && p.k === 2 && !firstKind && c.kind === 3);
             const boardChanged = c.topper.root.visible !== (visible && allowed);
             if (boardChanged) c.topper.setEnabled(visible && allowed);
             if (!allowed) continue;
-            if (offered && near(p.at) && near(c.action.at) && (holding !== p.k || chosen === c))
+            if (offered) cue.board(c.topper.root.position, money >= price);
+            if ((growing || (offered && near(p.at))) && near(c.action.at) && (holding !== p.k || chosen === c))
               targets.push(...c.topper.targets());
             if (
               visible &&
@@ -445,18 +486,20 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
                 offered !== p.offered ||
                 money !== p.money ||
                 price !== p.price ||
-                (!offered && (wood !== p.wood || stone !== p.stone)))
+                (!offered && (deliveredWood !== p.deliveredWood || deliveredStone !== p.deliveredStone)))
             ) {
               const title = choiceNames[c.kind]!;
               c.topper.relabel(
                 'label',
                 offered
                   ? offerLines(title, c.kind, money, price)
-                  : [
-                      title,
-                      `Timber ${wood} / ${p.woodNeed}`,
-                      ...(p.stoneNeed ? [`Stone ${stone} / ${p.stoneNeed}`] : []),
-                    ],
+                  : p.k >= 2
+                    ? growingLines(deliveredWood, freight.wood, deliveredStone, freight.stone)
+                    : [
+                        title,
+                        `Timber ${wood} / ${p.woodNeed}`,
+                        ...(p.stoneNeed ? [`Stone ${stone} / ${p.stoneNeed}`] : []),
+                      ],
               );
             }
           }
@@ -464,6 +507,8 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
         if (offered) {
           if (near(p.at)) for (const target of p.offeredTargets) targets.push(target);
         }
+        p.deliveredWood = deliveredWood;
+        p.deliveredStone = deliveredStone;
         p.bought = bought;
         p.winner = bought >= 0 ? row!.kind : 0;
         if (
@@ -513,11 +558,23 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
       for (const p of plots) {
         if (!p.choices.length) continue;
         let preview = 0;
-        if (p.offered && near(p.at)) {
+        if (p.visible && (!p.offered || near(p.at))) {
           if (holding === p.k) preview = heldKind;
           else {
             const selected = interactTarget();
             preview = p.choices.find((c) => c.action === selected)?.kind ?? 0;
+            if (!selected && !p.offered && heldId() && me.body) {
+              // The blueprint still follows a walk-up while the touch button belongs to the held toy.
+              let nearest = Infinity;
+              for (const c of p.choices) {
+                if (!targets.includes(c.action)) continue;
+                const distance = Math.hypot(me.body.position.x - c.action.at.x, me.body.position.z - c.action.at.z);
+                if (distance < nearest) {
+                  nearest = distance;
+                  preview = c.kind;
+                }
+              }
+            }
           }
         }
         const shown = p.cues(p.offered, p.money >= p.price, preview, p.winner, performance.now() / 1000);

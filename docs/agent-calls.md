@@ -315,6 +315,12 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | New, 7. Separate growing plots and shared Ring-Toss; defer Port Quay freight to Part 15 | Lane C Part 14 | Codex | Serve early arrivals alongside Part 12 | open |
+| 2026-11-28 | New, 8. Use Owner sync for Ring-Toss in Build 2 | Lane C Part 14 | Codex | A later build shares the existing toy | open |
+| 2026-11-28 | Default, 9. Put the 2.4 m entrance pennants at the green edge and west ramp; friend radius 2.2 m | Lane C Part 14 | Codex | Point arriving guests at an affordable choice | open |
+| 2026-11-28 | Default, 10. Share the freight board face and preserve Thanks | Lane C Part 14 | Codex | Explain deliveries and their payoff | open |
+| 2026-11-28 | Default, 11. Keep Ring stakes during deliveries and preview Home choices within 3.2 m | Lane C Part 14 | Codex | Show the future toy before its purchase opens | open |
+| 2026-11-28 | Default, Before Home chooses its first building, preview only the guaranteed disc board on growing plot1 | Part 14, call 11 | Codex | The second option depends on the accepted first purchase. | open |
 | 2026-11-28 | New, stake Ring slot 17 with 16 outward Quarry stone after the join | [Part 11](plans/lane-c-part11.md), call 7 | Design review | Neighbour freight opens an outer-town plot. | open |
 | 2026-11-28 | New, explicitly offered Quarry stone rides outward and thanks its giver on arrival | [Part 11](plans/lane-c-part11.md), call 8 | Design review | A guest can help while automatic freight can finish the stake alone. | open |
 | 2026-11-28 | New, offer the unpicked first building or the placeholder Ring-Toss Pavilion for 300 | [Part 11](plans/lane-c-part11.md), call 9 | Design review | The room gets a second choice on the terrace. | open |
