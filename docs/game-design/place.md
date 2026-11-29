@@ -235,7 +235,7 @@ When Q2 through Q5 need timber, the Camp log bin flies the works pennant. A play
 
 While promised logs wait for the cart, the back of the Camp rack carries a small board reading “On the way” and the number of logs queued. In portrait the face shrinks and lifts above a friend standing behind the rack. The board clears when the last waiting logs leave the queue. Guests can read it before the passenger platform opens.
 
-Village rail gifts ride the kit train to an open leg frame. Once its log bill is full, the lit Home forge casts one rail per pair of gifted logs for the remaining rail seats. The train loads donated rails first. On arrival it feeds only the missing rails and takes spare gifts home to the Village rail bin.
+Village rail gifts ride the kit train to an open leg frame. The board thanks donors whose rails have a place on the load. Taking those rails back before dispatch releases their Thanks. Once its log bill is full, the lit Home forge casts one rail per pair of gifted logs for the remaining rail seats. The train loads donated rails first. On arrival it feeds only the missing rails and takes spare gifts home to the Village rail bin. Logs waiting for the connecting train at High Gorge count as queued on the board.
 
 ## The place
 

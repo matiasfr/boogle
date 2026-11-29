@@ -29,6 +29,7 @@ import {
   thanksStep,
 } from './railway-queries-gift.ts';
 import { haltYardStock } from './railway-queries-yard.ts';
+import { VILLAGE_YARD } from './railway-yard-layout.ts';
 import {
   SERVED_LEGS,
   STOCKED_LEGS,
@@ -91,6 +92,7 @@ export function checkRoute(w: World) {
   let queued = 0,
     stone = 0;
   let accounts = 0;
+  let queuedRails = 0;
   let quarry = 0,
     quarryStone = 0;
   const campJob = cartServing(w);
@@ -98,6 +100,7 @@ export function checkRoute(w: World) {
     thanked = 0;
   w.each([Account], (_id, a) => {
     queued += a.queuedGift;
+    queuedRails += a.queuedRails;
     quarry += a.quarryGift;
     quarryStone += a.quarryStoneGift;
     if (a.workThanks & 64) thanked++;
@@ -106,6 +109,7 @@ export function checkRoute(w: World) {
     accounts++;
     if (
       !railInt(a.queuedGift) ||
+      !railInt(a.queuedRails) ||
       !railInt(a.quarryGift) ||
       !railInt(a.quarryStoneGift, 16) ||
       !railInt(a.campJob, 4) ||
@@ -127,6 +131,7 @@ export function checkRoute(w: World) {
     }
   });
   if (queued > rideableLogs(w) || stone > w.get(Rail, w.single(Rail))!.stoneRack) bad('queued gift attribution');
+  if (queuedRails > haltYardStock(w, VILLAGE_YARD, 2)) bad('Village rail attribution');
   if (quarry > haltYardStock(w, QUARRY_YARD, 0) || quarryStone > haltYardStock(w, QUARRY_YARD, 1))
     bad('Quarry gift attribution');
   const c = w.get(Cart, w.single(Cart))!;

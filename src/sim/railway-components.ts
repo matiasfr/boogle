@@ -299,7 +299,7 @@ export const Account = defineComponent(
     pid: 'str',
     carry: 'int',
     stone: 'int',
-    rails: 'int',
+    rails: 'u8',
     foot: 'int',
     epoch: 'int',
     request: 'int',
@@ -311,14 +311,15 @@ export const Account = defineComponent(
     queuedGift: 'int',
     quarryGift: 'int',
     quarryStoneGift: 'u8',
-    campGift: 'int',
+    campGift: 'u8',
     campJob: 'u8',
     campThanks: 'u8',
     queuedStone: 'int',
     legLogs: 'u8',
     legRails: 'u8',
+    queuedRails: 'int',
   },
-  { key: 'pid', defaults: { liftLeg: -1 } },
+  { key: 'pid', defaults: { liftLeg: -1 }, optionalColumn: 'queuedRails' },
 );
 /** The bounded request history (RAILWAY_OUTCOMES, oldest despawned): the server's idempotency record. */
 export const Outcome = defineComponent(

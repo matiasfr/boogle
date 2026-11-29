@@ -219,7 +219,10 @@ function conversionNeed(w: World) {
   return Math.max(0, rails - direct);
 }
 export function giftInTransit(w: World, mark: 'gift' | 'giftRails' = 'gift') {
-  let total = giftAboard(w, undefined, mark);
+  return giftAboard(w, undefined, mark) + giftAtRelay(w, mark);
+}
+export function giftAtRelay(w: World, mark: 'gift' | 'giftRails' = 'gift') {
+  let total = 0;
   w.each([LegYard], (_id, yard) => {
     total += yard[mark];
   });
@@ -244,7 +247,7 @@ export function takeGivers(
   w: World,
   count: number,
   take: (aid: number, index: number, n: number) => void,
-  key: 'queuedGift' | 'queuedStone' | 'quarryGift' | 'quarryStoneGift' | 'campGift' = 'queuedGift',
+  key: 'queuedGift' | 'queuedStone' | 'queuedRails' | 'quarryGift' | 'quarryStoneGift' | 'campGift' = 'queuedGift',
   reserved = 0,
   campJob = 0,
 ) {
@@ -286,13 +289,16 @@ export function worksThanks(w: World, stop = 0) {
   let local = stop === 3 ? quarryQueued(w) : 0;
   const first = stop && stop !== 1 ? workNeed(w, 1) : 0;
   let queued = 0;
+  let railDemand = stop ? 0 : GIFT_LEGS.reduce((n, k) => n + giftPourRoom(w, k, 'giftRails'), 0);
   let index = 0;
   w.each([Account], (_id, a) => {
     const end = queued + (stop === CAST && batch.stone ? a.queuedStone : a.queuedGift);
     const waiting = demand > 0 && end > queued && end > first && queued < first + demand;
     const here = Math.min(local, a.quarryGift);
     local -= here;
-    if (here || waiting || aboard.has(index) || (stop ? a.workThanks & (1 << stop) : a.thanks === step))
+    const rails = Math.min(railDemand, a.queuedRails);
+    railDemand -= rails;
+    if (rails || here || waiting || aboard.has(index) || (stop ? a.workThanks & (1 << stop) : a.thanks === step))
       pids.push(a.pid);
     queued = end;
     index++;

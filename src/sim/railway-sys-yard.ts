@@ -39,9 +39,7 @@ import {
   quarryOffer,
   quarryStoneOffer,
   quarryStoneMarked,
-  railGiftRides,
   takeGivers,
-  thank,
 } from './railway-queries-gift.ts';
 import { RAILS } from './railway-line2-layout.ts';
 import { VILLAGE_YARD } from './railway-yard-layout.ts';
@@ -85,7 +83,7 @@ export const haltPut = defineSystem(
     if (e.yard === VILLAGE_YARD && kind === 0) {
       w.mut(Account, aid)!.queuedGift += n;
     }
-    if (e.yard === VILLAGE_YARD && kind === RAILS && railGiftRides(w)) thank(w, aid);
+    if (e.yard === VILLAGE_YARD && kind === RAILS) w.mut(Account, aid)!.queuedRails += n;
     if (e.yard === VILLAGE_YARD && kind === STONE && w.get(Works, w.single(Works))!.breaker === 2)
       w.mut(Account, aid)!.queuedStone += n;
     stock(w, e.yard, kind!, n);
@@ -112,6 +110,8 @@ export const haltTake = defineSystem(
     const n = Math.min(w.get(HaltYard, id)![key], roomOf(w, w.get(Account, aid)!, kind!));
     if (n <= 0) return 0;
     w.mut(HaltYard, id)![key] -= n;
+    if (e.yard === VILLAGE_YARD && kind === RAILS)
+      takeGivers(w, n, () => {}, 'queuedRails', w.get(HaltYard, id)!.rails);
     if (e.yard === CAMP_YARD && kind === 0) {
       const job = cartServing(w);
       const left = w.get(HaltYard, id)!.logs;

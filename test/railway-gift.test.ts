@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { observeWorks } from './helpers/works-board.ts';
+import { createWorksBoard, worksBoardRows } from '../src/entities/railway/works-board-state.ts';
+import golden from './fixtures/railway-golden.json' with { type: 'json' };
 import { act, advance, buildSeedWorld, chopTo, railSession, unaudited } from './helpers/rail.ts';
 import { account, boiler, cart, qjob, rail, rocks, steel, trains, works, worksClock } from '../src/sim/railway-rows.ts';
 import { CART_PHASE } from '../src/sim/railway-cart.ts';
@@ -34,7 +37,7 @@ for (const [stage, k, expected] of [
   ['causeway-open', 7, 6],
 ] as const) {
   const base = unaudited(buildSeedWorld(stage));
-  test(stage + ' delivers a Home gift to the yard leg', () => {
+  test(stage + ' delivers a Home gift to the yard leg', async (t) => {
     const s = unaudited(base);
     give(s);
     assert.deepEqual(worksThanks(s.w), ['a']);
@@ -43,6 +46,15 @@ for (const [stage, k, expected] of [
       assert.ok(ticks < 24000, 'gift reaches the frame');
       advance(s, 1);
       const yard = s.w.get(LegYard, s.w.lookup(LegYard, 0)!)!;
+      if (stage === 'incline-mid' && !yardMark && yard.gift === expected) {
+        assert.equal(giftAboard(s.w), 0);
+        const paint = createWorksBoard({ cleanup: (dispose: () => void) => t.after(dispose) } as Parameters<
+          typeof createWorksBoard
+        >[0]);
+        const board = await observeWorks({ whole: () => true }, () => s.w, paint);
+        board.update();
+        assert.ok(worksBoardRows({ x: 0, z: 0 }).includes('On the way · 8 queued   0 aboard'));
+      }
       if (stage === 'causeway-open' && !yardMark && yard.gift === expected) {
         const rejoined = unaudited(s);
         assert.equal(rejoined.w.hash(), s.w.hash());
@@ -744,22 +756,41 @@ test('surplus steel gifts stay available for pickup after returning Home', () =>
   railwayCheck(s.w);
 });
 
-test(
-  'withdrawing all queued Village rails removes the donor from frame Thanks',
-  { todo: 'Queued rails need per-donor attribution before dispatch' },
-  () => {
-    const s = unaudited(buildSeedWorld('stack-rails'));
-    const before = worksThanks(s.w);
-    assert.ok(!before.includes('a'));
-    const n = act(s, 'a', 'rail.depotRailTake', { leg: 0 });
-    assert.ok(n > 0);
-    assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), n);
-    assert.ok(worksThanks(s.w).includes('a'));
-    assert.equal(act(s, 'a', 'rail.haltTake', { yard: 0, kind: 2 }), n);
-    assert.equal(haltYardStock(s.w, 0, 2), 0);
-    assert.deepEqual(worksThanks(s.w), before);
-  },
-);
+test('withdrawing all queued Village rails removes the donor from frame Thanks', () => {
+  const s = unaudited(buildSeedWorld('stack-rails'));
+  const before = worksThanks(s.w);
+  assert.ok(!before.includes('a'));
+  const n = act(s, 'a', 'rail.depotRailTake', { leg: 0 });
+  assert.ok(n > 0);
+  assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), n);
+  assert.ok(worksThanks(s.w).includes('a'));
+  assert.equal(act(s, 'a', 'rail.haltTake', { yard: 0, kind: 2 }), n);
+  assert.equal(haltYardStock(s.w, 0, 2), 0);
+  assert.deepEqual(worksThanks(s.w), before);
+});
+
+test('a Village rail donor defaults to zero on an older save and survives a new checkpoint', () => {
+  const s = unaudited(buildSeedWorld('stack-rails'));
+  const legacy = s.w.snapshot();
+  legacy.c.account!.pop();
+  s.w.load(legacy, railwayCheck);
+  assert.equal(s.w.hash(), golden.stages['stack-rails'].stage);
+  assert.equal(account(s.w, 'a')!.queuedRails, 0);
+  const n = act(s, 'a', 'rail.depotRailTake', { leg: 0 });
+  assert.ok(n > 0);
+  assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), n);
+  const copy = unaudited(s);
+  assert.equal(account(copy.w, 'a')!.queuedRails, n);
+  for (let ticks = 0; !giftAboard(copy.w, LINE2, 'giftRails'); ticks++) {
+    assert.ok(ticks < 6000);
+    advance(copy, 1);
+  }
+  const loaded = giftAboard(copy.w, LINE2, 'giftRails');
+  assert.equal(account(copy.w, 'a')!.queuedRails, n - loaded);
+  assert.equal(haltYardStock(copy.w, 0, 2), n - loaded);
+  assert.ok(worksThanks(copy.w).includes('a'));
+  railwayCheck(copy.w);
+});
 
 test('a rail-only frame already covered by Village rails does not solicit logs', () => {
   const s = unaudited(buildSeedWorld('stack-rails'));
