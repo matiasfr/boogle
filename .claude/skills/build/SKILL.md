@@ -40,6 +40,11 @@ that writes the plan carries it out, so it can change the plan when a step turns
    look at your own `/look` stills and motion sheets, gut-check them, and iterate before you finish. One proof look per
    change by default; phone-width, second-player, far-distance or before/after shots only when the change is about them
    or your brief or a reviewer asks.
+   Before you report, open the proof and check that it shows the change: its subject is in frame in every row and every
+   tab (a two-tab proof frames the shared object in both tabs, from a fixed side camera if need be), and a before and
+   after starts at the moment the fault shows, not after it. A sheet without its subject is not a proof: retake it once,
+   or say plainly what it does not show (29 November: two sheets in one evening came back without theirs, a shared ring
+   out of the second tab’s frame and two stacked players already apart in the first frame).
    The look harness starting and stopping its own Vite and local game server is allowed under every brief: a brief's ban
    on background processes means ones you start or kill yourself (`Start-Process`, `taskkill`), not `node dev/look/shots.ts`
    or the capture commands. Skip a still only when the harness itself prompts or refuses, and quote its message.
