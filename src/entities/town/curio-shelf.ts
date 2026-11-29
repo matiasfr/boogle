@@ -192,6 +192,7 @@ export async function createCurioShelf(owner: OwnedView, wardrobe: WardrobeApi) 
     if (!p || Math.hypot(p.x - v.x, p.z - v.z) > 40) return;
     for (let k = 0; k < 18; k++) {
       const a = Math.random() * Math.PI * 2;
+      const paper = k % 3 !== 0;
       emit({
         x: v.x,
         y: v.y + 0.3,
@@ -201,8 +202,9 @@ export async function createCurioShelf(owner: OwnedView, wardrobe: WardrobeApi) 
         vz: Math.sin(a) * 1.5,
         life: 1,
         size: 0.14,
-        color: k % 3 ? sheet : glint,
-        intensity: k % 3 ? 1 : readableIntensity(),
+        color: paper ? sheet : glint,
+        daylight: paper,
+        intensity: paper ? 1 : readableIntensity(),
         gravity: 3,
         shrink: 0.4,
       });
