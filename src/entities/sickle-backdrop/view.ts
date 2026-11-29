@@ -15,10 +15,12 @@ import {
   vertexStage,
 } from 'three/tsl';
 import html from '../../../docs/world/map-prototypes.html?raw';
-import { clipHalf, layout, parseMapPage, type XZ } from '../../sickle/map-data.ts';
+import { layout, parseMapPage, type XZ } from '../../sickle/map-data.ts';
 import { QUAY_RAMP_MOUTH, quayRampOutline } from '../../sickle/quay-ramp-mouth.ts';
 import { rockLayers } from '../../place/ground-material.ts';
 import { definitions } from '../../prefab/catalogue.ts';
+import { chalkArea, chalkGeometry } from '../route-greybox/massing-wall.ts';
+import { routeAreas } from '../route-greybox/state.ts';
 import { gorgeSections } from '../route-greybox/gorge-headlands.ts';
 import { addPart, mergeParts } from '../../render/geometry-parts.ts';
 import { freezeInPlace } from '../../render/instances.ts';
@@ -67,6 +69,7 @@ export function createBackdrop() {
   const map = layout(parseMapPage(html), 'sickle', 'A');
   const parts: THREE.BufferGeometry[] = [];
   let saltFlat: THREE.Mesh | undefined;
+  const chalkParts = new Map<THREE.BufferGeometry, string>();
   const sandstone = new Set<THREE.BufferGeometry>();
   const stackPieces = new Map<string, THREE.Matrix4[]>();
   const matrix = new THREE.Matrix4();
@@ -158,70 +161,10 @@ export function createBackdrop() {
       triangle(b, y1, a, y0, b, y0);
     };
     const at = (a: XZ, b: XZ, u: number): XZ => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-    if (land.id === 'wall-cn' || land.id === 'wall-cs') {
-      const wall = definitions['greybox.canopy-lands']!.colliders[land.id === 'wall-cn' ? 1 : 2]!;
-      if (wall.shape !== 'trimesh') throw new Error('Canopy cleft needs its authored rock faces');
-      for (const index of wall.indices) {
-        const offset = 3 * index;
-        vertices.push(wall.vertices[offset]!, wall.vertices[offset + 1]!, wall.vertices[offset + 2]!);
-      }
-      add(geometry(), '#c9c5bb');
-      continue;
-    }
     if (chalk) {
-      // Cut shoulders at opposite ends along the islet's long axis. Shared cut edges close each riser.
-      const angle = THREE.MathUtils.degToRad(land.rot ?? 0);
-      const along = ([x, z]: XZ) => (x - land.c![0]) * Math.cos(angle) + (z - land.c![1]) * Math.sin(angle);
-      let ring = outline;
-      let y = -10;
-      for (const [level, end] of [
-        [top * 0.76, -0.6],
-        [top * 0.9, 0.44],
-        [top, 0],
-      ] as const) {
-        for (let i = 0; i < ring.length; i++) quad(ring[i]!, ring[(i + 1) % ring.length]!, y, level);
-        if (end === 0) cap(ring, level);
-        else {
-          const side = (p: XZ) => Math.sign(end) * (along(p) - end * land.r![0]);
-          cap(clipHalf(ring, side), level);
-          ring = clipHalf(ring, (p) => -side(p));
-        }
-        y = level;
-      }
-      // The White Wall stays chalk: the kit's stepped courses, not its sandstone (his word, 25 November).
-      add(geometry(), '#c9c5bb');
-      // Low-angle bedding planes exposed on the two southern approach cliffs.
-      if (land.id === 'wall-s2' || land.id === 'wall-s1') {
-        for (const [bed, tint] of [
-          [27, '#c1bdb2'],
-          [54, '#d2cfc3'],
-          [79, '#c8c4b8'],
-        ] as const) {
-          vertices.length = 0;
-          const edge = (p: XZ) => {
-            const s = along(p);
-            const crest = bed + s * 0.035 + 2.5 * Math.sin(s / 46 + bed);
-            const relief = Math.max(0, 1.8 + 2.7 * Math.sin(s / 61 + bed));
-            const dx = p[0] - land.c![0],
-              dz = p[1] - land.c![1];
-            const scale = relief / Math.hypot(dx, dz);
-            const lip: XZ = [p[0] + dx * scale, p[1] + dz * scale];
-            return { crest, relief, lip };
-          };
-          for (let i = 0; i < outline.length; i++) {
-            const p = outline[i]!,
-              q = outline[(i + 1) % outline.length]!;
-            const a = edge(p),
-              b = edge(q);
-            if (!a.relief && !b.relief) continue;
-            triangle(p, a.crest + a.relief, a.lip, a.crest, q, b.crest + b.relief);
-            triangle(q, b.crest + b.relief, a.lip, a.crest, b.lip, b.crest);
-            triangle(a.lip, a.crest, p, a.crest - 2 * a.relief, b.lip, b.crest);
-            triangle(b.lip, b.crest, p, a.crest - 2 * a.relief, q, b.crest - 2 * b.relief);
-          }
-          add(geometry(), tint);
-        }
-      }
+      const geo = chalkGeometry(land.id);
+      parts.push(geo);
+      chalkParts.set(geo, chalkArea(land.id));
       continue;
     }
     cap(outline, top);
@@ -486,9 +429,18 @@ export function createBackdrop() {
   }
   const geometry = mergeParts(parts);
   const rock = new Float32Array(geometry.attributes.position!.count);
+  const chalkRanges: { area: string; start: number; positions: Float32Array; resident: boolean }[] = [];
   let offset = 0;
   for (const part of parts) {
     const end = offset + part.attributes.position!.count;
+    const chalk = chalkParts.get(part);
+    if (chalk)
+      chalkRanges.push({
+        area: chalk,
+        start: offset * 3,
+        positions: part.getAttribute('position').array as Float32Array,
+        resident: false,
+      });
     if (sandstone.has(part)) rock.fill(1, offset, end);
     offset = end;
   }
@@ -501,6 +453,21 @@ export function createBackdrop() {
   for (const part of parts) part.dispose();
   const horizon = new THREE.Mesh(geometry, material);
   horizon.name = 'Sickle Isles horizon';
+  // Keep the single shadowless horizon draw. Only upload a cape's range on a
+  // residency change, after the near owner has joined the scene. A placement
+  // waiting for a player to clear is then hidden at both distances.
+  const far = geometry.getAttribute('position') as THREE.BufferAttribute;
+  horizon.onBeforeRender = () => {
+    for (const range of chalkRanges) {
+      const resident = routeAreas.get(range.area)?.mounted === true;
+      if (resident === range.resident) continue;
+      range.resident = resident;
+      if (resident) far.array.fill(0, range.start, range.start + range.positions.length);
+      else far.array.set(range.positions, range.start);
+      far.addUpdateRange(range.start, range.positions.length);
+      far.needsUpdate = true;
+    }
+  };
   if (saltFlat) horizon.add(saltFlat);
   freezeInPlace(horizon);
   void terrainKitGeometry()

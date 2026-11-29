@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { Vector3 } from 'three';
 import { ORIGIN } from '../../src/place/layout.ts';
 import { layout, parseMapPage, type XZ } from '../../src/sickle/map-data.ts';
 import { CANOPY_TRUNKS } from '../../src/content/levels/leg3.ts';
@@ -187,16 +188,44 @@ export function checkLeg5() {
     for (const placement of area.placements) {
       const outline = land.find((l) => l.id === placement.id)!.outline;
       const collider = defs.prefabs[placement.prefab]!.colliders[0];
+      if (collider?.shape !== 'trimesh') {
+        check(placement.id + ' has a chalk solid', false);
+        continue;
+      }
+      const vertex = (i: number) => new Vector3().fromArray(collider.vertices, i * 3);
+      const n = outline.length;
+      const crest = vertex(2 * n);
       check(
-        placement.id + ' sheer collider follows its map outline',
-        collider?.shape === 'trimesh' &&
-          collider.vertices.length === 3 * (2 * outline.length + 1) &&
-          outline.every(
-            ([x, z], i) =>
-              Math.abs(collider.vertices[3 * i]! - x - ORIGIN.x) < 0.006 &&
-              collider.vertices[3 * i + 1] === 120 &&
-              Math.abs(collider.vertices[3 * i + 2]! - z - ORIGIN.z) < 0.006,
-          ),
+        placement.id + ' keeps its surveyed lip over a recessed sea toe',
+        outline.every(([x, z], i) => {
+          const rim = vertex(i),
+            lip = vertex(5 * n + 1 + i),
+            foot = vertex(n + i);
+          return (
+            Math.hypot(lip.x - x - ORIGIN.x, lip.z - z - ORIGIN.z) < 0.009 &&
+            rim.x === lip.x &&
+            rim.z === lip.z &&
+            lip.y > 0 &&
+            foot.y < 0 &&
+            Math.hypot(foot.x - crest.x, foot.z - crest.z) < Math.hypot(lip.x - crest.x, lip.z - crest.z)
+          );
+        }),
+      );
+      let maxSide = 0,
+        minCrown = 1,
+        crownFaces = 0;
+      for (let k = 0; k < collider.indices.length; k += 3) {
+        const face = collider.indices.slice(k, k + 3);
+        const [a, b, c] = face.map(vertex) as [Vector3, Vector3, Vector3];
+        const y = b.sub(a).cross(c.sub(a)).normalize().y;
+        if (face.includes(2 * n)) {
+          minCrown = Math.min(minCrown, y);
+          crownFaces++;
+        } else maxSide = Math.max(maxSide, Math.abs(y));
+      }
+      check(
+        `${placement.id} crown stands; side normal ≤ ${maxSide.toFixed(4)}`,
+        crest.y === 120 && crownFaces === n && minCrown >= 0.55 && maxSide < 0.55,
       );
     }
   }

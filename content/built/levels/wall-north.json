@@ -4,7 +4,7 @@
   "place": "wall-north",
   "placements": [
     {"id":"wall-n2","pos":[0,0,0],"prefab":"greybox.wall-n2"},
-    {"id":"wall-n1","pos":[0,0,0],"prefab":"greybox.wall-n1"}
+    {"id":"wall-n1","params":{"firstBed":33,"lastBed":42},"pos":[0,0,0],"prefab":"greybox.wall-n1"}
   ],
   "rotation": "yaw, pitch, roll in radians, order YXZ",
   "units": "metres",

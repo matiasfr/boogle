@@ -13,15 +13,27 @@ function landSolid(id: CanopyLand) {
 
   const n = ring.length;
   const brow = mesh.vertices.length / 3;
-  for (const { x, z } of ring) {
-    const distanceIntoEnd = id === 'wall-cn' ? z + 425 : -205 - z;
-    const percent = Math.max(0, Math.min(9, Math.round(distanceIntoEnd / 8)));
-    const inset = (v: number, centre: number) =>
-      (Math.round(v * 100) * (100 - percent) + Math.round(centre * 100) * percent) / 10000;
-    mesh.vertices.push(inset(x, cx), 76, inset(z, cz));
+  const toe = brow + n,
+    lip = toe + n;
+  const lips: number[] = [];
+  const inset = (v: number, centre: number, percent: number) =>
+    (Math.round(v * 100) * (100 - percent) + Math.round(centre * 100) * percent) / 10000;
+  // Keep the existing cleft kit contacts and every cap vertex. The brow
+  // rolls away on the open-water back and the foot retreats below the lip.
+  for (const [i, { x, z }] of ring.entries()) {
+    const intoCleft = id === 'wall-cn' ? z + 425 : -205 - z;
+    const cleft = Math.max(0, Math.min(9, Math.round(intoCleft / 8)));
+    const sea = Math.max(0, Math.min(5, Math.floor(-intoCleft / 16)));
+    const back = Math.max(0, Math.min(sea, Math.floor((25 - x + cx) / 15)));
+    const shoulder = back ? back + (id === 'wall-cs' ? 2 : 0) : cleft;
+    const cut = id === 'wall-cn' ? sea : Math.floor(1.4 * sea);
+    mesh.vertices[3 * (n + i)] = inset(x, cx, cut);
+    mesh.vertices[3 * (n + i) + 2] = inset(z, cz, cut);
+    mesh.vertices.push(inset(x, cx, shoulder), 76, inset(z, cz, shoulder));
+    lips.push(x, 15 + back, z);
   }
-  const toe = brow + n;
   for (const { x, z } of ring) mesh.vertices.push(x, 38, z);
+  mesh.vertices.push(...lips);
 
   // Retain each original cap triangle and wind each side like the original prism.
   const indices: number[] = [];
@@ -31,7 +43,8 @@ function landSolid(id: CanopyLand) {
     for (const [upper, lower] of [
       [0, brow],
       [brow, toe],
-      [toe, n],
+      [toe, lip],
+      [lip, n],
     ] as const)
       indices.push(upper + i, upper + j, lower + i, upper + j, lower + j, lower + i);
   }
