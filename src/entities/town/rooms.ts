@@ -255,9 +255,9 @@ export function createRooms(
     const clearance = () => {
       const hullShapes = walls.flatMap((r) => r.solids);
       const poleShapes = poles.flatMap((r) => r.solids);
-      const buildingShapes = [...hullShapes, ...poleShapes];
       return {
-        canStand: (withPoles: boolean) => standWhenClear(withPoles ? buildingShapes : hullShapes, () => {}),
+        canStand: (phase: 'scaffold' | 'shell') =>
+          standWhenClear(phase === 'scaffold' ? poleShapes : hullShapes, () => {}),
         canStrike: () =>
           liftOrWait([{ shapes: poleShapes, on() {} }], me.body, { lift: false, occupied: frameOccupied }).kind !==
           'wait',
@@ -266,7 +266,7 @@ export function createRooms(
     const site = addSite(`room-${id}`, plan, PACE[id] ?? 1, {
       hulls: walls,
       poles,
-      ...(id === 'plot4' ? clearance() : {}),
+      ...clearance(),
     });
     const cos = Math.cos(p.yaw),
       sin = Math.sin(p.yaw);
@@ -465,9 +465,7 @@ export function createRooms(
       } else if (want && r.site.state === 'none') {
         // A player held the new shell off. Resume at the accepted build time once clear.
         raise(r);
-      } else if (want && r.site.state === 'building' && (env.since?.(r.id) ?? 0) >= PLOT_BUILD_S)
-        // The shared clock says it's built: a beat that's fallen behind it (a slow frame, a hidden tab) finishes now.
-        snapSite(r.site, true);
+      }
       const ready = r.site.state === 'done';
       if (ready !== r.ready) {
         r.ready = ready;
