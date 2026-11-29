@@ -193,6 +193,8 @@ export const W = FORGE.w,
   D = FORGE.d,
   HIGH = 4.6; // to the wall tops
 
+export const WORKSHOP_DOOR = { z: TOWN_PROPS.forgeDoor.z - FORGE.z, w: TOWN_PROPS.forgeDoor.w, rows: 3 };
+
 export function forgePlan() {
   return housePlan({
     x: X,
@@ -205,7 +207,7 @@ export function forgePlan() {
     wallPalette: 'timber',
     post: WOOD2,
     roof: ROOF,
-    westDoor: { z: TOWN_PROPS.forgeDoor.z - FORGE.z, w: TOWN_PROPS.forgeDoor.w, rows: 3 },
+    westDoor: WORKSHOP_DOOR,
     door: { x: 0, w: 3, rows: 3 },
     closed: false,
     chimney: { dx: -W / 2 + 1.4, dz: -D / 2 + 1.2, n: 8, a: BRICK, b: '#8a4032' },
