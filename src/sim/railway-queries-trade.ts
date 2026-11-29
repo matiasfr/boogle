@@ -43,15 +43,52 @@ import {
   worksId,
   type Row,
 } from './railway-queries.ts';
-import { gorgeStop, runLine } from './railway-lap.ts';
+import { gorgeStop, joinedCaveStop, lapSlots, runLine } from './railway-lap.ts';
 import { RAIL_LEGS } from './railway-route.ts';
 import { legDone, legKitSurplus, legKitWaiting, legRow } from './railway-queries-route.ts';
 
 export const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
-/** Index the pickup by original line, departure direction and physical halt. */
-export const yardAtStop = (line: number, stop: number, dir: number): number =>
-  TRADE.yards.findIndex((y: TradeYard) => y.line === line && y.stop === stop && (y.dir ?? -1) === dir);
+/** Gates for requesting a freight stop. The homeward Quarry may still load on a rider's call before the pier. */
+export function yardOpen(w: World, yard: TradeYard) {
+  switch (yard.after) {
+    case 'pier':
+      return w.get(Works, worksId(w))!.pierSet >= WORKS.pier;
+    case 'ring':
+      return ringJoined(w);
+    case 'gorge':
+      return ringJoined(w) && legDone(w, 0);
+    default:
+      return true;
+  }
+}
+
+export function yardLive(yard: TradeYard, joined: boolean) {
+  const join = joined && RAIL_LINES[yard.line]!.joins;
+  const dir = yard.dir ?? -1;
+  return join
+    ? {
+        line: join.line,
+        stop: joinedCaveStop(yard.line, yard.stop),
+        home: joinedCaveStop(yard.line, yard.home),
+        dir: -dir,
+      }
+    : { line: yard.line, stop: yard.stop, home: yard.home, dir };
+}
+
+/** Original freight cars keep their yards. A yard on a joined branch is served by the through fleet. */
+export function yardServes(yard: TradeYard, slot: number, joined: boolean) {
+  return (
+    yard.line === RAIL_TRAINS[slot]!.line || (joined && RAIL_LINES[yard.line]!.joins?.line === runLine(slot, joined))
+  );
+}
+const pickups = (joined: boolean) => TRADE.yards.map((yard) => yardLive(yard, joined));
+const originalPickups = pickups(false),
+  joinedPickups = pickups(true);
+export const yardAtStop = (slot: number, stop: number, dir: number, joined: boolean): number =>
+  (joined ? joinedPickups : originalPickups).findIndex(
+    (p, i) => p.stop === stop && p.dir === dir && yardServes(TRADE.yards[i]!, slot, joined),
+  );
 
 const emptyOutwardCar = (r: Readonly<Row<typeof Train>>) =>
   !r.wagon && !r.legKit && !r.foot && !r.logs && !r.rails && !r.steel && !r.workStop;
@@ -84,11 +121,15 @@ export function outwardAvailable(w: World, slot: number) {
   return ringJoined(w) && emptyOutwardCar(w.get(Train, w.lookup(Train, slot)!)!) && !outwardBlocksBuild(w);
 }
 /** A yard's crates aboard its line's trains. */
-export const freightAboard = (w: World, yard: number) =>
-  LINE_SLOTS[TRADE.yards[yard]!.line]!.reduce((n, k) => {
+export function freightAboard(w: World, yard: number) {
+  const row: TradeYard = TRADE.yards[yard]!;
+  const joined = legDone(w, WALL_LEG);
+  return lapSlots(yardLive(row, joined).line, joined).reduce((n, k) => {
     const r = w.get(Train, w.lookup(Train, k)!)!;
-    return n + (r.freightOrigin === yard + 1 ? r.freight - r.stoneGivers.length / 2 : 0);
+    if (r.freightOrigin !== yard + 1) return n;
+    return n + r.freight - (row.gift ? r.stoneGivers.length / 2 : 0);
   }, 0);
+}
 /** The plots on offer (staked) in `town` for its deliveries: the lowest unbought plots whose timber and stone
  * thresholds are met, at most TRADE.stakedAtOnce (call 1). A query, not state: a late joiner and a reload agree. */
 export function plotsStakedOf(
@@ -137,31 +178,37 @@ export function plotsStaked(w: World, town: number): number[] {
  * and the train is on no build errand (call 4: not the footing wagon's, no kit aboard, no kit owed). A yard at a line's
  * end needs none: every train stands there. A train standing at the yard for any other reason loads all the same
  * (freightLoads). */
-export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: number, dir: number) {
+export function freightStop(
+  w: World,
+  slot: number,
+  r: Readonly<RailTrain>,
+  k: number,
+  dir: number,
+  joined = legDone(w, WALL_LEG),
+) {
   // The yard belongs to the original freight car. Its stop is on the running line.
   const line = RAIL_TRAINS[slot]!.line,
-    y = yardAtStop(line, k, dir);
+    y = yardAtStop(slot, k, dir, joined);
   if (y < 0) return false;
   const yard: TradeYard = TRADE.yards[y]!;
-  if (k !== yard.stop || k === 0 || k >= stopsOf(w, runLine(slot, legDone(w, WALL_LEG))).length - 1) return false;
+  if (k === 0 || k >= stopsOf(w, runLine(slot, joined)).length - 1) return false;
   if (yard.dir === 1 && !outwardAvailable(w, slot)) return false;
   // Ring is already the outward stone train's delivery stop. Pick up the next load
   // on that stand (or a requested stand), keeping build feeders on their timetable.
-  if (yard.after === 'gorge') return false;
-  if (yard.after === 'pier' && w.get(Works, worksId(w))!.pierSet < WORKS.pier) return false;
+  if (yard.pickupStop === 'existing-stand' || !yardOpen(w, yard)) return false;
   // Ruling D (greybox route, 12 November; amends call 4's kit exemption): no stop while a kit is owed or aboard and able
   // to unload at a halt open now; a leg kit waiting for its railhead (legKitWaiting) is no errand.
   if (r.wagon || (r.logs + r.rails > 0 && !legKitWaiting(w, line, r)) || kitOwed(w, r, line)) return false;
   // The ruling of 12 November: while line 2's wagon is owed footings, the economy adds no stop on that line.
   if (footingsOwed(w, line)) return false;
   const freight = w.get(Train, w.lookup(Train, slot)!)!.freight;
-  if (yard.after === 'ring' && !freight && quarryStoneMarked(w) > 0) return true;
+  if (yard.gift && !freight && quarryStoneMarked(w) > 0) return true;
   // The original Quarry trains make the automatic outward calls. The coaches added
   // for later railheads keep the homeward service spaced, and load on requested calls.
   if (
-    dir > 0 &&
+    yard.reserveOriginFleet &&
     RAIL_TRAINS[slot]!.shed &&
-    LINE_SLOTS[LINE2]!.some((k) => !RAIL_TRAINS[k]!.shed && emptyOutwardCar(w.get(Train, w.lookup(Train, k)!)!))
+    LINE_SLOTS[yard.line]!.some((k) => !RAIL_TRAINS[k]!.shed && emptyOutwardCar(w.get(Train, w.lookup(Train, k)!)!))
   )
     return false;
   return w.get(Yard, yardId(w, y))!.stock >= TRADE.loadStop && TRADE.freightCap - freight >= TRADE.loadStop;

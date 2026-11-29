@@ -9,9 +9,9 @@
 //   ridersArrive(w, slot, pct) R3: a train come to a stand at the route halt its riders ride to: they step off and pay
 //   ridersBoard(w, slot)       R3: a train standing at a route halt, leaving toward the other: the waiting board
 import { defineSystem, type World } from '../ecs/index.ts';
-import { RAIL_TRAINS } from './railway-lines.ts';
+import { RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
 import { TRAIN_PHASE, trainDir } from './railway-train.ts';
-import { RIDER_UNIT, TRADE, validPlotKind, lineRoute, type TradePct } from './railway-trade-layout.ts';
+import { RIDER_UNIT, TRADE, validPlotKind, lineRoute, type TradePct, type TradeYard } from './railway-trade-layout.ts';
 import {
   Account,
   Aperture,
@@ -37,6 +37,8 @@ import {
   plotsStaked,
   fareOf,
   yardAtStop,
+  yardOpen,
+  yardLive,
   outwardAvailable,
   routeAhead,
   townBuildings,
@@ -79,22 +81,19 @@ export const yardTick = defineSystem(
  * `min(freightCap - freight, stock)`: whatever it stopped for (an end, a lever or a rider ask, the kit, the wagon, or
  * R2b's full-load stop, the one stop freight adds: freightStop in ./railway-queries-trade.ts).
  * Called every tick it stands, so it also takes a crate made while it waits. */
-export function freightLoads(w: World, slot: number) {
-  // Freight stays with the yard served by the slot's original cars.
+export function freightLoads(w: World, slot: number, joined = legDone(w, WALL_LEG)) {
   const r = w.get(Train, trainId(w, slot))!;
   if (r.phase !== TRAIN_PHASE.STAND || deckHeld(r)) return;
-  const dir = trainDir(r),
-    y = yardAtStop(RAIL_TRAINS[slot]!.line, r.at, dir);
-  const outward = dir > 0;
+  const y = yardAtStop(slot, r.at, trainDir(r), joined);
+  const yard: TradeYard | undefined = TRADE.yards[y];
   if (
-    y < 0 ||
-    (y === 3 && !legDone(w, 0)) ||
+    !yard ||
     (r.freight && r.freightOrigin !== y + 1) ||
-    (outward && !outwardAvailable(w, slot))
+    (yard.dir === 1 && (!yardOpen(w, yard) || !outwardAvailable(w, slot)))
   )
     return;
   let room = TRADE.freightCap - r.freight;
-  if (y === 2 && room > 0) {
+  if (yard.gift && room > 0) {
     takeGivers(
       w,
       room,
@@ -119,12 +118,11 @@ export function freightLoads(w: World, slot: number) {
 }
 /** Train `slot` has just come to a stand at its yard's `home` halt: its freight lands in the yard's `town`, in its
  * goods' count (today both yards' town is the Village: timber at line 1's halt, stone at line 2's). */
-export function freightArrives(w: World, slot: number) {
-  // Freight stays with the yard served by the slot's original cars.
+export function freightArrives(w: World, slot: number, joined = legDone(w, WALL_LEG)) {
   const r = w.get(Train, trainId(w, slot))!;
   if (!r.freight) return;
   const yard = TRADE.yards[r.freightOrigin - 1]!;
-  if (r.at !== yard.home) return;
+  if (r.at !== yardLive(yard, joined).home) return;
   w.mut(Town, townId(w, yard.town))![yard.goods] += r.freight;
   if (r.stoneGivers) {
     const landed = new Set(giverList(r.stoneGivers));

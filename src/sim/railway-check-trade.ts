@@ -8,11 +8,26 @@
 import type { World } from '../ecs/index.ts';
 import { legDone } from './railway-queries-route.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
-import { RIDER_UNIT, TRADE, deliveredForPlot, validPlotKind, lineRoute } from './railway-trade-layout.ts';
-import { LINE2, RAIL_TRAINS } from './railway-lines.ts';
+import {
+  RIDER_UNIT,
+  TRADE,
+  deliveredForPlot,
+  validPlotKind,
+  lineRoute,
+  type TradeYard,
+} from './railway-trade-layout.ts';
+import { LINE2, RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
 import { aperture, plot, till, townClock, towns, trains, yardClock, yards } from './railway-rows.ts';
-import { plotSlot, freightAboard, ridersAboard, riderPlaces, loaderOn } from './railway-queries-trade.ts';
+import {
+  plotSlot,
+  freightAboard,
+  ridersAboard,
+  riderPlaces,
+  loaderOn,
+  yardOpen,
+  yardServes,
+} from './railway-queries-trade.ts';
 
 const bad = (what: string): never => {
   throw new Error(`railway: ${what}`);
@@ -43,32 +58,35 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
         y.made < y.stock ||
         !railInt(yardClock(w, slot).last, RAILWAY_MAX_INT),
     ) ||
-    trains(w).some(
-      (r) =>
+    trains(w).some((r) => {
+      const origin: TradeYard | undefined = TRADE.yards[r.freightOrigin - 1];
+      return (
         !railInt(r.freight, TRADE.freightCap) ||
         !railInt(r.freightOrigin, TRADE.yards.length) ||
         Boolean(r.freight) !== Boolean(r.freightOrigin) ||
-        (r.freight > 0 && TRADE.yards[r.freightOrigin - 1]?.line !== RAIL_TRAINS[r.slot]!.line) ||
-        (r.freightOrigin > 2 && aperture(w).joined < 0) ||
-        (r.freightOrigin === 4 && !legDone(w, 0)),
-    ) ||
+        (!!origin && (!yardServes(origin, r.slot, legDone(w, WALL_LEG)) || (origin.dir === 1 && !yardOpen(w, origin))))
+      );
+    }) ||
     ts.some(
       (t) =>
         !railInt(t.wood) ||
         !railInt(t.stone) ||
         !railInt(t.steel) ||
-        (t.steel > 0 && (t.slot !== 2 || !legDone(w, 0))) ||
-        (t.slot === 1 && t.stone > 0 && aperture(w).joined < 0) ||
-        !railInt(t.giftStone, t.slot === 1 ? Math.min(16, t.stone) : 0),
+        (t.steel > 0 && !TRADE.yards.some((y) => y.goods === 'steel' && y.town === t.slot)) ||
+        TRADE.yards.some((y: TradeYard) => y.town === t.slot && y.dir === 1 && t[y.goods] > 0 && !yardOpen(w, y)) ||
+        !railInt(
+          t.giftStone,
+          TRADE.yards.some((y: TradeYard) => y.town === t.slot && y.gift) ? Math.min(16, t.stone) : 0,
+        ),
     )
   )
     bad('trade bounds');
   // Every crate a yard made is in its stock, aboard its line's trains or delivered to its town.
   if (
     ys.some((y, slot) => {
-      const row = TRADE.yards[slot]!;
+      const row: TradeYard = TRADE.yards[slot]!;
       const t = ts[row.town]!;
-      const gifts = slot === 2 ? t.giftStone : 0;
+      const gifts = row.gift ? t.giftStone : 0;
       return y.made !== y.stock + freightAboard(w, slot) + t[row.goods] - gifts;
     })
   )
@@ -95,7 +113,19 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
     bad('riders conservation');
   // Ring contributes to the existing route's far queue. Its own clock can run,
   // but no yard delivers there and no train has a second pair of queues.
-  if (ts.slice(1).some((t) => t.wood || (t.slot !== 1 && t.stone) || t.wait0 || t.wait1 || t.boarded || t.alighted))
+  if (
+    ts
+      .slice(1)
+      .some(
+        (t) =>
+          t.wood ||
+          (t.stone && !TRADE.yards.some((y) => y.town === t.slot && y.goods === 'stone')) ||
+          t.wait0 ||
+          t.wait1 ||
+          t.boarded ||
+          t.alighted,
+      )
+  )
     bad('unused outer town fields');
   // R3: the one strongbox. Every field a whole number; what is in it is what landed and was poured, less what was spent.
   const b = till(w);

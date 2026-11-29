@@ -188,15 +188,15 @@ for (const [town, slot, first, beforeStage, stage] of [
   test(stage + ' stakes slot ' + slot + ' and each completed choice feeds only the far queue', async (t) => {
     const early = buildSeedWorld(beforeStage);
     if (beforeStage === 'gorge-reached') {
-      const outward = TRADE.yards.entries().filter(([, row]) => 'dir' in row && row.dir === 1).toArray();
+      const outward = [...TRADE.yards.entries()].filter(([, row]) => 'dir' in row && row.dir === 1);
       await t.test('every outward yard delivers unattended at the shut gate', () => {
         const s = { w: copy(early.w), t: early.t };
         const landed = outward.map(([slot, row]) => {
-          const before = town(s.w, row.town)[row.goods];
-          while (s.t < early.t + 12000 && town(s.w, row.town)[row.goods] === before) advance(s, 1);
-          const amount = town(s.w, row.town)[row.goods] - before;
+          const before = towns(s.w)[row.town]![row.goods];
+          while (s.t < early.t + 12000 && towns(s.w)[row.town]![row.goods] === before) advance(s, 1);
+          const amount = towns(s.w)[row.town]![row.goods] - before;
           const stock = yard(s.w, slot);
-          assert.equal(stock.made, stock.stock + freightAboard(s.w, slot) + town(s.w, row.town)[row.goods]);
+          assert.equal(stock.made, stock.stock + freightAboard(s.w, slot) + towns(s.w)[row.town]![row.goods]);
           return amount;
         });
         assert.deepEqual(landed, [8, 8]);
@@ -206,8 +206,19 @@ for (const [town, slot, first, beforeStage, stage] of [
         const [slot, other] = LINE2_SLOTS;
         w.mut(Train, w.lookup(Train, other!)!)!.workStop = 1;
         const car = w.mut(Train, w.lookup(Train, slot!)!)!;
-        Object.assign(car, { phase: TRAIN_PHASE.STAND, track: 0, wagon: false, legKit: false, workStop: 0,
-          logs: 0, rails: 0, steel: 0, foot: 0, freight: 0, freightOrigin: 0 });
+        Object.assign(car, {
+          phase: TRAIN_PHASE.STAND,
+          track: 0,
+          wagon: false,
+          legKit: false,
+          workStop: 0,
+          logs: 0,
+          rails: 0,
+          steel: 0,
+          foot: 0,
+          freight: 0,
+          freightOrigin: 0,
+        });
         for (const [index, row] of outward) {
           car.at = row.stop;
           w.mut(Yard, yardId(w, index))!.stock = 8;
@@ -1117,12 +1128,14 @@ test("R2b: a rider's ask homeward at the Quarry still loads stone before the foo
   for (let i = 0; i < 4000; i++) {
     const k = LINE2_SLOTS.find((j) => train(s.w, j).phase === TRAIN_PHASE.RUN && train(s.w, j).track === 1);
     if (k !== undefined && act(s, 'a', 'rail.call', { id: halt, dir: -1, train: k }) === 1) {
+      assert.equal(train(s.w, k).freight, 0);
+      assert.equal(yard(s.w, QUARRY).stock, q.cap);
+      assert.equal(freightStop(s.w, k, train(s.w, k), q.stop, -1), false);
       for (let j = 0; j < 3000; j++) {
         advance(s, 1);
         const r = train(s.w, k);
         if (r.phase === TRAIN_PHASE.STAND && r.at === q.stop) {
           assert.equal(r.track, 1);
-          assert.equal(freightStop(s.w, k, r, q.stop, -1), false);
           assert.equal(r.freightOrigin, QUARRY + 1);
           assert.equal(r.freight, TRADE.freightCap);
           return;
