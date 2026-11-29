@@ -7,7 +7,7 @@ import { camera } from './scene.ts';
 
 const cooldown = { flock: 3.5, school: 2.5, scuttle: 2, visitor: 2 };
 type Cue = keyof typeof cooldown;
-type Point = { x: number; z: number };
+type Point = { x: number; y?: number; z: number };
 const lastHabitat = new Map<string, number>();
 const counts = { flock: 0, school: 0, scuttle: 0, visitor: 0 };
 let last = -Infinity,
@@ -18,8 +18,12 @@ export const wildlifeAudioState = () => ({
   total: counts.flock + counts.school + counts.scuttle + counts.visitor,
 });
 
-export function wildlifeListenerDistance(point: Point) {
-  return Math.hypot(camera.position.x - point.x, camera.position.z - point.z);
+export function wildlifeListenerDistance(point: Point, spatial = false) {
+  return Math.hypot(
+    camera.position.x - point.x,
+    !spatial || point.y === undefined ? 0 : camera.position.y - point.y,
+    camera.position.z - point.z,
+  );
 }
 
 export function playWildlifeBurst(kind: Cue, habitat: string, point: Point, range = 18, pitchScale = 1) {
@@ -28,7 +32,7 @@ export function playWildlifeBurst(kind: Cue, habitat: string, point: Point, rang
   if (!audio) return;
   const { ctx, out } = audio,
     now = ctx.currentTime;
-  const distance = wildlifeListenerDistance(point);
+  const distance = wildlifeListenerDistance(point, kind === 'visitor');
   const attenuation = hearGain(distance, range);
   if (!attenuation || now - last < 0.45 || now - (lastHabitat.get(habitat) ?? -Infinity) < cooldown[kind]) return;
   const pitch = pitchScale * 2 ** (((Math.random() - 0.5) * 100) / 1200);
