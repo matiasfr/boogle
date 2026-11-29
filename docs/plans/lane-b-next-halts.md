@@ -53,10 +53,10 @@ The [hall proof](lane-b-next-halts/camp-hall.png) uses `camp-guest`, a Q2-stocke
 
 ## Camp rack display
 
-Before passenger service, the platform and its works panel are down. Before the cart serves an eligible bill, the open rack accepts ordinary storage. During Q2ñQ5, the giver could see the bin count while a gift waited between trips. Once train service opens, the platform works panel stands both between trains and with a train stopped there.
+Before passenger service, the platform and its works panel are down. Before the cart serves an eligible bill, the open rack accepts ordinary storage. During Q2‚ÄìQ5, the giver could see the bin count while a gift waited between trips. Once train service opens, the platform works panel stands both between trains and with a train stopped there.
 
-The rack now shows ìOn the wayî and the promised log count until pickup or withdrawal. The back rail carries the existing small works face. It reads the accepted queue independently of the train and cart positions.
+The rack now shows ‚ÄúOn the way‚Äù and the promised log count until pickup or withdrawal. The back rail carries the existing small works face. It reads the accepted queue independently of the train and cart positions.
 
 The guest picked up and gave eight logs in the same Q2-stocked room setup on each build. Both widths had eight queued and zero aboard. The desktop view shows the pickup prompt and the rack. At 390 px the rack edges and prompt fall outside the frame, but both lines of the new sign fit. The camera looks from the platform side toward the rack. The earlier two-player sheet shows the reverse view and the empty platform. The new comparison uses one guest because the two-page reproduction missed the queued interval.
 
-[Desktop before](lane-b-next-halts/camp-rack-before.jpg) ∑ [Desktop after](lane-b-next-halts/camp-rack-after.jpg) ∑ [390 px before and after](lane-b-next-halts/camp-rack-390.jpg) ∑ [Earlier two-player platform view](lane-b-next-halts/camp-guest-two-player.jpg)
+[Desktop before](lane-b-next-halts/camp-rack-before.jpg) ¬∑ [Desktop after](lane-b-next-halts/camp-rack-after.jpg) ¬∑ [390 px before and after](lane-b-next-halts/camp-rack-390.jpg) ¬∑ [Earlier two-player platform view](lane-b-next-halts/camp-guest-two-player.jpg)
