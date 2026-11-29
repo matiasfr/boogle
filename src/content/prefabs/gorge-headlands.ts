@@ -3,78 +3,71 @@
 // shoulders. At the north stair and the south portal the wall stays plumb.
 import { definePrefab, type ColliderDef } from '../../prefab/types.ts';
 
+// Coordinates are thousandths of the authored stack box along each local axis.
 type Section = readonly [along: number, recess: number, brow: number, crest?: number];
 const north: Section[] = [
-  [-0.5, 0, 0.12],
-  [-0.43, 0.08, 0.04],
-  [-0.32, 0.11, 0.02],
-  [-0.23, 0.018, 0.24, 0.33],
-  [-0.16, 0.008, 0.25, 0.26],
-  [-0.08, 0.085, 0.08],
-  [0, 0, 0.17],
-  [0.185, 0, 0.18],
-  [0.25, 0.095, 0.05],
-  [0.33, 0.115, 0.02],
-  [0.43, 0.008, 0.22, 0.24],
-  [0.5, 0, 0.2],
+  [-500, 0, 120],
+  [-430, 80, 40],
+  [-320, 110, 20],
+  [-230, 18, 240, 330],
+  [-160, 8, 250, 260],
+  [-80, 85, 80],
+  [0, 0, 170],
+  [185, 0, 180],
+  [250, 95, 50],
+  [330, 115, 20],
+  [430, 8, 220, 240],
+  [500, 0, 200],
 ];
 const south: Section[] = [
-  [-0.5, 0, 0.08],
-  [-0.42, 0.03, 0.16],
-  [-0.33, 0.105, 0.06],
-  [-0.19, 0.09, 0.04],
-  [-0.08, 0.004, 0.26, 0.34],
-  [0, 0.008, 0.22, 0.29],
-  [0.09, 0.084, 0.03],
-  [0.17, 0, 0.2],
-  [0.25, 0, 0.21],
-  [0.34, 0.09, 0.02, 0.18],
-  [0.45, 0.045, 0.1],
-  [0.5, 0, 0.12],
+  [-500, 0, 80],
+  [-420, 30, 160],
+  [-330, 105, 60],
+  [-190, 90, 40],
+  [-80, 4, 260, 340],
+  [0, 8, 220, 290],
+  [90, 84, 30],
+  [170, 0, 200],
+  [250, 0, 210],
+  [340, 90, 20, 180],
+  [450, 45, 100],
+  [500, 0, 120],
 ];
 
 function bank(side: number, sections: Section[]): ColliderDef {
   const vertices: number[] = [],
     indices: number[] = [];
-  const face = side / 2;
+  const face = side * 500;
   const triangle = (a: number, b: number, c: number) => indices.push(a, side > 0 ? b : c, side > 0 ? c : b);
-  for (const [along, recess, brow, crest = 0] of sections) {
-    const peak = Math.round(crest * 100);
-    vertices.push(
-      face,
-      -0.5,
-      along,
-      (side * (500 - Math.round(recess * 1000))) / 1000,
-      brow,
-      along,
-      (side * (250 + peak)) / 500,
-      (40 + peak) / 100,
-      along,
-      (side * (1250 + peak)) / 2500,
-      0.5,
-      along,
-      -face,
-      0.5,
-      along,
-      -face,
-      -0.5,
-      along,
-    );
+  const vertex = (x: number, y: number, z: number, divisor = 1) =>
+    vertices.push(x / (1000 * divisor), y / 1000, z / 1000);
+  for (const [i, [along, recess, brow, crest = 0]] of sections.entries()) {
+    // Keep the entire raised ridge outside a returning player's capsule on the old rim.
+    const margin = sections.slice(Math.max(0, i - 1), i + 2).some((s) => s[3]) ? 5 : 0;
+    const lip = face + side * margin;
+    vertex(face, -500, along);
+    vertex(face - side * recess, brow, along);
+    vertex(lip * 5 + side * crest, 460, along, 5);
+    vertex(lip * 5 + side * crest, 490 + crest, along, 5);
+    vertex(lip, 500, along);
+    vertex(-face, 500, along);
+    vertex(-face, -500, along);
   }
   for (let i = 0; i + 1 < sections.length; i++) {
-    for (let edge = 0; edge < 6; edge++) {
-      const a = i * 6 + edge,
-        b = i * 6 + ((edge + 1) % 6);
-      triangle(a, b, a + 6);
-      triangle(a + 6, b, b + 6);
+    for (let edge = 0; edge < 7; edge++) {
+      const a = i * 7 + edge,
+        b = i * 7 + ((edge + 1) % 7);
+      triangle(a, b, a + 7);
+      triangle(a + 7, b, b + 7);
     }
   }
-  for (const end of [0, (sections.length - 1) * 6]) {
+  for (const end of [0, (sections.length - 1) * 7]) {
     for (const [a, b, c] of [
-      [0, 1, 5],
-      [1, 4, 5],
-      [1, 2, 4],
-      [2, 3, 4],
+      [0, 1, 6],
+      [1, 5, 6],
+      [1, 2, 5],
+      [2, 3, 5],
+      [3, 4, 5],
     ] as const)
       triangle(end + a, end + (end ? b : c), end + (end ? c : b));
   }

@@ -19,7 +19,7 @@ import { clipHalf, layout, parseMapPage, type XZ } from '../../sickle/map-data.t
 import { QUAY_RAMP_MOUTH, quayRampOutline } from '../../sickle/quay-ramp-mouth.ts';
 import { rockLayers } from '../../place/ground-material.ts';
 import { definitions } from '../../prefab/catalogue.ts';
-import { gorgePlacements } from '../../prefab/instantiate.ts';
+import { gorgeSections } from '../route-greybox/gorge-headlands.ts';
 import { addPart, mergeParts } from '../../render/geometry-parts.ts';
 import { freezeInPlace } from '../../render/instances.ts';
 import { WORLD_LINES } from '../../sim/railway-world-lines.ts';
@@ -267,56 +267,54 @@ export function createBackdrop() {
         if (cut) {
           // Draw the two exposed faces of each section directly from the resident solid.
           const north = land.id === 'stack-n';
-          const key = north ? 'greybox.gorge-north' : 'greybox.gorge-south';
-          const p = gorgePlacements.find((entry) => entry.prefab === key)!;
-          const hull = definitions[key]!.colliders![0]!;
-          if (hull.shape !== 'trimesh') throw new Error('Gorge cut requires the authored rock section');
-          const transform = new THREE.Matrix4().compose(
-            new THREE.Vector3(...p.pos),
-            new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.rot![0]),
-            new THREE.Vector3(...p.scale!),
-          );
-          const points = Array.from({ length: hull.vertices.length / 3 }, (_, j) =>
-            new THREE.Vector3().fromArray(hull.vertices, j * 3).applyMatrix4(transform),
-          );
+          const sections = gorgeSections(north);
           const xz = (v: THREE.Vector3): XZ => [v.x - ORIGIN_X, v.z];
-          const strip = (u: THREE.Vector3, v: THREE.Vector3, w: THREE.Vector3, t: THREE.Vector3) => {
-            triangle(xz(u), u.y, xz(v), v.y, xz(w), w.y);
-            triangle(xz(w), w.y, xz(v), v.y, xz(t), t.y);
+          // Sample the horizon's sandstone pigments up each face without changing its plane.
+          const facet = (left: THREE.Vector3, peak: THREE.Vector3, right: THREE.Vector3) => {
+            const slices = Math.max(1, Math.ceil(Math.abs(peak.y - left.y) / 4));
+            let a = left,
+              b = right;
+            for (let k = 1; k <= slices; k++) {
+              const c = left.clone().lerp(peak, k / slices),
+                d = right.clone().lerp(peak, k / slices);
+              triangle(xz(a), a.y, xz(c), c.y, xz(b), b.y);
+              if (k < slices) triangle(xz(b), b.y, xz(c), c.y, xz(d), d.y);
+              a = c;
+              b = d;
+            }
           };
-          for (let j = 0; j + 6 < points.length; j += 6) {
-            const foot = points[j]!,
-              brow = points[j + 1]!,
-              rim = points[j + 2]!,
-              heel = points[j + 3]!;
-            const nextFoot = points[j + 6]!,
-              nextBrow = points[j + 7]!,
-              nextRim = points[j + 8]!,
-              nextHeel = points[j + 9]!;
-            strip(foot, brow, nextFoot, nextBrow);
-            strip(brow, rim, nextBrow, nextRim);
-            strip(rim, heel, nextRim, nextHeel);
-            strip(heel, foot.clone().setY(top), nextHeel, nextFoot.clone().setY(top));
-            const run = hull.vertices[j * 3 + 2]!;
-            // Exposed beds follow the brow around the headlands, broken at the stair and mouth.
-            if (run < -0.02 || run > 0.25)
-              course(xz(brow), xz(nextBrow), 'low_face', 60, Math.min(brow.y, nextBrow.y) - 0.7, 0.7);
-            else if (north && run === 0) course(xz(foot), xz(nextFoot), 'face_10', 55, -1, (top + 1) / 14.4);
-            if (j % 12 === 0) course(xz(heel), xz(nextHeel), 'rim_cap', 60, top, 1);
+          const strip = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => {
+            facet(a, b, c);
+            facet(d, c, b);
+          };
+          const wet = (low: THREE.Vector3, high: THREE.Vector3) =>
+            xz(low.clone().lerp(high, (-1 - low.y) / (high.y - low.y)));
+          for (let k = 1; k < sections.length; k++) {
+            const p = sections[k - 1]!,
+              q = sections[k]!;
+            strip(p.foot, p.brow, q.foot, q.brow);
+            strip(p.brow, p.lip, q.brow, q.lip);
+            strip(p.lip, p.crest, q.lip, q.crest);
+            strip(p.crest, p.heel, q.crest, q.heel);
+            strip(p.heel, p.foot.clone().setY(top), q.heel, q.foot.clone().setY(top));
+            if (north) course(wet(p.foot, p.brow), wet(q.foot, q.brow), 'low_face', 60, -1, 1.4);
+            if (k % 2) course(xz(p.heel), xz(q.heel), 'rim_cap', 60, top, 1);
           }
           // The mouth below the south shoulder retains the original lining opening.
-          const foot = points[0]!.y;
+          const foot = sections[0]!.foot.y;
           if (hole) {
             const left = at(a, b, hole[0]),
               right = at(a, b, hole[1]);
             quad(a, left, -10, foot);
             quad(right, b, -10, foot);
+            course(a, left, 'low_face', 65, -1, 1.4);
+            course(right, b, 'low_face', 65, -1, 1.4);
             quad(left, right, BORE.y1, foot);
             quad(left, right, -10, BORE.y0);
           }
           // Join the surviving map arcs at either end of the physical cut.
-          const first = xz(points[0]!),
-            last = xz(points.at(-6)!);
+          const first = xz(sections[0]!.foot),
+            last = xz(sections.at(-1)!.foot);
           if (north) {
             quad(a, last, -10, top);
             quad(first, b, -10, top);
