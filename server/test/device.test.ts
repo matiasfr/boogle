@@ -7,6 +7,8 @@ import fs from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import express from 'express';
+import { addDevice, STILL_BYTES } from '../src/device.ts';
 import { createService, loadConfig } from '../src/server.ts';
 import type { ServerConfig } from '../src/server.ts';
 
@@ -176,6 +178,31 @@ test('device: an unseen id is 404; a bad id, scene or body is 400; none writes a
   } finally {
     await s.stop();
   }
+});
+
+test('device: unknown still refuses the headers before reading the body or taking the storage lock', async (t) => {
+  const app = express();
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'boogle-device-'));
+  t.after(() => fs.rm(dataDir, { recursive: true, force: true }));
+  const lock = t.mock.fn(async <T>(_key: string, fn: () => Promise<T>) => fn());
+  addDevice(app, loadConfig({ DATA_DIR: dataDir, REPORT_TOKEN: 'sesame' }), {
+    limit: (_req, _res, next) => next(),
+    tokenLimit: (_req, _res, next) => next(),
+    authed: () => true,
+    withLock: lock,
+  });
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  await new Promise<void>((resolve) => server.once('listening', resolve));
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const status = await rawRequest(
+    address.port,
+    `POST /device/runs/${runId()}/still/spawn HTTP/1.1\r\nHost: x\r\nContent-Type: image/jpeg\r\nContent-Length: ${STILL_BYTES + 1}\r\n\r\n`,
+    () => {},
+  );
+  assert.match(status, /^HTTP\/1\.1 404/);
+  assert.equal(lock.mock.callCount(), 0);
 });
 
 test('device: a body cut off mid-upload answers without a throw and stores nothing', async () => {
