@@ -45,7 +45,7 @@ import {
 } from './railway-queries.ts';
 import { gorgeStop, joinedCaveStop, lapSlots, runLine } from './railway-lap.ts';
 import { RAIL_LEGS } from './railway-route.ts';
-import { legDone, legKitSurplus, legKitWaiting, legRow } from './railway-queries-route.ts';
+import { heldKit, legDone, legHeldRoom, legKitSurplus, legKitWaiting, legRow } from './railway-queries-route.ts';
 
 export const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
@@ -119,23 +119,26 @@ function outwardBlocksBuild(w: World) {
     return !!next && (next.logs > row.rackLogs + row.heldLogs || next.rails > row.rackRails + row.heldRails);
   });
 }
-export function outwardAvailable(w: World, slot: number) {
+export function outwardAvailable(w: World, slot: number, yard?: TradeYard, extraStop = false) {
   const car = w.get(Train, w.lookup(Train, slot)!)!;
-  if (!ringJoined(w) || car.wagon || car.workStop || car.foot || car.steel) return false;
-  if (!emptyOutwardCar(car)) {
-    // A fleet can have every kit car preloaded for a later frame. Its freight still runs
-    // once the current rack is full, provided no free running car can make the trip.
-    const line = RAIL_TRAINS[slot]!.line;
-    if (
-      !legKitWaiting(w, line, car) ||
-      LINE_SLOTS[line]!.some((k) => {
-        const other = w.get(Train, w.lookup(Train, k)!)!;
-        return other.phase !== TRAIN_PHASE.SHED && !legKitWaiting(w, line, other);
-      })
-    )
-      return false;
+  if (!ringJoined(w)) return false;
+  const protectedLeg = yard?.protectKitLeg;
+  if (extraStop && protectedLeg !== undefined && !legDone(w, protectedLeg)) {
+    // A player can feed the next frame at any tick. An extra brake and dwell now would
+    // put the kit behind its original timetable even if the current rack is full.
+    const remaining = legHeldRoom(w, protectedLeg),
+      held = heldKit(w, protectedLeg),
+      rack = legRow(w, protectedLeg);
+    if (remaining.logs > rack.rackLogs + held.logs || remaining.rails > rack.rackRails + held.rails) return false;
   }
-  return !outwardBlocksBuild(w);
+  const waitingKit =
+    protectedLeg !== undefined &&
+    !car.wagon &&
+    !car.workStop &&
+    !car.foot &&
+    !car.steel &&
+    legKitWaiting(w, RAIL_TRAINS[slot]!.line, car);
+  return (emptyOutwardCar(car) || waitingKit) && !outwardBlocksBuild(w);
 }
 /** A yard's crates aboard its line's trains. */
 export function freightAboard(w: World, yard: number) {
@@ -211,7 +214,7 @@ export function freightStop(
   if (y < 0) return false;
   const yard: TradeYard = TRADE.yards[y]!;
   if (k === 0 || k >= stopsOf(w, runLine(slot, joined)).length - 1) return false;
-  if (yard.dir === 1 && !outwardAvailable(w, slot)) return false;
+  if (yard.dir === 1 && !outwardAvailable(w, slot, yard, true)) return false;
   // Ring is already the outward stone train's delivery stop. Pick up the next load
   // on that stand (or a requested stand), keeping build feeders on their timetable.
   if (yard.pickupStop === 'existing-stand' || !yardOpen(w, yard)) return false;

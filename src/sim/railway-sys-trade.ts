@@ -89,7 +89,7 @@ export function freightLoads(w: World, slot: number, joined = legDone(w, WALL_LE
   if (
     !yard ||
     (r.freight && r.freightOrigin !== y + 1) ||
-    (yard.dir === 1 && (!yardOpen(w, yard) || !outwardAvailable(w, slot)))
+    (yard.dir === 1 && (!yardOpen(w, yard) || !outwardAvailable(w, slot, yard)))
   )
     return;
   let room = TRADE.freightCap - r.freight;

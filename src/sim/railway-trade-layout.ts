@@ -28,6 +28,8 @@ export type TradeYard = {
   dir?: -1 | 1;
   pickupStop?: 'full-load' | 'existing-stand';
   reserveOriginFleet?: boolean;
+  /** Extra freight stops wait until this leg has all remaining kit at its frames. */
+  protectKitLeg?: number;
   gift?: 'quarryStone';
 };
 /** R3: a town's passenger route on one line, between its halts `a` and `b` (stop indices, `a` < `b`; `b: 'end'` is the
@@ -112,6 +114,7 @@ export const TRADE = {
       town: 4,
       home: 3,
       goods: 'salt',
+      protectKitLeg: 5, // White Wall
       after: 'quay',
       pickupStop: 'full-load',
     },

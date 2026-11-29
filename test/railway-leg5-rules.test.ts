@@ -9,7 +9,8 @@ import { LINE_SLOTS } from '../src/sim/railway-trains.ts';
 import { town, train, trains, yard } from '../src/sim/railway-rows.ts';
 import { freightAboard } from '../src/sim/railway-queries-trade.ts';
 import { checkTrade } from '../src/sim/railway-check-trade.ts';
-import { Route } from '../src/sim/railway-components.ts';
+import { TRADE } from '../src/sim/railway-trade-layout.ts';
+import { Route, Yard, YardClock } from '../src/sim/railway-components.ts';
 import { laySection } from '../src/sim/railway-seed-legs.ts';
 import { legRailheadHold } from '../src/sim/railway-sys-route-kit.ts';
 import { act, advance, buildSeedWorld, invariant, unaudited } from './helpers/rail.ts';
@@ -25,6 +26,49 @@ test('Saltpan service preserves the second Wall kit deadline after a pause at Po
   advance(room, resumed + 1288 - room.t);
   const rack = legRow(room.w, 5);
   assert.deepEqual([rack.rackLogs, rack.rackRails], [20, 20]);
+});
+
+test('each outward yard preserves the next section kit deadline after a pause', async (t) => {
+  const stages = {
+    stone: ['gorge-open', 0],
+    steel: ['incline-open', 1],
+    salt: ['port-reached', 5],
+  } as const;
+  for (const [index, row] of TRADE.yards.entries()) {
+    if (!('dir' in row) || row.dir !== 1) continue;
+    await t.test(row.goods, (t) => {
+      const [stage, leg] = stages[row.goods];
+      const seed = buildSeedWorld(stage);
+      function deadline(suppress: boolean) {
+        const room = unaudited(seed);
+        const id = room.w.lookup(Yard, index)!;
+        function step(s: typeof room, ticks: number) {
+          for (let i = 0; i < ticks; i++) {
+            if (suppress) {
+              const y = s.w.mut(Yard, id)!;
+              y.made -= y.stock;
+              y.stock = 0;
+              s.w.mut(YardClock, id)!.last = s.t;
+            }
+            advance(s, 1);
+          }
+        }
+        step(room, 900);
+        const resume = room.t;
+        laySection(room, leg, step);
+        const bill = RAIL_LEGS[leg]!.sections[legRow(room.w, leg).laid]!;
+        while (legRow(room.w, leg).rackLogs < bill.logs || legRow(room.w, leg).rackRails < bill.rails) {
+          assert.ok(room.t < resume + 8000, 'next section kit arrived');
+          step(room, 1);
+        }
+        return room.t - resume;
+      }
+      const withStock = deadline(false),
+        withoutStock = deadline(true);
+      t.diagnostic(`kit arrived at +${withStock} ticks with stock and +${withoutStock} without`);
+      assert.ok(withStock <= withoutStock, 'outward freight delayed the next section kit');
+    });
+  }
 });
 
 test('cave trains relay six Wall kits through the prefix of open halts', () => {

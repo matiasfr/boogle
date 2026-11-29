@@ -109,7 +109,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Default, let a fleet carrying future kit also serve freight while its current rack is full and no build trip is actionable | [Part 15](plans/lane-c-part15.md), Step 2 | Builder | At the first Wall frame both running cave trains can carry a later bill. Waiting for an empty train there stranded salt indefinitely. | open |
+| 2026-11-28 | Default, preserve the Wall kit timetable after a player pause | [Outward freight rule](game-design/trade.md#outward-freight-and-build-kit), Part 15 review | Builder | A full current rack can hide a later bill aboard both cave trains. The pre-review rule put the next kit 10.6 s behind its v95 arrival. | open |
 | 2026-11-28 | New, Keep Saltpan freight running across the Wall join | [Part 15](plans/lane-c-part15.md), call 9 | Design review | The same salt must reach Port Quay when cave stops and direction reverse. | open |
 | 2026-11-28 | Default, queued and aboard Ring stone wait for an awake train trip | [Part 11](plans/lane-c-part11.md) | Builder | Applies RC-393 and R2 to Quarry freight. | open |
 | 2026-11-28 | Default, use the original Quarry trains for automatic outward calls and let the later coaches collect on requested stops or for a gift | [Part 11](plans/lane-c-part11.md) | Builder | Keeps the Village freight wait within its existing limit as the Stack fleet expands. Build deliveries have priority across the line. | open |

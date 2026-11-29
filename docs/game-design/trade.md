@@ -3,6 +3,10 @@
 As built on main, 17 November 2026. This extends the town-economy section introduced by K2 (#1932), moved here
 from Place rather than duplicated. The [slice plan](../plans/town-economy-visible.md) records its history.
 
+## Outward freight and build kit
+
+A train can load outward freight at an eligible stand when build kit, footings and steel have no trip waiting. A freight stop must also preserve the arrival time of the next section's kit, even if the room pauses before feeding the current frame. At Port Quay the cave trains carry future Wall kit while the rack is full. They can collect salt on a requested Saltpan stop, but automatic salt stops wait until the entire remaining Wall bill has reached the rack or the builders. A room that idles earlier gets no unattended salt. Once the railhead passes the Quay, a player can call the loaded train there as well as at the Saltpan. Otherwise the crates stay aboard until a Quay stop. At the stocked, shut Deep Span gate, trains deliver both loads without a player call and keep delivering after the lap joins.
+
 ## Quarry freight grows Ring Island
 
 After the ring joins, the original Quarry trains make automatic outward pickups for Ring Island. The extra coaches serving the later railheads can take stone on a requested stop and can stop for a guest's gift. The Quarry waits for build kits on the feeder lines, footings and steel. When the room pauses at a shut gate, the trains keep bringing stone to Ring Island. A timed lay that opens the next rack for a kit delivery keeps priority, including when it brings the first feeder into service. Guests can mark mined stone for the same trip by depositing it in the Quarry stone bin while the second plot needs stone. A withdrawal uses unmarked stone first. Givers receive Thanks when their stone arrives. The two yard stocks regenerate separately. Sleeping rooms keep the train and any gift manifest in place through wake. Sixteen delivered stone and the first purchase open the spare plot for 300 Boogles at the default tune.
