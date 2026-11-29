@@ -29,8 +29,6 @@ type Pond = {
 };
 const ponds = new Map<string, Pond>();
 const exclusions = new Map<string, (p: WaterPosition) => boolean>();
-// Height-only queries reuse a point and iterate registration snapshots on the frame path.
-const surfacePoint = { x: 0, y: Infinity, z: 0 };
 let pondList = Array.from(ponds.values());
 let exclusionList = Array.from(exclusions.values());
 let provider: WaterProvider | null = null;
@@ -88,6 +86,7 @@ export const waterField = {
     ponds.set(pond.id, pond);
     pondList = Array.from(ponds.values());
     return () => {
+      if (ponds.get(pond.id) !== pond) return;
       ponds.delete(pond.id);
       pondList = Array.from(ponds.values());
     };
@@ -108,6 +107,7 @@ export const waterField = {
     exclusions.set(id, contains);
     exclusionList = Array.from(exclusions.values());
     return () => {
+      if (exclusions.get(id) !== contains) return;
       exclusions.delete(id);
       exclusionList = Array.from(exclusions.values());
     };
@@ -121,8 +121,8 @@ export const waterField = {
     return compose(p, () => (provider ? provider.nearby(p) : flat(p)));
   },
   surfaceAt(x: number, z: number) {
-    surfacePoint.x = x;
-    surfacePoint.z = z;
+    // Height-only callers query the column from above. Callbacks can query a second column.
+    const surfacePoint = { x, y: Infinity, z };
     let height = -Infinity;
     if (!excludedAt(surfacePoint)) {
       height = provider ? (provider.surfaceAt?.(x, z) ?? provider.nearby(surfacePoint).height) : SEA;

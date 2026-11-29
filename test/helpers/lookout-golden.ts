@@ -2,6 +2,8 @@
 // collider and footprint, the Look through it target, the fixed view through the eyepiece, and the buoys' full-precision
 // instance matrices at build and after a frame, in build order.
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { buoyLifted } from '../../src/entities/railway/railhead-shape.ts';
 import * as THREE from 'three/webgpu';
 import { sourceFunction, sourceModule } from '../../dev/level/source.ts';
 import { H } from '../../src/place/terrain.ts';
@@ -71,6 +73,7 @@ export function lookoutBindings() {
     shapes: [shape],
   });
   const camera = new THREE.PerspectiveCamera(60);
+  const rail = { head: null as number | null, splashes: 0 };
   const me = { body: null as null | { position: THREE.Vector3 } };
   const lazy = {
     '../../place/layout.ts': () => import('../../src/place/layout.ts'),
@@ -81,6 +84,7 @@ export function lookoutBindings() {
   };
   return {
     bodies,
+    rail,
     feet,
     constraints,
     camera,
@@ -96,11 +100,11 @@ export function lookoutBindings() {
       me,
       openModal: () => true,
       closeModal() {},
-      railwayWorldRead: () => null,
-      aperture() {},
-      ringOpen() {},
-      buoyLifted: () => false,
-      splash() {},
+      railwayWorldRead: () => ({ world: () => rail.head === null ? null : rail }),
+      aperture: () => ({ joined: -1 }),
+      ringOpen: () => rail,
+      buoyLifted,
+      splash() { rail.splashes++; },
       SEA,
       __lazy: (path: string) => {
         const load = lazy[path as keyof typeof lazy];
@@ -145,12 +149,18 @@ export async function captureLookout(c: ReturnType<typeof lookoutBindings>, crea
     const scope = view.inspect() as { scope: { x: number; y: number; z: number } };
     c.me.body = { position: new THREE.Vector3(scope.scope.x + 1, scope.scope.y + 1, scope.scope.z + 1) };
     const targets = view.targets().map((t) => ({ id: t.id, verb: t.verb, at: [t.at.x, t.at.y, t.at.z] }));
+    const eye = view.targets()[0]!.at;
+    for (const distance of [3.399, 3.401]) {
+      c.me.body.position.set(eye.x + distance, eye.y, eye.z);
+      assert.equal(view.targets().length, distance < 3.4 ? 1 : 0);
+    }
+    c.me.body.position.copy(eye);
     view.targets()[0]!.run();
     const look = new THREE.Vector3(),
       pos = new THREE.Vector3();
     c.constraints[0]!(look, pos);
     view.update({ now: 4321, dt: 1 / 60 });
-    return {
+    const golden = {
       ...built,
       colliders: worldColliders(c.bodies),
       feet: c.feet,
@@ -159,6 +169,20 @@ export async function captureLookout(c: ReturnType<typeof lookoutBindings>, crea
       inspect: view.inspect(),
       afterFrame: instances(),
     };
+    for (const [head, dt, lifted, visible, splashes] of [
+      [0, 0, 2, 5, 0], // Restored buoys disappear before time advances.
+      [2, 0.1, 3, 5, 1], // The live lift splashes while the buoy is still drawn.
+      [2, 2, 3, 4, 1],
+    ] as const) {
+      c.rail.head = head;
+      view.update({ now: 4321, dt });
+      assert.equal((view.inspect() as { lifted: number }).lifted, lifted);
+      view.root.traverse((o) => {
+        if (o instanceof THREE.InstancedMesh) assert.equal(o.count, visible);
+      });
+      assert.equal(c.rail.splashes, splashes);
+    }
+    return golden;
   } finally {
     recorded.restore();
   }
