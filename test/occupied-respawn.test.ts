@@ -81,6 +81,25 @@ test('an already visible peer respawning nearby leaves the stationary player in 
   });
 });
 
+test('a stale peer pose catching up after a stacked landing leaves the local player in place', async () => {
+  await withLanding((local, peer, y) => {
+    const contact = remotePlayerContact(peer);
+    const dx = -1.25 * 0.8565;
+    const dz = -1.25 * 0.5162;
+    teleport(peer, 300 + dx, y, 300 + dz);
+    teleport(local, 300, y + 0.4, 300);
+    for (let i = 0; i <= 60; i++) {
+      // The old pose stays clear for six steps, then interpolates to the occupied spot in three.
+      const remaining = Math.max(0, 1 - Math.max(0, i - 6) / 3);
+      chaseKinematic(peer, 300 + dx * remaining, y + 0.4 * (1 - remaining), 300 + dz * remaining);
+      contact(local, false);
+      stepFixed();
+      assert.ok(Math.hypot(local.position.x - 300, local.position.z - 300) < 0.01, JSON.stringify(local.position));
+    }
+    assert.equal(getMask(peer), NOT_SCENERY & ~GROUP.LOCAL_PLAYER);
+  });
+});
+
 test('a ball still hits the exposed side of a buddy during an occupied landing', async () => {
   await withLanding((local, peer, y) => {
     teleport(local, 299.2, y, 300);
@@ -112,6 +131,21 @@ test('a buddy approaching at walking speed still nudges the local player', async
       chaseKinematic(peer, 302 - i * 5.6 / 60, y, 300);
       contact(local, false);
       stepFixed();
+    }
+    assert.ok(local.position.x < 299.5, JSON.stringify(local.position));
+  });
+});
+
+test('players who walk apart after a stacked arrival can nudge each other again', async () => {
+  await withLanding((local, peer, y) => {
+    const contact = remotePlayerContact(peer);
+    for (let i = 0; i <= 40; i++) {
+      const distance = Math.min(i, 40 - i) * 5.6 / 60;
+      chaseKinematic(peer, 300 + distance, y, 300);
+      contact(local, false);
+      stepFixed();
+      if (i === 0) assert.equal(getMask(peer), NOT_SCENERY & ~GROUP.LOCAL_PLAYER);
+      if (i === 20) assert.equal(getMask(peer), NOT_SCENERY);
     }
     assert.ok(local.position.x < 299.5, JSON.stringify(local.position));
   });
