@@ -65,7 +65,7 @@ arrives. The route follows line 2 to its current open far end; riders add no ser
 
 ## The till and strongbox
 
-Every town's plot purchases draw Boogles from the same strongbox. Each town stakes its plots using its own deliveries.
+Every town's plot purchases draw Boogles from the same strongbox. Where a plot needs deliveries to be staked, only deliveries to that town count; a hub town’s first plot is staked when its line arrives.
 
 Fares fill the shared strongbox: inside the hall, against its north end wall, the ticket counter shows its balance and a coin
 column proportional to its cap, with a fixed cap mark. Sources:
