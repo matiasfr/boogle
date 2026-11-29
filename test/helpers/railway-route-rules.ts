@@ -177,9 +177,9 @@ export function routeRulesShard(shard: number) {
     HEAD = halt('Stack head 1'),
     GORGE = halt('High Gorge');
   const haltId = (line: number, stop: number) => RAIL_HALTS.findIndex((h) => h.line === line && h.stop === stop);
-  // Built at module scope, outside the test timeout (as the golden shards do).
-  const LEAF = buildSeedWorld('leaf-raised');
-  const JOINED = ringRivetSequence();
+  // Build the accepted rivet sequence once, only in partitions that exercise it.
+  let joinedSeed: Seed | undefined;
+  const joined = () => (joinedSeed ??= ringRivetSequence());
   const copy = (s: Seed): Seed => ({ w: restore(s.w), t: s.t });
   const plain = (w: World) => {
     const out = createRailwayWorld();
@@ -377,7 +377,7 @@ export function routeRulesShard(shard: number) {
 
   // ---------------------------------------------------------------- the rules' refusals
   test('no closed bit: any room at the rivet has leg 0 open and accepts stock', () => {
-    const s = copy(JOINED);
+    const s = copy(joined());
     assert.deepEqual(Object.keys(s.w.get(Route, s.w.single(Route))!).sort(), ['arrived', 'gates', 'grants', 'reached']);
     assert.ok(legOpen(s.w, 0));
     chopTo(s, 'a', 1);
@@ -386,9 +386,9 @@ export function routeRulesShard(shard: number) {
   });
 
   test('rail.legStock is refused before the rivet, for a malformed or unbuilt leg, an empty back and while laying', () => {
-    const s = copy(LEAF);
+    const s = copy(buildSeedWorld('leaf-raised'));
     assert.equal(act(s, 'a', 'rail.legStock', { leg: STACK }), 0, 'before the rivet: the leg is not open');
-    const j = copy(JOINED);
+    const j = copy(joined());
     for (const leg of [-1, RAIL_LEGS.length, 1.5, Number.NaN, -0, 2 ** 60, '0', null, undefined])
       assert.equal(act(j, 'a', 'rail.legStock', { leg } as never), 0, `leg ${String(leg)}`);
     for (let k = 1; k < RAIL_LEGS.length; k++)
@@ -414,7 +414,7 @@ export function routeRulesShard(shard: number) {
   }
 
   test('a section lays LEG_TUNE.layTicks after its frame is full, and the railhead halt opens and moves on', () => {
-    const s = copy(JOINED);
+    const s = copy(joined());
     assert.equal(stopsOf(s.w, LINE2).length, RING + 1);
     feedSectionStart(s);
     const start = legRow(s.w, STACK).start;
@@ -435,7 +435,7 @@ export function routeRulesShard(shard: number) {
   });
 
   test("High Gorge opens on the fourth; `pick` is refused before it and granted after, once; then the incline's barrier opens", () => {
-    const s = copy(JOINED);
+    const s = copy(joined());
     const pick = RAIL_GRANTS.findIndex((g) => g.id === 'pick'),
       incline = RAIL_GATES.findIndex((g) => g.id === 'incline');
     for (let k = 0; k < N; k++) {
@@ -472,7 +472,7 @@ export function routeRulesShard(shard: number) {
   });
 
   test('rail.grant, rail.gate and rail.arrive refuse malformed ids and never throw; arrive waits for the causeway', () => {
-    const s = copy(JOINED);
+    const s = copy(joined());
     for (const id of [-1, RAIL_GRANTS.length, 0.5, Number.NaN, '0', null, undefined, 2 ** 53])
       assert.equal(act(s, 'a', 'rail.grant', { id } as never), 0, `grant ${String(id)}`);
     for (const id of [-1, RAIL_GATES.length, 0.5, Number.NaN, '0', null, undefined])
@@ -486,7 +486,7 @@ export function routeRulesShard(shard: number) {
 
   // ---------------------------------------------------------------- the server's validation
   test("the server: each op's ids are catalog indexes, judged at the frame, post or marker; a malformed one is refused, never thrown", () => {
-    const s = copy(JOINED);
+    const s = copy(joined());
     for (const leg of [-1, RAIL_LEGS.length, 1.5, Number.NaN, '0', null, undefined])
       assert.equal(railValid(s.w, op('rail.legStock', { leg }), anywhere), false, `legStock ${String(leg)}`);
     for (const id of [-1, RAIL_GRANTS.length, 1.5, '0', null])
@@ -519,7 +519,7 @@ export function routeRulesShard(shard: number) {
     );
     assert.equal(railValid(s.w, op('rail.depotTake', { leg: STACK }), actorAt(legRack(LEG, 2))), false);
     assert.equal(
-      railValid(LEAF.w, op('rail.depotTake', { leg: STACK }), anywhere),
+      railValid(buildSeedWorld('leaf-raised').w, op('rail.depotTake', { leg: STACK }), anywhere),
       false,
       'no rack before the leg opens',
     );
@@ -534,14 +534,14 @@ export function routeRulesShard(shard: number) {
     assert.equal(railValid(s.w, op('rail.arrive'), actorAt(RAIL_ARRIVAL)), true);
     assert.equal(railValid(s.w, op('rail.arrive'), nowhere), false);
     // Each head's lever is judged at its own platform.
-    const t = copy(JOINED);
+    const t = copy(joined());
     feedSection(t);
     feedSection(t);
     const second = RAIL_LINES[LINE2]!.halts[HEAD + 1]!.platforms[1],
       first = RAIL_LINES[LINE2]!.halts[HEAD]!.platforms[1];
     assert.equal(railValid(t.w, op('rail.call', { id: haltId(LINE2, HEAD + 1), dir: -1 }), actorAt(second)), true);
     assert.equal(railValid(t.w, op('rail.call', { id: haltId(LINE2, HEAD + 1), dir: -1 }), actorAt(first)), false);
-    const heads = copy(JOINED);
+    const heads = copy(joined());
     feedSection(heads);
     for (let index = 0; index < 3; index++) {
       const stop = HEAD + index,
@@ -586,7 +586,7 @@ export function routeRulesShard(shard: number) {
     return [loadedLogs - logs - rail(w).depot, loadedRails - rails - rail(w).depotRails];
   }
   test('the idle room (ruling B, gate 13): at rest by +1,500, kit 1 racked, two kit trains, one kit car empty, 60 and 60 loaded; then nothing moves', () => {
-    const s = unaudited(copy(JOINED));
+    const s = unaudited(copy(joined()));
     assert.deepEqual([legRow(s.w, STACK).rackLogs, legRow(s.w, STACK).rackRails], [0, 0]);
     const backs = trains(s.w).length && kitEquality(s.w);
     for (let k = 0; k < 1500; k++) {
@@ -644,7 +644,7 @@ export function routeRulesShard(shard: number) {
     | undefined;
   function fedLeg() {
     if (FED) return FED;
-    const s = unaudited(copy(JOINED)),
+    const s = unaudited(copy(joined())),
       t0 = s.t,
       w = rideOnWatch(),
       kitBreaks: string[] = [],
@@ -688,7 +688,7 @@ export function routeRulesShard(shard: number) {
   });
 
   test('conservation and the load check hold through the whole leg, the world round-tripping through a save', () => {
-    const s = copy(JOINED);
+    const s = copy(joined());
     for (let k = 0; k < N; k++) {
       feedSection(s);
       railwayCheck(plain(s.w));
@@ -703,7 +703,7 @@ export function routeRulesShard(shard: number) {
   // ---------------------------------------------------------------- the load check's refusals
   test('the load check refuses a broken leg, yard, route or fleet', () => {
     const base = (() => {
-      const s = copy(JOINED);
+      const s = copy(joined());
       feedSection(s);
       return s.w;
     })();
@@ -800,7 +800,7 @@ export function routeRulesShard(shard: number) {
 
   // ---------------------------------------------------------------- what is replicated
   test('replicated rows change only at a kit load, delivery, feed or lay: never every tick (the lay clock reads start)', () => {
-    const s = unaudited(copy(JOINED));
+    const s = unaudited(copy(joined()));
     const kinds = new Set(['leg', 'legYard', 'route']);
     const route = RAIL_REPLICATED.filter((c) => kinds.has(c.kind));
     assert.equal(route.length, 3, 'all three replicate: none is written every tick');
@@ -856,7 +856,7 @@ export function routeRulesShard(shard: number) {
     [0xbadd, 0],
   ] as const)
     test(`fuzz ${seed.toString(16)} at ${headPct}%: the leg played while lever and rider asks run, restores; spacing, end blocks, the worst wait`, (t) => {
-      let s = unaudited(copy(JOINED));
+      let s = unaudited(copy(joined()));
       const rand = mulberry32(seed);
       const health = new ServiceHealth([LINE2], s.w);
       const asked = new Map<string, number>(),
@@ -986,7 +986,7 @@ export function routeRulesShard(shard: number) {
   // 1,800 ticks of the first section laying, and no running train is held for a join (the join writes no other row). Six
   // trains from short-turn's ruling (call 5): the sixth joins as the fourth and fifth do, within the same 1,800.
   test('a joining train stands at the Village going up, its dwell from the join, clear of the end block', () => {
-    const s = copy(JOINED);
+    const s = copy(joined());
     feedSectionStart(s);
     const slot = LINE_SLOTS[LINE2]![3]!;
     for (let guard = 0; train(s.w, slot).phase === TRAIN_PHASE.SHED; guard++) {
@@ -1009,7 +1009,7 @@ export function routeRulesShard(shard: number) {
     // haul settles, so ringRivetSequence strikes the rivet 147 ticks later and the fleet meets the leg at another phase.
     // The joins measure +733, +1,121, +1,403, and the bound keeps the margin, 1,403 + 397. v60's rules started from v61's
     // rivet world give the same joins, so this is the phase, not the re-route; the joins move with the rivet's tick.
-    const s = unaudited(copy(JOINED));
+    const s = unaudited(copy(joined()));
     feedSectionStart(s);
     while (legRow(s.w, STACK).laid === 0) advance(s, 1);
     const laidAt = s.t;
@@ -1033,7 +1033,7 @@ export function routeRulesShard(shard: number) {
 
   test('replay: the same ops from the same seed give the same hash, through a save', () => {
     const run = () => {
-      const s = copy(JOINED);
+      const s = copy(joined());
       feedSection(s);
       feedSection(s);
       advance(s, 500);
@@ -1044,7 +1044,7 @@ export function routeRulesShard(shard: number) {
 
   // ---------------------------------------------------------------- ruling D: the stone stop with a kit aboard
   test('ruling D: a train whose kit cannot unload yet makes the stone stop; owed a kit, or able to unload, it does not', () => {
-    const s = unaudited(copy(JOINED));
+    const s = unaudited(copy(joined()));
     advance(s, 1500); // the idle room's rest: kit 1 racked, two trains each with a kit waiting for a railhead
     const quarry = TRADE.yards.findIndex((y) => y.line === LINE2),
       stop = TRADE.yards[quarry]!.stop;
@@ -1069,7 +1069,7 @@ export function routeRulesShard(shard: number) {
   test('ruling F: rail.legStock is predicted; the press that fills the frame shows full and leaves the lay to the server', () => {
     assert.ok(RAIL_PREDICTED.has('rail.legStock'));
     for (const op of ['rail.grant', 'rail.gate', 'rail.arrive']) assert.ok(!RAIL_PREDICTED.has(op), `${op} waits`);
-    const s = copy(JOINED);
+    const s = copy(joined());
     while (legRow(s.w, STACK).rackLogs < 20 || legRow(s.w, STACK).rackRails < 20) advance(s, 1);
     // Player a carries and feeds until what is on a's back fills the frame; that last press is predicted.
     for (let guard = 0; ; guard++) {
@@ -1130,8 +1130,8 @@ export function routeRulesShard(shard: number) {
   let STAGES: Seed[] | undefined;
   function stageWorlds(): Seed[] {
     if (STAGES) return STAGES;
-    const s = unaudited(copy(JOINED));
-    const out = [unaudited(copy(JOINED))];
+    const s = unaudited(copy(joined()));
+    const out = [unaudited(copy(joined()))];
     for (let laid = 1; laid <= N; laid++) {
       playTo(s, laid);
       const u = unaudited({ w: restore(s.w), t: s.t });
@@ -1465,7 +1465,7 @@ export function routeRulesShard(shard: number) {
   });
   for (const seed of [0xc0ffee, 0x777, 0x5eed, 0xbadd])
     test(`call 88, fuzz ${seed.toString(16)} at 75%: someone at each old head is at the new head within 1,158 ticks`, (t) => {
-      let s = unaudited(copy(JOINED));
+      let s = unaudited(copy(joined()));
       const rand = mulberry32(seed),
         w = rideOnWatch();
       for (let k = 0; k < FUZZ && (legRow(s.w, STACK).laid < N || w.done().length < N); k++) {
@@ -1641,22 +1641,25 @@ export function routeRulesShard(shard: number) {
     });
   }
 
-  // Shared replay fixture, outside the timeout as LEAF/JOINED above.
-  const HEAD2_LAY = unaudited(copy(JOINED));
-  while (legRow(HEAD2_LAY.w, STACK).laid < 2) feedSection(HEAD2_LAY);
-  for (let guard = 0; !trains(HEAD2_LAY.w).some((r) => r.legKit && r.logs + r.rails > 0); guard++) {
-    assert.ok(guard < 3000, 'a kit aboard before the third section');
-    advance(HEAD2_LAY, 1);
+  let head2Pre: Seed | undefined;
+  function beforeThirdSection() {
+    if (head2Pre) return head2Pre;
+    const pre = unaudited(copy(joined()));
+    while (legRow(pre.w, STACK).laid < 2) feedSection(pre);
+    for (let guard = 0; !trains(pre.w).some((r) => r.legKit && r.logs + r.rails > 0); guard++) {
+      assert.ok(guard < 3000, 'a kit aboard before the third section');
+      advance(pre, 1);
+    }
+    return (head2Pre = pre);
   }
-  const HEAD2_PRE = unaudited(HEAD2_LAY);
-  feedSection(HEAD2_LAY);
   // The redirect's own fixture: section 3 laid on a tick a train stands at the old head (Stack head 1, the end), which
   // the lay sends on up. HEAD2_LAY's lay had one there at v60 (slot 4) and has none at v61. Re-pinned at v61
   // (docs/plans/railhead-reroute.md, the railhead re-route): the wagon now stands its dwell at the old head until each
   // haul settles, so ringRivetSequence strikes the rivet 147 ticks later and the fleet meets the leg at another phase.
   // So the frame is filled LEG_TUNE.layTicks before the fifth tick of an end stand, found by running the fleet with the
   // frame unfed, and each candidate is checked on the lay itself.
-  const REDIRECT = (() => {
+  function redirect() {
+    const HEAD2_PRE = beforeThirdSection();
     const from = HEAD + 1,
       probe = unaudited(HEAD2_PRE);
     for (let k = 0; k < 3000; k++) {
@@ -1676,8 +1679,10 @@ export function routeRulesShard(shard: number) {
         if (reqHas(line(s.w, LINE2).req, from, 1, n)) return { seed: s, slot, delay: fill - HEAD2_PRE.t };
     }
     throw new Error('no lay landed on a train standing at the old head');
-  })();
+  }
   test('lost ask: a rider arriving one second after section 3 lays gets an outward train within 1,200 ticks', (t) => {
+    const HEAD2_LAY = unaudited(beforeThirdSection());
+    feedSection(HEAD2_LAY);
     const result = headWait(HEAD2_LAY, [10], false, 1201);
     t.diagnostic(`lay=${HEAD2_LAY.t}; arrival=+10; waits=${JSON.stringify(result.waits)}`);
     assert.ok(result.waits[0] !== null && result.waits[0]! <= 1200, 'no outward boarding window within 1,200 ticks');
@@ -1686,6 +1691,7 @@ export function routeRulesShard(shard: number) {
   // The premise is unchanged by v61 (the lay's redirect is the leg's rule); only which train stands there moved, so the
   // test takes the slot its fixture found (REDIRECT, above) instead of v60's slot 4.
   test('a redirected train gets 50 dwell ticks; pending platform repeats cannot prolong that stand', (t) => {
+    const REDIRECT = redirect();
     const s = unaudited(copy(REDIRECT.seed)),
       { slot } = REDIRECT,
       from = HEAD + 1,
@@ -1724,7 +1730,7 @@ export function routeRulesShard(shard: number) {
 
   // ---------------------------------------------------------------- the step 4 review's finding 2: a unit lost
   test('a unit lifted off the leg rack and lost is owed again; one carried to the frame is not loaded twice', () => {
-    const s = copy(JOINED);
+    const s = copy(joined());
     while (legRow(s.w, STACK).rackRails < 20) advance(s, 1);
     const need0 = legKitNeed(s.w, STACK).rails;
     act(s, 'a', 'rail.depotRailTake', { leg: STACK });
@@ -1742,7 +1748,7 @@ export function routeRulesShard(shard: number) {
 
   // The step 3 review's P2-2: the leg counts the units lifted off its rack (Leg.heldLogs, Leg.heldRails), not every back's.
   test("rack units held count; fed to the steel works or a leaver's released they are owed again, never under 0", () => {
-    const s = copy(JOINED);
+    const s = copy(joined());
     while (legRow(s.w, STACK).rackRails < 20) advance(s, 1);
     // Units on a back that never came off the rack make no holder: chopped logs count for nothing here.
     chopTo(s, 'b', 4);
@@ -1831,7 +1837,7 @@ export function routeRulesShard(shard: number) {
       assert.equal(dLeg, 0, `${what}: a leg kit loaded while the works wants kit at ${s.t}`);
   }
   test('steel first: a train never carries both kits; no leg kit loads while the works wants one; a lost steel load comes again while the leg is fed', (t) => {
-    const s = unaudited(copy(JOINED)),
+    const s = unaudited(copy(joined())),
       t0 = s.t;
     // At the rivet the works' kit is aboard and none of the leg's is loaded.
     assert.deepEqual([steelRow(s.w).outLogs, steelRow(s.w).outRails], [STEEL.logs, STEEL.rails]);
@@ -1888,7 +1894,7 @@ export function routeRulesShard(shard: number) {
   // v61's rivet world give the same figures: the phase, not the re-route.
   const BUILD2 = { yard: 588, home: 1824 } as const;
   function gate15(fed: boolean) {
-    const s = unaudited(copy(JOINED)),
+    const s = unaudited(copy(joined())),
       t0 = s.t;
     let yard = -1,
       home = -1,
@@ -1976,7 +1982,7 @@ export function routeRulesShard(shard: number) {
         'notch-tunnel': 'notch-open',
         causeway: 'causeway-open',
       } as const;
-      const open = legStagesOn(unaudited(JOINED), 'gorge-open', start[legId]);
+      const open = legStagesOn(unaudited(joined()), 'gorge-open', start[legId]);
       const stages = [open];
       for (let laid = 1; laid <= count; laid++) {
         const s = unaudited(stages[laid - 1]!);
