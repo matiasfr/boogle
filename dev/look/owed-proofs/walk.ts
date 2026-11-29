@@ -65,8 +65,8 @@ export async function run({ pages, variant, onBoth, pair }: Proof) {
       x: me.body.position.x, y: me.body.position.y, z: me.body.position.z,
       velocity: [me.body.velocity.x, me.body.velocity.y, me.body.velocity.z], grounded: me.coyote > 0, feet: me.body.position.y - PLAYER_R, jumps: localJumpCount(),
     });
-    const move = ({ x, y, z }) => {
-      teleport(me.body, x, y + 0.95, z);
+    const move = ({ x, y, z }, clearance = 0.95) => {
+      teleport(me.body, x, y + clearance, z);
       me.body.velocity.set(0, 0, 0);
     };
     const steer = async ({ x, y, z }) => {
@@ -134,6 +134,31 @@ export async function run({ pages, variant, onBoth, pair }: Proof) {
       }
       await capture(mark.title + (jump ? ' · jump did not clear' : ' · walking stopped'), `snag-${i}-${jump}`, mark);
       if (jump) return;
+    }
+  }
+  if (variant === 'quay') {
+    // Restore old standing poses into the repaired solid. Include a piece of
+    // the former rim directly over the newly exposed ramp.
+    for (const old of [
+      { x: 59.5, z: 989, y: 29 },
+      { x: 12, z: 995.5, y: 55 },
+      { x: 5, z: 998, y: 55 },
+    ]) {
+      await walker.eval(`window.__routeWalk.move(${JSON.stringify(old)}, 0.45)`);
+      await sleep(1200);
+      const rested = await walker.eval<{ grounded: boolean; feet: number }>('return window.__routeWalk.pose()');
+      if (!rested.grounded || Math.abs(rested.feet - old.y) > 1.8)
+        throw new Error('Old Quay standing pose did not settle: ' + JSON.stringify({ old, rested }));
+      const target = old.y < 55 ? marks[4]! : marks[5]!;
+      await walker.eval(`window.__routeWalk.face(${JSON.stringify(target)})`);
+      await walker.down('KeyW');
+      try {
+        const reached = await walker.eval(`return (await window.__routeWalk.steer(${JSON.stringify(target)})).reached`);
+        if (!reached) throw new Error('Could not walk from restored Quay pose: ' + JSON.stringify(old));
+      } finally {
+        await walker.up('KeyW');
+      }
+      console.log('RESTORED', JSON.stringify({ old, rested, target: target.title }));
     }
   }
 }
