@@ -1,6 +1,6 @@
 // Shared local pre-push gate. CI remains the full check on the exact branch head.
 import './node-version.ts'; // first: re-runs under the pinned Node
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import { changeClass } from './ci/change-class.ts';
@@ -22,17 +22,16 @@ const files = new Set(
     .flatMap((s) => s.split('\0'))
     .filter(Boolean),
 );
-function run(args: string[]) {
-  execFileSync(process.execPath, args, { stdio: 'inherit' });
-}
-// Tests run in ./test-env.ts's environment, which leaves out the hook's GIT_* variables; this script's own git calls
-// keep the hook's view.
-function runTests(args: string[], env = testEnv().env) {
-  execFileSync(process.execPath, ['--test', ...args], { stdio: 'inherit', env });
+function run(label: string, args: string[], env?: NodeJS.ProcessEnv) {
+  const { status, signal, error } = spawnSync(process.execPath, args, { stdio: 'inherit', env });
+  if (status === 0) return;
+  // Child diagnostics already went to the ship log. Keep the final line useful in the queue's console tail.
+  fs.writeSync(2, `ship-check: ${label} failed (${error?.message ?? signal ?? `exit ${status}`})\n`);
+  process.exit(status ?? 1);
 }
 // `npm run registry`, as CI's docs and registry jobs run it, on every diff: about 2s, and prose (must-read budgets, the
 // live agent-calls table) breaks it as easily as code.
-run(['dev/registry/check.ts', '--base', base]);
+run('registry', ['dev/registry/check.ts', '--base', base]);
 // A tracked file the ignore rules match was force-added: twice in November, proof stills under `.look/`. Proofs go
 // beside their plan or report (docs/plans/<plan>/, docs/reports/), never under an ignored folder.
 const ignored = git('ls-files', '-ci', '--exclude-standard', '-z').split('\0').filter(Boolean);
@@ -58,7 +57,12 @@ if (lost.length) {
 const levelSkipped = 'ship-check: level-check skipped (no level inputs changed)';
 if (changeClass([...files]) === 'docs') {
   console.log(levelSkipped);
-  runTests(['--test-timeout=5000', 'test/models.test.ts', 'test/change-class.test.ts']);
+  // testEnv leaves out the hook's GIT_* variables; the gate's own git calls keep the hook's view.
+  run(
+    'docs tests',
+    ['--test', '--test-timeout=5000', 'test/models.test.ts', 'test/change-class.test.ts'],
+    testEnv().env,
+  );
   console.log(`ship-check: docs only (${files.size} files), registry and agent checks; ${elapsed()}`);
   process.exit(0);
 }

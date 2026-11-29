@@ -7,7 +7,7 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { buildAt, sameBuild } from '../codex/source.ts';
 import { loadAverages, loadKind } from './machine-load.ts';
-import { windowsChromiumProcesses } from './windows-chromium.ts';
+import { windowsBusyProcesses, windowsChromiumProcesses } from './windows-chromium.ts';
 import { installWarp } from './warp.ts';
 import { captureShots } from './shot-page.ts';
 import { paintNative } from './sheet-render.ts';
@@ -122,16 +122,16 @@ const broker = fs.existsSync('.look/see/ready.json');
 const build = buildAt(process.cwd());
 const started = Date.now();
 function load() {
+  const windows = process.platform === 'win32';
   let processes: string[] | string = 'Unavailable in sandbox; load averages cannot establish exclusive GPU access.';
   try {
-    processes =
-      process.platform === 'win32'
-        ? (windowsChromiumProcesses() ?? 'Harness Chromium process inventory unavailable.')
-        : execFileSync('ps', ['-A', '-o', 'pid=,pcpu=,comm='], { encoding: 'utf8' })
-            .trim()
-            .split('\n')
-            .sort((a, b) => Number(b.trim().split(/\s+/)[1]) - Number(a.trim().split(/\s+/)[1]))
-            .slice(0, 12);
+    processes = windows
+      ? (windowsBusyProcesses() ?? processes)
+      : execFileSync('ps', ['-A', '-o', 'pid=,pcpu=,comm='], { encoding: 'utf8' })
+          .trim()
+          .split('\n')
+          .sort((a, b) => Number(b.trim().split(/\s+/)[1]) - Number(a.trim().split(/\s+/)[1]))
+          .slice(0, 12);
   } catch {
     // ps may be unavailable in a sandbox.
   }
@@ -142,6 +142,9 @@ function load() {
     logicalCpus: os.cpus().length,
     freeGiB: os.freemem() / 2 ** 30,
     processes,
+    ...(windows && {
+      chromiumProcesses: windowsChromiumProcesses() ?? 'Harness Chromium process inventory unavailable.',
+    }),
   };
 }
 const machineLoad = [load()];

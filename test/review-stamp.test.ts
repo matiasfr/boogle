@@ -126,11 +126,36 @@ test('adding a skip to a sim test needs review: it turns coverage off', () => {
   for (const [minus, plus] of [
     [["test('trains run', () => {"], ["test('trains run', { skip: process.env.CI }, () => {"]],
     [[], ['  t.skip();']],
+    [[], ['  if (slow) t.skip();']],
+    [[], ['  if (slow) return t.todo();']],
+    [[], ["if (slow) test.skip('trains run', () => {});"]],
+    [[], ["if (slow) it.skip('trains run', () => {});"]],
+    [[], ["if (slow) describe.skip('railway', () => {});"]],
     [["test('trains run', () => {"], ["test.skip('trains run', () => {"]],
   ]) {
     const [v] = reviewVerdicts([change('test/railway.test.ts', minus!, plus!)]);
     assert.equal(v!.review, true, plus!.join());
     assert.match(v!.rule, /adds a skip/, plus!.join());
+  }
+});
+
+test('inline skip text in comments and strings is not a skip call', () => {
+  for (const line of [
+    'assert.ok(ready); // if (slow) t.skip()',
+    'assert.ok(ready); /* if (slow) t.skip() */',
+    'assert.equal(message, "if (slow) return t.skip()");',
+    'assert.equal(message, `if (slow) return t.skip()`);',
+    'if (slow) helper.test.skip();',
+  ]) {
+    const [v] = reviewVerdicts([change('test/railway.test.ts', [], [line])]);
+    assert.match(v!.rule, /assertion change/, line);
+  }
+  const line = 'if (slow) t.skip();';
+  for (const text of [`/*\n${line}\n*/\n${SIM_TEST}`, `const example = \`\n${line}\n\`;\n${SIM_TEST}`]) {
+    const edit = change('test/railway.test.ts', [], [line], text);
+    edit.patch = edit.patch.replace('+1 @@', '+2 @@');
+    const [v] = reviewVerdicts([edit]);
+    assert.match(v!.rule, /assertion change/, text);
   }
 });
 
