@@ -117,8 +117,11 @@ export function approachingTrain(
     along * speed < 0
   );
 }
-// Use a physics body's pose velocity directly. Render samples can repeat between physics steps.
-// Speeds are in m/s. Legacy thresholds in metres per frame are multiplied by 60 to preserve the 60 FPS response.
+/**
+ * Signed metres per second from displacement and the time between those two samples.
+ * For a physics body, read its pose velocity directly. At 120 FPS, differencing 60 Hz
+ * body positions over one render frame alternates between zero and twice the body's speed.
+ */
 export function sampledSpeed(distance: number, dt: number) {
   return dt > 0 ? distance / dt : 0;
 }
