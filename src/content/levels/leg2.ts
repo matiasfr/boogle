@@ -1,18 +1,7 @@
 // Leg 2 authoring. Private frame inputs compile to placements; the checker reads the same JSON.
 import { defineLevel } from '../../prefab/types.ts';
 
-import {
-  frame,
-  unit,
-  perp,
-  mix,
-  offset,
-  add,
-  sub,
-  layoutData,
-  type Evaluated,
-  type Scalar,
-} from '../../prefab/authoring.ts';
+import { frame, unit, perp, mix, offset, sub, layoutData, type Evaluated } from '../../prefab/authoring.ts';
 import { INCLINE_BORE } from '../../entities/route-greybox/massing.ts';
 /** Room kept clear for the rules plan: a rectangle and the heights a leg 2 box may not enter. */
 export type Reserve = { id: string; x: number; z: number; yaw: number; w: number; d: number; y0: number; y1: number };
@@ -524,16 +513,6 @@ const boreEnds = (l: number) => {
   if (!e) throw new Error(`leg2: no bore end at l ${l}`);
   return { wall: e[1], face: e[2] };
 };
-/** The mouth marks' bounds, a and c (to 0.01 m): 0.8 m frames outside where the lining's inner faces (l ±4) meet each
- * face, and a lintel over each opening to the lining's outer faces (l ±5). */
-const MOUTH = {
-  in: { s: [42.87, 43.67], n: [55.58, 56.38], lintel: [42.87, 56.38] },
-  out: {
-    s: { a: [172.69, 173.49], c: [162.01, 162.81] },
-    n: { a: [171.12, 171.92], c: [148.99, 149.79] },
-    lintel: { a: [171.04, 173.71], c: [148.36, 163.56] },
-  },
-} as const;
 /** The south stack's collider round the bore, in the band between its floor and roof (to 0.1 m, never into the bore):
  * west of where its +c side (l 5) meets the split's wall, a 42.1; the box along the row on that side from there to a
  * 120 (t 61.5 to 166.6, l 5 to 58); over that box, c 115.6 on; east of the -c side's meeting (a 57.06), a stair of
@@ -612,12 +591,7 @@ for (const [l0, l1, t0, y0, t1] of BORE_BED) {
   )
     throw new Error(`leg2: the bore's bed at l ${l0} has moved`);
 }
-/** A pale, drawn-only box in the split's a/c frame: a part of a bore mouth's frame. */
-const mouthMark = (id: string, a: readonly number[], c: readonly number[], y: Scalar, h: Scalar) => ({
-  ...ac.box(id, a[0]!, a[1]!, c[0]!, c[1]!, y, h, 'pale'),
-  solid: false,
-});
-/** The bore's dark lining, its two mouth marks and the south stack's collider round it (the stack's slab over the
+/** The bore's dark lining and the south stack's collider round it (the stack's slab over the
  * bore is gorge.ts's). The lining's slabs are cut in strips along l so each strip's ends meet the stack's faces (within
  * half a metre); its walls seal the bore from the collider's corners. */
 function bore() {
@@ -644,17 +618,6 @@ function bore() {
     const e = boreEnds(at);
     pieces.push(tl.box(id, e.wall, e.face, l0, l1, B.floor, B.slab, 'black'));
   }
-  // The mouth marks: a pale frame round each opening (the split's lintel is the old portal, in gorge()). Each frame
-  // stands clear of the roof's slab it meets in plan: its lintel 0.1 m over the slab's top.
-  const { in: i, out: o } = MOUTH,
-    lintel = add(top, 0.1),
-    jamb = sub(lintel, B.floor),
-    wall: readonly number[] = [44.6, 45];
-  pieces.push(mouthMark('mouth-in-s', i.s, wall, lintel, jamb));
-  pieces.push(mouthMark('mouth-in-n', i.n, wall, lintel, jamb));
-  pieces.push(mouthMark('mouth-out-s', o.s.a, o.s.c, lintel, jamb));
-  pieces.push(mouthMark('mouth-out-n', o.n.a, o.n.c, lintel, jamb));
-  pieces.push(mouthMark('mouth-out-lintel', o.lintel.a, o.lintel.c, add(lintel, 1.2), 1.2));
   const hidden = (p: object) => ({ ...p, hidden: true });
   const S = STACK_S;
   pieces.push(hidden(ac.box('stack-s-under', -120, 120, 45, 245, bottom, bottom + 10, 'black')));
@@ -681,15 +644,12 @@ function gorge() {
     pieces: [
       { ...tl.box('incline-n', 16, 56, BED, PLAT, GORGE_DECK, 0.5, 'light'), posts: true },
       { ...tl.box('incline-s', 16, 56, -PLAT, -BED, GORGE_DECK, 0.5, 'light'), posts: true },
-      // Call 116: the tunnel's mouth is marked on the south wall where the row enters the rock. Bored by step 4 of
-      // greybox-leg2 (bore(), after these): the old dark panel is the mouth's pale lintel now.
-      mouthMark('portal', MOUTH.in.lintel, [44.4, 45], add(add(INCLINE_BORE.roof, INCLINE_BORE.slab), 1.3), 1.2),
       ...bore(),
     ],
     pads: [],
     posts: [],
     reserves: [
-      // To 5 m short of the wall, where the mouth's mark stands across the row.
+      // To 5 m short of the wall, where the row enters the rock.
       tl.reserve('ns row', 16, 62, -BED, BED, GORGE_RAIL - 0.1, GORGE_RAIL + LOADING),
       tl.reserve('incline-n lever end', 16, 19, BED, PLAT, GORGE_DECK, GORGE_DECK + CLEAR),
       tl.reserve('incline-s lever end', 16, 19, -PLAT, -BED, GORGE_DECK, GORGE_DECK + CLEAR),
