@@ -21,7 +21,7 @@ type Surface = {
   rise?: number;
   h: number;
   tone: Tone;
-  prefab?: string;
+  prefab?: Placement['prefab'];
   /** No collider (a post, a pad's outline, the portal). */
   solid?: false;
   /** A collider only (the rock under the backdrop's mesh). */
