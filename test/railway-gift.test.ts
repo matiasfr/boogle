@@ -2,9 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { observeWorks } from './helpers/works-board.ts';
 import { createWorksBoard, worksBoardRows } from '../src/entities/railway/works-board-state.ts';
-import golden from './fixtures/railway-golden.json' with { type: 'json' };
 import { railInt } from '../src/sim/railway.ts';
-import { queuedRails, queuedLogs } from '../src/sim/railway-queries-gift.ts';
 import { act, advance, buildSeedWorld, chopTo, railSession, unaudited } from './helpers/rail.ts';
 import { account, boiler, cart, qjob, rail, rocks, steel, trains, works, worksClock } from '../src/sim/railway-rows.ts';
 import { CART_PHASE } from '../src/sim/railway-cart.ts';
@@ -758,7 +756,7 @@ test('surplus steel gifts stay available for pickup after returning Home', () =>
   railwayCheck(s.w);
 });
 
-test('withdrawing all queued Village rails removes the donor from frame Thanks', async (t) => {
+test('withdrawing all queued Village rails removes the donor from frame Thanks', () => {
   const s = unaudited(buildSeedWorld('stack-rails'));
   const before = worksThanks(s.w);
   assert.ok(!before.includes('a'));
@@ -766,38 +764,32 @@ test('withdrawing all queued Village rails removes the donor from frame Thanks',
   assert.ok(n > 0);
   assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), n);
   assert.ok(worksThanks(s.w).includes('a'));
-  await t.test('a v97 rail deposit stays inside its checkpoint integer domain', () => {
-    const balance = account(s.w, 'a')!.queuedGift;
-    assert.ok(railInt(balance), `v97 cannot load queuedGift=${balance}`);
-  });
   assert.equal(act(s, 'a', 'rail.haltTake', { yard: 0, kind: 2 }), n);
   assert.equal(haltYardStock(s.w, 0, 2), 0);
   assert.deepEqual(worksThanks(s.w), before);
 });
 
-test('a Village rail donor defaults to zero on an older save and survives a new checkpoint', () => {
+test('a v98 checkpoint retains separate Village timber and rail reservations', () => {
   const s = unaudited(buildSeedWorld('stack-rails'));
-  const legacy = s.w.snapshot();
-  s.w.load(legacy, railwayCheck);
-  assert.equal(s.w.hash(), golden.stages['stack-rails'].stage);
-  assert.equal(queuedRails(account(s.w, 'a')!.queuedGift), 0);
+  assert.equal(account(s.w, 'a')!.queuedRails, 0);
   give(s);
-  assert.equal(account(s.w, 'a')!.queuedGift, 8, 'timber-only balances retain the legacy encoding');
+  assert.equal(account(s.w, 'a')!.queuedGift, 8);
   const n = act(s, 'a', 'rail.depotRailTake', { leg: 0 });
   assert.ok(n > 0);
   assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), n);
   const copy = unaudited(s);
-  assert.equal(queuedRails(account(copy.w, 'a')!.queuedGift), n);
-  assert.equal(queuedLogs(account(copy.w, 'a')!.queuedGift), 8);
+  const donor = account(copy.w, 'a')!;
+  assert.ok(railInt(donor.queuedGift) && railInt(donor.queuedRails));
+  assert.deepEqual([donor.queuedGift, donor.queuedRails], [8, n]);
   assert.equal(act(copy, 'a', 'rail.rackTake', { kind: 0 }), 8);
-  assert.equal(queuedLogs(account(copy.w, 'a')!.queuedGift), 0);
-  assert.equal(queuedRails(account(copy.w, 'a')!.queuedGift), n);
+  assert.equal(account(copy.w, 'a')!.queuedGift, 0);
+  assert.equal(account(copy.w, 'a')!.queuedRails, n);
   for (let ticks = 0; !giftAboard(copy.w, LINE2, 'giftRails'); ticks++) {
     assert.ok(ticks < 6000);
     advance(copy, 1);
   }
   const loaded = giftAboard(copy.w, LINE2, 'giftRails');
-  assert.equal(queuedRails(account(copy.w, 'a')!.queuedGift), n - loaded);
+  assert.equal(account(copy.w, 'a')!.queuedRails, n - loaded);
   assert.equal(haltYardStock(copy.w, 0, 2), n - loaded);
   assert.ok(worksThanks(copy.w).includes('a'));
   railwayCheck(copy.w);

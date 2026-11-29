@@ -40,7 +40,6 @@ import {
   quarryStoneOffer,
   quarryStoneMarked,
   railGiftDemand,
-  RAIL_GIFT_UNIT,
   takeGivers,
 } from './railway-queries-gift.ts';
 import { RAILS } from './railway-line2-layout.ts';
@@ -88,7 +87,7 @@ export const haltPut = defineSystem(
     if (e.yard === VILLAGE_YARD && kind === RAILS) {
       const stock = w.get(HaltYard, haltYardId(w, VILLAGE_YARD))!.rails;
       const reserved = Math.min(n, Math.max(0, railGiftDemand(w) - stock));
-      w.mut(Account, aid)!.queuedGift += reserved * RAIL_GIFT_UNIT;
+      w.mut(Account, aid)!.queuedRails += reserved;
     }
     if (e.yard === VILLAGE_YARD && kind === STONE && w.get(Works, w.single(Works))!.breaker === 2)
       w.mut(Account, aid)!.queuedStone += n;

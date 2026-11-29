@@ -19,19 +19,14 @@ import {
   STOCKED_LEGS,
 } from './railway-queries-route.ts';
 import { RAIL_LEGS } from './railway-route.ts';
-import { RAILWAY_MAX_INT } from './railway.ts';
 
 export const GIFT_LEGS = RAIL_LEGS.flatMap((_leg, k) => (legBuilt(k) ? [k] : []));
-// The existing queuedGift column holds a full timber balance. Each reserved rail adds one
-// unit above that range. Legacy balances therefore decode to timber alone, with the same hash.
-export const RAIL_GIFT_UNIT = RAILWAY_MAX_INT + 1;
-export const queuedLogs = (balance: number) => balance % RAIL_GIFT_UNIT;
-export const queuedRails = (balance: number) => Math.floor(balance / RAIL_GIFT_UNIT);
 // A deposit reserves only the open bills, even if the entire back goes into the bin.
 export const MAX_RESERVED_RAILS = GIFT_LEGS.reduce(
   (sum, k) => sum + Math.max(...RAIL_LEGS[k]!.sections.map((s) => s.rails)),
   0,
 );
+if (MAX_RESERVED_RAILS > 255) throw new Error('route exceeds the Village rail reservation column');
 export function giftLegs(w: World, line: number) {
   return GIFT_LEGS.filter(
     (k) =>
@@ -103,7 +98,7 @@ export function castRoom(w: World) {
 export function donated(w: World, stone = false) {
   let n = 0;
   w.each([Account], (_id, a) => {
-    n += stone ? a.queuedStone : queuedLogs(a.queuedGift);
+    n += stone ? a.queuedStone : a.queuedGift;
   });
   return n;
 }
@@ -267,21 +262,12 @@ export function takeGivers(
 ) {
   let index = 0;
   w.each([Account], (aid, a) => {
-    const available =
-      key === 'queuedRails'
-        ? queuedRails(a.queuedGift)
-        : key === 'queuedGift'
-          ? queuedLogs(a.queuedGift)
-          : key === 'campGift' && a.campJob !== campJob
-            ? 0
-            : a[key];
+    const available = key === 'campGift' && a.campJob !== campJob ? 0 : a[key];
     const keep = Math.min(reserved, available);
     reserved -= keep;
     const n = Math.min(count, available - keep);
     if (n) {
-      const donor = w.mut(Account, aid)!;
-      if (key === 'queuedRails') donor.queuedGift -= n * RAIL_GIFT_UNIT;
-      else donor[key] -= n;
+      w.mut(Account, aid)![key] -= n;
       take(aid, index, n);
       count -= n;
     }
@@ -315,11 +301,11 @@ export function worksThanks(w: World, stop = 0) {
   let railDemand = stop ? 0 : railGiftDemand(w);
   let index = 0;
   w.each([Account], (_id, a) => {
-    const end = queued + (stop === CAST && batch.stone ? a.queuedStone : queuedLogs(a.queuedGift));
+    const end = queued + (stop === CAST && batch.stone ? a.queuedStone : a.queuedGift);
     const waiting = demand > 0 && end > queued && end > first && queued < first + demand;
     const here = Math.min(local, a.quarryGift);
     local -= here;
-    const rails = Math.min(railDemand, queuedRails(a.queuedGift));
+    const rails = Math.min(railDemand, a.queuedRails);
     railDemand -= rails;
     if (rails || here || waiting || aboard.has(index) || (stop ? a.workThanks & (1 << stop) : a.thanks === step))
       pids.push(a.pid);

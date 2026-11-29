@@ -1,5 +1,5 @@
 {
- "worldNs": "v97",
+ "worldNs": "v98",
  "components": [
   {
    "kind": "rail",
@@ -660,6 +660,10 @@
      "int"
     ],
     [
+     "queuedRails",
+     "u8"
+    ],
+    [
      "quarryGift",
      "int"
     ],
@@ -669,7 +673,7 @@
     ],
     [
      "campGift",
-     "int"
+     "u8"
     ],
     [
      "campJob",

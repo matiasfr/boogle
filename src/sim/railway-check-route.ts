@@ -25,8 +25,6 @@ import {
   giftInTransit,
   giverList,
   QUARRY_YARD,
-  queuedLogs,
-  queuedRails,
   MAX_RESERVED_RAILS,
   rideableLogs,
   thanksStep,
@@ -102,8 +100,8 @@ export function checkRoute(w: World) {
   let camp = 0,
     thanked = 0;
   w.each([Account], (_id, a) => {
-    queued += queuedLogs(a.queuedGift);
-    rails += queuedRails(a.queuedGift);
+    queued += a.queuedGift;
+    rails += a.queuedRails;
     quarry += a.quarryGift;
     quarryStone += a.quarryStoneGift;
     if (a.workThanks & 64) thanked++;
@@ -111,7 +109,8 @@ export function checkRoute(w: World) {
     stone += a.queuedStone;
     accounts++;
     if (
-      !railInt(a.queuedGift, Number.MAX_SAFE_INTEGER) ||
+      !railInt(a.queuedGift) ||
+      !railInt(a.queuedRails) ||
       !railInt(a.quarryGift) ||
       !railInt(a.quarryStoneGift, 16) ||
       !railInt(a.campJob, 4) ||

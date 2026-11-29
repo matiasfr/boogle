@@ -308,11 +308,11 @@ export const Account = defineComponent(
     // Last thanked lay count plus one. Zero until the account contributes.
     thanks: 'u8',
     workThanks: 'u8',
-    // Village timber and reserved rails, read with queuedLogs and queuedRails in railway-queries-gift.
     queuedGift: 'int',
+    queuedRails: 'u8',
     quarryGift: 'int',
     quarryStoneGift: 'u8',
-    campGift: 'int',
+    campGift: 'u8',
     campJob: 'u8',
     campThanks: 'u8',
     queuedStone: 'int',
