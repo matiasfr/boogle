@@ -19,6 +19,27 @@ export const BOILER_SHOW = { train: 4.5, hold: 30 } as const;
 export const BOILER_VIEW = { from: [6, 2.6, -8], to: [9, 4.2, -11], at: [1.5, 2.6, 0], clear: 1.6 } as const;
 const LOCO_X = 3.7;
 
+/** With no camera shot, reserve the Steam moment until the train's wake finishes. */
+export function createWakeCard(showing?: (state: 'queued' | 'owed' | 'dropped') => void) {
+  let due = -1;
+  return {
+    queue(deadline: number) {
+      showing?.('queued');
+      due = deadline;
+    },
+    update(now: number) {
+      if (due < 0 || now < due) return;
+      due = -1;
+      showing?.('owed');
+      showing?.('dropped');
+    },
+    cancel() {
+      if (due >= 0) showing?.('dropped');
+      due = -1;
+    },
+  };
+}
+
 /** The shot as `createCameraPullOut.play` takes it: from, drifting to, looking at over `drift` seconds; with `breaker`
  * the forge's cut follows (`end`) until `seconds`. It cuts in and cuts home (`back`): a friend may be a kilometre off,
  * and a blend that far is a smear. `ground` is the terrain height at a point (land.ts's H). */

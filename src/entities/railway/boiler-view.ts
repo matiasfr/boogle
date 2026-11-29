@@ -22,7 +22,7 @@ import { readableIntensity } from '../../render/readable-unlit.ts';
 import { PLAYER_R, reducedMotion } from '../../constants.ts';
 import { LINE2_BOILER, LINE2_OLD_TRAIN } from '../../sim/railway-line2-layout.ts';
 import { createForgeCall, holdForgeCall, soundForgeCall } from './forge-call.ts';
-import { BOILER_SHOW, createShowCall } from './boiler-shot.ts';
+import { BOILER_SHOW, createShowCall, createWakeCard } from './boiler-shot.ts';
 import { playMark } from '../../proto/mark.ts';
 import { pedestalHold } from './part-hoist.ts';
 import { createBeamDrag, restGrip, type DragShape } from './beam-drag.ts';
@@ -201,7 +201,6 @@ export function createRailwayBoiler(
   };
   let fit: Fit | null = null,
     frames = 0,
-    cardDue = -1,
     lastFit: { pressFrame: number; movedFrame: number; refused: boolean } | null = null;
   function startFit(now: number) {
     fit = {
@@ -429,6 +428,7 @@ export function createRailwayBoiler(
     drag.update(dt, hip, from, trail, helped);
   }
   let wasAwake = line2Trains(read.world());
+  const wakeCard = createWakeCard(showing);
   // The forge's call while the boiler's show holds it: sounded once, on the cut, the hand-back or a dropped shot, or by
   // itself as the hold runs out (boiler-shot.ts).
   const claim = createShowCall({ hold: holdForgeCall, sound: soundForgeCall, now: () => performance.now() / 1000 });
@@ -469,12 +469,7 @@ export function createRailwayBoiler(
     frames++;
     mine.helping();
     haul(frameDt, now);
-    if (cardDue >= 0 && now >= cardDue) {
-      // The wake is over: owe the card, then let go of the moment held back since the edge.
-      cardDue = -1;
-      showing?.('owed');
-      showing?.('dropped');
-    }
+    wakeCard.update(now);
     const held = b.state === 'held';
     echoRoot.visible = cast && b.state !== 'fitted' && !fit;
     if (echoRoot.visible) {
@@ -504,14 +499,14 @@ export function createRailwayBoiler(
       // The breaker is cast on this tick: its call waits for the show, or for the wake when no shot was queued.
       // The card is owed now and waits behind the show; with none it is owed as the wake ends, as the call sounds,
       // and the moment is held back until then (`queued`), so no flourish comes first.
-      showing?.('queued');
       if (queued) {
+        showing?.('queued');
         claim.claim(BOILER_SHOW.hold);
         show = 'queued';
         showing?.('owed');
       } else {
         holdForgeCall(FIT.wake);
-        cardDue = now + FIT.wake * 1000;
+        wakeCard.queue(now + FIT.wake * 1000);
       }
     }
     wasAwake = awake;
@@ -629,8 +624,7 @@ export function createRailwayBoiler(
       if (c?.event.op !== 'rail.boilerFit') return;
       refuseFit(performance.now());
       // No trains after all: ability-arrival.ts drops an owed card too, and a card still due lets go of its hold.
-      if (cardDue >= 0) showing?.('dropped');
-      cardDue = -1;
+      wakeCard.cancel();
       // A show queued on the predicted fit: no trains after all. The real fit's edge plays it again.
       if (show === 'none') return;
       cancelShot?.();

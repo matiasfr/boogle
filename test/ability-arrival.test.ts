@@ -193,9 +193,7 @@ test("with no show (reduced motion), a friend gets the boiler's card as the wake
   v.update(4);
   fit('a');
   v.update(30);
-  // boiler-view.ts's live trains edge with no shot queued (reduced motion): no `queued`, and the card is owed only as
-  // the wake ends (`cardDue`, FIT.wake = 3.1 s later). This page is free the whole time.
-  // The edge holds the moment back until then (boiler-view.ts: `queued` at the edge, `owed` then `dropped` at cardDue).
+  // Reduced motion still reserves the moment at the trains edge. The wake ends 3.1 s later and releases the card.
   h.w.trains = 3376;
   v.showing('boiler', 'queued');
   v.update(0.1);
