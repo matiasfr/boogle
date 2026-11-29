@@ -58,17 +58,17 @@ With two sections laid, the coach-height camera at (985, 7, −916) picks out th
 
 ### Incline bore as built
 
-The outer stone cheeks flare from 8.1 to 11.8 m apart over as much as 5.8 m. The Gorge stone stops at station 57 m. Its 168 vertices span stations 56.99998 to 76.28499 m, leaving 1 m between the stone and the platform end. The low course extends below the waterline. The original 8 m lining and rail-bed solids still define movement. From the platform the underside of the lintel shows the depth of the cut. From inside, daylight frames the sea one way and the Gorge stair the other. The stone replaces all six pale frame pieces. The stepped roof strips and unlaid bed still look square.
+The outer stone cheeks flare from 8.1 to 11.8 m apart over as much as 5.8 m. The Gorge stone stops at station 57 m. Its 168 vertices span stations 56.99998 to 76.91996 m, leaving 1 m between the stone and the platform end. The low course extends below the waterline. At the Gorge mouth it follows the solid cut, then the middle course leans out to carry the lintel. From station 56 at water level, 7 m either side of the track centre, the near cheek is 3.18 m ahead of the swimmer and the far cheek is 18.50 m ahead on its approach line. The corresponding solid faces are 3.27 and 18.71 m away. The waterline regression checks both cheeks every 0.25 m between lateral offsets 6 and 9 m. The original 8 m lining and rail-bed solids still define movement. From the platform the underside of the lintel shows the depth of the cut. From inside, daylight frames the sea one way and the Gorge stair the other. The stone replaces all six pale frame pieces. The stepped roof strips and unlaid bed still look square.
 
 Matched default-FOV WebGPU views at the Gorge checkpoint. Desktop is 1000 by 650 and touch is 390 by 844. The inside cameras sit at coach-eye height on the unlaid route. Counts include the entire live frame, including moving trains. The inbound pair shows a train arriving in the after frame. Several whole-frame increases exceed the planning allowance. The replacement geometry itself submits 168 triangles in one mesh in place of the four instanced patches (704 triangles in one mesh).
 
 | View | Before draws / triangles | After draws / triangles |
 | --- | ---: | ---: |
-| Gorge approach | [1,034 / 1,842,375](shape-pass/incline-bore/before-west-walk.png) | [1,080 / 1,858,200](shape-pass/incline-bore/after-west-walk.png) |
+| Gorge approach | [1,034 / 1,842,375](shape-pass/incline-bore/before-west-walk.png) | [1,026 / 1,841,675](shape-pass/incline-bore/after-west-walk.png) |
 | Sea approach | [278 / 490,992](shape-pass/incline-bore/before-east-walk.png) | [242 / 488,339](shape-pass/incline-bore/after-east-walk.png) |
 | Looking out to sea | [1,041 / 1,845,903](shape-pass/incline-bore/before-outbound.png) | [1,045 / 1,839,123](shape-pass/incline-bore/after-outbound.png) |
-| Looking into the Gorge | [174 / 468,741](shape-pass/incline-bore/before-inbound.png) | [238 / 473,222](shape-pass/incline-bore/after-inbound.png) |
-| Gorge approach, touch | [288 / 942,877](shape-pass/incline-bore/before-phone.png) | [322 / 960,473](shape-pass/incline-bore/after-phone.png) |
+| Looking into the Gorge | [174 / 468,741](shape-pass/incline-bore/before-inbound.png) | [216 / 480,566](shape-pass/incline-bore/after-inbound.png) |
+| Gorge approach, touch | [288 / 942,877](shape-pass/incline-bore/before-phone.png) | [288 / 942,273](shape-pass/incline-bore/after-phone.png) |
 
 On the laid route a rider stayed seated in coach 8-1 outbound from station 36.7 m through 216.0 m, and inbound from 494.2 m through 83.9 m. These pairs use the same fixed eye and target across builds while trains continue moving. The outbound view keeps the horizon above the engine. On return the engine briefly fills the left side and the Gorge platforms remain visible through the opening.
 
