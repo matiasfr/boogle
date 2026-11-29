@@ -4,6 +4,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import { changeClass } from './ci/change-class.ts';
+import { lostCharsInDiff } from './ci/lost-chars.ts';
 import { affectedTests } from './ci/unit-select.ts';
 import { testEnv } from './test-env.ts';
 
@@ -38,6 +39,18 @@ const ignored = git('ls-files', '-ci', '--exclude-standard', '-z').split('\0').f
 if (ignored.length) {
   console.error(
     `ship-check: tracked files under ignored paths; move them beside their plan or report:\n  ${ignored.join('\n  ')}`,
+  );
+  process.exit(1);
+}
+// Prose the branch adds with a "?" where ’ or × was lost on the way to the file (dev/ci/lost-chars.ts).
+const added = [
+  git('diff', '--no-renames', '-U0', `${base}...${head}`, '--', '*.md'),
+  git('diff', '--no-renames', '-U0', 'HEAD', '--', '*.md'),
+].join('\n');
+const lost = lostCharsInDiff(added);
+if (lost.length) {
+  console.error(
+    `ship-check: added prose lost a typographic character; write the file as UTF-8 and restore it:\n  ${lost.join('\n  ')}`,
   );
   process.exit(1);
 }
