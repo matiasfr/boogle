@@ -73,6 +73,25 @@ if (shot === 'street') {
   put(at(-9, house.d / 2 + 13), 0);
   const eye = at(-6, house.d / 2 + 10);
   debug.set([eye.x, eye.y + 2.2, eye.z], [toWorld((yard.x + house.x) / 2), eye.y + 1, (yard.z + house.z) / 2]);
+} else if (shot === 'over') {
+  // From the doorstep the camera looks down across the solid wall above the open door.
+  const p = at(0, house.d / 2 + 1.6);
+  put(p, face(p, back));
+  cam.dist = 5.2;
+  cam.pitch = -0.9;
+  const { camera } = (await import('/src/render/scene.ts' as string)) as typeof import('../../../src/render/scene.ts');
+  setTimeout(() => {
+    const center = at(0, 0);
+    const floor = center.y + 0.14;
+    const cameraZ = (camera.position.x - center.x) * Math.sin(house.yaw) + (camera.position.z - center.z) * Math.cos(house.yaw);
+    const crossing = 1.5 + ((camera.position.y - floor - 1.5) * (house.d / 2 + 2.7)) / (cameraZ + 2.7);
+    const lintel = (3 * (3.7 - 0.14)) / 4;
+    const shown = [...document.querySelectorAll<HTMLElement>('.speech-cue')].some((e) => !e.hidden);
+    const out = { crossing, lintel, shown };
+    console.log('FIRST HOUSE over', JSON.stringify(out));
+    if (!inspectTown()?.rooms.plot3.ready || crossing <= lintel || shown)
+      throw new Error(`expected an active driver behind the lintel with his cue hidden: ${JSON.stringify(out)}`);
+  }, 2500);
 } else if (shot === 'stand' || shot === 'doorway') {
   // Inside the footprint (or on the threshold) within reach of the board, so the real hold buys it from there.
   const p = shot === 'stand' ? at(1.6, 3.0) : at(0, house.d / 2 + 0.05);

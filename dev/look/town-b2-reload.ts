@@ -29,7 +29,7 @@ try {
         .replace(
           'site.t = -delay;',
           `site.t = -delay;
-          if(site.id === 'plot.0') window.__b2Effects.starts.push({elapsed:-delay, thump:window.__b2Effects.thump,dust:window.__b2Effects.dust});`,
+          if(site.id === 'plot.0' || site.id === 'room-plot3') window.__b2Effects.starts.push({elapsed:-delay, thump:window.__b2Effects.thump,dust:window.__b2Effects.dust});`,
         )
         .replace(
           'set.update(dt);',

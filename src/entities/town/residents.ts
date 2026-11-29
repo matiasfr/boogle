@@ -20,7 +20,7 @@ import { TOWN_FACTS } from '../../sim/town-facts.ts';
 import { playMark } from '../../proto/mark.ts';
 import { babble } from '../../place/chatter.ts';
 import { addResident, folk, type Guy, type Mood } from '../../place/folk.ts';
-import { VILLAGE, toWorld, type RoomId } from '../../place/layout.ts';
+import { ROOM_FLOOR, VILLAGE, toWorld, type RoomId } from '../../place/layout.ts';
 import type { Room, Rooms } from './rooms.ts';
 import { DOOR, roomToWorld, worldToRoom } from './rooms.ts';
 import { startTalk, type Answer, type Beat } from '../../place/talk.ts';
@@ -261,6 +261,7 @@ export function createResidents(owner: OwnedView, rooms: Rooms, env: ResidentsEn
       if (!g.on || Math.hypot(p.x - g.x, p.z - g.z) > 3.3 || Math.abs(p.y - (g.fy ?? g.y)) > 3) continue;
       const cue = cues.get(id)!;
       cue.at.set(g.x, (g.fy ?? g.y) + 1.5, g.z);
+      if (!canSeeSpot(id, p, true)) continue;
       (out ??= []).push({ id: `place-talk-${id}`, verb: 'Talk', at: cue.at, run: () => open(id), show: cue.show });
     }
     return out ?? NO_TARGETS;
@@ -364,14 +365,19 @@ export function createResidents(owner: OwnedView, rooms: Rooms, env: ResidentsEn
     remember();
     bark(best, line);
   }
-  /** The camera's line to `id`'s spot crosses their room's front through the doorway. */
-  function throughDoor(id: ResidentId) {
+  /** From outside, the segment to the cue must cross the open part of the front wall. */
+  function canSeeSpot(id: ResidentId, from: { x: number; y: number; z: number }, allowInside: boolean) {
     const c = CAST[id],
       r = rooms.rooms[c.room],
-      cam = worldToRoom(r, camera.position.x, camera.position.z);
-    if (cam.z <= r.d / 2) return false;
-    const t = (cam.z - r.d / 2) / (cam.z - c.z);
-    return Math.abs(cam.x + (c.x - cam.x) * t) < DOOR.w / 2;
+      p = worldToRoom(r, from.x, from.z);
+    const wallHeight = r.high - ROOM_FLOOR;
+    if (p.z < r.d / 2)
+      return allowInside && p.z > -r.d / 2 && Math.abs(p.x) < r.w / 2 && from.y >= r.y && from.y < r.y + wallHeight;
+    const t = (p.z - r.d / 2) / (p.z - c.z);
+    const y = from.y - r.y + (cues.get(id)!.at.y - from.y) * t;
+    // The room hull leaves the bottom three wall courses open.
+    const doorHeight = (DOOR.rows * wallHeight) / Math.round(wallHeight / 0.82);
+    return Math.abs(p.x + (c.x - p.x) * t) < DOOR.w / 2 && y >= 0 && y < doorHeight;
   }
   function lateUpdate() {
     const room = rooms.indoors.room?.id;
@@ -383,7 +389,7 @@ export function createResidents(owner: OwnedView, rooms: Rooms, env: ResidentsEn
           !env.hush() &&
           !conversation.open &&
           (!seen.met[id] || noticeFor(id) !== null) &&
-          (room === CAST[id].room || (!room && !!CAST[id].street && throughDoor(id))),
+          (room === CAST[id].room || (!room && !!CAST[id].street && canSeeSpot(id, camera.position, false))),
       );
     }
   }
