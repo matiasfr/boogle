@@ -1,8 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { color, mix, normalWorldGeometry, positionWorld, smoothstep } from 'three/tsl';
+
 import { definitions } from '../../prefab/catalogue.ts';
-import { patchNode } from '../../render/material-patch.ts';
+
 import type { OwnedView } from '../../render/owned-view.ts';
 import { kitMaterial } from '../../prefab/builders/terrain-kit.ts';
 import { terrainKitGeometry } from '../terrain-kit/geometry.ts';
@@ -156,48 +156,60 @@ function boardPlatform(owner: OwnedView, platform: Placement) {
   owner.cleanup(() => material.dispose());
 }
 
-/** Shallow courses against the existing vertical cut, outside both mouth jambs. */
-async function rockShoulders(
-  owner: OwnedView,
-  shoulders: readonly (readonly [number, number, number, number, number])[],
-) {
-  const pieces = await terrainKitGeometry();
-  if (!owner.alive) return;
-  const material = patchNode(kitMaterial().clone(), 'colorNode', (rock) => {
-    const stone = mix(rock, color('#707980'), smoothstep(1, 4, positionWorld.y).mul(0.48));
-    const cap = smoothstep(9, 11, positionWorld.y).mul(smoothstep(0.6, 0.9, normalWorldGeometry.y));
-    return mix(stone, color('#777c48'), cap);
-  });
-  owner.cleanup(() => material.dispose());
-  const faces = new THREE.InstancedMesh(pieces.get('low_face')!, material, shoulders.length);
-  const transform = new THREE.Object3D();
-  for (const [i, [x, z, yaw, width, height]] of shoulders.entries()) {
-    transform.position.set(x, -0.4, z);
-    transform.rotation.y = yaw;
-    transform.scale.set(width, height, 0.22);
-    transform.updateMatrix();
-    faces.setMatrixAt(i, transform.matrix);
+/** A skewed stone collar follows each cliff face where the straight row cuts it obliquely. */
+function boreCollars(owner: OwnedView) {
+  const pieces: THREE.BufferGeometry[] = [];
+  const along = new THREE.Vector2(0.741, 0.672).normalize();
+  for (const exit of [false, true]) {
+    const outward = exit ? 1 : -1;
+    // Stations at centre and slope across the row, from leg2's BORE_ENDS.
+    const station = exit ? 231.9 : 67;
+    const skew = exit ? 1.18 : -1.1;
+    function stone(side: number, course: number) {
+      const lintel = side === 0;
+      const geometry = new THREE.BoxGeometry();
+      const pos = geometry.getAttribute('position');
+      const colors = [];
+      const shade = new THREE.Color(lintel ? '#997e66' : course === 1 ? '#897362' : '#927c69');
+      for (let i = 0; i < pos.count; i++) {
+        const across = 0.5 - pos.getX(i);
+        const up = pos.getY(i) + 0.5;
+        const depth = 0.5 + outward * pos.getZ(i);
+        const spread = 4.05 + depth * 1.85;
+        const foot = 2.1 + course * 3.02;
+        const y = lintel
+          ? 11.05 + depth * 1.4 + up * 2.35
+          : foot + up * 3 - (course === 0 ? 3.2 * (1 - up) : 0) + ((course + up) / 3) * depth * 1.4;
+        const outer = spread + 3.3 - up * 0.15;
+        const lateral = lintel
+          ? (across * 2 - 1) * outer
+          : THREE.MathUtils.lerp(side > 0 ? spread : -outer, side > 0 ? outer : -spread, across);
+        const t = station + skew * lateral + outward * (-1.2 + depth * 5.8);
+        const p = gorgeAt(along.x * t - along.y * lateral, along.y * t + along.x * lateral, y);
+        pos.setXYZ(i, p.x, p.y, p.z);
+        colors.push(shade.r, shade.g, shade.b);
+      }
+      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geometry.computeVertexNormals();
+      pieces.push(geometry);
+    }
+    for (const side of [-1, 1]) for (let course = 0; course < 3; course++) stone(side, course);
+    stone(0, 0);
   }
-  owner.add(faces);
-  return { pieces, material };
+  const geometry = mergeGeometries(pieces);
+  const material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1 });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'incline:bore-collars';
+  owner.add(mesh);
+  geometry.dispose();
+  for (const piece of pieces) piece.dispose();
+  owner.cleanup(() => material.dispose());
 }
 
 export async function inclineShoulders(owner: OwnedView) {
   await dressGorge(owner);
   if (!owner.alive) return;
-  const shoulders = [
-    [39.7, 44.55, Math.atan2(0.5162, -0.8565)],
-    [59.5, 44.55, Math.atan2(0.5162, -0.8565)],
-    [171.4, 145.6, Math.atan2(0.885, 0.466)],
-    [174.3, 166.2, Math.atan2(0.92, 0.39)],
-  ] as const;
-  await rockShoulders(
-    owner,
-    shoulders.map(([a, c, yaw]) => {
-      const p = gorgeAt(a, c);
-      return [p.x, p.z, yaw, 1.1, 4] as const;
-    }),
-  );
+  boreCollars(owner);
   owner.root.name = 'incline:mouth-shoulders';
   return { update() {} };
 }
