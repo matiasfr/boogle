@@ -67,7 +67,7 @@ type RecordBodies = { readonly bodies: readonly Body[]; setEnabled(on: boolean):
 type SiteRecords = {
   hulls: readonly RecordBodies[];
   poles: readonly RecordBodies[];
-  canStand?(withPoles: boolean): boolean;
+  canStand?(phase: 'scaffold' | 'shell'): boolean;
   canStrike?(): boolean;
 };
 export type Site = {
@@ -158,6 +158,12 @@ const polesOff = (site: Site) => {
   for (const part of records.get(site)!.poles) part.setEnabled(false);
   site.poleBodies.length = 0;
 };
+function polesOn(site: Site, parts: SiteRecords) {
+  for (const part of parts.poles) {
+    part.setEnabled(true);
+    site.poleBodies.push(...part.bodies);
+  }
+}
 function solid(site: Site, on: boolean) {
   const parts = records.get(site)!;
   if (!on) {
@@ -172,11 +178,7 @@ function solid(site: Site, on: boolean) {
     part.setEnabled(true);
     site.bodies.push(...part.bodies);
   }
-  if (site.state === 'building')
-    for (const part of parts.poles) {
-      part.setEnabled(true);
-      site.poleBodies.push(...part.bodies);
-    }
+  if (site.state === 'building' && !parts.canStand) polesOn(site, parts);
 }
 /** m: a resting contact is not an overlap (site-clearance.ts). */
 const CONTACT = 0.02;
@@ -239,7 +241,7 @@ export function buildSites(owner: OwnedView) {
 export function startSite(site: Site, delay = 0, onDone?: () => void) {
   if (site.state !== 'none' || !set) return;
   const canStand = records.get(site)!.canStand;
-  if (canStand && !canStand(true)) return;
+  if (canStand && !canStand('scaffold')) return;
   site.state = 'building';
   site.t = -delay;
   site.struck = 0;
@@ -258,7 +260,7 @@ export const liftPiece = (k: number, y: number) => set?.lift(k, y);
 export function snapSite(site: Site, on: boolean) {
   if (!set) return;
   const parts = records.get(site)!;
-  if (on && !site.bodies.length && parts.canStand && !parts.canStand(false)) {
+  if (on && !site.bodies.length && parts.canStand && !parts.canStand('shell')) {
     snapSite(site, false);
     return;
   }
@@ -281,9 +283,16 @@ export function updateSites(dt: number) {
     site.t += dt;
     if (site.t >= 0) building.push(site);
     const parts = records.get(site)!;
-    if (site.t >= site.solidAt) {
-      if (!site.bodies.length && parts.canStand && !parts.canStand(true)) {
-        snapSite(site, false);
+    if (site.t >= site.solidAt && !site.bodies.length) {
+      if (parts.canStand && !site.poleBodies.length) {
+        if (!parts.canStand('scaffold')) {
+          snapSite(site, false);
+          continue;
+        }
+        polesOn(site, parts);
+      }
+      // Room walls, roof and stack share their hull set. Stand it once the shell has landed.
+      if (parts.canStand && (site.t < site.doneAt || !parts.canStand('shell'))) {
         continue;
       }
       solid(site, true);
