@@ -60,6 +60,7 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
     ) ||
     trains(w).some((r) => {
       const origin: TradeYard | undefined = TRADE.yards[r.freightOrigin - 1];
+      if (r.stoneGivers && !origin?.gift) bad('Quarry stone manifest');
       return (
         !railInt(r.freight, TRADE.freightCap) ||
         !railInt(r.freightOrigin, TRADE.yards.length) ||
