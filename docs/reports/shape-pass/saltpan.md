@@ -37,3 +37,9 @@ With directional input from the same water start at (696, 0.45, 738), the solo g
 On the rebased branch a solo guest swam in from the eastern water, walked through the work floor and boarded the platform at (555.16, 4.35, 691.72). All seven movement targets passed. Two full Canopy-to-Port runs lost their browser context to navigation during development. The focused leg 4 walks establish Saltpan footing. The full route to Port remains unverified on this branch.
 
 The leg 4 geometry tests and existing cave-resident test passed. All 29 level-check reports passed. Not tested on a device.
+
+## Full Canopy-to-Port segment
+
+HOTBOX Chromium WebGPU completed `playthrough --from canopy-reached --to port` on `bd4dbab91`. The segment includes all three Cave sections, the Saltpan freight stop, arrival at Port Quay and the return train to the West landing. The Canopy checkpoint was tick 23,374. The bot reached Port at tick 30,879 (1,092.4 game seconds) and stepped off at West at tick 31,687 (1,155.9 game seconds). That is 8,313 ticks, zero recoveries, zero respawns or teleports, and zero logged or graphics errors. The bot wait took 831.33 wall seconds with a 2,400-second bound.
+
+The preceding attempt reached Port at tick 32,300, then hit its 900-second wall limit before the return checkpoint. Its wait lasted 944.03 game seconds and logged zero errors. Neither attempt lost its browser context. These durations identify the runs and do not measure player pacing.

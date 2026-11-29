@@ -30,3 +30,9 @@ The saved views show the rail sightline. Loaded clearance was sampled geometrica
 The fitted lining reaches at most 0.120 m inside the wall plane, leaving at least 2.30 m to the loaded envelope. A player started swimming beyond the slip toe at station 62 and followed the slope to station 37, arriving dry with body centre at 5.350 m. The same climb worked with a second guest standing partway up the slip. An earlier navigation probe swam underneath the platform to the target coordinates, so the recovery check required a dry arrival at platform height.
 
 Both targeted leg 4 geometry tests passed. All 29 level-check reports passed on the regenerated geometry. Review stamp `f7a5b9d94093` covers the two West fixtures. The approach sign still reads “Sea cave (placeholder)” for the owner’s copy review. Not tested on a device.
+
+## West elbow ceiling joint
+
+From inside the bend, a pale edge crossed the dark crown where the incoming and outgoing beds overlapped. Each of the seven through-going beds now meets its partner at a mitre. Both ends use the same bevel profile and meet halfway across the 3 cm height difference. Removing fourteen hidden caps of twelve triangles takes the vault from 1,992 to 1,824 triangles in the same single mesh and draw. Only the generated view vertices changed.
+
+I opened both HOTBOX Chromium WebGPU stills from `port-reached`, looking from (796, 7, 69) toward (794, 12, 76). The diagonal across the crown disappears, the side courses turn continuously, and daylight remains visible at the mouth. Both captures reported zero graphics errors. [Matched view, before above and after below](../../plans/shape-pass/cave-line/elbow-mitre.jpg).
