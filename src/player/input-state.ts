@@ -17,3 +17,9 @@ export const inputState = {
    * A holder that hands input back after someone else has taken it leaves `held` to them. */
   holder: null as string | null,
 };
+
+export function releaseInput(owner: string) {
+  if (inputState.holder !== owner) return;
+  inputState.held = false;
+  inputState.holder = null;
+}

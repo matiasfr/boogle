@@ -16,7 +16,7 @@ import { getMask, setMask, teleport } from '../physics/engine.ts';
 import { GROUP } from '../physics/physics.ts';
 import { AVATAR_FILL, animateAvatar, makeAvatar, paintAvatar, type Avatar } from '../player/avatars.ts';
 import { createNameLabel, type NameLabel } from '../components/name-label/view.ts';
-import { input, inputState } from '../player/input-state.ts';
+import { input, inputState, releaseInput } from '../player/input-state.ts';
 import { cam, me } from '../player/player.ts';
 import { getAudio } from '../render/audio.ts';
 import { renderPlaceSound, type PlaceCue } from '../render/place-sfx.ts';
@@ -196,8 +196,7 @@ function holdOrSteer() {
     me.yaw = YAW;
     if (rollT >= ROLL_S) {
       state = 'fall';
-      inputState.held = false;
-      if (inputState.holder === 'fall') inputState.holder = null;
+      releaseInput('fall');
       me.coyote = 0;
       b.velocity.set(FWD.x * RELEASE * 0.8, LAUNCH_UP, FWD.z * RELEASE * 0.8);
       releaseCar();

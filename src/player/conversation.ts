@@ -31,10 +31,10 @@
 import './conversation.css';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { angleLerp } from '../math.ts';
-import { setPadGrab, menuSlot, describeControl, onMenuKey, type MenuKey } from './controls.ts';
+import { padGrab, setPadGrab, menuSlot, describeControl, onMenuKey, type MenuKey } from './controls.ts';
 import { devInputBlocked } from './dev-input.ts';
 import { modalOpen } from './modal.ts';
-import { inputState } from './input.ts';
+import { inputState, releaseInput } from './input-state.ts';
 import { me, cam, camConstraints } from './player.ts';
 import { followDistance } from './camera-distance.ts';
 import { camera } from '../render/scene.ts';
@@ -174,9 +174,8 @@ export function closeConversation() {
   cur = null;
   conversation.open = false;
   document.body.classList.remove('talking');
-  inputState.held = false;
-  if (inputState.holder === 'conversation') inputState.holder = null;
-  setPadGrab(null);
+  releaseInput('conversation');
+  if (padGrab()?.fn === padPress) setPadGrab(null);
 }
 
 const hint = (glyphs: string, word: string) => `<span class="talk-hint">${glyphs}<span>${word}</span></span>`;
