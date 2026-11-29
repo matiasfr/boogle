@@ -16,14 +16,15 @@
 import * as THREE from 'three/webgpu';
 import { registerStepFloor } from '../../render/locomotion-surfaces.ts';
 import { vertexColor } from 'three/tsl';
-import { reducedMotion } from '../../constants.ts';
-import { getMask } from '../../physics/engine.ts';
+import { HEAD_OFFSET, PLAYER_R, reducedMotion } from '../../constants.ts';
+import { capsuleOverlaps, getMask } from '../../physics/engine.ts';
+import { STEP } from '../../place/clearance.ts';
 import { makeCameraArm } from '../../player/camera-arm.ts';
 import { cam, camConstraints, me } from '../../player/player.ts';
 import { precompile } from '../../render/precompile.ts';
 import { camera } from '../../render/scene.ts';
 import { createOwnedView, type OwnedView } from '../../render/owned-view.ts';
-import { instantiate, liftOrWait } from '../../prefab/instantiate.ts';
+import { instantiate } from '../../prefab/instantiate.ts';
 import { frameOccupied, standWhenClear } from '../railway/frame-occupied.ts';
 import { loadLevelArtifact } from '../../prefab/validate.ts';
 import { definitions } from '../../prefab/catalogue.ts';
@@ -259,8 +260,14 @@ export function createRooms(
         canStand: (phase: 'scaffold' | 'shell') =>
           standWhenClear(phase === 'scaffold' ? poleShapes : hullShapes, () => {}),
         canStrike: () =>
-          liftOrWait([{ shapes: poleShapes, on() {} }], me.body, { lift: false, occupied: frameOccupied }).kind !==
-          'wait',
+          !frameOccupied({
+            holds: ({ x, y, z }) => {
+              // Keep scaffold footing within a step below the player. The board is under the walkway,
+              // so extending the probe above the head would hold it up from the ground.
+              const at = { x, y: y - STEP, z };
+              return poleShapes.some((shape) => capsuleOverlaps(at, PLAYER_R, HEAD_OFFSET + STEP, shape));
+            },
+          }),
       };
     };
     const site = addSite(`room-${id}`, plan, PACE[id] ?? 1, {
