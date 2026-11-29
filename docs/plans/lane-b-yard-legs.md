@@ -1,6 +1,6 @@
 # Yard legs
 
-At Home a guest gives logs using the existing Village bin. Line 2 takes a strapped bundle to High Gorge. The first incline frame stands at that stop, so the feeder can pour there on arrival. For incline section two and the causeway, a north�south train collects the marked logs at the Gorge and pours them at the railhead or Bell Rock. The guest can stay at Home. A friend can supply rails and open the barrier while the bundle travels. This extends DESIGN principles 6, 8 and 11 along the existing freight route.
+At Home a guest gives logs using the existing Village bin. Line 2 takes a strapped bundle to High Gorge. The first incline frame stands at that stop, so the feeder can pour there on arrival. For incline section two and the causeway, a north–south train collects the marked logs at the Gorge and pours them at the railhead or Bell Rock. The guest can stay at Home. A friend can supply rails and open the barrier while the bundle travels. This extends DESIGN principles 6, 8 and 11 along the existing freight route.
 
 ## State and delivery
 
