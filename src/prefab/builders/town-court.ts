@@ -231,20 +231,21 @@ registerBuilder('town.ball-court', (_params, _batch, placement) => {
   const { width, height } = TOWN_COURT;
   const side = placement?.id === 'town.goal-a' ? 1 : -1;
   const postX = (side * width) / 2;
-  piece(root, new THREE.CylinderGeometry(0.045, 0.05, 3.4 - height, 8), 0x92633f, postX, (3.4 + height) / 2, 0);
+  const mastTop = 5.2;
+  piece(root, new THREE.CylinderGeometry(0.055, 0.065, mastTop - height, 8), 0x92633f, postX, (mastTop + height) / 2, 0);
   const flags = new THREE.Group();
   flags.name = 'goal-pennants';
-  flags.position.set(postX, 3.4, 0);
+  flags.position.set(postX, mastTop, 0);
   // Both pairs fly south across the hall sightline despite the goals facing different bearings.
   flags.rotation.y =
     (side === 1 ? -Math.PI / 2 : Math.PI / 2) - (side === 1 ? TOWN_COURT.goals[0].yaw : TOWN_COURT.goals[1].yaw);
   root.add(flags);
   for (const [i, color] of [0xe15b53, 0x369f91].entries()) {
-    const pennant = piece(flags, new THREE.ConeGeometry(0.23, 0.95, 3), color, side * 0.475, -0.18 - i * 0.48, 0);
+    const pennant = piece(flags, new THREE.ConeGeometry(0.52, 2.25, 3), color, side * 1.125, -0.46 - i * 0.95, 0);
     pennant.rotation.z = (-side * Math.PI) / 2;
   }
   if (side === 1) {
-    const ring = piece(root, new THREE.TorusGeometry(0.22, 0.055, 8, 24), 0xffffff, postX, 3.55, 0);
+    const ring = piece(root, new THREE.TorusGeometry(0.22, 0.055, 8, 24), 0xffffff, postX, mastTop + 0.15, 0);
     ring.name = 'friend-ring';
     ring.visible = false;
   }
