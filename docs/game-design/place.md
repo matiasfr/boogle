@@ -3008,7 +3008,7 @@ The fourth priced plot is the walk-in cottage between the gate and the museum. I
 
 On Ring Island, two boards stand west of the station terrace after the room joins the crossing. A ramp from the summit path leads to the cottage porch. The lookout has a six-metre deck, an exterior stair and a telescope trained on the current works. The bellhouse has a pull rope inside and sends a gold ring up over the halt.
 
-Twelve metres farther along the west terrace, Quarry stone collects beside the next porch. Once 16 stone arrive and the room has bought its first building, the boards offer the other first-plot building or [Placeholder: Ring-Toss Pavilion]. Rope rings on the porch can be tossed over three brass bollards. Each ringer sounds its own pitch.
+Twelve metres farther along the west terrace, Quarry stone collects beside the next porch. Once 16 stone arrive and the room has bought its first building, the boards offer the other first-plot building or [Placeholder: Ring-Toss Pavilion]. Rope rings on the porch can be tossed over three brass bollards. Friends can see the ring in hand, in flight and at rest. Either player can recall it at the peg. Each live ringer sounds its own pitch on both tabs.
 
 Moved and extended as [Trade](trade.md). The heading stays here so existing K2 and plan links still resolve.
 
