@@ -19,6 +19,8 @@ import { layout, parseMapPage, type XZ } from '../../sickle/map-data.ts';
 import { QUAY_RAMP_MOUTH, quayRampOutline } from '../../sickle/quay-ramp-mouth.ts';
 import { rockLayers } from '../../place/ground-material.ts';
 import { definitions } from '../../prefab/catalogue.ts';
+import { chalkArea, chalkGeometry } from '../route-greybox/massing-wall.ts';
+import { routeAreas } from '../route-greybox/state.ts';
 import { gorgeSections } from '../route-greybox/gorge-headlands.ts';
 import { addPart, mergeParts } from '../../render/geometry-parts.ts';
 import { freezeInPlace } from '../../render/instances.ts';
@@ -67,6 +69,7 @@ export function createBackdrop() {
   const map = layout(parseMapPage(html), 'sickle', 'A');
   const parts: THREE.BufferGeometry[] = [];
   let saltFlat: THREE.Mesh | undefined;
+  const chalkParts = new Map<THREE.BufferGeometry, string>();
   const sandstone = new Set<THREE.BufferGeometry>();
   const stackPieces = new Map<string, THREE.Matrix4[]>();
   const matrix = new THREE.Matrix4();
@@ -159,29 +162,9 @@ export function createBackdrop() {
     };
     const at = (a: XZ, b: XZ, u: number): XZ => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
     if (chalk) {
-      const canopy = land.id === 'wall-cn' || land.id === 'wall-cs';
-      const cliff = canopy
-        ? definitions['greybox.canopy-lands']!.colliders[land.id === 'wall-cn' ? 1 : 2]!
-        : definitions[`greybox.${land.id}`]!.colliders[0]!;
-      if (cliff.shape !== 'trimesh') throw new Error('White Wall needs its solid chalk beds');
-      // The same triangles carry both the distant colour and the resident backing.
-      // Colour a whole bed at a time; no coplanar fins or second silhouette.
-      const palette = canopy
-        ? ['#d3d1c1', '#c9c5bb', '#c8c4b9', '#c9c5bb', '#aea99f']
-        : ['#d4d2c0', '#cecabc', '#c9c5bb', '#d7d3c7', '#c6c2b6', '#a8a499', '#96948c'];
-      const tints = palette.map((tint) => new THREE.Color(tint));
-      const colours: number[] = [];
-      const perSection = 3 + 6 * (tints.length - 1);
-      for (const [i, index] of cliff.indices.entries()) {
-        const offset = 3 * index;
-        vertices.push(cliff.vertices[offset]!, cliff.vertices[offset + 1]!, cliff.vertices[offset + 2]!);
-        const inSection = i % perSection;
-        const tint = tints[Math.ceil((inSection - 2) / 6)]!;
-        colours.push(tint.r, tint.g, tint.b);
-      }
-      const geo = geometry();
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+      const geo = chalkGeometry(land.id);
       parts.push(geo);
+      chalkParts.set(geo, chalkArea(land.id));
       continue;
     }
     cap(outline, top);
@@ -446,9 +429,18 @@ export function createBackdrop() {
   }
   const geometry = mergeParts(parts);
   const rock = new Float32Array(geometry.attributes.position!.count);
+  const chalkRanges: { area: string; start: number; positions: Float32Array; resident: boolean }[] = [];
   let offset = 0;
   for (const part of parts) {
     const end = offset + part.attributes.position!.count;
+    const chalk = chalkParts.get(part);
+    if (chalk)
+      chalkRanges.push({
+        area: chalk,
+        start: offset * 3,
+        positions: part.getAttribute('position').array as Float32Array,
+        resident: false,
+      });
     if (sandstone.has(part)) rock.fill(1, offset, end);
     offset = end;
   }
@@ -461,6 +453,21 @@ export function createBackdrop() {
   for (const part of parts) part.dispose();
   const horizon = new THREE.Mesh(geometry, material);
   horizon.name = 'Sickle Isles horizon';
+  // Keep the single shadowless horizon draw. Only upload a cape's range on a
+  // residency change, after the near owner has joined the scene. A placement
+  // waiting for a player to clear is then hidden at both distances.
+  const far = geometry.getAttribute('position') as THREE.BufferAttribute;
+  horizon.onBeforeRender = () => {
+    for (const range of chalkRanges) {
+      const resident = routeAreas.get(range.area)?.mounted === true;
+      if (resident === range.resident) continue;
+      range.resident = resident;
+      if (resident) far.array.fill(0, range.start, range.start + range.positions.length);
+      else far.array.set(range.positions, range.start);
+      far.addUpdateRange(range.start, range.positions.length);
+      far.needsUpdate = true;
+    }
+  };
   if (saltFlat) horizon.add(saltFlat);
   freezeInPlace(horizon);
   void terrainKitGeometry()

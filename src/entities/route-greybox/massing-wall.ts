@@ -6,8 +6,64 @@ import { definitions } from '../../prefab/catalogue.ts';
 import { material } from '../../render/materials.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { terrainKitGeometry } from '../terrain-kit/geometry.ts';
-import { leg2Placements } from './leg2-draw.ts';
+import { landformViews, leg2Placements } from './leg2-draw.ts';
 import { coastalArea } from './massing-saltpan.ts';
+
+const canopyWall = (id: string) => id === 'wall-cn' || id === 'wall-cs';
+export const chalkArea = (id: string) =>
+  canopyWall(id) ? 'canopy' : id.startsWith('wall-s') ? 'wall-south' : 'wall-north';
+
+/** Both distances use the same oriented triangles and chalk colours as the resident solid. */
+export function chalkGeometry(id: string) {
+  const canopy = canopyWall(id);
+  const cliff = canopy
+    ? definitions['greybox.canopy-lands']!.colliders[id === 'wall-cn' ? 1 : 2]!
+    : definitions[`greybox.${id}`]!.colliders[0]!;
+  if (cliff.shape !== 'trimesh') throw new Error('White Wall needs its solid chalk beds');
+  const palette = canopy
+    ? ['#d3d1c1', '#c9c5bb', '#c8c4b9', '#c9c5bb', '#aea99f']
+    : ['#d4d2c0', '#cecabc', '#c9c5bb', '#d7d3c7', '#c6c2b6', '#a8a499', '#96948c'];
+  const tints = palette.map((tint) => new THREE.Color(tint));
+  const vertices: number[] = [],
+    colours: number[] = [];
+  const perSection = 3 + 6 * (tints.length - 1);
+  for (const [i, index] of cliff.indices.entries()) {
+    const offset = 3 * index;
+    vertices.push(cliff.vertices[offset]!, cliff.vertices[offset + 1]!, cliff.vertices[offset + 2]!);
+    const inSection = i % perSection;
+    const tint = tints[Math.ceil((inSection - 2) / 6)]!;
+    colours.push(tint.r, tint.g, tint.b);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const nearRoots = new Map<string, THREE.Group>();
+for (const [prefab, lands] of Object.entries({
+  'greybox.canopy-lands': ['wall-cn', 'wall-cs'],
+  'greybox.wall-s2': ['wall-s2'],
+  'greybox.wall-s1': ['wall-s1'],
+  'greybox.wall-n2': ['wall-n2'],
+  'greybox.wall-n1': ['wall-n1'],
+})) {
+  landformViews.set(prefab, (owner, root) => {
+    for (const id of lands) {
+      const geometry = chalkGeometry(id);
+      const mesh = new THREE.Mesh(
+        owner.geometry(geometry),
+        material('stone', { colour: '#ffffff', vertexColours: true, sidedness: 'double' }),
+      );
+      mesh.name = 'White Wall ' + id;
+      root.add(mesh);
+      geometry.dispose();
+      nearRoots.set(id, root);
+      owner.cleanup(() => nearRoots.delete(id));
+    }
+  });
+}
 
 function wallArea(id: 'wall-south' | 'wall-north', level: unknown) {
   const area = coastalArea(id, level);
@@ -46,27 +102,6 @@ function wallArea(id: 'wall-south' | 'wall-north', level: unknown) {
   });
   return {
     ...area,
-    baseExtras(owner: OwnedView) {
-      const solids = area.baseExtras(owner);
-      // Broken flint seams mount synchronously with the solids. The shared
-      // horizon already owns the entire wet face, even if kit loading fails.
-      const positions: number[] = [];
-      for (const [i, bed] of bays.entries()) {
-        const v = 0.45 + 0.07 * (i % 3);
-        const p = bed(0.06, v, 0.12),
-          q = bed(0.89, v + 0.08, 0.12);
-        const r = bed(0.74, v + 0.04, 0.16),
-          s = bed(0.14, v - 0.06, 0.16);
-        for (const v of [p, q, r, p, r, s]) positions.push(...v.toArray());
-      }
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geometry.computeVertexNormals();
-      const seams = new THREE.Mesh(geometry, material('stone', { colour: '#aaa69c', sidedness: 'double' }));
-      owner.add(seams);
-      geometry.dispose();
-      return solids;
-    },
     async extras(owner: OwnedView) {
       const kit = await terrainKitGeometry();
       if (!owner.alive) return;
@@ -91,10 +126,15 @@ function wallArea(id: 'wall-south' | 'wall-north', level: unknown) {
         material('stone', { colour: '#c9c5bb', sidedness: 'double', vertexColours: true }),
       );
       faces.name = 'White Wall chalk foot';
+      const root = nearRoots.get(shore.id)!;
+      const update = () => {
+        faces.visible = root.visible;
+      };
+      update();
       owner.add(faces);
       geometry.dispose();
       for (const geo of courses) geo.dispose();
-      return { update() {} };
+      return { update };
     },
   };
 }
