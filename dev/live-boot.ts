@@ -1,13 +1,7 @@
 // Live boot probe (smoke.yml, after dev/live-smoke.ts): opens the deployed game once in headless Chromium, in a smoke
-// room, never presses Jump in, and reads the page's own boot marks (src/boot/timeline.ts). Exit 1 when the game did
-// not boot for a reason other than missing WebGPU. Added 11 November 2026: v27's startup throw in a railway mount showed
-// "Can't draw the island", the same lobby as a device without WebGPU, and every gate passed.
-//   boot:interactive                         PASS: the game booted.
-//   boot:gpu, then graphics-failed/failed    FAIL: WebGPU started and something threw during startup.
-//   boot:failed without graphics-failed      FAIL: a file or chunk did not download (src/boot/failure.ts).
-//   graphics-failed without boot:gpu         WARN (a GitHub annotation in Actions), exit 0: this browser has no WebGPU,
-//                                            so a throw in a view mount is unproven; FAIL if the page threw anyway.
-//   none of these in time                    FAIL (a module that throws on import never marks anything).
+// room, never presses Jump in, and checks boot:interactive and the backend recorded by boot:gpu.
+// The default WebGPU lane warns if graphics initialization fails before boot:gpu or an adapter-less browser falls
+// back to GL. A mount throw after initialization fails every lane. GL2 and any also fail on page errors.
 // Usage: node dev/live-boot.ts [--url https://boogle.club/] [--wait <seconds>] [--offline] [--backend webgpu|webgl2|any]
 // deploy.yml runs it --offline on the built dist (vite preview) before Pages deploys: only the page's origin loads, so
 // a room server outage never blocks a client deploy (a boot that fails only once the server answers is Smoke's to see);
@@ -73,7 +67,12 @@ try {
   const start = performance.now();
   await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 30000 });
   const marks = () =>
-    page.evaluate(() => performance.getEntriesByType('mark').map((m) => m.name.replace(/^boot:/, '')));
+    page.evaluate(() =>
+      performance
+        .getEntriesByType('mark')
+        .filter((m) => m.name.startsWith('boot:'))
+        .map((m) => m.name.slice(5)),
+    );
   let seen: string[] = [];
   const done = (m: string[]) => m.includes('interactive') || m.includes('graphics-failed') || m.includes('failed');
   while (performance.now() - start < waitMs) {
@@ -105,9 +104,9 @@ try {
   } else if (seen.includes('gpu') && (seen.includes('graphics-failed') || seen.includes('failed')))
     console.error(`FAIL live boot: ${active} started, then startup threw\n  ${why}`);
   else if (seen.includes('failed') && !seen.includes('graphics-failed'))
-    console.error(`FAIL live boot: a file or chunk did not load\n  ${why}`);
+    console.error(`FAIL live boot: application startup failed\n  ${why}`);
   else if (seen.includes('graphics-failed') && pageErrors.length)
-    console.error(`FAIL live boot: no WebGPU here, and the page threw before it got that far\n  ${why}`);
+    console.error(`FAIL live boot: graphics initialization failed and the page threw\n  ${why}`);
   else if (
     backend === 'webgpu' &&
     (seen.includes('graphics-failed') || (seen.includes('interactive') && active === 'webgl2' && adapter === 'none'))
