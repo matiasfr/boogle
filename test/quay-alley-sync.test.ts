@@ -238,3 +238,27 @@ test('a third player hears only the newly fallen pin on a continuous handoff', (
   assert.deepEqual(c.step(16), { hits: 1, strike: false });
   assert.deepEqual(c.step(16), quiet);
 });
+
+test('a visible silent strike owner yields and the adopted countdown resets the pins', () => {
+  const b = tab('b');
+  b.lane.enable(true);
+  b.hear('a', { ...wire, pins: 63, resetIn: 2, v: [0, 0, 0] });
+  b.step(1);
+  b.step(600);
+  b.step(600);
+  assert.equal(b.presence()?.e, 3);
+  b.step(2000);
+  assert.equal(b.presence()?.pins, 0);
+});
+
+test('a strike owner resuming within 600 ms retains its countdown', () => {
+  const b = tab('b');
+  b.lane.enable(true);
+  const strike = { ...wire, pins: 63, resetIn: 2 };
+  b.hear('a', strike);
+  b.step(599);
+  b.hear('a', { ...wire, pins: 0 });
+  b.step(599);
+  assert.equal(b.presence(), null);
+  assert.ok(b.lane.pins.every((pin) => !pin.down));
+});

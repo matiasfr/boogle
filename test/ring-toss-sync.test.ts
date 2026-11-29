@@ -141,3 +141,15 @@ test('picking the ring back up preserves a ringer received during interpolation'
     [wire.post],
   );
 });
+
+test('a visible old-build peer cannot strand an orphaned held ring', () => {
+  const b = tab('b');
+  b.lane.enable(true);
+  b.hear('a', undefined);
+  b.hear('c', { ...wire, m: 1, post: -1 });
+  b.step(1);
+  b.leave('c');
+  b.step(1);
+  b.step(2000);
+  assert.equal(b.presence()?.m, 2);
+});

@@ -17,6 +17,7 @@ const quiet = { hits: 0, strike: false };
 let effects = quiet;
 const extrapolateMs = 120;
 const owner = createOwnerSync<Sample>(state, {
+  needsSimulation: (c) => c.pins === 63 || c.v.some((speed) => speed !== 0),
   setMode(mode) {
     if (mode === 'sim') {
       observed = 'local';

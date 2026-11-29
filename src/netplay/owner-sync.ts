@@ -47,7 +47,7 @@ export type OwnedObject<C extends OwnerClaim> = {
   loadBody(): void;
   writePose(p: readonly number[], a: C, b: C, u: number): void;
   adoptOrphan(): void;
-  eligibleOrphanPeer?(peer: string): boolean;
+  needsSimulation?(claim: C): boolean;
   onRelease(): void;
   onOwner(claim: C | null): void;
   extrapolateMs: number;
@@ -57,10 +57,11 @@ const ORPHAN_WAIT_MS = 600; // an owner that just left may only be between packe
 const JOIN_WAIT_MS = 1500; // a tab that just joined hasn't heard everyone's claim yet
 
 export function createOwnerSync<C extends OwnerClaim>(state: OwnerState, object: OwnedObject<C>) {
-  type Peer = { peer: string; claim: C | null; snaps: ReturnType<typeof createSnaps<C>> };
+  type Peer = { peer: string; claim: C | null; heardAt: number; snaps: ReturnType<typeof createSnaps<C>> };
   const peers = new Map<string, Peer>();
   let owner: Peer | null = null; // the peer simulating it, if it isn't this tab
   let orphanSince = 0;
+  let lastOwner: Peer | null = null;
   const p = [0, 0, 0];
 
   onPeerRemoved((r) => peers.delete(r.peer));
@@ -83,14 +84,18 @@ export function createOwnerSync<C extends OwnerClaim>(state: OwnerState, object:
     for (const peer of peers.values()) {
       const c = peer.claim;
       if (!c) continue;
+      state.e = Math.max(state.e, c.e);
+      if (now - peer.heardAt > ORPHAN_WAIT_MS && object.needsSimulation?.(c)) continue;
       if (c.e > bestE || (c.e === bestE && peer.peer > bestPeer)) {
         best = peer;
         bestE = c.e;
         bestPeer = peer.peer;
       }
-      state.e = Math.max(state.e, c.e);
     }
-    if (best) release();
+    if (best) {
+      lastOwner = best;
+      release();
+    }
     owner = best;
     state.remoteOwned = !!best;
     if (best || state.mine) {
@@ -107,8 +112,12 @@ export function createOwnerSync<C extends OwnerClaim>(state: OwnerState, object:
     if (now - orphanSince < ORPHAN_WAIT_MS || now - net.readyAt < JOIN_WAIT_MS || !net.myPeer || tabHidden())
       return null;
     let lowest = net.myPeer;
-    for (const r of remotes.values())
-      if (r.visible && r.peer < lowest && object.eligibleOrphanPeer?.(r.peer) !== false) lowest = r.peer;
+    for (const r of remotes.values()) {
+      if (!r.visible || r.peer >= lowest) continue;
+      const peer = peers.get(r.peer);
+      if (object.needsSimulation && (!peer || peer === lastOwner || now - peer.heardAt > ORPHAN_WAIT_MS)) continue;
+      lowest = r.peer;
+    }
     if (lowest === net.myPeer) object.adoptOrphan();
     return null;
   }
@@ -128,10 +137,11 @@ export function createOwnerSync<C extends OwnerClaim>(state: OwnerState, object:
 
     hear(peerId: string, wire: unknown, time: number) {
       let peer = peers.get(peerId);
-      if (!peer) peers.set(peerId, (peer = { peer: peerId, claim: null, snaps: createSnaps<C>() }));
+      if (!peer) peers.set(peerId, (peer = { peer: peerId, claim: null, heardAt: -Infinity, snaps: createSnaps<C>() }));
       const c = wire as C | null | undefined;
       if (c && Number.isFinite(c.e) && finiteArr(c.p, 3) && finiteArr(c.v, 3) && finiteArr(c.q, 4)) {
         peer.claim = c;
+        peer.heardAt = performance.now();
         peer.snaps.push(time, { ...c });
       } else {
         peer.claim = null;
