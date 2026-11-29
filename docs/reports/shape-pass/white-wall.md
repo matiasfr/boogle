@@ -24,7 +24,7 @@ The horizontal clearance is the minimum from the sampled Leg 5 railway centrelin
 | North 2 | 62.99 m | 0 |
 | North 1 | 21.83 m | 0 |
 
-The baseline level check passed all 29 reports. It measured 7.97 m vertically over the bay line, a 0.005 m lateral mismatch on each joined track and a 10.00 m Quay rack-to-frame carry. Its collider flood reached all eight named Gorge targets from the water. All 15 tests in the existing Leg 5 and Leg 6 rule suites passed.
+The baseline level check passed all 29 reports. It measured 7.97 m vertically over the bay line, a 0.005 m lateral mismatch on each joined track and a 10.00 m Quay rack-to-frame carry. Its collider flood reached all eight named Gorge targets from the water. All 15 tests in the existing Leg 5 and Leg 6 rule suites passed. The baseline Port Quay–to–Wall bot ended after five minutes when a page navigation destroyed its execution context. The harness recorded a failure before confirming the final beat.
 
 ## Implementation scope
 
