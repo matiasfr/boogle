@@ -1677,9 +1677,9 @@ the plug at the first cave frame on the West landing. Its rack holds the first 2
 trains bring the next two kits. The first lay opens the sea head and one train enters service. The second reaches
 Saltpan Halt and a second train joins. At Port Quay the sea head closes and Saltpan remains a request stop both ways.
 At the West landing the plug stands beside frame 1. The first sea head has a ramp down to the water.
-At the Saltpan, two low platforms follow the curve across the salt flats. Port Quay?s platforms stand on made ground.
+At the Saltpan, two low platforms follow the curve across the salt flats. Port Quay’s platforms stand on made ground.
 Timber faces the platform ends and straight dock edge. Low strapped crates mark the apron and platform, and two rock courses meet the seaward end of the slab.
-From their apron a ramp climbs to High Port?s 55 m top. The Roundhouse yard meets the landward platform at 3.90 m.
+From their apron a ramp climbs through a cut in the cliff rim, meeting High Port’s 55 m top without a jump. The Roundhouse yard meets the landward platform at 3.90 m.
 A short ramp connects the yard to the apron, which forms the floor of the circular pit. The town reserve remains
 beside the yard. The five-bay Roundhouse kit has a generated level and mounts in the next step.
 Platform 1 meets the Roundhouse yard at platform height. Five bays face the parked bridge. The working bay stands open, and each open trade line keeps its works copy behind an open doorway. The approach rails end at buffers two metres short of the platform. A ramp leads down from the yard to the apron.

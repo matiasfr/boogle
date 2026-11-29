@@ -4,6 +4,7 @@ import { QUAY_CRANE, fenderAt } from '../../src/place/quay-crane.ts';
 import { QUAY_HANGOUT, QUAY_BOARD_2, QUAY_HANGOUT_2, quayHangoutAt } from '../../src/sim/railway-route.ts';
 import { ORIGIN } from '../../src/place/layout.ts';
 import { inside, layout, parseMapPage, type XZ } from '../../src/sickle/map-data.ts';
+import { quayRampOutline } from '../../src/sickle/quay-ramp-mouth.ts';
 import { consistOf } from '../../src/entities/railway/cars.ts';
 import { ENGINE_BOILER, ENGINE_CAB } from '../../src/entities/railway/engine.ts';
 import { HEAD_BACK_CM, RAIL_LEGS, legFrame, legRack, rowPoint, rowSide } from '../../src/sim/railway-route.ts';
@@ -34,9 +35,11 @@ function bake() {
   );
   const round = (v: number) => Math.round(v * 100) / 100;
   const land = (id: string) => {
-    const ring = map.land
-      .find((l) => l.id === id)!
-      .outline.map(([x, z]) => ({ x: round(x + ORIGIN.x), z: round(z + ORIGIN.z) }));
+    const outline = map.land.find((l) => l.id === id)!.outline;
+    const ring = (id === 'port-top' ? quayRampOutline(outline) : outline).map(([x, z]) => ({
+      x: round(x + ORIGIN.x),
+      z: round(z + ORIGIN.z),
+    }));
     const centre = {
       x: round(ring.reduce((n, p) => n + p.x, 0) / ring.length),
       z: round(ring.reduce((n, p) => n + p.z, 0) / ring.length),
@@ -196,6 +199,35 @@ function coastalReach(check: (message: string, passed: boolean) => void, id: 'sa
     }
   }
   if (!salt) {
+    // Follow the marked walk itself. The metre-grid flood can go around a lip or jump over it.
+    const faces = colliders.flatMap((c) => c.volume.triangles);
+    const floor = (x: number, z: number) => heightAt(faces, { x, z }) ?? -Infinity;
+    const walk = (from: XZ, to: XZ) => {
+      const dx = to[0] - from[0],
+        dz = to[1] - from[1];
+      const length = Math.hypot(dx, dz),
+        steps = Math.ceil(length / 0.1);
+      let previous = floor(...from);
+      for (let i = 1; i <= steps; i++) {
+        const next = floor(from[0] + (dx * i) / steps, from[1] + (dz * i) / steps);
+        if (!Number.isFinite(next) || Math.abs(next - previous) > (MOVER.walkSlope * length) / steps) return false;
+        previous = next;
+      }
+      return true;
+    };
+    check(
+      'Quay walks from ramp foot through head onto the 55 m top without jumping',
+      walk([109, 982], [10, 996]) && walk([10, 996], [0, 1000]) && Math.abs(floor(0, 1000) - 55) < 0.01,
+    );
+    const withoutRamp = colliderFlood(
+      colliders.filter((c) => !['quay.high-port-ramp', 'quay.high-port-parapet'].includes(c.placement.id)),
+      { x: 70, z: 970 },
+      451,
+    );
+    check(
+      'Quay has no climb to the top bypassing the ramp',
+      !withoutRamp.reach(outside)[withoutRamp.node({ x: 0, z: 1000 })],
+    );
     const front = level.placements.find((p) => p.id === 'quay.yard-front')!;
     const ring = level.placements.find((p) => p.id === 'quay.yard-ring')!;
     const yaw = front.rot![0];

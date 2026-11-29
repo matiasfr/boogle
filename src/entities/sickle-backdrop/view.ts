@@ -16,6 +16,7 @@ import {
 } from 'three/tsl';
 import html from '../../../docs/world/map-prototypes.html?raw';
 import { clipHalf, layout, parseMapPage, type XZ } from '../../sickle/map-data.ts';
+import { QUAY_RAMP_MOUTH, quayRampOutline } from '../../sickle/quay-ramp-mouth.ts';
 import { rockLayers } from '../../place/ground-material.ts';
 import { definitions } from '../../prefab/catalogue.ts';
 import { addPart, mergeParts } from '../../render/geometry-parts.ts';
@@ -104,7 +105,7 @@ export function createBackdrop() {
       continue;
     }
     const top = land.horizon ? 10 : (land.top ?? 10);
-    const outline = land.outline;
+    const outline = land.id === 'port-top' ? quayRampOutline(land.outline) : land.outline;
     const vertices: number[] = [];
     const chalk = land.module === 'chalk';
     const stack = land.id === 'stack-n' || land.id === 'stack-s';
@@ -245,8 +246,17 @@ export function createBackdrop() {
         const foot = 3;
         // Bring the battered upper courses clear of the vertical backing face.
         const outer = (p: XZ): XZ => [p[0] + (p[0] - land.c![0]) * 0.016, p[1] + (p[1] - land.c![1]) * 0.016];
-        course(outer(a), outer(b), 'face_10', 48, foot, (top - foot) / 14.4);
-        course(a, b, 'rim_cap', 36, top, 1.4);
+        // Leave the ramp mouth open. The battered course projects towards the
+        // ramp, so trim its two neighbouring ends as well as the cap.
+        const startsAtMouth = QUAY_RAMP_MOUTH.includes(a);
+        const endsAtMouth = QUAY_RAMP_MOUTH.includes(b);
+        if (!(startsAtMouth && endsAtMouth)) {
+          const trim = 3 / Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const start = startsAtMouth ? at(a, b, trim) : a;
+          const end = endsAtMouth ? at(b, a, trim) : b;
+          course(outer(start), outer(end), 'face_10', 48, foot, (top - foot) / 14.4);
+          course(start, end, 'rim_cap', 36, top, 1.4);
+        }
       }
       if (stack) {
         // The clip makes one long straight cut per stack. Dress those train-facing cuts and the
