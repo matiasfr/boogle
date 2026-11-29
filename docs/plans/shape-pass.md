@@ -58,26 +58,26 @@ With two sections laid, the coach-height camera at (985, 7, −916) picks out th
 
 ### Incline bore as built
 
-The outer stone cheeks flare from 8.1 to 11.8 m apart over 5.8 m. The low course extends below the waterline. The original 8 m lining and rail-bed solids still define movement. From the platform the underside of the lintel shows the depth of the cut. From inside, daylight frames the sea one way and the Gorge stair the other. The pale inner jambs, stepped roof strips and unlaid bed still look square.
+The outer stone cheeks flare from 8.1 to 11.8 m apart over as much as 5.8 m. The Gorge stone stops at station 57 m. Its 168 vertices span stations 56.99998 to 76.28499 m, leaving 1 m between the stone and the platform end. The low course extends below the waterline. The original 8 m lining and rail-bed solids still define movement. From the platform the underside of the lintel shows the depth of the cut. From inside, daylight frames the sea one way and the Gorge stair the other. The stone replaces all six pale frame pieces. The stepped roof strips and unlaid bed still look square.
 
 Matched default-FOV WebGPU views at the Gorge checkpoint. Desktop is 1000 by 650 and touch is 390 by 844. The inside cameras sit at coach-eye height on the unlaid route. Counts include the entire live frame, including moving trains. The inbound pair shows a train arriving in the after frame. Several whole-frame increases exceed the planning allowance. The replacement geometry itself submits 168 triangles in one mesh in place of the four instanced patches (704 triangles in one mesh).
 
 | View | Before draws / triangles | After draws / triangles |
 | --- | ---: | ---: |
-| Gorge approach | [1,034 / 1,842,375](shape-pass/incline-bore/before-west-walk.png) | [1,049 / 1,850,639](shape-pass/incline-bore/after-west-walk.png) |
-| Sea approach | [278 / 490,992](shape-pass/incline-bore/before-east-walk.png) | [278 / 502,788](shape-pass/incline-bore/after-east-walk.png) |
-| Looking out to sea | [1,041 / 1,845,903](shape-pass/incline-bore/before-outbound.png) | [1,052 / 1,845,831](shape-pass/incline-bore/after-outbound.png) |
-| Looking into the Gorge | [174 / 468,741](shape-pass/incline-bore/before-inbound.png) | [238 / 478,102](shape-pass/incline-bore/after-inbound.png) |
-| Gorge approach, touch | [288 / 942,877](shape-pass/incline-bore/before-phone.png) | [318 / 955,177](shape-pass/incline-bore/after-phone.png) |
+| Gorge approach | [1,034 / 1,842,375](shape-pass/incline-bore/before-west-walk.png) | [1,080 / 1,858,200](shape-pass/incline-bore/after-west-walk.png) |
+| Sea approach | [278 / 490,992](shape-pass/incline-bore/before-east-walk.png) | [242 / 488,339](shape-pass/incline-bore/after-east-walk.png) |
+| Looking out to sea | [1,041 / 1,845,903](shape-pass/incline-bore/before-outbound.png) | [1,045 / 1,839,123](shape-pass/incline-bore/after-outbound.png) |
+| Looking into the Gorge | [174 / 468,741](shape-pass/incline-bore/before-inbound.png) | [238 / 473,222](shape-pass/incline-bore/after-inbound.png) |
+| Gorge approach, touch | [288 / 942,877](shape-pass/incline-bore/before-phone.png) | [322 / 960,473](shape-pass/incline-bore/after-phone.png) |
 
-On the laid route a rider stayed seated in coach 8-1 outbound from station 36.9 m through 215.8 m, and inbound from 426.4 m through 83.4 m. These pairs hold the camera at the sampled rider eye and switch between the original four patches and the new stone while trains continue moving. The outbound view keeps the horizon above the engine. On return the engine briefly fills the left side and the Gorge platforms remain visible through the opening.
+On the laid route a rider stayed seated in coach 8-1 outbound from station 36.7 m through 216.0 m, and inbound from 494.2 m through 83.9 m. These pairs use the same fixed eye and target across builds while trains continue moving. The outbound view keeps the horizon above the engine. On return the engine briefly fills the left side and the Gorge platforms remain visible through the opening.
 
 | Seated approach | Before draws / triangles | After draws / triangles |
 | --- | ---: | ---: |
-| Outbound | [1,340 / 1,975,218](shape-pass/incline-bore/before-coach-out.png) | [1,343 / 1,975,410](shape-pass/incline-bore/after-coach-out.png) |
-| Inbound | [223 / 506,723](shape-pass/incline-bore/before-coach-in.png) | [230 / 507,039](shape-pass/incline-bore/after-coach-in.png) |
+| Outbound | [1,340 / 1,975,218](shape-pass/incline-bore/before-coach-out.png) | [1,341 / 1,975,318](shape-pass/incline-bore/after-coach-out.png) |
+| Inbound | [223 / 506,723](shape-pass/incline-bore/before-coach-in.png) | [235 / 507,031](shape-pass/incline-bore/after-coach-in.png) |
 
-With a single staging teleport per end, forward input took the player from station 58 to 78 m on the +2.9 m walk line and from 243 to 222 m on the opposite line. Minimum body heights were 3.61 and 4.45 m respectively.
+From station 45 m, the player walked the outer platform line at +6.5 m to within 0.25 m of station 55.5. The minimum body height was 4.35 m. [View down onto the platform tip](shape-pass/incline-bore/platform-gap.png). With a single staging teleport per end, forward input took the player from station 58 to 78 m on the +2.9 m walk line and from 243 to 222 m on the opposite line. Minimum body heights were 3.61 and 4.45 m respectively.
 
 ## Footing, proof and release
 
