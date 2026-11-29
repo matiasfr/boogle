@@ -3,6 +3,7 @@ import './node-version.ts'; // first: re-runs under the pinned Node
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
+import { acquireCheckSlot } from './check-queue.ts';
 import { changeClass } from './ci/change-class.ts';
 import { lostCharsInDiff } from './ci/lost-chars.ts';
 import { affectedTests } from './ci/unit-select.ts';
@@ -121,27 +122,32 @@ async function runCodeChecks() {
   return { lint: lint.length, tests: tests.length };
 }
 
-const level = needsLevelCheck([...files]) ? startLevelCheck() : undefined;
-if (!level) console.log(levelSkipped);
-let result: Awaited<ReturnType<typeof runCodeChecks>> | undefined;
+const release = process.env.CI === undefined ? await acquireCheckSlot() : undefined;
 try {
-  result = await runCodeChecks();
-} catch (error) {
-  console.error(error);
-  // Exit naturally so buffered output can drain even when stdout is redirected.
-  process.exitCode = 1;
-} finally {
-  // Reap npm and drain its output even if lint, types or tests failed first.
-  if (level) {
-    const { status, seconds, output } = await level;
-    process.stdout.write(Buffer.concat(output));
-    console.log(`ship-check: level-check ${status === 0 ? 'passed' : 'failed'}; ${seconds}s`);
-    if (status !== 0 && !process.exitCode) process.exitCode = status;
+  const level = needsLevelCheck([...files]) ? startLevelCheck() : undefined;
+  if (!level) console.log(levelSkipped);
+  let result: Awaited<ReturnType<typeof runCodeChecks>> | undefined;
+  try {
+    result = await runCodeChecks();
+  } catch (error) {
+    console.error(error);
+    // Exit naturally so buffered output can drain even when stdout is redirected.
+    process.exitCode = 1;
+  } finally {
+    // Reap npm and drain its output even if lint, types or tests failed first.
+    if (level) {
+      const { status, seconds, output } = await level;
+      process.stdout.write(Buffer.concat(output));
+      console.log(`ship-check: level-check ${status === 0 ? 'passed' : 'failed'}; ${seconds}s`);
+      if (status !== 0 && !process.exitCode) process.exitCode = status;
+    }
   }
-}
-if (result && !process.exitCode) {
-  const { lint, tests } = result;
-  console.log(
-    `ship-check: registry, ${lint} lint files, typecheck, ${tests} ${scoped ? 'selected' : 'affected'} tests; ${elapsed()}`,
-  );
+  if (result && !process.exitCode) {
+    const { lint, tests } = result;
+    console.log(
+      `ship-check: registry, ${lint} lint files, typecheck, ${tests} ${scoped ? 'selected' : 'affected'} tests; ${elapsed()}`,
+    );
+  }
+} finally {
+  release?.();
 }

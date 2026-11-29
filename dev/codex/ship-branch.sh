@@ -44,7 +44,7 @@ done
 node "$here/../look/install-check.ts" . >/dev/null 2>&1 || npm ci --silent >/dev/null 2>&1
 ship_args=(--silent ship --)
 if [ "$wait" = 1 ]; then ship_args+=(--wait); fi
-SHIP_NO_AI=1 npm run "${ship_args[@]}"
+BOOGLE_CHECK_PRIORITY=1 SHIP_NO_AI=1 npm run "${ship_args[@]}"
 status=$?
 [ "$status" = 0 ] || exit "$status"
 if [ "$wait" = 0 ]; then
