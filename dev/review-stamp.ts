@@ -75,9 +75,11 @@ function reviewTestScope(c: FileChange, root?: string): 'strict' | 'indirect' | 
 // A skip: a `{ skip: … }` / `{ todo: … }` option on a test, or a `t.skip()` / `t.todo()` / `test.skip(` call. Only
 // removing one is ignorable; adding one turns coverage off, which is a review.
 const SKIP_OPTION = /\{\s*(?:skip|todo)\s*:[^{}]*\}\s*,\s*/g;
-const SKIP_CALL = /^(?:t|test|it|describe)\.(?:skip|todo)\s*\(/;
+const SKIP_CALL = /(?<![\w$.])(?:t|test|it|describe)\.(?:skip|todo)\s*\(/;
 const SKIP_ENABLED = /(?:^|[{,]\s*)(?:skip|todo)\s*:(?!\s*false\s*(?:[,}]|$))/;
 const COMMENTS_OR_STRINGS = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g;
+const withoutCommentsOrStrings = (code: string) =>
+  code.replace(COMMENTS_OR_STRINGS, (token) => token.replace(/[^\n]/g, ' '));
 const unskipped = (line: string) => line.replace(SKIP_OPTION, '');
 // A numeric `{ timeout: N }, ` test option (inline or on its own line): adding, raising or removing alone is `read`.
 const TIMEOUT_OPTION = /\{\s*timeout\s*:\s*[\d_]+\s*\}\s*,\s*/g;
@@ -90,11 +92,17 @@ const IGNORED: [RegExp, string][] = [
 const IMPORT = /^(?:import\b|export\b.*\bfrom\s*['"]|\}\s*from\s*['"])/;
 const importTarget = (line: string) => /['"]([^'"]+)['"]\s*(?:with\s*\{[^}]*\})?;?\s*$/.exec(line)?.[1] ?? line;
 
-function changedLines(patch: string): { sign: '+' | '-'; line: string }[] {
-  const out: { sign: '+' | '-'; line: string }[] = [];
+function changedLines(patch: string) {
+  const out: { sign: '+' | '-'; line: string; newLine: number }[] = [];
+  let newLine = 0;
   for (const l of patch.split('\n')) {
-    if (/^(?:\+\+\+|---) /.test(l)) continue;
-    if (l[0] === '+' || l[0] === '-') out.push({ sign: l[0], line: l.slice(1).trim() });
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(l);
+    if (hunk) newLine = Number(hunk[1]) - 1;
+    else if (l.startsWith(' ')) newLine++;
+    else if ((l[0] === '+' || l[0] === '-') && !/^(?:\+\+\+|---) /.test(l)) {
+      if (l[0] === '+') newLine++;
+      out.push({ sign: l[0], line: l.slice(1).trim(), newLine });
+    }
   }
   return out;
 }
@@ -102,27 +110,35 @@ function changedLines(patch: string): { sign: '+' | '-'; line: string }[] {
 // What a test file's diff does beyond imports, comments, timeout options, removed skips and verbatim moves, or undefined.
 function assertionChange(c: FileChange, pool: Record<'+' | '-', Map<string, number>>, kinds: Set<string>) {
   if (binaryTestChange(c.patch)) return 'binary fixture change';
-  const left: { sign: '+' | '-'; line: string }[] = [];
-  for (const { sign, line } of changedLines(c.patch)) {
+  const left: ReturnType<typeof changedLines> = [];
+  for (const change of changedLines(c.patch)) {
+    const { sign, line } = change;
     const other = sign === '+' ? '-' : '+';
     const moved = pool[other].get(line) ?? 0;
     if (moved > 0) {
       pool[other].set(line, moved - 1);
       kinds.add('moved lines');
     } else if (IGNORED.some(([re, kind]) => re.test(line) && kinds.add(kind))) continue;
-    else left.push({ sign, line });
+    else left.push(change);
   }
   // A skip removed: the old line with its option, the new line without it (or a skip call deleted outright).
   for (const minus of left.filter((l) => l.sign === '-')) {
     const bare = unskipped(minus.line);
     const plus = bare !== minus.line && left.find((l) => l.sign === '+' && l.line === bare);
-    if (plus || SKIP_CALL.test(minus.line)) {
+    // A guard or other surrounding code may affect assertions, so only ignore a direct skip deletion.
+    if (plus || withoutCommentsOrStrings(minus.line).search(SKIP_CALL) === 0) {
       left.splice(left.indexOf(minus), 1);
       if (plus) left.splice(left.indexOf(plus), 1);
       kinds.add('skip removed');
     }
   }
-  const added = left.find((l) => l.sign === '+' && (unskipped(l.line) !== l.line || SKIP_CALL.test(l.line)));
+  const source = c.text.split('\n');
+  const maskedSource = withoutCommentsOrStrings(c.text).split('\n');
+  const added = left.find(({ sign, line, newLine }) => {
+    if (sign !== '+') return false;
+    const code = source[newLine - 1]?.trim() === line ? maskedSource[newLine - 1]! : withoutCommentsOrStrings(line);
+    return unskipped(code) !== code || SKIP_CALL.test(code);
+  });
   if (added) return `adds a skip: ${added.line.slice(0, 80)}`;
   // A numeric `{ timeout: N }` option added, changed or removed (on its own line or inline on a test line).
   for (let i = left.length - 1; i >= 0; i--) {
@@ -191,11 +207,12 @@ export function reviewVerdicts(changes: readonly FileChange[], root?: string): V
     if (/^--- \/dev\/null$/m.test(c.patch)) {
       v = { file: c.file, review: true, rule: 'a new test file (new assertions)' };
       if (scope === 'indirect' && !touchesReviewSourceOrFixture) {
-        const code = changedLines(c.patch)
-          .filter(({ sign }) => sign === '+')
-          .map(({ line }) => line)
-          .join('\n')
-          .replace(COMMENTS_OR_STRINGS, (token) => (token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : "''"));
+        const code = withoutCommentsOrStrings(
+          changedLines(c.patch)
+            .filter(({ sign }) => sign === '+')
+            .map(({ line }) => line)
+            .join('\n'),
+        );
         const skip = code
           .split('\n')
           .map((line) => line.trim())
