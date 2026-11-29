@@ -16,8 +16,8 @@ import type { JsonObject, Placement } from './types.ts';
 type Line = (typeof LINKS)[number]['line'];
 /** The planks' walking top, flush with the rail tops. A start ramp whose foot the planks meet starts at it (halt-ramps.ts). */
 export const crossingTop = (line: Line, s: number) => railY(line, s) + 0.22;
-/** An up halt's plank top when its crossing ends within 1e-6 m of its start ramp's foot.
- * Otherwise, returns null and the ramp starts level with the planks. */
+/** An up halt's plank top when its crossing ends within 1e-6 m of its start ramp's foot (so that ramp starts level
+ * with the planks instead of a step below them); otherwise null. */
 export function crossingFootY(row: number, head: number): number | null {
   const h = OFFSET_HALTS[row];
   if (!h || Math.abs(h.crossS + CROSSING_WIDTH / 2 - (h.s0 - head)) > 1e-6) return null;
