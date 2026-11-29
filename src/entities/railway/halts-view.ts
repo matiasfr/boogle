@@ -54,9 +54,6 @@ import { HEAD_OFFSET, PLAYER_R } from '../../constants.ts';
 import { uiSound } from '../../ui/ui-sound.ts';
 import { me } from '../../player/player.ts';
 import { createIslandBoards } from './island-boards.ts';
-import { worksFace } from './works-board.ts';
-import { hasWorksGiftRows } from './works-board-state.ts';
-import { H } from '../../place/terrain.ts';
 import { createUpPlatforms } from './up-platforms.ts';
 import { displayYaw, haltDisplays, haltMap, haltRows, mapStageOf, stackDisplays } from './halt-map.ts';
 import { createBoxBatch } from './works-box-view.ts';
@@ -182,7 +179,6 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
     const plaque = island ? createHaltAttachment(owner, `halt-road-plaque-${row}`).root.children[0]! : null;
     if (plaque) plaque.visible = false;
     // The island map, this halt ringed (the Home island's display rings both its stops).
-    let campPost: THREE.Object3D | undefined;
     const board = (() => {
       if (!display) return -1;
       const at = new THREE.Vector3(
@@ -193,12 +189,7 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
       const here = island
         ? rows.filter((r) => r.island).map((r) => ({ line: r.line, stop: r.stop }))
         : [{ line: k, stop }];
-      const facing = displayYaw(yaw, lat, island);
-      if (name === 'Camp') {
-        campPost = worksFace(owner, { x: at.x, y: H(at.x, at.z), z: at.z }, facing, true);
-        campPost.visible = false;
-      }
-      return boards.add(at, facing, 0.045, here);
+      return boards.add(at, displayYaw(yaw, lat, island), 0.045, here, name === 'Camp');
     })();
     let boardOn = false;
 
@@ -312,8 +303,7 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
           }
         }
         halt.cue = cue;
-        if (campPost) campPost.visible = !halt.up && hasWorksGiftRows();
-        if (board >= 0) boards.set(board, boardOn);
+        if (board >= 0) boards.set(board, boardOn, !halt.up);
       },
     };
     return halt;
