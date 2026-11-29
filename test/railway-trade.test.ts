@@ -187,6 +187,36 @@ for (const [town, slot, first, beforeStage, stage] of [
 ] as const)
   test(stage + ' stakes slot ' + slot + ' and each completed choice feeds only the far queue', async (t) => {
     const early = buildSeedWorld(beforeStage);
+    if (beforeStage === 'gorge-reached') {
+      const outward = TRADE.yards.entries().filter(([, row]) => 'dir' in row && row.dir === 1).toArray();
+      await t.test('every outward yard delivers unattended at the shut gate', () => {
+        const s = { w: copy(early.w), t: early.t };
+        const landed = outward.map(([slot, row]) => {
+          const before = town(s.w, row.town)[row.goods];
+          while (s.t < early.t + 12000 && town(s.w, row.town)[row.goods] === before) advance(s, 1);
+          const amount = town(s.w, row.town)[row.goods] - before;
+          const stock = yard(s.w, slot);
+          assert.equal(stock.made, stock.stock + freightAboard(s.w, slot) + town(s.w, row.town)[row.goods]);
+          return amount;
+        });
+        assert.deepEqual(landed, [8, 8]);
+      });
+      await t.test('every outward yard leaves an active build trip its headway', () => {
+        const w = copy(early.w);
+        const [slot, other] = LINE2_SLOTS;
+        w.mut(Train, w.lookup(Train, other!)!)!.workStop = 1;
+        const car = w.mut(Train, w.lookup(Train, slot!)!)!;
+        Object.assign(car, { phase: TRAIN_PHASE.STAND, track: 0, wagon: false, legKit: false, workStop: 0,
+          logs: 0, rails: 0, steel: 0, foot: 0, freight: 0, freightOrigin: 0 });
+        for (const [index, row] of outward) {
+          car.at = row.stop;
+          w.mut(Yard, yardId(w, index))!.stock = 8;
+          assert.equal(freightStop(w, slot!, car, row.stop, 1), false);
+          freightLoads(w, slot!);
+          assert.deepEqual([car.freight, yard(w, index).stock], [0, 8]);
+        }
+      });
+    }
     if (beforeStage === 'gorge-reached')
       await t.test('Quarry supplies the Ring stake while the room leaves the Gorge gate shut', () => {
         const idle = copy(early.w);
@@ -1092,6 +1122,8 @@ test("R2b: a rider's ask homeward at the Quarry still loads stone before the foo
         const r = train(s.w, k);
         if (r.phase === TRAIN_PHASE.STAND && r.at === q.stop) {
           assert.equal(r.track, 1);
+          assert.equal(freightStop(s.w, k, r, q.stop, -1), false);
+          assert.equal(r.freightOrigin, QUARRY + 1);
           assert.equal(r.freight, TRADE.freightCap);
           return;
         }
