@@ -274,8 +274,11 @@ export async function createRailwayArrival(
       savePose(true);
     };
     const home = ring.ringUnstuck(island, body.position.x, body.position.z);
-    const spot = home && landingSpot(home);
-    if (home && spot) {
+    if (home) {
+      const spot =
+        landingSpot(home) ??
+        posePolicy.standableNear(home.x, home.y, home.z, [3, 6], (x, y, z) => !taken(x, y, z)) ??
+        home;
       placeReturn(spot);
       if (home.yaw !== undefined) cam.yaw = me.yaw = home.yaw;
       remember(spot.x, spot.y, spot.z);

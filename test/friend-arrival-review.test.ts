@@ -97,18 +97,44 @@ test('the solo presence timeout keeps the pose private until the ordinary landin
 });
 
 test('Get unstuck past the gap keeps the Pier destination when its landing search is exhausted', () => {
-  const recovery = source.slice(source.indexOf('  const getUnstuck ='), source.indexOf('  owner.cleanup(registerRailwayRecovery'));
+  const recovery = source.slice(
+    source.indexOf('  const getUnstuck ='),
+    source.indexOf('  owner.cleanup(registerRailwayRecovery'),
+  );
   const pier = { x: 500, y: 10, z: 0 };
   const body = { position: { x: 800, z: 0 }, velocity: { set() {} } };
   let landedX: number | undefined;
-  const { getUnstuck } = sourceModule<{ getUnstuck(): void }>(recovery, {
-    me: { body, yaw: 0 }, scenery: { ready: () => true }, carry: {}, island: {},
-    ring: { ringUnstuck: () => pier }, landingSpot: () => null,
-    posePolicy: { safe: () => true, standableAt: () => 10 }, H: () => 10, PLAYER_R: 0.45,
-    teleport: (_body: unknown, x: number) => { landedX = x; },
-    placeReturn: (p: { x: number }) => { landedX = p.x; },
-    captureReturnSpot: () => null, savedPose: null, savePose() {},
-  }, ['getUnstuck']);
+  const { getUnstuck } = sourceModule<{ getUnstuck(): void }>(
+    recovery,
+    {
+      me: { body, yaw: 0 },
+      scenery: { ready: () => true },
+      carry: {},
+      island: {},
+      ring: { ringUnstuck: () => pier },
+      landingSpot: () => null,
+      posePolicy: {
+        safe: () => true,
+        standableAt: () => 10,
+        standableNear: (x: number, y: number, z: number) => {
+          assert.deepEqual({ x, y, z }, pier);
+          return null;
+        },
+      },
+      H: () => 10,
+      PLAYER_R: 0.45,
+      teleport: (_body: unknown, x: number) => {
+        landedX = x;
+      },
+      placeReturn: (p: { x: number }) => {
+        landedX = p.x;
+      },
+      captureReturnSpot: () => null,
+      savedPose: null,
+      savePose() {},
+    },
+    ['getUnstuck'],
+  );
   getUnstuck();
   assert.equal(landedX, pier.x);
 });
