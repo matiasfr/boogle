@@ -1242,10 +1242,330 @@
           "frame": {
             "operand": 0
           },
-          "h": 2.4,
+          "h": 0.24,
           "id": "deck",
-          "tone": "grey",
+          "tone": "weathered",
           "top": 13.9
+        },
+        {
+          "bounds": [
+            -33,
+            30,
+            -13.48,
+            -13.16
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.22,
+          "id": "freight-stringer-0",
+          "tone": "timber",
+          "top": 13.66
+        },
+        {
+          "bounds": [
+            -33,
+            30,
+            -8.44,
+            -8.12
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.22,
+          "id": "freight-stringer-1",
+          "tone": "timber",
+          "top": 13.66
+        },
+        {
+          "bounds": [
+            -32.45,
+            -31.55,
+            -13.8,
+            -7.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.34,
+          "id": "freight-cap-0",
+          "tone": "timber",
+          "top": 13.44
+        },
+        {
+          "bounds": [
+            -32.32,
+            -31.68,
+            -13.64,
+            -13
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-0-0",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            -32.32,
+            -31.68,
+            -8.6,
+            -7.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-0-1",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            -20.45,
+            -19.55,
+            -13.8,
+            -7.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.34,
+          "id": "freight-cap-1",
+          "tone": "timber",
+          "top": 13.44
+        },
+        {
+          "bounds": [
+            -20.32,
+            -19.68,
+            -13.64,
+            -13
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-1-0",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            -20.32,
+            -19.68,
+            -8.6,
+            -7.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-1-1",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            -8.45,
+            -7.55,
+            -13.8,
+            -7.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.34,
+          "id": "freight-cap-2",
+          "tone": "timber",
+          "top": 13.44
+        },
+        {
+          "bounds": [
+            -8.32,
+            -7.68,
+            -13.64,
+            -13
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-2-0",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            -8.32,
+            -7.68,
+            -8.6,
+            -7.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-2-1",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            3.55,
+            4.45,
+            -13.8,
+            -7.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.34,
+          "id": "freight-cap-3",
+          "tone": "timber",
+          "top": 13.44
+        },
+        {
+          "bounds": [
+            3.68,
+            4.32,
+            -13.64,
+            -13
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-3-0",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            3.68,
+            4.32,
+            -8.6,
+            -7.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-3-1",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            17.05,
+            17.95,
+            -13.8,
+            -7.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.34,
+          "id": "freight-cap-4",
+          "tone": "timber",
+          "top": 13.44
+        },
+        {
+          "bounds": [
+            17.18,
+            17.82,
+            -13.64,
+            -13
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-4-0",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            17.18,
+            17.82,
+            -8.6,
+            -7.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-4-1",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            28.55,
+            29.45,
+            -13.8,
+            -7.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.34,
+          "id": "freight-cap-5",
+          "tone": "timber",
+          "top": 13.44
+        },
+        {
+          "bounds": [
+            28.68,
+            29.32,
+            -13.64,
+            -13
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-5-0",
+          "tone": "timber",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            28.68,
+            29.32,
+            -8.6,
+            -7.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.6,
+          "id": "freight-pile-5-1",
+          "tone": "timber",
+          "top": 13.1
         },
         {
           "bounds": [
@@ -1345,7 +1665,7 @@
           "h": 0.65,
           "id": "freight-edge-0",
           "solid": false,
-          "tone": "sandstone",
+          "tone": "timber",
           "top": 13.925
         },
         {
@@ -1362,24 +1682,41 @@
           "h": 0.65,
           "id": "freight-edge-1",
           "solid": false,
-          "tone": "sandstone",
+          "tone": "timber",
           "top": 13.925
         },
         {
           "bounds": [
             -33,
-            30,
+            10,
             -13.84,
-            -13.28
+            -13.48
           ],
           "compute": "rect",
           "frame": {
             "operand": 0
           },
-          "h": 0.65,
+          "h": 0.24,
           "id": "freight-edge-2",
           "solid": false,
-          "tone": "sandstone",
+          "tone": "timber",
+          "top": 13.925
+        },
+        {
+          "bounds": [
+            16,
+            30,
+            -13.84,
+            -13.48
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.24,
+          "id": "freight-edge-3",
+          "solid": false,
+          "tone": "timber",
           "top": 13.925
         }
       ],
