@@ -94,11 +94,13 @@ that writes the plan carries it out, so it can change the plan when a step turns
    `src/proto/playdata/record.ts`), and `ship-check` does not run `server/` for a client-only diff, so only CI finds
    them (the measure's first ship, #2697, 28 November).
 14. **One check at a time, and a ship's check goes first.** The machine runs up to eight jobs. Run one check, look or
-   build at a time and bound each with `timeout`. Before you start `node dev/ship-check.ts`, a look or a build, run
-   `ps -ef | grep -E 'ship-check|ship-branch' | grep -v grep`: if another job's check is running, wait (look again each
-   minute, ten minutes at most), then go ahead. Report a test that times out under load and passes alone as that, not
-   as a failure (28 November: a reviewed rule branch's pre-push check failed with all 20 CPUs busy, and it and the two
-   rule branches behind it waited about 40 minutes).
+   build at a time and bound each with `timeout`. Before you start `node dev/ship-check.ts`, a full `server/` or unit
+   suite, a look or a build, check for an active check (`ps -ef | grep -E 'ship-check|ship-branch|rail-no-audit' | grep -v grep`
+   in bash, or check running `node` processes on Windows): if another job's check or full test suite is running, wait
+   (look again each minute, ten minutes at most), then go ahead. Report a test that times out under load and passes
+   alone as that, not as a failure (28 November: a reviewed rule branch's pre-push check failed with all 20 CPUs busy,
+   and it and the two rule branches behind it waited about 40 minutes; 29 November: two concurrent `server/` suites
+   beside `ship-check` held HOTBOX at 19.1/20 CPUs and stalled the bot queue for 16 minutes).
 15. **A new taker of a shared stock: test it against every other taker.** Before a rule change draws from a stock that
    other bills, carriers or works already draw from or reserve (the Village rack's queued gifts, a yard, the forge rack,
    a depot), list every existing taker and reservation (`git grep` the stock's field and its helpers, such as
