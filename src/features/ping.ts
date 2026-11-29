@@ -138,8 +138,7 @@ function pingNow(tapped?: string) {
 // ---------------------------------------------------------------- markers
 const EDGE_X = 100,
   EDGE_Y = 84;
-const over = new THREE.Vector3(),
-  onScreen = { x: 0, y: 0, behind: false };
+const onScreen = { x: 0, y: 0, behind: false };
 const layer = document.createElement('div');
 layer.className = 'ping-layer';
 type Marker = {
@@ -171,7 +170,7 @@ const ringGeo = new THREE.RingGeometry(0.55, 0.7, 36).rotateX(-Math.PI / 2);
 
 // Each ping is an entity, the worked example of a short-lived one: its ring is its mesh, it despawns when its time is up,
 // and dispose takes away what the core doesn't own (src/entities/ball/ is the long-lived example).
-defineKind('ping', { lateUpdate: 0 });
+defineKind('ping', { lateUpdate: 2100 });
 
 function addPing(from: string, p: Ping, name: string, colorIdx: number, own: boolean) {
   const old = pings.get(from);
@@ -208,6 +207,8 @@ function addPing(from: string, p: Ping, name: string, colorIdx: number, own: boo
   ring.renderOrder = 12;
   ring.position.set(p.x, p.y + 0.08, p.z);
   const born = performance.now();
+  let cardWidth = card.offsetWidth;
+  let cardHeight = card.offsetHeight;
   let lastDist = '';
   const entity: GameEntity = spawn({
     kind: 'ping',
@@ -228,15 +229,20 @@ function addPing(from: string, p: Ping, name: string, colorIdx: number, own: boo
 
       const w = view.w,
         h = view.h;
-      const { x: px, y: py, behind } = toScreen(over.set(p.x, p.y + 1.4, p.z), onScreen, w, h);
+      const { x: px, y: py, behind } = toScreen(marker.at, onScreen, w, h);
       // Behind the camera the projection comes out mirrored through the centre; mirror it back to aim the pointer.
       const sx = behind ? w - px : px,
         sy = behind ? h - py : py;
-      const on = !behind && sx > 40 && sx < w - 40 && sy > 50 && sy < h - 40;
+      const anchorVisible = !behind && px >= 0 && px <= w && py >= 0 && py <= h;
+      const ground = anchorVisible ? onScreen : toScreen(ring.position, onScreen, w, h);
+      const on = anchorVisible || (!ground.behind && ground.x >= 0 && ground.x <= w && ground.y >= 0 && ground.y <= h);
       el.classList.toggle('off', !on);
-      let x = sx,
-        y = sy;
-      if (!on) {
+      let x: number, y: number;
+      if (on) {
+        const halfWidth = cardWidth / 2;
+        x = THREE.MathUtils.clamp(behind ? ground.x : px, halfWidth, w - halfWidth);
+        y = THREE.MathUtils.clamp(behind ? ground.y : py, cardHeight + 16, h - 4);
+      } else {
         let dx = sx - w / 2,
           dy = sy - h / 2;
         const len = Math.hypot(dx, dy) || 1;
@@ -260,7 +266,7 @@ function addPing(from: string, p: Ping, name: string, colorIdx: number, own: boo
       ring.material.dispose();
     },
   });
-  const replies = new Map<string, HTMLElement>();
+  const replies = new Map<string, { row: HTMLElement; omw: boolean; honk: boolean }>();
   const marker: Marker = {
     born,
     seq: p.seq,
@@ -270,12 +276,17 @@ function addPing(from: string, p: Ping, name: string, colorIdx: number, own: boo
     at: new THREE.Vector3(p.x, p.y + 1.4, p.z),
     reply(id, name, colorIdx, local, honk = false) {
       if (performance.now() >= marker.expires) return;
-      const row = replies.get(id) ?? document.createElement('span');
+      const reply = replies.get(id) ?? { row: document.createElement('span'), omw: false, honk: false };
+      reply.omw ||= !honk;
+      reply.honk ||= honk;
+      const { row } = reply;
       row.className = 'ping-reply';
-      row.textContent = name + (honk ? ' ♪' : ' · On my way'); // Placeholder for the owner's words.
+      row.textContent = name + (reply.omw ? ' · On my way' : '') + (reply.honk ? ' ♪' : ''); // Placeholder for the owner's words.
       row.style.backgroundColor = COLORS[colorIdx] ?? COLORS[0]!;
-      replies.set(id, row);
+      replies.set(id, reply);
       card.append(row);
+      cardWidth = card.offsetWidth;
+      cardHeight = card.offsetHeight;
       if (honk) return;
       marker.expires += 2000;
       chime(colorIdx, p.k, local);
