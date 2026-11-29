@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import { modelWorldMatrix, positionGeometry, uv, vec3, vec4 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { reducedMotion } from '../../constants.ts';
-import { graphicsInitial, onGraphicsChange } from '../../graphics-settings.ts';
+import { autoRung, DETAIL_RUNGS, graphicsInitial, onGraphicsChange } from '../../graphics-settings.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { windAt, windDirection } from '../../render/wind.ts';
 
@@ -72,7 +72,8 @@ export function mountCampPennants(owner: OwnedView, board: THREE.Mesh, width: nu
   mesh.name = 'Camp pennants';
   board.add(mesh);
   const detail = () => {
-    mesh.visible = graphicsInitial('seaDetail', ['full', 'low'], 'full') === 'full';
+    const rung = graphicsInitial('detail', ['auto', ...DETAIL_RUNGS], 'auto');
+    mesh.visible = rung === 'auto' ? autoRung() === 0 : rung === 'full';
   };
   detail();
   owner.cleanup(onGraphicsChange(detail));

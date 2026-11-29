@@ -149,7 +149,7 @@ the board and the rooftop route's gaps are unchanged. One shape table, `src/plac
 
 **The depot cart's real trip (Home flip, 13 November).** From the camp at line 1 s 196, the cart runs down to s 54, takes the 38.32 m leg into road 2 at s 26, then runs to the buffers beside the forge rack. The forge stop is 206.32 m along its road. It reverses there without turning and runs out along line 2 to the active rack, 13 m behind the waiting machine. It loads up to 24 logs at the camp and, from Q4, up to 24 rails at the forge (one full rack); an empty forge keeps it waiting. Speed remains 9 m/s, easing at 3 m/s². The extra road adds about 2.4 s to a round trip; rack stops keep their line-2 distances. The labels **Loading**, **On the way**, **Unloading**, **Waiting for forge** and **More coming** are unchanged. There is no call handle. The server owns phase changes; the Local view samples the actual road without scaling. A load for a stretch filled by hand serves the next rack, and away credit counts whole trips. Code: `src/sim/railway-cart.ts`, `src/place/home-station.ts`, `src/entities/railway/cart-view.ts`. The reversal with the rack in frame remains an owed real-time proof; not tested on a device.
 
-The lower corners of the painted Station 1 bill show exposed timber and streaks along its grain. At Camp two small pennants fly above the first station bill. The cloth hangs still under reduced motion and disappears at lower Detail.
+The lower corners of the painted Station 1 bill show exposed timber and streaks along its grain. At Camp two small pennants fly above the first station bill. The cloth hangs still under reduced motion. The pennants are visible at full general Detail, including when Auto is on its full rung.
 
 When the local player's back holds material an open station or forge frame needs, a short red pennant marks the receiving rack. Partial loads count. The pennant stays visible on Low Detail and has no flutter or particles. At a log tree that could otherwise be worked, a full log back shows the existing draft “Logs full” and a press plays the full-back swing.
 
@@ -930,7 +930,8 @@ takes it only while standing at the Village, so a leg in flight keeps its origin
 there for the footing wagon keeps its old fit through rollout and takes the faster fit only after coupling.
 The later free longer
 boiler is part 2: 25 m/s and the fourth car on line 2 only. The garage's existing speed and throughput rows follow
-these fits. Once the garage-moment work is built, the automatic table fit becomes the agreed free first install.
+these fits. The garage screen hides previews for locked boilers. Once the garage-moment work is built, the automatic
+table fit becomes the agreed free first install.
 
 Q5 completion casts one communal boiler on the forge apron. An empty-backed player shoulders it and walks
 line one's finished track to fit it at the old camp locomotive. Accepted fitting starts the wake (rust clearing,
