@@ -432,13 +432,6 @@ export function createRailwayBoiler(
   // The forge's call while the boiler's show holds it: sounded once, on the cut, the hand-back or a dropped shot, or by
   // itself as the hold runs out (boiler-shot.ts).
   const claim = createShowCall({ hold: holdForgeCall, sound: soundForgeCall, now: () => performance.now() / 1000 });
-  // This page's show (Local): queued, then seen once it is on screen.
-  let show: 'none' | 'queued' | 'seen' = 'none';
-  /** The show is gone: one that never reached the screen gives the moment back to the flourish. */
-  function endShow() {
-    if (show === 'queued') showing?.('dropped');
-    show = 'none';
-  }
   function update(dt: number) {
     const w = read.world(),
       pid = read.pid;
@@ -469,7 +462,6 @@ export function createRailwayBoiler(
     frames++;
     mine.helping();
     haul(frameDt, now);
-    wakeCard.update(now);
     const held = b.state === 'held';
     echoRoot.visible = cast && b.state !== 'fitted' && !fit;
     if (echoRoot.visible) {
@@ -497,24 +489,13 @@ export function createRailwayBoiler(
         edge: 'state',
       });
       // The breaker is cast on this tick: its call waits for the show, or for the wake when no shot was queued.
-      // The card is owed now and waits behind the show; with none it is owed as the wake ends, as the call sounds,
-      // and the moment is held back until then (`queued`), so no flourish comes first.
-      if (queued) {
-        showing?.('queued');
-        claim.claim(BOILER_SHOW.hold);
-        show = 'queued';
-        showing?.('owed');
-      } else {
-        holdForgeCall(FIT.wake);
-        wakeCard.queue(now + FIT.wake * 1000);
-      }
+      wakeCard.queue(queued ? now : now + FIT.wake * 1000);
+      if (queued) claim.claim(BOILER_SHOW.hold);
+      else holdForgeCall(FIT.wake);
     }
     wasAwake = awake;
     const state = shotState?.() ?? 'none';
-    if (show !== 'none' && state === 'playing') {
-      if (show === 'queued') showing?.('played');
-      show = 'seen';
-    } else if (show !== 'none' && state === 'none') endShow();
+    wakeCard.update(now, state);
     // A dropped shot sounds the call at once; one still waiting at the hold's end lets it sound by itself.
     claim.update(state !== 'none');
     call.update(dt, b.state === 'pedestal');
@@ -567,7 +548,6 @@ export function createRailwayBoiler(
     restore() {
       // Rebuild silently; the continuous pedestal invitation resumes on a later frame.
       wasAwake = line2Trains(read.world());
-      endShow();
       claim.cue();
       mote = 0.8;
       call.restore(boilerRow(read.world()).state === 'pedestal');
@@ -626,10 +606,7 @@ export function createRailwayBoiler(
       // No trains after all: ability-arrival.ts drops an owed card too, and a card still due lets go of its hold.
       wakeCard.cancel();
       // A show queued on the predicted fit: no trains after all. The real fit's edge plays it again.
-      if (show === 'none') return;
       cancelShot?.();
-      showing?.('dropped');
-      show = 'none';
       claim.cue();
     },
     /** train-view.ts's loco boiler: the fit lands exactly where it sits. */

@@ -19,19 +19,26 @@ export const BOILER_SHOW = { train: 4.5, hold: 30 } as const;
 export const BOILER_VIEW = { from: [6, 2.6, -8], to: [9, 4.2, -11], at: [1.5, 2.6, 0], clear: 1.6 } as const;
 const LOCO_X = 3.7;
 
-/** With no camera shot, reserve the Steam moment until the train's wake finishes. */
-export function createWakeCard(showing?: (state: 'queued' | 'owed' | 'dropped') => void) {
+/** Reserve Steam until the camera hands back, or until the wake ends if no shot was queued. */
+export function createWakeCard(showing?: (state: 'queued' | 'played' | 'owed' | 'dropped') => void) {
   let due = -1;
+  let played = false;
   return {
     queue(deadline: number) {
       showing?.('queued');
       due = deadline;
+      played = false;
     },
-    update(now: number) {
-      if (due < 0 || now < due) return;
+    update(now: number, shot: 'queued' | 'playing' | 'none') {
+      if (due < 0) return;
+      if (shot === 'playing' && !played) {
+        played = true;
+        showing?.('played');
+      }
+      if (now < due || shot !== 'none') return;
       due = -1;
       showing?.('owed');
-      showing?.('dropped');
+      if (!played) showing?.('dropped');
     },
     cancel() {
       if (due >= 0) showing?.('dropped');

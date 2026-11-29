@@ -392,7 +392,7 @@ export function createAbilityArrival(
         !env.busy() &&
         !momentBusy();
       // A friend's card: one per free frame (the reveal's own queue makes the next wait for this one's dismissal); one
-      // whose show is still queued waits for it (a playing show is momentBusy).
+      // whose moment is reserved waits for it. The boiler owes its card only once its camera hands back.
       const next = free && owed.length ? owed.findIndex((k) => !showing.has(k)) : -1;
       const due = next >= 0 ? owed.splice(next, 1)[0] : undefined;
       const got = due ? env.card(due) : null;

@@ -972,7 +972,7 @@ who wasn't there gets the late flourish. **The mark:** the gold rope stays lashe
 whenever trains run, two rings a few centimetres clear of the bands and a knot, so it is there after a reload and for
 every later visitor. After the show hands back, every page that saw the trains wake live gets the "Steam" card ("Trains run both lines.";
 the owner's words of 9 November, on for every page 18 November): the fitter's and each friend's alike, held up over
-their own Buddy once they are free (grounded, not gliding or seated, no talk box, garage panel or fall holding input,
+their own Buddy once the boiler camera is neither queued nor playing and they are free (grounded, not gliding or seated, no talk box, garage panel or fall holding input,
 nothing else on screen), put away with Interact. With no show (reduced motion, a vehicle's seat) it is owed as the wake
 ends, and still waits to be free. A refused fit owes nothing; a reload, late join or resync gets no card.
 
