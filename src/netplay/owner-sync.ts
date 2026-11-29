@@ -47,6 +47,7 @@ export type OwnedObject<C extends OwnerClaim> = {
   loadBody(): void;
   writePose(p: readonly number[], a: C, b: C, u: number): void;
   adoptOrphan(): void;
+  eligibleOrphanPeer?(peer: string): boolean;
   onRelease(): void;
   onOwner(claim: C | null): void;
   extrapolateMs: number;
@@ -106,7 +107,8 @@ export function createOwnerSync<C extends OwnerClaim>(state: OwnerState, object:
     if (now - orphanSince < ORPHAN_WAIT_MS || now - net.readyAt < JOIN_WAIT_MS || !net.myPeer || tabHidden())
       return null;
     let lowest = net.myPeer;
-    for (const r of remotes.values()) if (r.visible && r.peer < lowest) lowest = r.peer;
+    for (const r of remotes.values())
+      if (r.visible && r.peer < lowest && object.eligibleOrphanPeer?.(r.peer) !== false) lowest = r.peer;
     if (lowest === net.myPeer) object.adoptOrphan();
     return null;
   }

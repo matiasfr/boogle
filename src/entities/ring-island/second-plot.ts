@@ -6,6 +6,8 @@ import { launch } from '../../player/throw.ts';
 import { chargeOf } from '../../player/throw-curve.ts';
 import { dustRing } from '../../render/particle-effects.ts';
 import { clank } from '../../render/machine-sfx.ts';
+import { reducedMotion } from '../../constants.ts';
+import { ringTossSync as sync } from './ring-toss-sync.ts';
 import type { IslandGround } from './ground.ts';
 
 type Point = (u: number, lat: number, y: number) => THREE.Vector3;
@@ -31,21 +33,37 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
     rope.dispose();
     brass.dispose();
   });
-  let mode: 'peg' | 'held' | 'flight' | 'rest' = 'peg',
-    pressed = 0;
+  owner.cleanup(() => sync.enable(false));
+  let pressed = 0;
   const velocity = new THREE.Vector3();
+  const local = new THREE.Vector3();
+  const { body } = sync;
+  function storePose() {
+    local.copy(ring.position).sub(peg).toArray(body.p);
+    velocity.toArray(body.v);
+  }
   function reset() {
-    mode = 'peg';
     pressed = 0;
     ring.position.copy(peg).y += 0.64;
+    velocity.set(0, 0, 0);
+    storePose();
+    sync.claim(0);
   }
-  reset();
+  function ringer(i: number) {
+    const p = posts[i]!;
+    clank(p.x, p.z, i);
+    if (!reducedMotion) dustRing(p.x, p.y + 0.2, p.z);
+  }
   const pick: Interactable = {
     id: 'ring.toss.pick',
     at: ring.position,
     verb: '[Placeholder: Pick up ring]',
     run() {
-      mode = 'held';
+      if (body.m === 1) return;
+      ring.position.copy(handPosition());
+      velocity.set(0, 0, 0);
+      storePose();
+      sync.claim(1);
     },
   };
   const toss: Interactable = {
@@ -56,31 +74,40 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
       pressed = performance.now();
     },
     release() {
-      if (!pressed || mode !== 'held') return;
+      if (!pressed || !sync.mine || body.m !== 1) return;
       const shot = launch(null, chargeOf(performance.now() - pressed));
       pressed = 0;
       if (!shot) return;
       ring.position.copy(shot.p);
       velocity.copy(shot.v);
-      mode = 'flight';
+      storePose();
+      sync.claim(2);
     },
   };
   const recall: Interactable = { id: 'ring.toss.recall', at: peg, verb: '[Placeholder: Recall rings]', run: reset };
   return {
     hide() {
       group.visible = false;
-      reset();
+      pressed = 0;
+      sync.enable(false);
     },
     update(on: boolean, dt: number, targets: Interactable[]) {
       group.visible = on;
+      sync.enable(on);
       if (!on || !me.body) return;
-      if (mode === 'held') {
+      const hit = sync.update();
+      if (hit >= 0) ringer(hit);
+      ring.position.fromArray(body.p).add(peg);
+      velocity.fromArray(body.v);
+      if (!sync.mine) pressed = 0;
+      if (body.m === 1) {
+        if (!sync.mine) return;
         if (peg.distanceTo(me.body.position) > 18) reset();
         else {
           ring.position.copy(handPosition());
           targets.push(toss);
         }
-      } else if (mode === 'flight') {
+      } else if (body.m === 2 && sync.mine) {
         const previous = ring.position.clone();
         ring.position.addScaledVector(velocity, dt);
         velocity.y -= 15 * dt;
@@ -96,19 +123,22 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
           )
             continue;
           ring.position.copy(p).y += 0.18;
-          clank(p.x, p.z, i);
-          dustRing(p.x, p.y + 0.2, p.z);
-          mode = 'rest';
+          ringer(i);
+          body.post = i;
+          body.m = 3;
+          velocity.set(0, 0, 0);
           break;
         }
         const floor = ground.islandH(ring.position.x, ring.position.z) + 0.065;
-        if (mode === 'flight' && ring.position.y <= floor) {
+        if (body.m === 2 && ring.position.y <= floor) {
           ring.position.y = floor;
-          mode = 'rest';
+          body.m = 3;
+          velocity.set(0, 0, 0);
         }
         if (ring.position.distanceTo(peg) > 40) reset();
       } else if (ring.position.distanceTo(me.body.position) < 3.2) targets.push(pick);
-      if (mode === 'rest' && peg.distanceTo(me.body.position) < 3.2) targets.push(recall);
+      if (sync.mine) storePose();
+      if (body.m === 3 && peg.distanceTo(me.body.position) < 3.2) targets.push(recall);
     },
   };
 }
