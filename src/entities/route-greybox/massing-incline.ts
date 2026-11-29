@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { color, mix, normalWorldGeometry, positionWorld, smoothstep } from 'three/tsl';
 import { definitions } from '../../prefab/catalogue.ts';
 import { patchNode } from '../../render/material-patch.ts';
@@ -14,7 +15,7 @@ export async function bellCut(owner: OwnedView, placements: readonly Placement[]
   if (!owner.alive) return;
   // Dress the two bearing faces. Each transform follows the batter of the backing
   // triangles from tide level to the brow; the shallow relief stays below its rim.
-  const transforms: THREE.Matrix4[] = [];
+  const courses: THREE.BufferGeometry[] = [];
   for (const [side, bank] of definitions['greybox.bell-rock']!.colliders!.entries()) {
     if (bank.shape !== 'trimesh') continue;
     const ring = bank.vertices.length / 9;
@@ -33,33 +34,42 @@ export async function bellCut(owner: OwnedView, placements: readonly Placement[]
         footB = point(j + 2 * ring);
       const width = Math.hypot(a.x - b.x, a.z - b.z);
       const count = Math.max(1, Math.ceil(width / 10));
+      const normal = new THREE.Vector3(b.z - a.z, 0, a.x - b.x).normalize();
       for (let k = 0; k < count; k++) {
-        const t = (k + 0.5) / count;
-        const brow = a.clone().lerp(b, t),
-          toe = footA.clone().lerp(footB, t);
-        const base = toe.clone().lerp(brow, (0.2 - toe.y) / (brow.y - toe.y));
-        const across = a
-          .clone()
-          .sub(b)
-          .multiplyScalar(1 / (10 * count));
-        across.y = 0;
-        const up = brow
-          .clone()
-          .sub(base)
-          .multiplyScalar(0.94 / 14.4);
-        const normal = new THREE.Vector3(-across.z, 0, across.x).normalize();
-        transforms.push(
-          new THREE.Matrix4()
-            .makeBasis(across, up, normal.clone().multiplyScalar(0.1))
-            .setPosition(base.addScaledVector(normal, 0.09)),
-        );
+        const course = kit.get('face_10')!.clone();
+        const pos = course.getAttribute('position');
+        const surface = new THREE.Vector3();
+        for (let v = 0; v < pos.count; v++) {
+          const u = THREE.MathUtils.clamp((k + 0.5 - pos.getX(v) / 10) / count, 0, 1);
+          const h = THREE.MathUtils.clamp(0.4 + pos.getY(v) * 0.039, 0, 0.98);
+          // Interpolate on either side of the actual wall diagonal (b to footA).
+          // A single transformed plane would cut through the twist toward the toe.
+          if (h >= u)
+            surface
+              .copy(a)
+              .multiplyScalar(h - u)
+              .addScaledVector(b, u)
+              .addScaledVector(footA, 1 - h);
+          else
+            surface
+              .copy(footB)
+              .multiplyScalar(u - h)
+              .addScaledVector(b, h)
+              .addScaledVector(footA, 1 - u);
+          surface.addScaledVector(normal, 0.25 + pos.getZ(v) * 0.09);
+          pos.setXYZ(v, surface.x, surface.y, surface.z);
+        }
+        course.computeVertexNormals();
+        courses.push(course);
       }
     }
   }
-  const faces = new THREE.InstancedMesh(kit.get('face_10')!, kitMaterial(), transforms.length);
-  transforms.forEach((matrix, i) => faces.setMatrixAt(i, matrix));
+  const geometry = mergeGeometries(courses);
+  const faces = new THREE.Mesh(geometry, kitMaterial());
   faces.name = 'bell:cut-faces';
   owner.add(faces);
+  geometry.dispose();
+  for (const course of courses) course.dispose();
   owner.root.name = 'bell:cut-dressing';
   boardUpperBay(owner, placements);
   for (const p of placements) {
