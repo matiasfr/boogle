@@ -395,6 +395,10 @@ export function buildDecor(owner: OwnedView) {
       still: true,
       makeLabel: (a, key) => {
         const b = board(CAVE_TEXT[key]!, a.w, a.h, bg);
+        owner.cleanup(() => {
+          b.material.map?.dispose();
+          b.material.dispose();
+        });
         b.position.fromArray(a.at);
         return b;
       },
@@ -425,4 +429,8 @@ export function buildDecor(owner: OwnedView) {
     readableUnlit(new THREE.MeshBasicNodeMaterial({ vertexColors: true })),
   );
   owner.add(solidMesh, glowMesh);
+  owner.cleanup(() => {
+    mat.dispose();
+    glowMesh.material.dispose();
+  });
 }

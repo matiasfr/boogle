@@ -86,10 +86,16 @@ export function pierCrossingReport(assertion: (pass: boolean, text: string) => v
     `Pier ramp ${degrees.toFixed(6)}° ≤15° and walkable (ring.ts ramp rule; WALKABLE_NY ${WALKABLE_NY})`,
   );
   assertion(Math.abs(degrees - 3.054762) <= 0.01, `ramp slope: ${degrees.toFixed(6)}°; pin 3.054762 ±0.01°`);
-  assertion(Math.abs(end - (h.s0 - (h.headRamp ?? 6))) < 1e-9, 'crossing meets the ramp foot exactly in s');
-  // Every up halt whose planks end at its start ramp's foot (the Pier and the Quarry): one walking surface there.
-  for (const [r, u] of OFFSET_HALTS.entries()) {
-    if (Math.abs(u.crossS + CROSSING_WIDTH / 2 - (u.s0 - (u.headRamp ?? 6))) > 1e-6) continue;
+  // The Quarry and Pier's crossings are designed to share a walking surface with their start ramps.
+  for (const pair of [3, 5]) {
+    const r = OFFSET_HALTS.findIndex((u) => u.pair === pair);
+    const u = OFFSET_HALTS[r];
+    if (!u) {
+      assertion(false, `halt pair ${pair}: missing crossing and start ramp`);
+      continue;
+    }
+    const gap = u.crossS + CROSSING_WIDTH / 2 - (u.s0 - (u.headRamp ?? 6));
+    assertion(Math.abs(gap) < 1e-9, `${u.name}: crossing meets the ramp foot in s (gap ${gap.toFixed(6)} m)`);
     const foot = (
       haltRamps('join', { row: r, up: true }).find((p) => p.params?.piece === 'ramp')!.params!.support as number[]
     )[4]!;

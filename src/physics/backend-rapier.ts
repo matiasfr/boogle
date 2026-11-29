@@ -196,6 +196,11 @@ function build(b: MBody) {
   if (b.fixedRotation) d.lockRotations();
   b.rb = world.createRigidBody(d);
   buildColliders(b);
+  if (b.kind === 'static') {
+    b.rb.translation(b.previousPosition);
+    b.rb.rotation(b.previousRotation);
+    b.interpolatedPosition.set(b.position.x, b.position.y, b.position.z);
+  }
   remember(b);
 }
 function remember(b: MBody) {
@@ -301,7 +306,12 @@ export const material = (name: string, props: MaterialProps): Material => ({ nam
 function addStepHook(list: StepHook[], fn: () => void, order: number) {
   let k = list.length;
   while (k > 0 && list[k - 1]!.order > order) k--;
-  list.splice(k, 0, { fn, order });
+  const hook = { fn, order };
+  list.splice(k, 0, hook);
+  return () => {
+    const index = list.indexOf(hook);
+    if (index !== -1) list.splice(index, 1);
+  };
 }
 export const onPreStep = (fn: () => void, { order = DEFAULT_STEP_ORDER }: StepOpts = {}) => addStepHook(pre, fn, order);
 export const onPostStep = (fn: () => void, { order = DEFAULT_STEP_ORDER }: StepOpts = {}) =>
@@ -312,12 +322,20 @@ function push(b: MBody) {
     p = b.position,
     q = b.quaternion,
     l = b.last;
-  if (p.x !== l.x || p.y !== l.y || p.z !== l.z) rb.setTranslation(p, true);
-  if (q.x !== l.qx || q.y !== l.qy || q.z !== l.qz || q.w !== l.qw) rb.setRotation(q, true);
+  const moved = p.x !== l.x || p.y !== l.y || p.z !== l.z;
+  const turned = q.x !== l.qx || q.y !== l.qy || q.z !== l.qz || q.w !== l.qw;
+  // A fixed body's contact pose is already cached unless game code edits its mirror.
+  if (b.kind === 'static' && !moved && !turned) return;
+  if (moved) rb.setTranslation(p, true);
+  if (turned) rb.setRotation(q, true);
   // After pre-step teleports/riding edits, before integration: actual f32 poses for contact timing.
   rb.translation(b.previousPosition);
   rb.rotation(b.previousRotation);
-  if (b.kind === 'static') return;
+  if (b.kind === 'static') {
+    remember(b);
+    b.interpolatedPosition.set(p.x, p.y, p.z);
+    return;
+  }
   rb.setLinvel(b.velocity, true);
   rb.setAngvel(b.angularVelocity, true);
   if (b.kind === 'dynamic') {
@@ -327,7 +345,6 @@ function push(b: MBody) {
 }
 function pull(b: MBody) {
   const rb = b.rb!;
-  if (b.kind === 'static') return;
   const t = rb.translation(),
     r = rb.rotation(),
     v = rb.linvel(),
@@ -344,7 +361,7 @@ function step() {
   for (const h of pre) h.fn();
   for (const b of bodies) if (b.rb) push(b);
   world.step();
-  for (const b of bodies) if (b.rb) pull(b);
+  for (const b of bodies) if (b.rb && b.kind !== 'static') pull(b);
   time += FIXED;
   for (const h of post) h.fn();
 }
@@ -352,6 +369,7 @@ let lastAlpha = 1;
 function interpolate(alpha: number) {
   lastAlpha = alpha;
   for (const b of bodies) {
+    if (b.kind === 'static') continue;
     const a = b.previousPosition,
       p = b.position;
     b.interpolatedPosition.set(a.x + (p.x - a.x) * alpha, a.y + (p.y - a.y) * alpha, a.z + (p.z - a.z) * alpha);

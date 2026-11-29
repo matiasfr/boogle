@@ -200,6 +200,7 @@ function makeCollars({ positions, indices }: { positions: Float32Array; indices:
 // sit on the collar's cheeks, outside the 2.16 m bore and below the crown.
 async function dressMouths() {
   const geometry = (await terrainKitGeometry()).get('low_face')!;
+  if (!owner.alive) return;
   const cheeks = new THREE.InstancedMesh(geometry, kitMaterial(), MOUTHS.length * 2);
   const pose = new THREE.Object3D();
   pose.scale.set(0.24, 0.65, 0.22);
@@ -228,6 +229,7 @@ function* build() {
   const m = r.value;
   const { geo, colliderIndices } = makeGeometry(m);
   const caveMesh = new THREE.Mesh(geo, brickMaterial());
+  owner.cleanup(() => caveMesh.material.dispose());
   caveMesh.receiveShadow = true;
   caveMesh.castShadow = true; // the rock over the tunnels is what keeps the sun out (the heightfield above casts only its back faces)
   owner.add(caveMesh);
@@ -244,6 +246,7 @@ function* build() {
   yield;
 
   const collarMesh = makeCollars(yield* buildCollarMeshSteps());
+  owner.cleanup(() => collarMesh.material.dispose());
   owner.add(collarMesh);
   freezeStatic(collarMesh);
   background(precompile(collarMesh), 'cave mouth shaders');
@@ -260,16 +263,16 @@ function* build() {
       floor: mo.y + 0.22, // keep the trench floor's last bit, so the seam with the cave floor is covered
     })),
   );
+  owner.cleanup(() => setTerrainHoles([]));
   ready = true;
   console.info(`[caves] ${m.indices.length / 3} triangles from a ${m.grid.join('x')} grid`);
 }
 
 // ---------------------------------------------------------------- bodies: ground or cave colliders
-const tracked = new WeakMap<Body, { cave: boolean; safe: { x: number; y: number; z: number } }>(); // body -> state
+const tracked = new WeakMap<Body, { cave: boolean; mask: number; safe: { x: number; y: number; z: number } }>();
 function track(body: Body, yOff: number) {
   let st = tracked.get(body);
-  if (!st)
-    tracked.set(body, (st = { cave: false, safe: { x: body.position.x, y: body.position.y, z: body.position.z } }));
+  if (!st) tracked.set(body, (st = { cave: false, mask: getMask(body), safe: { ...body.position } }));
   const p = body.position;
   const y = p.y + yOff;
   const cave = inCave(p.x, y, p.z);
@@ -346,38 +349,66 @@ function update({ dt }: { dt: number }) {
 }
 
 onStart(() => {
+  if (!owner.alive) return;
   // The pond is real water: you can wade and swim, and the ball floats.
-  waterField.registerPond({
-    id: 'cave-pond',
-    level: POND.level,
-    ellipse: { x: POND.x, z: POND.z, rx: POND.rx * 0.9, rz: POND.rz * 0.9 },
-    contains: ({ x, y, z }) => {
-      const q = ((x - POND.x) / POND.rx) ** 2 + ((z - POND.z) / POND.rz) ** 2;
-      return q < 0.81 && (!waterField.moving || y === Infinity || inCave(x, y, z));
-    },
-    bedAt: ({ x, z }) => floorBelow(x, POND.level, z),
-  });
-  waterField.excludeSea('caves', ({ x, y, z }) => waterField.moving && inCave(x, y, z));
+  owner.cleanup(
+    waterField.registerPond({
+      id: 'cave-pond',
+      level: POND.level,
+      ellipse: { x: POND.x, z: POND.z, rx: POND.rx * 0.9, rz: POND.rz * 0.9 },
+      contains: ({ x, y, z }) => {
+        const q = ((x - POND.x) / POND.rx) ** 2 + ((z - POND.z) / POND.rz) ** 2;
+        return q < 0.81 && (!waterField.moving || y === Infinity || inCave(x, y, z));
+      },
+      bedAt: ({ x, z }) => floorBelow(x, POND.level, z),
+    }),
+  );
+  owner.cleanup(waterField.excludeSea('caves', ({ x, y, z }) => waterField.moving && inCave(x, y, z)));
   const under0 = groundProbe.under;
-  groundProbe.under = (x, y, z) => (inCave(x, y, z) ? floorBelow(x, y, z) : under0(x, y, z));
+  const caveUnder: typeof under0 = (x, y, z) => (inCave(x, y, z) ? floorBelow(x, y, z) : under0(x, y, z));
+  groundProbe.under = caveUnder;
   const netted0 = groundProbe.netted;
-  groundProbe.netted = (x, z) => !nearCaves(x, z) && netted0(x, z); // track() is the net here
+  const caveNetted: typeof netted0 = (x, z) => !nearCaves(x, z) && netted0(x, z); // track() is the net here
+  groundProbe.netted = caveNetted;
   camConstraints.push(keepCameraInside);
-  onPreStep(
-    () => {
-      if (me.body) track(me.body, 0.4);
-      if (ball.mine && !ball.held) track(ball.body, 0);
-    },
-    { order: 80 },
+  owner.cleanup(() => {
+    if (groundProbe.under === caveUnder) groundProbe.under = under0;
+    if (groundProbe.netted === caveNetted) groundProbe.netted = netted0;
+    const index = camConstraints.indexOf(keepCameraInside);
+    if (index !== -1) camConstraints.splice(index, 1);
+    for (const body of [me.body, ball.body]) {
+      const state = body && tracked.get(body);
+      if (body && state && getMask(body) === (state.cave ? CAVE_MASK : SURFACE_MASK)) setMask(body, state.mask);
+    }
+  });
+  owner.cleanup(
+    onPreStep(
+      () => {
+        if (me.body) track(me.body, 0.4);
+        if (ball.mine && !ball.held) track(ball.body, 0);
+      },
+      { order: 80 },
+    ),
   );
 
   // Build in ~8 ms slices between frames, so nobody notices.
   const job = build();
+  let timer: ReturnType<typeof setTimeout>;
   const slice = () => {
     const t0 = performance.now();
     while (performance.now() - t0 < 8) if (job.next().done) return;
-    setTimeout(slice, 0);
+    timer = setTimeout(slice, 0);
   };
-  setTimeout(slice, 0);
+  timer = setTimeout(slice, 0);
+  owner.cleanup(() => clearTimeout(timer));
 });
-spawn({ kind: 'caves', mesh: owner.root, lateUpdate: update });
+spawn({
+  kind: 'caves',
+  mesh: owner.root,
+  lateUpdate: update,
+  dispose() {
+    ready = false;
+    atmosphere.underground = 0;
+    owner.dispose();
+  },
+});

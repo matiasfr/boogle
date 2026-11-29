@@ -283,9 +283,11 @@ function boardTexture() {
 
 /** The furnishing's placements (content/levels/ring-island.ts), authored in the island's frames. */
 const furnishing = loadLevelArtifact(level, definitions).placements;
-for (const [prefix, n] of generatedCounts())
-  if (furnishing.filter((p) => p.id.startsWith(prefix)).length !== n)
-    throw new Error(`ring island: ${prefix} is not placed as RING_* lays it out (${n})`);
+for (const [id, n, prefab, prefix] of generatedCounts()) {
+  const pieces = furnishing.filter((p) => (prefix ? p.id.startsWith(id) : p.id === id));
+  if (pieces.length !== n || (prefab && pieces.some((p) => p.prefab !== prefab)))
+    throw new Error(`ring island: ${id} expected ${n} ${prefab ?? 'placements'}`);
+}
 /** The pennant pole's footing blocks (the far view's one definition), at the deck top where the pole stands. */
 const PENNANT_FOOTING = pennantFooting(deckY(PENNANT_POLE.u));
 type Anchors = Readonly<Record<string, number>>;
@@ -362,47 +364,70 @@ function crossoverFrame(place: JsonObject): Anchors {
     u1 = Math.min(c1, u0 + 1);
   return { u0, u1, lat0: lat(u0), lat1: lat(u1) };
 }
-/** How many of each generated piece the catalog asks for, by placement id prefix: the greybox's loops on RING_RAMPS,
- * RING_GAP and RING_HALT. The level authors its counts; one that no longer matches the catalog refuses to load. */
-function generatedCounts(): [string, number][] {
+/** Check catalog-driven piece counts and prefab keys for the ramp surfaces, Way, halt and crossover. */
+function generatedCounts() {
   const count = (from: number, to: number, step: number, upTo = false) => {
     let n = 0;
     for (let u = from; upTo ? u <= to : u < to - 1e-6; u += step) n++;
     return n;
   };
-  const rows: [string, number][] = [];
+  const rows: [id: string, count: number, prefab?: string, prefix?: boolean][] = [];
+  const group = (prefix: string, n: number, prefab?: string) => rows.push([prefix, n, prefab, true]);
   RING_RAMPS.forEach((ramp, r) => {
     ramp.flights.forEach((f, k) => {
       const at = `ramp${r + 1}/flight${k + 1}/`,
         len = Math.abs(f.u1 - f.u0) / 100;
-      rows.push([at + 'ramp', 1]);
+      rows.push([at + 'ramp', 1, 'ring.box']);
       // A slipway is its sand ramp alone; a flight has a tread every 0.4 m to half a tread short of its top.
       let treads = 0;
       while (treads * 0.4 < len - 0.2) treads++;
-      rows.push(f.slip ? [at, 1] : [at + 'tread', treads]);
+      if (f.slip) group(at, 1);
+      else group(at + 'tread', treads, 'ring.box-drawn');
     });
-    rows.push([`ramp${r + 1}/flight${ramp.flights.length + 1}/`, 0]);
-    ramp.landings.forEach((_, k) => rows.push([`ramp${r + 1}/landing${k + 1}/deck`, 1]));
-    rows.push([`ramp${r + 1}/landing${ramp.landings.length + 1}/`, 0]);
+    group(`ramp${r + 1}/flight${ramp.flights.length + 1}/`, 0);
+    ramp.landings.forEach((_, k) => rows.push([`ramp${r + 1}/landing${k + 1}/deck`, 1, 'ring.box']));
+    group(`ramp${r + 1}/landing${ramp.landings.length + 1}/`, 0);
   });
-  rows.push([`ramp${RING_RAMPS.length + 1}/`, 0]);
+  group(`ramp${RING_RAMPS.length + 1}/`, 0);
   // The Way: 10 m deck spans from the hinge to WAY_END, truss posts every 6 m from 3 m out to the halt's south end (a
   // pair), the top rails in 10 m lengths over the same (one a side), a pier every 20 m from 40 m out.
-  rows.push(['way/deck/', count(HINGE, WAY_END, 10)]);
-  rows.push(['way/post/', 2 * count(HINGE + 3, HALT[0], 6, true)]);
-  rows.push(['way/rail/', 2 * count(HINGE + 3, HALT[0], 10)]);
-  rows.push(['way/pier/', count(HINGE + 40, HALT[0], 20)]);
+  const drawn = 'ring.box-drawn';
+  const spans = count(HINGE, WAY_END, 10);
+  const posts = 2 * count(HINGE + 3, HALT[0], 6, true);
+  const rails = 2 * count(HINGE + 3, HALT[0], 10);
+  const piers = count(HINGE + 40, HALT[0], 20);
+  group('way/deck/', spans, 'ring.box');
+  group('way/post/', posts, drawn);
+  group('way/rail/', rails, drawn);
+  group('way/pier/', piers, drawn);
+  group('way/', spans + posts + rails + piers);
   // The track on the Way: per track a bed and two rails in 10 m lengths over the deck's spans.
-  const lengths = TRACKS.length * count(HINGE, WAY_END, 10);
-  rows.push(['track/bed/', lengths], ['track/rail/', 2 * lengths], ['track/', 3 * lengths]);
-  // The halt's two platforms (a deck, a landing and a ramp each), the foot crossing's planks, bed and slab, the west
-  // platform's ramp, and the crossover's bed and rails a metre at a time.
-  // Each side has eight records per seated end (solid, body, seat, sill and four boards), plus its ramp.
-  rows.push(['platform/', 17 * [RING_HALT.offsetLat, RING_HALT.downLat].length]);
-  rows.push(['crossing/plank/', ringCrossingPlanks().length], ['crossing/', ringCrossingPlanks().length + 2]);
-  rows.push(['west-ramp', 1]);
-  rows.push(['crossover/bed/', count(RING_END.cross.u0 / 100, RING_END.cross.u1 / 100, 1)]);
-  for (const part of ['rails', 'timbers', 'wings'] as const) rows.push([`crossover/${part}/`, ringPoints[part].length]);
+  const lengths = TRACKS.length * spans;
+  group('track/bed/', lengths, drawn);
+  group('track/rail/', 2 * lengths, drawn);
+  group('track/', 3 * lengths);
+  for (const side of ['up', 'down']) {
+    for (const end of ['deck', 'landing']) {
+      const id = `platform/${side}/${end}`;
+      rows.push([id, 1, 'ring.box-solid']);
+      for (const piece of ['body', 'seat', 'sill', 'board-0', 'board-1', 'board-2', 'board-3'])
+        rows.push([`${id}/${piece}`, 1, drawn]);
+    }
+    rows.push([`platform/${side}/ramp`, 1, 'ring.box']);
+  }
+  group('platform/', 34);
+  const planks = ringCrossingPlanks().length;
+  group('crossing/plank/', planks, drawn);
+  rows.push(['crossing/bed', 1, drawn], ['crossing/slab', 1, 'ring.box-solid'], ['west-ramp', 1, 'ring.box']);
+  group('crossing/', planks + 2);
+  const beds = count(RING_END.cross.u0 / 100, RING_END.cross.u1 / 100, 1);
+  const points = ['rails', 'timbers', 'wings'] as const;
+  group('crossover/bed/', beds, drawn);
+  for (const part of points) group(`crossover/${part}/`, ringPoints[part].length, drawn);
+  group(
+    'crossover/',
+    points.reduce((n, part) => n + ringPoints[part].length, beds),
+  );
   return rows;
 }
 /** The frames on the ground (path.ts): the summit path's legs (`path`: leg `leg`'s piece `k` of its 6 m lengths, from
@@ -669,7 +694,7 @@ function resolvePlacement(
   }
   if (place.tread !== undefined) {
     // Tread k of a flight: from k pitches up it, `run` long, `lift` over the ramp's top, w wide and h deep. The last
-    // tread starts more than half a pitch short of the flight's top (rampCounts holds the count to the catalog).
+    // tread starts more than half a pitch short of the flight's top (generatedCounts checks the catalog count).
     const q = object(place.tread, 'tread'),
       k = finite(q.k, 'tread k'),
       pitch = finite(q.pitch, 'tread pitch'),

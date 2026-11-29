@@ -8,6 +8,7 @@ function object(value: unknown): JsonObject {
   return value as JsonObject;
 }
 export function resolvePrefab(record: PrefabDef, records: Readonly<Record<string, PrefabDef>> = {}): PrefabDef {
+  if (!Array.isArray(record?.colliders)) throw new Error('prefabs: expected array for colliders');
   if (record.layout === undefined) return record;
   let layout = record.layout;
   // The POIs' derived solids come from the dimensions their builders draw with (visual.params), never from JSON.
