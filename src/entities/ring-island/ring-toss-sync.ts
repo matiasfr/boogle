@@ -5,7 +5,7 @@ import { createOwnerSync, type OwnerClaim } from '../../netplay/owner-sync.ts';
 type Mode = 0 | 1 | 2 | 3;
 export type RingClaim = OwnerClaim & { m: Mode; post: number };
 type Stream = { post: number; at: number };
-type Sample = RingClaim & { stream: Stream; peer: string };
+type Sample = RingClaim & { stream: Stream };
 const state = { e: 0, myE: 0, mine: false, remoteOwned: false };
 function peg(): RingClaim {
   return { e: 0, m: 0, post: -1, p: [0, 0.64, 0], v: [0, 0, 0], q: [0, 0, 0, 1] };
@@ -22,19 +22,14 @@ function finishLanding() {
     pendingHit = observed.post;
   observed = undefined;
 }
-let lastOwner: string | undefined;
 let hit = -1;
 
 const owner = createOwnerSync<Sample>(state, {
   setMode() {},
   loadBody() {},
   onRelease() {},
-  onOwner(sample) {
-    if (sample) lastOwner = sample.peer;
-  },
-  eligibleOrphanPeer(peer) {
-    return peer !== lastOwner;
-  },
+  onOwner() {},
+  needsSimulation: (c) => c.m !== 1, // A connected holder keeps the ring through a packet stall.
   adoptOrphan() {
     if (body.m === 1) body.m = 2;
     owner.claim('sim');
@@ -107,7 +102,7 @@ onRemotePresence((r, pr, time) => {
   stream.at = at;
   if (stream !== last?.stream) owner.hear(r.peer, null, time);
   streams.set(r.peer, { e: c.e, at, stream });
-  owner.hear(r.peer, { ...c, stream, peer: r.peer }, time);
+  owner.hear(r.peer, { ...c, stream }, time);
 });
 addPresenceField('ringToss', (): RingClaim | null =>
   active && state.mine ? { ...body, e: state.myE, p: body.p.map(r2), v: body.v.map(r2) } : null,
@@ -140,7 +135,6 @@ export const ringTossSync = {
     hit = -1;
     if (active) {
       const now = performance.now();
-      for (const [peer, stream] of streams) if (now - stream.at > 600) forget(peer);
       owner.resolve(now);
       owner.sample();
     }
