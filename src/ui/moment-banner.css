@@ -50,6 +50,10 @@
     opacity: 1;
   }
 }
+.moment-banner.act.arrival {
+  justify-content: flex-start;
+  padding-top: max(7vh, env(safe-area-inset-top));
+}
 @media (prefers-reduced-motion: reduce) {
   .moment-banner.on {
     animation: none;
