@@ -139,6 +139,8 @@ export const SHARDS: readonly (readonly SeedStage[])[] = [
   ['yard-ready', 'yard-built'],
   ['yard-wagon', 'yard-deck'],
   [
+    // The rail yoke's Q1 look, one rail short.
+    'q1-last',
     'q6-stocked',
     'q6-finishing',
     'q6-done',
@@ -159,6 +161,8 @@ export const SHARDS: readonly (readonly SeedStage[])[] = [
     'steel-lit',
     'steel-home',
     'boiler-long',
+  ],
+  [
     'gorge-open',
     'stack-rails',
     'gorge-mid',
@@ -170,11 +174,17 @@ export const SHARDS: readonly (readonly SeedStage[])[] = [
     'bay-open',
     'bay-mid',
     'bay-reached',
+    'cave-first-open',
+    'cave-first-reached',
+    // The garage and cave-first branches share the bay approach.
+    'trade-ready',
+    'trade-fitted',
+    'trade-held',
+  ],
+  [
     'canopy-open',
     'canopy-mid',
     'canopy-reached',
-    'cave-first-open',
-    'cave-first-reached',
     'cave-open',
     'cave-mid',
     'port-reached',
@@ -187,13 +197,7 @@ export const SHARDS: readonly (readonly SeedStage[])[] = [
     'causeway-open',
     'island-reached',
     'arrived',
-    // Garage step 4 (docs/plans/garage-step4.md, step 3): the trade's seeds, built on bay-mid.
-    'trade-ready',
-    'trade-fitted',
-    'trade-held',
     'quay-garage',
-    // The Rail yoke (docs/plans/rail-yoke.md, step 2): look only, Q1 one rail short.
-    'q1-last',
   ],
 ];
 type Row = { tick: number; stage: number; after: number };

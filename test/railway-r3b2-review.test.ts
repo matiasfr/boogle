@@ -1,71 +1,41 @@
-// Review of ring/r3b2-v27 (R3b-2, the v27 bump): the railhead moving out and the rivet with two and three trains near
-// the end (a burst of bents, a waiter, a held train), the ring on the world under random asks, ops and restores from
-// before Q7 to the rivet with the load check every tick, the server's reach at every head, the load check on broken
-// v27 rows, Q7's kit, a v26-shaped save, and the balanced hold's cap (R3b-1 review P3-2). FUZZ_SEEDS replaces the
-// fuzzes' seeds (./helpers/fuzz.ts).
+// Ring Island review: burst placement, staged fixture fuzz, reach, and broken saves.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mulberry32 } from '../src/sim/rng.ts';
 import { railwayAtRing } from '../src/sim/railway-seed-ring.ts';
 import { Aperture, Line, Rail, Train, createRailwayWorld } from '../src/sim/railway-components.ts';
 import { LINE2_STATIONS, Q6, Q7 } from '../src/sim/railway-line2-layout.ts';
-import { LINE2, RAIL_HALTS, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
+import { LINE2 } from '../src/sim/railway-lines.ts';
 import { RING_HEAD } from '../src/sim/railway-ring-layout.ts';
 import { haulEnd } from '../src/sim/railway-ring-haul.ts';
 import { TRAIN, TRAIN_PHASE, trainAlong, trainDir, type RailTrain } from '../src/sim/railway-train.ts';
-import {
-  LINE_SLOTS,
-  endBlocks,
-  endMoved,
-  lineSpacing,
-  stopMoved,
-  trainSpacing,
-  trainStepLine,
-} from '../src/sim/railway-trains.ts';
+import { LINE_SLOTS, endBlocks, endMoved, lineSpacing, stopMoved, trainStepLine } from '../src/sim/railway-trains.ts';
 import { WORKS } from '../src/sim/railway-works-layout.ts';
-import { footingTotal } from '../src/sim/railway-queries-works.ts';
 import { railwayCheck } from '../src/sim/railway-check.ts';
 import { railValid, type Actor } from '../src/world/railway-server.ts';
 import { FixtureLine, LINE2_ROWS as V, line2Stops, standingAt } from './helpers/rail-rows.ts';
 import {
-  account,
   act,
   aperture,
   check,
   invariant,
   kitJob,
-  qActive,
-  qjob,
   rail,
-  railTick,
   railwayAtTrains,
   railwayAtWorks,
-  restore,
   stopsOf,
   train,
   trains,
-  works,
   type Seed,
 } from './helpers/rail.ts';
 import { fuzzSeeds } from './helpers/fuzz.ts';
+import { PIER, seed, tick, HALT_OF } from './helpers/railway-r3b2-fixture.ts';
+import { ringWorldFuzz } from './helpers/railway-r3b2-world-fuzz.ts';
 
 const [A, B, C] = LINE_SLOTS[LINE2] as [number, number, number];
-const PIER = 3,
-  HEAD = 4,
+const HEAD = 4,
   ISLAND = 5;
-const seed = (s: Seed): Seed => ({ w: restore(s.w), t: s.t });
-const rowsOf = (s: Seed) => (k: number) => train(s.w, k) as RailTrain;
-/** One rule tick with the whole load check and the spacing, and no train jumping. */
-function tick(s: Seed, what = '') {
-  const before = trains(s.w).map((r) => trainAlong(r as RailTrain, RAIL_TRAINS[trains(s.w).indexOf(r)]!.line, s.t));
-  railTick(s.w, ++s.t);
-  const broken = check(s.w) ?? trainSpacing(rowsOf(s), (l) => stopsOf(s.w, l), s.t);
-  if (broken) assert.fail(`${what} tick ${s.t}: ${broken}`);
-  trains(s.w).forEach((r, k) => {
-    const d = Math.abs(trainAlong(r as RailTrain, RAIL_TRAINS[k]!.line, s.t) - before[k]!);
-    assert.ok(d <= TRAIN.speed + 1, `${what} train ${k} jumps ${d} cm at ${s.t}`);
-  });
-}
+
 function put(s: Seed, k: number, row: Partial<RailTrain>) {
   const pose: Partial<RailTrain> = { ...row };
   for (const f of ['logs', 'rails', 'wagon', 'foot'] as const) delete pose[f];
@@ -255,76 +225,6 @@ for (const sd of fuzzSeeds([0xa11ce, 0x2b2b, 0xd00d, 0x5eed, 0xbee]))
     }
     assert.equal(stage, 2, 'reached the rivet');
   });
-
-// ---------------------------------------------------------------- the ring on the world, Q7 to the rivet
-const HALT_OF = (line: number, stop: number) => RAIL_HALTS.findIndex((h) => h.line === line && h.stop === stop);
-for (const sd of fuzzSeeds([0xa11ce, 0x2b2b, 0xd00d]))
-  test(`world fuzz ${sd.toString(16)}: Q7's kit, the ring's footings, brace, weights and rivet under asks and restores`, (t) => {
-    const rand = mulberry32(sd);
-    let s = seed(railwayAtWorks('crossing-done'));
-    const [logs7] = LINE2_STATIONS[Q7]!.bill;
-    let restores = 0,
-      joinedAt = -1,
-      kitPassedFarHead = 0;
-    for (let k = 0; k < 16000 && (joinedAt < 0 || s.t < joinedAt + 1500); k++) {
-      // Q7's kit off the depot into its frame as it comes (any amount, either player).
-      if (qActive(s.w) === Q7 && qjob(s.w, Q7).start < 0 && rand() < 0.2) {
-        const pid = rand() < 0.5 ? 'a' : 'b';
-        for (const kind of [0, 2]) {
-          const n = act(s, pid, kind ? 'rail.depotRailTake' : 'rail.depotTake');
-          if (n) assert.equal(act(s, pid, 'rail.deposit', { station: 'Q7', kind, n }), n);
-        }
-      }
-      // The ring: either player shoulders and sets whenever it can, sometimes in bursts.
-      for (const pid of ['a', 'b'])
-        for (let b = rand() < 0.1 ? 4 : 1; b > 0; b--)
-          if (rand() < 0.3) {
-            if (account(s.w, pid)!.foot) act(s, pid, 'rail.footSet', { site: Math.floor(rand() * 4) });
-            else act(s, pid, 'rail.footTake', { rack: rand() < 0.95 ? 2 : 1 });
-          }
-      if (rand() < 0.01) act(s, 'a', 'rail.brace', { revision: 1 });
-      if (rand() < 0.01 && act(s, 'b', 'rail.strike', { id: 2 }) && joinedAt < 0) joinedAt = s.t;
-      if (rand() < 0.05) {
-        const n = stopsOf(s.w, LINE2).length;
-        act(s, 'a', 'rail.call', { id: HALT_OF(LINE2, Math.floor(rand() * n)), dir: rand() < 0.5 ? -1 : 1 });
-      }
-      if (rand() < 0.03) {
-        const n = stopsOf(s.w, LINE2).length,
-          slot = LINE_SLOTS[LINE2]![Math.floor(rand() * 3)]!;
-        act(s, 'b', 'rail.call', {
-          id: HALT_OF(LINE2, 1 + Math.floor(rand() * (n - 2))),
-          dir: trainDir(train(s.w, slot) as RailTrain),
-          train: slot,
-        });
-      }
-      const depot = rail(s.w).depot,
-        q7Kit = kitJob(s.w) === Q7;
-      tick(s, `seed ${sd.toString(16)}`);
-      // Calls 62, 63, 65 and 54: the depot fills only at the Pier while Q7's is the kit; the kit is its bill; no
-      // footing on the pier rack; every footing in one home.
-      if (q7Kit && rail(s.w).depot > depot)
-        assert.ok(
-          trains(s.w).some((r) => r.phase === TRAIN_PHASE.STAND && r.at === PIER && r.depart === s.t),
-          `the depot filled at ${s.t} with no train arriving at the Pier`,
-        );
-      if (q7Kit && trains(s.w).some((r) => r.logs + r.rails > 0 && r.phase === TRAIN_PHASE.STAND && r.at === 2))
-        kitPassedFarHead++;
-      assert.ok(rail(s.w).out6 <= logs7, 'out6 within its bill');
-      assert.equal(works(s.w).pierRack, 0, `pier rack at ${s.t}`);
-      assert.equal(footingTotal(s.w), works(s.w).poured, `footings at ${s.t}`);
-      if (rand() < 0.002) {
-        s = seed(s);
-        restores++;
-      }
-    }
-    t.diagnostic(
-      `joined at ${joinedAt}; set ${aperture(s.w).set} cw ${aperture(s.w).cw}; restores ${restores}; ` +
-        `kit train stood at Far Head ${kitPassedFarHead} ticks (asks only)`,
-    );
-    assert.ok(joinedAt > 0, 'the rivet was struck');
-    assert.equal(invariant(s.w), null);
-  });
-
 // ---------------------------------------------------------------- the server's reach at each head
 const actorAt = (p: { x: number; y: number; z: number }): Actor => ({
   reach: (x, z, r) => Math.hypot(x - p.x, z - p.z) <= r,
@@ -452,3 +352,6 @@ test('a v26-shaped save (no Aperture row, six QJobs, no out6) is refused with a 
     );
   }
 });
+
+// This half shares the crossing seed with the load and kit cases above.
+ringWorldFuzz(1);
