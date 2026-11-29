@@ -9,6 +9,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { parseSync, type Node } from 'oxc-parser';
 import { importClosure } from '../dev/ci/change-class.ts';
+import { needsLevelCheck } from '../dev/ci/level-select.ts';
 import { CORE_TESTS, FULL_ON, UNFOLLOWED, createWalker, unitPlan, unitTests } from '../dev/ci/unit-select.ts';
 import { CI_UNIT_SHARDS, unitShards } from '../dev/ci/unit-shards.ts';
 import { isMetaUrl, literal, walk } from '../dev/scan/parse.ts';
@@ -16,6 +17,15 @@ import { REVIEW_PATHS } from '../dev/review-stamp.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const plan = (...files: string[]) => unitPlan(files, ROOT);
+
+test('the local level gate selects level inputs and skips docs and unrelated rendering', () => {
+  assert.equal(needsLevelCheck(['src/place/land.ts'], ROOT), true);
+  assert.equal(needsLevelCheck(['src/sim/railway-line2-layout.ts'], ROOT), true);
+  assert.equal(needsLevelCheck(['src/render/tree-roots.ts'], ROOT), true);
+  const docsPath = path.posix.join('docs', 'plans', 'example-level-plan') + '.md';
+  assert.equal(needsLevelCheck([docsPath], ROOT), false);
+  assert.equal(needsLevelCheck(['src/render/sky.ts'], ROOT), false);
+});
 
 // Changed file, the test that must run, and how the test reaches it.
 const selectionCases: [string, string, string][] = [
