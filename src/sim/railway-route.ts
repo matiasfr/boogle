@@ -468,6 +468,9 @@ export const QUAY_FOGHORN_2 = quayHangoutAt(13, 2, 1);
 export const QUAY_BOARD = quayHangoutAt(0, 4, 0);
 export const QUAY_FOGHORN = quayHangoutAt(0, 2, 1);
 
+export const CANOPY_HANGOUT_2 = canopyHangoutAt(10, -11, 0);
+export const CANOPY_BOARD_2 = canopyHangoutAt(10, -7, 0);
+export const CANOPY_CHIME_2 = canopyHangoutAt(10, -11, 1);
 export const CANOPY_BOARD = canopyHangoutAt(0, 4, 0);
 export const CANOPY_CHIME = canopyHangoutAt(0, 0, 1);
 
@@ -499,6 +502,7 @@ export const SIGNAL_HOUSES = [
     at: gorgeAt(GORGE_HANGOUT_2.a, GORGE_HANGOUT_2.c, GORGE_HANGOUT_2.floor + 1),
   },
   { slot: 48, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME },
+  { slot: 49, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME_2 },
   { slot: 64, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN },
   { slot: 65, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN_2 },
 ] as const;

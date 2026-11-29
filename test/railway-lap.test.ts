@@ -19,7 +19,7 @@ import { carAlong, carPath, mirroredLat, poseOnPath, BOTTOM } from '../src/entit
 import { TRAILER } from '../src/entities/railway/cars.ts';
 import { endMergeM } from '../src/entities/railway/line2-path.ts';
 import { rowLat, rowWorld } from '../src/entities/railway/row-path.ts';
-import { Line, Train } from '../src/sim/railway-components.ts';
+import { Line, Train, Yard, YardClock } from '../src/sim/railway-components.ts';
 import { legRow } from '../src/sim/railway-queries-route.ts';
 import { giftAboard } from '../src/sim/railway-queries-gift.ts';
 import { railCallPlatform, runningLine } from '../src/sim/railway-queries-trains.ts';
@@ -429,10 +429,15 @@ test('a saved Port Quay ride keeps its destination after the sixth lay', () => {
   }
   assert.fail('return search did not land at Port Quay');
 });
-test('the arrived passenger coach passes the Gorge without a request', () => {
+test('the arrived passenger coach passes the Gorge without a request or a copper load', () => {
   const s = unaudited(buildSeedWorld('arrived'));
+  const copper = s.w.lookup(Yard, 5)!;
   let passed = false;
   for (let i = 0; i < 6000; i++) {
+    const yard = s.w.mut(Yard, copper)!;
+    yard.made -= yard.stock;
+    yard.stock = 0;
+    s.w.mut(YardClock, copper)!.last = s.t;
     const r = train(s.w, 6);
     assert.ok(!(r.phase === TRAIN_PHASE.STAND && r.at === gorgeStop), 'unrequested Gorge arrival');
     if (r.from < through[gorgeStop]! && r.dest > through[gorgeStop]!) {

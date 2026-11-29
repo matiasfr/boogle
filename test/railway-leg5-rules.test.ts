@@ -9,9 +9,11 @@ import { LINE_SLOTS } from '../src/sim/railway-trains.ts';
 import { town, train, trains, yard } from '../src/sim/railway-rows.ts';
 import { freightAboard } from '../src/sim/railway-queries-trade.ts';
 import { checkTrade } from '../src/sim/railway-check-trade.ts';
+import { railAwayCredit } from '../src/sim/railway-away.ts';
+import { railResume } from '../src/sim/railway-sys-away.ts';
 import { TRADE } from '../src/sim/railway-trade-layout.ts';
 import { Route, Yard, YardClock } from '../src/sim/railway-components.ts';
-import { laySection } from '../src/sim/railway-seed-legs.ts';
+import { laySection, legStagesOn } from '../src/sim/railway-seed-legs.ts';
 import { legRailheadHold } from '../src/sim/railway-sys-route-kit.ts';
 import { act, advance, buildSeedWorld, invariant, unaudited } from './helpers/rail.ts';
 import { routeRulesShard } from './helpers/railway-route-rules.ts';
@@ -29,17 +31,21 @@ test('Saltpan service preserves the second Wall kit deadline after a pause at Po
 });
 
 test('each outward yard preserves the next section kit deadline after a pause', async (t) => {
+  assert.deepEqual(
+    TRADE.yards.filter((y) => 'dir' in y).map((y) => y.goods),
+    ['stone', 'steel', 'salt', 'copper'],
+  );
   const stages = {
     stone: ['gorge-open', 0],
     steel: ['incline-open', 1],
     salt: ['port-reached', 5],
+    copper: ['wall-closed', 6],
   } as const;
   for (const [index, row] of TRADE.yards.entries()) {
     if (!('dir' in row) || row.dir !== 1) continue;
     await t.test(row.goods, (t) => {
       const [stage, leg] = stages[row.goods];
-      const seed = buildSeedWorld(stage);
-      function deadline(suppress: boolean) {
+      function deadline(seed: ReturnType<typeof buildSeedWorld>, suppress: boolean) {
         const room = unaudited(seed);
         const id = room.w.lookup(Yard, index)!;
         function step(s: typeof room, ticks: number) {
@@ -53,6 +59,22 @@ test('each outward yard preserves the next section kit deadline after a pause', 
             advance(s, 1);
           }
         }
+        if (leg === 6) {
+          const untilRack = (k: number) => {
+            const start = room.t;
+            while (legRow(room.w, k).rackRails < 6 || legRow(room.w, k).rackLogs < 6) {
+              assert.ok(room.t < start + 8000);
+              step(room, 1);
+            }
+            return room.t;
+          };
+          const notch = untilRack(6);
+          step(room, 900);
+          assert.equal(act(room, 'a', 'rail.gate', { id: 4 }), 1);
+          laySection(room, 6, step);
+          const causeway = untilRack(7);
+          return [notch, causeway];
+        }
         step(room, 900);
         const resume = room.t;
         laySection(room, leg, step);
@@ -63,15 +85,25 @@ test('each outward yard preserves the next section kit deadline after a pause', 
         }
         return room.t - resume;
       }
-      const withStock = deadline(false),
-        withoutStock = deadline(true);
-      t.diagnostic(`kit arrived at +${withStock} ticks with stock and +${withoutStock} without`);
-      assert.ok(withStock <= withoutStock, 'outward freight delayed the next section kit');
+      const compare = (seed: ReturnType<typeof buildSeedWorld>, label: string) => {
+        const withStock = deadline(seed, false);
+        const withoutStock = deadline(seed, true);
+        t.diagnostic(`${label}: kit ticks ${withStock} with stock, ${withoutStock} without`);
+        assert.deepEqual(withStock, withoutStock, 'outward freight changed the next section kit deadline');
+      };
+      compare(buildSeedWorld(stage), stage);
+      if (leg === 6) {
+        for (const pause of ['gorge-reached', 'canopy-reached'] as const) {
+          const room = unaudited(buildSeedWorld(pause));
+          advance(room, 900);
+          compare(legStagesOn(room, pause, 'wall-closed'), pause);
+        }
+      }
     });
   }
 });
 
-test('cave trains relay six Wall kits through the prefix of open halts', () => {
+test('cave trains relay six Wall kits through the prefix of open halts', (t) => {
   const k = 5,
     wall = RAIL_LEGS[k]!,
     line = wall.line,
@@ -170,6 +202,7 @@ test('cave trains relay six Wall kits through the prefix of open halts', () => {
           checkTrade(w, s.t);
         }
       });
+      const joined = unaudited(port);
       let before = town(w, 4).salt;
       for (let wait = 0; train(w, slot).freightOrigin === 5; wait++) {
         assert.ok(wait < 12000);
@@ -189,6 +222,45 @@ test('cave trains relay six Wall kits through the prefix of open halts', () => {
       assert.ok(pickup);
       assert.equal(town(w, 4).salt, landed + 16);
       assert.equal(yard(w, 4).made, yard(w, 4).stock + freightAboard(w, 4) + town(w, 4).salt);
+      for (const gate of [4, 5, null]) {
+        const cw = joined.w;
+        const initial = town(cw, 3).copper;
+        if (gate === 4) assert.equal(initial, 0);
+        const start = joined.t;
+        let verifiedSleep = false;
+        while (town(cw, 3).copper < initial + 16) {
+          assert.ok(joined.t < start + 24000, 'sixteen automatic copper arrive');
+          advance(joined, 1);
+          if (gate === 4 && !verifiedSleep && yard(cw, 5).stock === 0 && yard(cw, 5).made === 8) {
+            verifiedSleep = true;
+            const asleep = unaudited(joined);
+            const frozen = trains(asleep.w).map((r) => ({ ...r }));
+            const wake = () => railResume(asleep.w, 36000, 999, asleep.t, railAwayCredit(36000));
+            wake();
+            assert.deepEqual(trains(asleep.w), frozen);
+            assert.equal(town(asleep.w, 3).copper, 0);
+            assert.equal(yard(asleep.w, 5).stock, 8);
+            assert.equal(yard(asleep.w, 5).made, 16);
+            const hash = asleep.w.hash();
+            wake();
+            assert.equal(asleep.w.hash(), hash);
+          }
+        }
+        const route = gate === null ? 'open route' : `gate ${gate} shut`;
+        t.diagnostic(`${route}: ${initial} to ${town(cw, 3).copper} copper in ${joined.t - start} ticks`);
+        if (gate !== null) assert.equal(routeRow(cw).gates & (1 << gate), 0);
+        assert.equal(yard(cw, 5).made, yard(cw, 5).stock + freightAboard(cw, 5) + town(cw, 3).copper);
+        checkTrade(cw, joined.t);
+        if (gate === 4) {
+          assert.ok(verifiedSleep);
+          assert.equal(act(joined, 'a', 'rail.gate', { id: gate }), 1);
+          laySection(joined, 6);
+        } else if (gate === 5) {
+          assert.equal(act(joined, 'a', 'rail.grant', { id: 3 }), 1);
+          assert.equal(act(joined, 'a', 'rail.gate', { id: gate }), 1);
+          laySection(joined, 7);
+        }
+      }
       continue;
     }
     laySection(port, k);

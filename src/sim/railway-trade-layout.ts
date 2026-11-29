@@ -22,9 +22,9 @@ export type TradeYard = {
    * the halt on its line its freight unloads at, and the Town field it counts in. */
   town: number;
   home: number;
-  goods: 'wood' | 'stone' | 'steel' | 'salt';
+  goods: 'wood' | 'stone' | 'steel' | 'salt' | 'copper';
   /** R2b: its full-load stop is made only once this is met ('pier': the pier's twelve footings set). */
-  after?: 'pier' | 'ring' | 'gorge' | 'quay';
+  after?: 'pier' | 'ring' | 'gorge' | 'quay' | 'wall';
   dir?: -1 | 1;
   pickupStop?: 'full-load' | 'existing-stand';
   reserveOriginFleet?: boolean;
@@ -55,21 +55,30 @@ export const PLOT_KIND = {
   ringtoss: 14,
   diving: 15,
   crane: 16,
+  seesaw: 17,
 } as const;
 export type TradePlot = {
   steel?: number;
   salt?: number;
+  copper?: number;
   wood: number;
   stone: number;
   base: number;
   riders: number;
   gives?: 'loader';
-  after?: 'ring' | 'gorge' | 'canopy' | 'quay';
+  after?: 'ring' | 'gorge' | 'canopy' | 'quay' | 'wall';
   spare?: boolean;
   choices?: readonly number[];
 };
-export const deliveredForPlot = (p: TradePlot, wood: number, stone: number, steel: number, salt: number) =>
-  wood >= p.wood && stone >= p.stone && steel >= (p.steel ?? 0) && salt >= (p.salt ?? 0);
+export const deliveredForPlot = (
+  p: TradePlot,
+  wood: number,
+  stone: number,
+  steel: number,
+  salt: number,
+  copper: number,
+) =>
+  wood >= p.wood && stone >= p.stone && steel >= (p.steel ?? 0) && salt >= (p.salt ?? 0) && copper >= (p.copper ?? 0);
 
 export function validPlotKind(plot: TradePlot, kind: unknown, firstKind: number): kind is number {
   if (plot.spare && (!firstKind || firstKind === kind)) return false;
@@ -118,6 +127,18 @@ export const TRADE = {
       after: 'quay',
       pickupStop: 'full-load',
     },
+    {
+      line: 1,
+      stop: 9,
+      dir: 1,
+      everyTicks: 300,
+      cap: 8,
+      town: 3,
+      home: 11,
+      goods: 'copper',
+      after: 'wall',
+      pickupStop: 'full-load',
+    },
   ] as const satisfies readonly TradeYard[],
   freightCap: 8,
   // R2b (the freight-stops ruling, call 5): a whole trainload.
@@ -162,7 +183,19 @@ export const TRADE = {
         choices: [PLOT_KIND.echo, PLOT_KIND.perch, PLOT_KIND.diving],
       },
     ],
-    [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'canopy', choices: [PLOT_KIND.net, PLOT_KIND.chime] }],
+    [
+      { wood: 0, stone: 0, base: 300, riders: 1, after: 'canopy', choices: [PLOT_KIND.net, PLOT_KIND.chime] },
+      {
+        wood: 0,
+        stone: 0,
+        copper: 16,
+        base: 300,
+        riders: 1,
+        after: 'wall',
+        spare: true,
+        choices: [PLOT_KIND.net, PLOT_KIND.chime, PLOT_KIND.seesaw],
+      },
+    ],
     [
       { wood: 0, stone: 0, base: 300, riders: 1, after: 'quay', choices: [PLOT_KIND.foghorn, PLOT_KIND.skittles] },
       {

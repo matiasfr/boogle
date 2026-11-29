@@ -10,7 +10,14 @@ import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
 import { townPlotBoard } from '../../src/place/town-plan.ts';
 import { RING_HANGOUT, RING_HANGOUT_2, RING_HANGOUT_2_BOARD, ringAt } from '../../src/sim/railway-ring-layout.ts';
 import { Till, Town, Yard } from '../../src/sim/railway-components.ts';
-import { CANOPY_BOARD, GORGE_BOARD, GORGE_BOARD_2, QUAY_BOARD, QUAY_BOARD_2 } from '../../src/sim/railway-route.ts';
+import {
+  CANOPY_BOARD,
+  CANOPY_BOARD_2,
+  GORGE_BOARD,
+  GORGE_BOARD_2,
+  QUAY_BOARD,
+  QUAY_BOARD_2,
+} from '../../src/sim/railway-route.ts';
 import { WebSocket, createService, loadConfig } from './helpers/accounts.ts';
 import { setTune } from '../../src/sim/tune.ts';
 import { railwayRoomId, RAILWAY_PLAY_NS } from '../../src/world/railway-namespace.ts';
@@ -42,7 +49,10 @@ test('the Quay crane board submits its purchase', () => {
     () => buildSeedWorld('port-reached').w,
   );
   assert.equal(acts.buy(65, 16), true);
-  assert.deepEqual(queued, [{ op: 'rail.buy', id: 65, kind: 16 }]);
+  assert.equal(acts.buy(49, 17), true);
+  const seesaw = { op: 'rail.buy', id: 49, kind: 17 };
+  assert.deepEqual(intentOf(seesaw), seesaw);
+  assert.deepEqual(queued, [{ op: 'rail.buy', id: 65, kind: 16 }, seesaw]);
 });
 
 async function fixture(stage: SeedStage) {
@@ -263,10 +273,11 @@ test('buy host: two players race different plots in one tick with money for one;
 for (const [slot, first, signal, stage, board] of [
   [32, 8, 8, 'gorge-reached', GORGE_BOARD],
   [48, 10, 11, 'canopy-reached', CANOPY_BOARD],
+  [48, 10, 11, 'wall-closed', CANOPY_BOARD],
   [64, 12, 12, 'port-reached', QUAY_BOARD],
 ] as const)
   for (const kind of [first, first + 1])
-    test('outer town r:edit persists kind ' + kind, async () => {
+    test(`outer town r:edit persists kind ${kind} at ${stage}`, async () => {
       const f = await fixture(stage);
       try {
         const at = [board.x, board.y, board.z].map((n) => Math.round(n * 100));
@@ -279,20 +290,22 @@ for (const [slot, first, signal, stage, board] of [
         await f.restart();
         assert.equal(plot(f.w, slot).kind, kind);
         assert.equal(f.h.hasSignalHouse(slot), kind === signal);
-        if (slot === 64) {
-          const id = 65;
-          const q = f.w.mut(Town, f.w.lookup(Town, 4)!)!;
-          const stock = f.w.mut(Yard, f.w.lookup(Yard, 4)!)!;
-          const spare = [QUAY_BOARD_2.x, QUAY_BOARD_2.y, QUAY_BOARD_2.z].map((v) => Math.round(v * 100));
+        if (slot === 64 || stage === 'wall-closed') {
+          const id = slot + 1;
+          const goods = slot === 48 ? 'copper' : 'salt';
+          const board = slot === 48 ? CANOPY_BOARD_2 : QUAY_BOARD_2;
+          const q = f.w.mut(Town, f.w.lookup(Town, slot / 16)!)!;
+          const stock = f.w.mut(Yard, f.w.lookup(Yard, slot === 48 ? 5 : 4)!)!;
+          const spare = [board.x, board.y, board.z].map((v) => Math.round(v * 100));
           const purse = f.w.mut(Till, f.w.single(Till))!;
-          const offer = kind === 13 ? 12 : 16;
+          const offer = slot === 48 ? (kind === 10 ? 11 : 17) : kind === 13 ? 12 : 16;
           purse.poured = 0;
           purse.landed = 300 + purse.spent;
           purse.boogles = 300;
-          stock.made += 15 - q.salt;
-          q.salt = 15;
+          stock.made += 15 - q[goods];
+          q[goods] = 15;
           assert.equal(f.send({ id, kind: offer }, 'alice', spare).result?.status, 'rejected');
-          q.salt++;
+          q[goods]++;
           stock.made++;
           purse.boogles--;
           purse.landed--;
@@ -310,7 +323,7 @@ for (const [slot, first, signal, stage, board] of [
           await f.step(TRADE.buildTicks);
           await f.restart();
           assert.equal(plot(f.w, id).kind, offer);
-          assert.equal(f.h.hasSignalHouse(id), offer === 12);
+          assert.equal(f.h.hasSignalHouse(id), offer === signal);
         }
         if (slot === 32 && kind === 9) {
           const p = GORGE_BOARD_2;

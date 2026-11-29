@@ -7,7 +7,14 @@
 // Validation reads the facts the action carried (the actor's own position and action clock) through `Actor`.
 import { townPlotBoard, TOWN_BOARD } from '../place/town-plan.ts';
 import { RING_HANGOUT, RING_HANGOUT_BOARD, RING_HANGOUT_2, RING_HANGOUT_2_BOARD } from '../sim/railway-ring-layout.ts';
-import { CANOPY_BOARD, GORGE_BOARD, GORGE_BOARD_2, QUAY_BOARD, QUAY_BOARD_2 } from '../sim/railway-route.ts';
+import {
+  CANOPY_BOARD,
+  CANOPY_BOARD_2,
+  GORGE_BOARD,
+  GORGE_BOARD_2,
+  QUAY_BOARD,
+  QUAY_BOARD_2,
+} from '../sim/railway-route.ts';
 
 import { HALL, TILL } from '../place/home-station.ts';
 import { railInt, railYaw, railSource, RAILWAY_MAX_INT, type RailAction, type RailResult } from '../sim/railway.ts';
@@ -92,6 +99,7 @@ const outerBoards = new Map([
   [32, GORGE_BOARD],
   [33, GORGE_BOARD_2],
   [48, CANOPY_BOARD],
+  [49, CANOPY_BOARD_2],
   [64, QUAY_BOARD],
   [65, QUAY_BOARD_2],
 ]);

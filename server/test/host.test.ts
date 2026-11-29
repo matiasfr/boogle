@@ -606,6 +606,7 @@ for (const [event, slot] of [
   ['echo', 32],
   ['echo', 33],
   ['chime', 48],
+  ['chime', 49],
   ['foghorn', 64],
   ['foghorn', 65],
 ] as const)

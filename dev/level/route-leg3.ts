@@ -8,6 +8,7 @@ import { consistOf, offsetOf } from '../../src/entities/railway/cars.ts';
 import { ORIGIN } from '../../src/place/layout.ts';
 import { inside, layout, parseMapPage } from '../../src/sickle/map-data.ts';
 import {
+  canopyHangoutAt,
   CANOPY_CLOTH,
   legFrame,
   legRack,
@@ -283,6 +284,8 @@ function canopyEntries(map: ReturnType<typeof layout>) {
     ['the cloth post', M.cloth],
     ['Notch frame 1 and barrier', M.notch],
     ["the stand-in town's room", M.town],
+    ['the second Canopy plot', canopyHangoutAt(10, -11, 0)],
+    ['the second Canopy boards', canopyHangoutAt(10, -7, 0)],
   ]);
   check(`Canopy on foot from the outward platform: ${fromOut.text}`, fromOut.ok);
   check('Homeward deck to the cloth post', !!flood(halt.g, MOVER, [halt.node(M.deck)])[halt.node(M.cloth)]);

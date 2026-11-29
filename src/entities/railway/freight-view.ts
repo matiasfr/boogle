@@ -60,7 +60,9 @@ function paintCount({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: re
 }
 
 export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
-  const yards = TRADE.yards.map((yard, slot) => {
+  // Only yards with an authored pile site have a ground view.
+  const yards = TRADE.yards.flatMap((yard, slot) => {
+    if (yard.goods === 'copper') return [];
     const salt = yard.goods === 'salt';
     const pile = salt ? saltPile : ringPile,
       sign = salt ? saltBoard : ringBoard;

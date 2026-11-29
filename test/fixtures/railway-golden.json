@@ -1,436 +1,436 @@
 {
- "worldNs": "v96",
+ "worldNs": "v97",
  "ticks": 1200,
  "stages": {
   "awake": {
    "tick": 40,
-   "stage": 3192074092,
-   "after": 3192074092
+   "stage": 833870269,
+   "after": 833870269
   },
   "t1-laid": {
    "tick": 340,
-   "stage": 1453928063,
-   "after": 1453928063
+   "stage": 2946162586,
+   "after": 2946162586
   },
   "forge-frame-last": {
    "tick": 1240,
-   "stage": 3081040043,
-   "after": 3081040043
+   "stage": 283440474,
+   "after": 283440474
   },
   "forge-lit-last": {
    "tick": 1240,
-   "stage": 698893185,
-   "after": 698893185
+   "stage": 2660533564,
+   "after": 2660533564
   },
   "q1-last": {
    "tick": 1306,
-   "stage": 4187956591,
-   "after": 2250495343
+   "stage": 3427828706,
+   "after": 3057726434
   },
   "q1-done": {
    "tick": 1429,
-   "stage": 1135216296,
-   "after": 1137888424
+   "stage": 817073425,
+   "after": 3787670289
   },
   "q2-stocked": {
    "tick": 1782,
-   "stage": 1046725800,
-   "after": 3652736680
+   "stage": 3461816081,
+   "after": 4083530001
   },
   "q2-arriving": {
    "tick": 1719,
-   "stage": 268649640,
-   "after": 3481503912
+   "stage": 1303908113,
+   "after": 1213216529
   },
   "hook-taken": {
    "tick": 1613,
-   "stage": 3662741107,
-   "after": 3873746035
+   "stage": 1667791174,
+   "after": 1994085190
   },
   "q3-stocked": {
    "tick": 1871,
-   "stage": 3362804771,
-   "after": 1007471651
+   "stage": 1777303270,
+   "after": 1314240230
   },
   "q3-done": {
    "tick": 1752,
-   "stage": 383014549,
-   "after": 2693745173
+   "stage": 483040708,
+   "after": 3923729220
   },
   "q4-stocked": {
    "tick": 2994,
-   "stage": 842415763,
-   "after": 979498131
+   "stage": 1074424854,
+   "after": 2744866326
   },
   "q4-arriving": {
    "tick": 2780,
-   "stage": 3572944531,
-   "after": 3692126867
+   "stage": 2262049814,
+   "after": 3063867414
   },
   "hook-earned": {
    "tick": 1752,
-   "stage": 1193878315,
-   "after": 1282400427
+   "stage": 4242913854,
+   "after": 36223422
   },
   "q4-done": {
    "tick": 1936,
-   "stage": 2587358101,
-   "after": 3033441045
+   "stage": 2003758396,
+   "after": 3426502588
   },
   "q5-arriving": {
    "tick": 2447,
-   "stage": 2259245333,
-   "after": 841538837
+   "stage": 2383545788,
+   "after": 1005461948
   },
   "q5-shelved": {
    "tick": 2781,
-   "stage": 164780309,
-   "after": 3168143637
+   "stage": 2699513276,
+   "after": 3023633852
   },
   "sea-open": {
    "tick": 1936,
-   "stage": 3819695011,
-   "after": 1802266915
+   "stage": 211549622,
+   "after": 3380932150
   },
   "q5-stocked": {
    "tick": 2781,
-   "stage": 2425841443,
-   "after": 1128511267
+   "stage": 4125071414,
+   "after": 1674381366
   },
   "q5-carry": {
    "tick": 2781,
-   "stage": 375912447,
-   "after": 3235686399
+   "stage": 4260543866,
+   "after": 2141023610
   },
   "q5-finishing": {
    "tick": 2781,
-   "stage": 3939442045,
-   "after": 1623881937
+   "stage": 4049531236,
+   "after": 1149553168
   },
   "q5-done": {
    "tick": 3130,
-   "stage": 2037566161,
-   "after": 3147712721
+   "stage": 3703352336,
+   "after": 1580440080
   },
   "glide-earned": {
    "tick": 1613,
-   "stage": 3980254335,
-   "after": 1331516031
+   "stage": 3165726130,
+   "after": 3353105330
   },
   "boiler": {
    "tick": 3130,
-   "stage": 1004244682,
-   "after": 2352622794
+   "stage": 2177670199,
+   "after": 3001981495
   },
   "boiler-camp": {
    "tick": 3130,
-   "stage": 445901773,
-   "after": 2096579021
+   "stage": 763275572,
+   "after": 2274897716
   },
   "trains-on": {
    "tick": 3397,
-   "stage": 3197882092,
-   "after": 2702022636
+   "stage": 3480375409,
+   "after": 1312433777
   },
   "freight-running": {
    "tick": 3693,
-   "stage": 1211690732,
-   "after": 236478188
+   "stage": 1475142769,
+   "after": 2737395057
   },
   "fares-running": {
    "tick": 6419,
-   "stage": 3815269100,
-   "after": 1383211500
+   "stage": 4240319345,
+   "after": 3661011057
   },
   "house-ready": {
    "tick": 7790,
-   "stage": 987191276,
-   "after": 1561187820
+   "stage": 2049997681,
+   "after": 2438104177
   },
   "house-built": {
    "tick": 7890,
-   "stage": 4063869547,
-   "after": 1011571563
+   "stage": 602594690,
+   "after": 2964666242
   },
   "sack-waiting": {
    "tick": 7890,
-   "stage": 2394399083,
-   "after": 2361428587
+   "stage": 2954656898,
+   "after": 2006874242
   },
   "yard-ready": {
    "tick": 19215,
-   "stage": 3903211947,
-   "after": 2971604907
+   "stage": 1790457218,
+   "after": 2542780290
   },
   "yard-built": {
    "tick": 19315,
-   "stage": 3951063366,
-   "after": 4124352966
+   "stage": 3115724079,
+   "after": 1078047919
   },
   "q6-stocked": {
    "tick": 4134,
-   "stage": 2935580652,
-   "after": 2148053228
+   "stage": 3088536945,
+   "after": 367645809
   },
   "q6-finishing": {
    "tick": 4134,
-   "stage": 635415376,
-   "after": 827988240
+   "stage": 2157981485,
+   "after": 1300539181
   },
   "q6-done": {
    "tick": 4423,
-   "stage": 3296320848,
-   "after": 971881776
+   "stage": 1190145581,
+   "after": 4220406605
   },
   "works-arrive": {
    "tick": 4423,
-   "stage": 3296320848,
-   "after": 971881776
+   "stage": 1190145581,
+   "after": 4220406605
   },
   "works-open": {
    "tick": 4423,
-   "stage": 242133907,
-   "after": 2780866675
+   "stage": 2046429290,
+   "after": 102992650
   },
   "works-stocked": {
    "tick": 4423,
-   "stage": 2385289842,
-   "after": 760925714
+   "stage": 3908682951,
+   "after": 3860347687
   },
   "works-lit": {
    "tick": 4903,
-   "stage": 2699758119,
-   "after": 3155874503
+   "stage": 2560951642,
+   "after": 3229204666
   },
   "stall-done": {
    "tick": 4903,
-   "stage": 517480022,
-   "after": 43484022
+   "stage": 2221308023,
+   "after": 2596995799
   },
   "cradle-fitted": {
    "tick": 4903,
-   "stage": 2394266208,
-   "after": 3466169920
+   "stage": 2844396477,
+   "after": 3035730077
   },
   "wagon-on": {
    "tick": 5093,
-   "stage": 1645017811,
-   "after": 2313233256
+   "stage": 3399690082,
+   "after": 2884257141
   },
   "yard-wagon": {
    "tick": 20517,
-   "stage": 2221357213,
-   "after": 1127336925
+   "stage": 1385590936,
+   "after": 3918656728
   },
   "crossing-finishing": {
    "tick": 6639,
-   "stage": 2430956370,
-   "after": 1699510002
+   "stage": 2869808663,
+   "after": 45465591
   },
   "crossing-done": {
    "tick": 6639,
-   "stage": 1553008491,
-   "after": 1750857931
+   "stage": 2001380242,
+   "after": 3353159474
   },
   "deck-laid": {
    "tick": 8192,
-   "stage": 27984979,
-   "after": 1097729843
+   "stage": 3602673866,
+   "after": 3085884202
   },
   "yard-deck": {
    "tick": 22744,
-   "stage": 3306323397,
-   "after": 1302977253
+   "stage": 1203165528,
+   "after": 4214892856
   },
   "gap-footed": {
    "tick": 11441,
-   "stage": 3889612234,
-   "after": 1567472106
+   "stage": 824724359,
+   "after": 922760231
   },
   "leaf-raised": {
    "tick": 11441,
-   "stage": 3889612234,
-   "after": 1567472106
+   "stage": 824724359,
+   "after": 922760231
   },
   "ring-joined": {
    "tick": 11541,
-   "stage": 4005872080,
-   "after": 1738711735
+   "stage": 2824007785,
+   "after": 4007992634
   },
   "steel-kit": {
    "tick": 12591,
-   "stage": 1429790519,
-   "after": 3134578171
+   "stage": 709139770,
+   "after": 3910796566
   },
   "steel-lit": {
    "tick": 12671,
-   "stage": 661171683,
-   "after": 1540291968
+   "stage": 906291278,
+   "after": 4095615257
   },
   "steel-home": {
    "tick": 13965,
-   "stage": 2522665728,
-   "after": 4102298336
+   "stage": 4123124377,
+   "after": 1639326201
   },
   "boiler-long": {
    "tick": 14701,
-   "stage": 538153331,
-   "after": 1926154755
+   "stage": 1735945902,
+   "after": 3512493086
   },
   "gorge-open": {
    "tick": 13164,
-   "stage": 2543415755,
-   "after": 468061748
+   "stage": 1337715398,
+   "after": 1413204869
   },
   "stack-rails": {
    "tick": 13164,
-   "stage": 2785061621,
-   "after": 3464952942
+   "stage": 3989531356,
+   "after": 3908092931
   },
   "gorge-mid": {
    "tick": 14663,
-   "stage": 3821612096,
-   "after": 3233060407
+   "stage": 2295717337,
+   "after": 1596126426
   },
   "gorge-reached": {
    "tick": 16889,
-   "stage": 627035111,
-   "after": 2545135960
+   "stage": 4061977634,
+   "after": 3208051673
   },
   "incline-open": {
    "tick": 16889,
-   "stage": 781848365,
-   "after": 2976233054
+   "stage": 2782650868,
+   "after": 3404473067
   },
   "incline-mid": {
    "tick": 17189,
-   "stage": 4121972542,
-   "after": 4252189321
+   "stage": 23965791,
+   "after": 3423400340
   },
   "bell-reached": {
    "tick": 18772,
-   "stage": 1935009722,
-   "after": 2852097038
+   "stage": 1783105279,
+   "after": 3617651451
   },
   "bay-open": {
    "tick": 18772,
-   "stage": 1535332733,
-   "after": 1345477993
+   "stage": 2446468204,
+   "after": 3179944080
   },
   "bay-mid": {
    "tick": 19072,
-   "stage": 2932050601,
-   "after": 79596009
+   "stage": 3385666084,
+   "after": 1464057540
   },
   "bay-reached": {
    "tick": 20674,
-   "stage": 1869102177,
-   "after": 1555036225
+   "stage": 4153097448,
+   "after": 1023592088
   },
   "canopy-open": {
    "tick": 20690,
-   "stage": 2562049651,
-   "after": 1289736068
+   "stage": 2416184878,
+   "after": 1356778901
   },
   "canopy-mid": {
    "tick": 20990,
-   "stage": 1407469888,
-   "after": 1260651172
+   "stage": 3691914445,
+   "after": 1485836193
   },
   "canopy-reached": {
    "tick": 23233,
-   "stage": 716882506,
-   "after": 2370219198
+   "stage": 2182288399,
+   "after": 909311619
   },
   "cave-first-open": {
    "tick": 20690,
-   "stage": 3226584691,
-   "after": 3157512068
+   "stage": 159911470,
+   "after": 1739771285
   },
   "cave-first-reached": {
    "tick": 23328,
-   "stage": 585858614,
-   "after": 1793477578
+   "stage": 849168595,
+   "after": 3581873167
   },
   "cave-open": {
    "tick": 23233,
-   "stage": 2311471184,
-   "after": 2420693852
+   "stage": 3467331801,
+   "after": 2016286173
   },
   "cave-mid": {
    "tick": 23533,
-   "stage": 1085558413,
-   "after": 687704281
+   "stage": 2614541532,
+   "after": 1383903328
   },
   "port-reached": {
    "tick": 25871,
-   "stage": 1890317565,
-   "after": 3284728506
+   "stage": 111434188,
+   "after": 724526447
   },
   "wall-mid": {
    "tick": 27799,
-   "stage": 2299992421,
-   "after": 1171749946
+   "stage": 3624228284,
+   "after": 1054522319
   },
   "wall-deep": {
    "tick": 32112,
-   "stage": 635095427,
-   "after": 3095857248
+   "stage": 3665656254,
+   "after": 1942474753
   },
   "wall-closed": {
    "tick": 33376,
-   "stage": 4040903512,
-   "after": 1545891668
+   "stage": 2621525973,
+   "after": 1896933897
   },
   "notch-open": {
    "tick": 34673,
-   "stage": 1599322005,
-   "after": 2582957928
+   "stage": 2915613924,
+   "after": 841852373
   },
   "lap-ride": {
    "tick": 34942,
-   "stage": 2310481245,
-   "after": 716012806
+   "stage": 686889768,
+   "after": 3256374559
   },
   "notch-reached": {
    "tick": 34973,
-   "stage": 2118083372,
-   "after": 1272631159
+   "stage": 3081989113,
+   "after": 1701329478
   },
   "causeway-open": {
    "tick": 36099,
-   "stage": 2208069527,
-   "after": 3041679519
+   "stage": 1863120546,
+   "after": 2172600300
   },
   "island-reached": {
    "tick": 37186,
-   "stage": 2554922439,
-   "after": 3656704907
+   "stage": 1193414396,
+   "after": 1122896904
   },
   "arrived": {
    "tick": 37186,
-   "stage": 1771548644,
-   "after": 53437352
+   "stage": 4137936855,
+   "after": 824708963
   },
   "trade-ready": {
    "tick": 23017,
-   "stage": 3213975365,
-   "after": 1156637349
+   "stage": 1545969880,
+   "after": 2987311080
   },
   "trade-fitted": {
    "tick": 24024,
-   "stage": 3326531881,
-   "after": 915617481
+   "stage": 3187757412,
+   "after": 14535908
   },
   "trade-held": {
    "tick": 25224,
-   "stage": 526423972,
-   "after": 2378740948
+   "stage": 1546722197,
+   "after": 1627201893
   },
   "quay-garage": {
    "tick": 29920,
-   "stage": 1518562311,
-   "after": 2960771803
+   "stage": 1742584350,
+   "after": 70465458
   }
  }
 }
