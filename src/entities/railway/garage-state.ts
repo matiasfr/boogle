@@ -120,7 +120,7 @@ export type GarageApi = {
   bring(line: number): void;
 };
 
-export const garage: { api: GarageApi | null } = { api: null };
+export const garage: { api: GarageApi | null; onClose?: () => void } = { api: null };
 export const quayGarage: {
   view: ReturnType<typeof createGarageView> | null;
 } = { view: null };

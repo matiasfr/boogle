@@ -1,5 +1,7 @@
 import { HEAD_OFFSET, PLAYER_R } from '../constants.ts';
 import { boxGap2 } from '../math-pure.ts';
+import type { Object3D, Vector3 } from 'three';
+import type { ColliderDef } from '../prefab/types.ts';
 import type { Hull } from './building-plans.ts';
 import type { Foot, outOf as moveOutside } from './sites.ts';
 
@@ -16,6 +18,25 @@ export function sphereInBox(
   tolerance = CONTACT,
 ) {
   return boxGap2(x, y, z, at, half) < (PLAYER_R - tolerance) ** 2;
+}
+
+/** Test both player spheres against the box colliders in a prefab's local frame. */
+export function playerInBoxes(
+  root: Object3D,
+  colliders: readonly ColliderDef[],
+  position: { x: number; y: number; z: number },
+  point: Vector3,
+  tolerance = CONTACT,
+) {
+  root.updateWorldMatrix(true, false);
+  return colliders.some(
+    (box) =>
+      box.shape === 'box' &&
+      [0, HEAD_OFFSET].some((up) => {
+        root.worldToLocal(point.set(position.x, position.y + up, position.z));
+        return sphereInBox(point.x, point.y, point.z, box.at, box.half, tolerance);
+      }),
+  );
 }
 
 export function siteExit(
