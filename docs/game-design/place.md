@@ -175,7 +175,7 @@ The original opening terrain, village/camps, forge scaffold, signs and locals sh
 ## Production line 1 continuation (5 November 2026, slice 3 branch)
 
 **First five minutes.** The Camp resident holds out the axe and approaches the visitor nearest the parked machine, staying on the strip between the flatbed and the frame. Friends see the offered axe fade from his hand when someone takes it.
-His bubble asks for logs for the first frame. Press **Take axe** once. The room receives the starter multi-axe through the existing
+His bubble asks for logs for the first frame. While the arrival crane offers its highlighted skip, the resident keeps holding out the axe. **Take axe** becomes available when Interact can take it on one press. The room receives the starter multi-axe through the existing
 31-tick rule window; acceptance immediately starts the recipient's reveal, with the axe visible in the resident's
 outstretched hand for the anticipation beat before rising to the player. Its gathering glints start at that hand;
 partners keep their existing flourish. The offer is available inside the existing server wake reach. The engine stays cold until Station 1's
