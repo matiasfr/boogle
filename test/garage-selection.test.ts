@@ -25,7 +25,12 @@ const disposed = (thing: THREE.EventDispatcher<{ dispose: object }>) => {
 };
 
 // Exercise the real mount and owner with the unrelated rotunda and GLB artwork left out.
-const kit = { enginePart: () => new THREE.Mesh(), engineDoor: () => new THREE.Mesh() };
+const kitMaterial = new THREE.MeshBasicMaterial();
+const cachedPaint = new THREE.MeshBasicMaterial();
+const kit = {
+  enginePart: () => new THREE.Mesh(undefined, kitMaterial),
+  engineDoor: () => new THREE.Mesh(undefined, kitMaterial),
+};
 const { createGaragePieces } = sourceModule<typeof import('../src/entities/railway/garage-pieces.ts')>(
   fs.readFileSync('src/entities/railway/garage-pieces.ts', 'utf8'),
   {
@@ -35,7 +40,7 @@ const { createGaragePieces } = sourceModule<typeof import('../src/entities/railw
     ...engine,
     kit,
     passengerCar: () => new THREE.Group(),
-    paint: () => new THREE.MeshBasicMaterial(),
+    paint: () => cachedPaint,
   },
 );
 const { mountQuayRoundhouse } = sourceModule<typeof import('../src/entities/route-greybox/quay-roundhouse.ts')>(
@@ -52,6 +57,47 @@ const { mountQuayRoundhouse } = sourceModule<typeof import('../src/entities/rout
     createRotundaView: () => ({ show() {}, copies() {} }),
   },
 );
+
+test('Home and Quay each dispose all six private garage-piece materials and keep the cached paint', () => {
+  let paintDisposals = 0;
+  const countPaintDisposal = () => {
+    paintDisposals++;
+  };
+  cachedPaint.addEventListener('dispose', countPaintDisposal);
+  try {
+    for (const site of [0, 1] as const) {
+      const owner = createOwnedView();
+      const { geo, table, y } = layout.garageRow(site);
+      if (site === 1) mountQuayRoundhouse(owner);
+      else createGaragePieces(owner, { table, y, ground: y, post: layout.polarAt(table, geo.post) }, geo);
+
+      const materials = new Set<THREE.Material>();
+      owner.root.traverse((object) => {
+        if (object instanceof THREE.Mesh) materials.add(object.material as THREE.Material);
+      });
+      assert.ok(materials.delete(cachedPaint), 'the mount uses the shared deck paint');
+      materials.delete(kitMaterial);
+      assert.equal(materials.size, 6, `private garage-piece materials at site ${site}`);
+      const counts = [...materials].map((material) => {
+        let disposals = 0;
+        material.addEventListener('dispose', () => {
+          disposals++;
+        });
+        return () => disposals;
+      });
+      owner.dispose();
+      owner.dispose();
+      assert.deepEqual(
+        counts.map((count) => count()),
+        [1, 1, 1, 1, 1, 1],
+        `disposals at site ${site}`,
+      );
+      assert.equal(paintDisposals, 0, `shared paint disposals at site ${site}`);
+    }
+  } finally {
+    cachedPaint.removeEventListener('dispose', countPaintDisposal);
+  }
+});
 
 test('unmount releases the post, flash and four crew materials exactly once', () => {
   const owner = createOwnedView();

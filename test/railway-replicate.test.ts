@@ -738,6 +738,7 @@ test('the kiln lit, the cradle fitted and the wagon rolling out are never predic
   assert.equal(shed(s.w).ready, -1, 'the turn waits for the upgrade');
   const upgrade = {
     op: 'rail.install',
+    site: 0,
     line: 1,
     part: 1,
     revision: 0,
@@ -745,7 +746,7 @@ test('the kiln lit, the cradle fitted and the wagon rolling out are never predic
     request: account(s.w, 'a')!.request + 1,
   };
   assert.equal(railPredict(shownOf(s.w), 'a', upgrade, s.t).n, 0, 'the upgrade is not predicted');
-  assert.equal(seedAct(s, 'a', 'rail.install', { site: 0, line: 1, part: 1, revision: 0 }), 1);
+  assert.equal(seedAct(s, 'a', upgrade.op, upgrade), 1, 'the same upgrade is accepted by the authority');
   assert.equal(shed(s.w).ready, s.t + WORKS.upgradeTicks + WORKS.rollTicks);
 });
 
