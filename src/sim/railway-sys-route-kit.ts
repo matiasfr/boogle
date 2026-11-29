@@ -96,10 +96,11 @@ export function legKitArrive(w: World, slot: number, tick: number) {
   for (const k of legsServed(w, line)) {
     if (r.at !== legKitDrop(w, line, k)) continue;
     const car = w.get(Train, trainOf(w, slot))!;
-    const pour = car.gift && Math.min(car.gift, giftBill(w, line, k));
+    const atFrame = giftAtFrame(w, line, k);
+    const committed = car.gift && !atFrame ? legYard(w, k).gift + giftAboard(w, RAIL_LEGS[k]!.line) : 0;
+    const pour = car.gift && Math.min(car.gift, Math.max(0, giftBill(w, line, k) - committed));
     const rails = car.giftBill === giftBillId(w, k) ? Math.min(car.giftRails, giftBill(w, line, k, 'rails')) : 0;
     if (pour || rails) {
-      const atFrame = giftAtFrame(w, line, k);
       const m = w.mut(Train, trainOf(w, slot))!;
       m.giftRails -= rails;
       if (!m.giftRails) m.giftBill = 0;
