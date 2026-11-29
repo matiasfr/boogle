@@ -14,7 +14,8 @@ import { gorgeSplashBoard } from './gorge-splash-board.ts';
 import { legDone } from '../../sim/railway-queries-route.ts';
 import { Plot, Till } from '../../sim/railway-components.ts';
 import { plotsStaked, plotPrice } from '../../sim/railway-queries-trade.ts';
-import { TRADE } from '../../sim/railway-trade-layout.ts';
+import { PLOT_KIND, TRADE } from '../../sim/railway-trade-layout.ts';
+import { PLOT_NAMES } from '../../place/railway-names.ts';
 import { railwayCommands, railwayWorldRead } from '../railway/state.ts';
 import { createHangoutBuilding } from '../ring-island/hangout-building.ts';
 import { gorgeHookRings, type HookRing } from '../railway/hook-path.ts';
@@ -52,7 +53,7 @@ function createPlot(owner: OwnedView, slot: 32 | 33) {
     stairSign: second ? -1 : 1,
     raftU: -26 - site.c,
   };
-  const kinds = second ? [8, 9, 15] : [8, 9];
+  const kinds = second ? [PLOT_KIND.echo, PLOT_KIND.perch, PLOT_KIND.diving] : [PLOT_KIND.echo, PLOT_KIND.perch];
   const buildings = kinds.map((kind) => createHangoutBuilding(owner, ground, kind === 9, footing));
   const stake = second ? freightStake(owner, ground, point, yaw, 2) : undefined;
   const toy = second ? gorgeSplashBoard(owner) : undefined;
@@ -71,9 +72,8 @@ function createPlot(owner: OwnedView, slot: 32 | 33) {
   const near = (p: THREE.Vector3) => !!me.body && p.distanceTo(me.body.position) <= 3.2;
   const middle = point(0, 4, 1);
   // Placeholder building names, board text and interactions for the owner.
-  const names = ['Echo Horn House', 'Canyon Hook-Perch', 'Canyon Splash-Board'];
   const boards = kinds.map((kind, i) => {
-    const name = second ? '[Placeholder: ' + names[i] + ']' : names[i]!;
+    const name = second ? `[Placeholder: ${PLOT_NAMES[kind]}]` : PLOT_NAMES[kind]!;
     const p = point((second ? kind !== 15 : i === 0) ? -1.2 : 1.2, 4, 0);
     const begin = () => {
       release();

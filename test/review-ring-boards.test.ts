@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu';
 import { sourceFunction } from '../dev/level/source.ts';
 import { pickInteract } from '../src/sim/interact-pick.ts';
 import { PLOT_KIND, TRADE } from '../src/sim/railway-trade-layout.ts';
+import { PLOT_NAMES } from '../src/place/railway-names.ts';
 import { RING_HANGOUT, ringAt } from '../src/sim/railway-ring-layout.ts';
 import type { Interactable } from '../src/player/hands.ts';
 import { advanceHold } from '../src/components/hold/view.ts';
@@ -46,6 +47,7 @@ function boardView(money: number) {
   >('src/entities/ring-island/town-plots.ts', 'createPlot', {
     THREE,
     PLOT_KIND,
+    PLOT_NAMES,
     TRADE,
     floor,
     yaw: 0,

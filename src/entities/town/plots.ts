@@ -10,6 +10,7 @@ import { loadLevelArtifact } from '../../prefab/validate.ts';
 import level from '../../../content/built/levels/town-plot-stakes.json' with { type: 'json' };
 import { slotPoint, TOWN_CENTRE, TOWN_PLOTS, TOWN_SLOTS, townBuilding, townLocal } from '../../place/town-plan.ts';
 import { HALL } from '../../place/home-station.ts';
+import { PLOT_NAMES } from '../../place/railway-names.ts';
 import { toWorld } from '../../place/layout.ts';
 import { H } from '../../place/terrain.ts';
 import { TRADE, validPlotKind } from '../../sim/railway-trade-layout.ts';
@@ -34,8 +35,6 @@ const TIMBER = new Color('#ab6b34'),
 /** `opened`: the plots whose building is a walk-in room (./rooms.ts builds it, on the same clock): its site, read here
  * for the ghost and the inspection. Their board, stakes, piles and ghost stay here; their shell and hulls are the room's. */
 export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Site> = new Map()) {
-  // Placeholder building names and board words, pending the owner's copy.
-  const choiceNames = ['', 'Seed Shed', 'Horn Pavilion', 'Frisbee Boathouse', 'Caddy Shed', 'Dunk Bakery'];
   const kit = loadLevelArtifact(level, definitions).placements;
   const prices = TRADE.plots[0];
   const slotsPerPlot = kit.reduce((n, p) => {
@@ -488,7 +487,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
                 price !== p.price ||
                 (!offered && (deliveredWood !== p.deliveredWood || deliveredStone !== p.deliveredStone)))
             ) {
-              const title = choiceNames[c.kind]!;
+              const title = PLOT_NAMES[c.kind]!;
               c.topper.relabel(
                 'label',
                 offered

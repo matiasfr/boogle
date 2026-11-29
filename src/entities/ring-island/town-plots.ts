@@ -13,6 +13,7 @@ import { plotsStaked, plotPrice } from '../../sim/railway-queries-trade.ts';
 import { roomWorks } from '../../sim/railway-queries-room.ts';
 import { rowHalt } from '../../sim/railway-route.ts';
 import { PLOT_KIND, TRADE } from '../../sim/railway-trade-layout.ts';
+import { PLOT_NAMES } from '../../place/railway-names.ts';
 import { advanceHold } from '../../components/hold/view.ts';
 import { net } from '../../netplay/net.ts';
 import { railwayCommands, railwayWorldRead } from '../railway/state.ts';
@@ -86,13 +87,12 @@ function createPlot(
   };
   const near = (at: THREE.Vector3, radius: number) => !!me.body && at.distanceTo(me.body.position) < radius;
   // Both spare toppers occupy the left board anchor. Only the unpicked first building is enabled.
-  const names = second
-    ? ['[Placeholder: Lookout Tower]', '[Placeholder: Signal Bellhouse]', '[Placeholder: Ring-Toss Pavilion]']
-    : ['Lookout Tower', 'Signal Bellhouse'];
+  const kinds = [PLOT_KIND.lookout, PLOT_KIND.bell];
+  const boardKinds = second ? [...kinds, PLOT_KIND.ringtoss] : kinds;
   const ramp = second ? summitPathFoot() : undefined;
   const boardYaw = ramp ? Math.atan2(ramp.x - boardAt.x, ramp.z - boardAt.z) : yaw + Math.PI / 2;
-  const boards = names.map((name, i) => {
-    const kind = [PLOT_KIND.lookout, PLOT_KIND.bell, PLOT_KIND.ringtoss][i]!;
+  const boards = boardKinds.map((kind) => {
+    const name = second ? `[Placeholder: ${PLOT_NAMES[kind]}]` : PLOT_NAMES[kind]!;
     const left = second ? kind !== PLOT_KIND.ringtoss : kind === PLOT_KIND.lookout;
     const offset = left ? -1.2 : 1.2;
     const at = second

@@ -17,6 +17,7 @@ import { definitions } from '../src/prefab/catalogue.ts';
 import level from '../content/built/levels/town-plot-stakes.json' with { type: 'json' };
 import * as plan from '../src/place/town-plan.ts';
 import { HALL } from '../src/place/home-station.ts';
+import { PLOT_NAMES } from '../src/place/railway-names.ts';
 import { advanceHold } from '../src/components/hold/view.ts';
 import { pickInteract } from '../src/sim/interact-pick.ts';
 import { railRoom } from './helpers/rail-room.ts';
@@ -44,6 +45,7 @@ function plotsView(adapter: RailwayAdapter, heldId: () => string | null = () => 
     definitions,
     TRADE,
     validPlotKind,
+    PLOT_NAMES,
     ...plan,
     HALL,
     Vector3,

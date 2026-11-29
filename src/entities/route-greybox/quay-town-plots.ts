@@ -1,3 +1,5 @@
+import { PLOT_NAMES } from '../../place/railway-names.ts';
+import { PLOT_KIND } from '../../sim/railway-trade-layout.ts';
 import * as THREE from 'three/webgpu';
 import type { Interactable } from '../../player/hands.ts';
 import { outerTownBoards } from '../town/outer-town-boards.ts';
@@ -37,8 +39,8 @@ export function createQuayTownPlots(owner: OwnedView) {
   };
   function createPlot(second: boolean) {
     const point = (u: number, l: number, y: number) => vecPoint(u + (second ? 13 : 0), l, y);
-    const names = ['Harbour Foghorn House', 'Quay Buoy-Alley'];
-    if (second) names.push('Quay Bell-Crane');
+    const names = [PLOT_NAMES[PLOT_KIND.foghorn]!, PLOT_NAMES[PLOT_KIND.skittles]!];
+    if (second) names.push(PLOT_NAMES[PLOT_KIND.crane]!);
     const boards = outerTownBoards(owner, site, point, 4, 12, names, second ? 'quay.plot.65.' : 'quay.plot.', {
       second,
       entrance,

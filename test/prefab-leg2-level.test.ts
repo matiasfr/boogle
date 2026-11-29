@@ -10,6 +10,8 @@ import * as stackHalts from '../src/entities/route-greybox/stack-halts.ts';
 import { H } from '../src/place/terrain.ts';
 import { inside, layout, parseMapPage } from '../src/sickle/map-data.ts';
 import { ORIGIN } from '../src/place/layout.ts';
+import { PLOT_NAMES } from '../src/place/railway-names.ts';
+import { PLOT_KIND } from '../src/sim/railway-trade-layout.ts';
 import { WORLD_LINES } from '../src/sim/railway-world-lines.ts';
 import * as route from '../src/sim/railway-route.ts';
 import artifact from '../content/built/prefabs.json' with { type: 'json' };
@@ -1265,6 +1267,8 @@ test('two nearby horn players each get three wall echoes', () => {
     createGorgeTownPlots(owner: unknown): { update(dt: number): void };
   }>(fs.readFileSync('src/entities/route-greybox/gorge-town-plots.ts', 'utf8'), {
     THREE,
+    PLOT_KIND,
+    PLOT_NAMES,
     createChoiceCues: () => () => 0,
     plotFence: () => () => {},
     townGreeting: () => () => {},
