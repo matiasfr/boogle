@@ -4,6 +4,8 @@ import type { IslandGround } from '../ring-island/ground.ts';
 import type { ReadWorld } from '../../sim/railway-rows.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { rules } from '../../world/game-world.ts';
+import { outwardKitOwed } from '../../sim/railway-queries-trade.ts';
+import { TRADE } from '../../sim/railway-trade-layout.ts';
 import { accounts, town } from '../../sim/railway-rows.ts';
 import { growingLines, paintBoard } from './plot-board.ts';
 
@@ -77,8 +79,9 @@ export function freightStake(
               .filter(Boolean);
       const thanks = names.length ? '[Placeholder: Thanks ' + names.join(', ') + ']' : '';
       const delivered = Math.min(16, count);
+      const kitOwed = hub === 4 && outwardKitOwed(w, TRADE.yards[4]);
       const lines = visible
-        ? growingLines(0, 0, delivered, 16, thanks, goods)
+        ? growingLines(0, 0, delivered, 16, thanks, goods, kitOwed)
         : ['[Placeholder: Stone ' + delivered + ' / 16]', thanks];
       board.setEnabled(true);
       if (label !== lines.join('\n')) {
