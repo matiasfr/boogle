@@ -26,8 +26,7 @@ export function deployImagePath(env: NodeJS.ProcessEnv, checkout: string | undef
       notice: `Selected the remote Fly build (publication ${env.PUBLICATION || 'unavailable'}).`,
     };
   }
-  const reason =
-    env.GREEN_TREE === 'true' ? 'green CI tree, no local image' : `publication ${env.PUBLICATION || 'unavailable'}`;
+  const reason = `publication ${env.PUBLICATION || 'unavailable'}`;
   return { path: 'remote', notice: `Selected the remote Fly build (${reason}, missing ${missing.join(', ')}).` };
 }
 

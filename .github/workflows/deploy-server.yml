@@ -2,13 +2,18 @@ name: Deploy server to Fly.io
 
 # Tests server/ and deploys it to Fly.io when it changes on main (or by hand). Without a FLY_API_TOKEN secret the
 # deploy job is skipped, not failed, so forks and friends without Fly stay green. Setup: server/README.md.
-# automerge.yml dispatches this for merged PRs that touch server/ (GITHUB_TOKEN merges don't fire push).
+# automerge.yml dispatches this for merged PRs that touch production inputs (GITHUB_TOKEN merges don't fire push).
 
 on:
   push:
     branches: [main]
     paths:
-      - 'server/**'
+      - 'server/src/**'
+      - 'server/package.json'
+      - 'server/package-lock.json'
+      - 'server/Dockerfile'
+      - 'server/Dockerfile.dockerignore'
+      - 'server/fly.toml'
       - 'src/world/**'
       - 'src/sim/**'
       - 'src/ecs/**'
@@ -23,11 +28,13 @@ on:
       - 'src/net/rtc-wire.ts'
       - 'package.json'
       - '.dockerignore'
+      - '.nvmrc'
       - '.github/workflows/deploy-server.yml'
       - 'dev/server-build.ts'
       - 'dev/ci/docs-path.ts'
+      - 'dev/ci/deploy-image.ts'
+      - 'scripts/server-boot-check.sh'
       - '!**/*.md'
-      - 'server/test/**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -53,15 +60,13 @@ jobs:
       app: ${{ steps.publish.outputs.app }}
       checkout: ${{ steps.publish.outputs.checkout }}
       build: ${{ steps.publish.outputs.build }}
-      green: ${{ steps.green.outputs.found }}
       publication: ${{ steps.publish.outcome }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # CI's server and image jobs already ran the server tests and built and booted this image on the ship branch; a
-      # merge with the same source tree skips repeating them (owner, 24 November: a server merge went live in about 19
-      # minutes, 11 of them a rerun). Any doubt (no run found, a different tree, a job not green) runs them as before.
+      # Reuse the server test verdict on an identical tree. Build and boot the release image
+      # here because the CI image uses a test identifier in place of the production source commit.
       - name: Find a green CI run on this tree
         id: green
         working-directory: .
@@ -76,14 +81,13 @@ jobs:
             [ "$(gh api "repos/$REPO/git/commits/$sha" --jq .tree.sha 2>/dev/null)" = "$tree" ] || continue
             ok=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select((.name == "server" or .name == "image") and .conclusion == "success")] | length')
             if [ "$ok" = "2" ]; then
-              echo "::notice::CI run $id passed the server and image jobs on commit $sha with this tree; skipping the rerun."
+              echo "::notice::CI run $id passed the server and image jobs on commit $sha with this tree; skipping npm ci and npm test."
               found=true
               break
             fi
           done
           echo "found=$found" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
-        if: steps.green.outputs.found != 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -96,21 +100,18 @@ jobs:
           RAIL_AUDIT: '1'
       - name: Identify the server source commit
         id: build
-        if: steps.green.outputs.found != 'true'
         working-directory: .
         run: &identify-build |
           build=$(node --input-type=module -e 'import { serverBuild } from "./dev/server-build.ts"; console.log(serverBuild())')
           : "${build:?empty serverBuild()}"
           echo "sha=$build" >> "$GITHUB_OUTPUT"
       - name: Build the image (from the repo root)
-        if: steps.green.outputs.found != 'true'
         working-directory: .
         env:
           BUILD: ${{ steps.build.outputs.sha }}
         run: docker build --platform linux/amd64 --provenance=false -f server/Dockerfile --build-arg "BOOGLE_BUILD=$BUILD" -t boogle-server:ci .
       # Runs what the image carries before the deploy job replaces the machine (a missing module crash-looped Fly once).
       - name: Boot the image
-        if: steps.green.outputs.found != 'true'
         working-directory: .
         id: boot
         env:
@@ -239,7 +240,6 @@ jobs:
           IMAGE_CHECKOUT: ${{ needs.test.outputs.checkout }}
           IMAGE_BUILD: ${{ needs.test.outputs.build }}
           IMAGE_DIGEST: ${{ needs.test.outputs.digest }}
-          GREEN_TREE: ${{ needs.test.outputs.green }}
           PUBLICATION: ${{ needs.test.outputs.publication }}
           DISABLE_IMAGE_PROMOTION: ${{ vars.DISABLE_IMAGE_PROMOTION }}
         run: node dev/ci/deploy-image.ts "$(git rev-parse HEAD)"
