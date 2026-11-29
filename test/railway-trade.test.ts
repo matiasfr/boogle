@@ -192,12 +192,13 @@ for (const [town, slot, first, beforeStage, stage] of [
       await t.test('every outward yard delivers unattended at the shut gate', () => {
         const s = { w: copy(early.w), t: early.t };
         const landed = outward.map(([slot, row]) => {
-          const before = towns(s.w)[row.town]![row.goods];
-          while (s.t < early.t + 12000 && towns(s.w)[row.town]![row.goods] === before) advance(s, 1);
-          const amount = towns(s.w)[row.town]![row.goods] - before;
+          const id = s.w.lookup(Town, row.town)!;
+          const delivered = () => s.w.get(Town, id)![row.goods];
+          const before = delivered();
+          while (s.t < early.t + 12000 && delivered() === before) advance(s, 1);
           const stock = yard(s.w, slot);
-          assert.equal(stock.made, stock.stock + freightAboard(s.w, slot) + towns(s.w)[row.town]![row.goods]);
-          return amount;
+          assert.equal(stock.made, stock.stock + freightAboard(s.w, slot) + delivered());
+          return delivered() - before;
         });
         assert.deepEqual(landed, [8, 8]);
       });
