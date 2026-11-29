@@ -107,7 +107,16 @@ export const levels = (['notch', 'original'] as const).map((place) => {
       ...(!notch
         ? [
             {
-              ...halt.ramp('nose-bevel-' + side, 18.35, 4.52, 19.94, 4.84, inner + 0.025, outer - 0.025, 'light'),
+              ...halt.ramp(
+                'nose-bevel-' + side,
+                18.35,
+                4.52,
+                19.94,
+                4.84,
+                side > 0 ? 3.825 : -7.775,
+                side > 0 ? 7.775 : -3.825,
+                'light',
+              ),
               h: 0.36,
             },
           ]
