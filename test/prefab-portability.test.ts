@@ -1,69 +1,15 @@
-import { prefabs as loader } from '../src/content/prefabs/loader-yard.ts';
 import { prefabs as rooms } from '../src/content/prefabs/rooms.ts';
-import { prefabs as scenery } from '../src/content/prefabs/scenery.ts';
-import { levels as sceneryLevels } from '../src/content/levels/scenery.ts';
-import { prefabs as greenKerb } from '../src/content/prefabs/town-green-kerb.ts';
-import { prefabs as townCourt } from '../src/content/prefabs/town-court.ts';
-import { levels as greenKerbLevels } from '../src/content/levels/town-green-kerb.ts';
-import { levels as townCourtLevels } from '../src/content/levels/town-court.ts';
-import { levels as roomLevels } from '../src/content/levels/rooms.ts';
-import { prefabs as house } from '../src/content/prefabs/house.ts';
-import { levels as houseLevels } from '../src/content/levels/house.ts';
-import { levels as blockoutLevels } from '../src/content/levels/town-blockout.ts';
-import { prefabs as plotHouses } from '../src/content/prefabs/town-plot-house.ts';
-import { prefabs as plotStakes } from '../src/content/prefabs/town-plot-stakes.ts';
-import { levels as plotStakeLevels } from '../src/content/levels/town-plot-stakes.ts';
 import { HALTS } from '../src/place/layout.ts';
-import { prefabs as museum } from '../src/content/prefabs/museum.ts';
 import { haltKitContent } from '../dev/prefab/halts.ts';
-import { rotundaContent } from '../dev/prefab/rotunda.ts';
-import { cliffKitContent } from '../dev/prefab/cliff-kit.ts';
-import { canopyCleft } from '../dev/prefab/cliff-kit-canopy.ts';
-import { prefabs as terrain } from '../src/content/prefabs/terrain.ts';
-import { prefabs as roundhouse } from '../src/content/prefabs/roundhouse.ts';
-import { levels as museumLevels } from '../src/content/levels/museum.ts';
-import { prefabs as curio } from '../src/content/prefabs/curio.ts';
-import { prefabs as shop } from '../src/content/prefabs/shop.ts';
-import { levels as shopLevels } from '../src/content/levels/shop.ts';
 import { prefabs as railway } from '../src/content/prefabs/railway.ts';
-import { prefabs as till } from '../src/content/prefabs/railway-till.ts';
-import { levels as tillLevels } from '../src/content/levels/railway-till.ts';
-import { prefabs as yoke } from '../src/content/prefabs/railway-yoke.ts';
-import { levels as yokeLevels } from '../src/content/levels/railway-yoke.ts';
-import { prefabs as seaLadder } from '../src/content/prefabs/sea-ladder.ts';
 import { prefabs as greybox } from '../src/content/prefabs/greybox.ts';
 import { prefabs as gorgeHeadlands } from '../src/content/prefabs/gorge-headlands.ts';
-import { prefabs as town } from '../src/content/prefabs/town.ts';
-import { prefabs as rock } from '../src/content/prefabs/bell-rock.ts';
-import { prefabs as canopyLands } from '../src/content/prefabs/canopy-lands.ts';
-import { prefabs as caveLands } from '../src/content/prefabs/leg4-lands.ts';
-import { levels as leg4 } from '../src/content/levels/leg4.ts';
-import { levels as leg5 } from '../src/content/levels/leg5.ts';
-import { prefabs as wallLands } from '../src/content/prefabs/wall-lands.ts';
-import { levels as leg2 } from '../src/content/levels/leg2.ts';
-import { prefabs as notchReef } from '../src/content/prefabs/notch-reef.ts';
-import { levels as leg6 } from '../src/content/levels/leg6.ts';
-import { levels as leg3 } from '../src/content/levels/leg3.ts';
 import { levels as gorge } from '../src/content/levels/gorge.ts';
-import { levels as workshop } from '../src/content/levels/workshop.ts';
-import { levels as kitLevels } from '../src/content/levels/workshop-kit.ts';
-import { prefabs as kit } from '../src/content/prefabs/workshop-kit.ts';
-import { prefabs as pois } from '../src/content/prefabs/pois.ts';
-import { prefabs as caves } from '../src/content/prefabs/caves.ts';
-import { levels as poiLevels } from '../src/content/levels/pois.ts';
-import { levels as hutLevels } from '../src/content/levels/boogler-hut.ts';
-import { prefabs as lookout } from '../src/content/prefabs/lookout.ts';
-import { levels as lookoutLevels } from '../src/content/levels/lookout.ts';
-import { prefabs as ringIsland } from '../src/content/prefabs/ring-island.ts';
-import { levels as ringIslandLevels } from '../src/content/levels/ring-island.ts';
-import { prefabs as mushrooms } from '../src/content/prefabs/mushrooms.ts';
-import { levels as mushroomLevels } from '../src/content/levels/mushrooms.ts';
-import { prefabs as secrets } from '../src/content/prefabs/secrets.ts';
-import { levels as secretsLevels } from '../src/content/levels/secrets.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { authoredContent } from '../dev/prefab/content.ts';
 import { assertAuthoredNumbers } from '../dev/prefab/authored.ts';
 import { canonical, compile, writeArtifacts } from '../dev/prefab/compiler.ts';
 import type { JsonObject } from '../src/prefab/types.ts';
@@ -160,78 +106,8 @@ test('artifact serialization is independent of runtime native transcendental res
       const f: (...args: number[]) => number = original[key];
       Math[key] = (...args: number[]) => f(...args) + 1e-15;
     }
-    writeArtifacts(
-      compile(
-        [
-          ...greybox,
-          ...gorgeHeadlands,
-          ...town,
-          ...plotStakes,
-          ...plotHouses,
-          ...rock,
-          ...canopyLands,
-          ...notchReef,
-          ...caveLands,
-          ...wallLands,
-          ...railway,
-          ...till,
-          ...yoke,
-          ...loader,
-          ...seaLadder,
-          ...kit,
-          ...shop,
-          ...curio,
-          ...museum,
-          ...rooms,
-          ...house,
-          ...roundhouse,
-          ...scenery,
-          ...greenKerb,
-          ...townCourt,
-          ...pois,
-          ...caves,
-          ...lookout,
-          ...ringIsland,
-          ...mushrooms,
-          ...secrets,
-          ...terrain,
-          ...haltKitContent().prefabs,
-        ],
-        [
-          ...leg2,
-          ...leg3,
-          ...leg6,
-          ...leg4,
-          ...leg5,
-          ...tillLevels,
-          ...yokeLevels,
-          ...gorge,
-          ...workshop,
-          ...kitLevels,
-          ...shopLevels,
-          ...museumLevels,
-          ...roomLevels,
-          ...houseLevels,
-          ...blockoutLevels,
-          ...plotStakeLevels,
-          ...sceneryLevels,
-          ...greenKerbLevels,
-          ...townCourtLevels,
-          ...poiLevels,
-          ...hutLevels,
-          ...lookoutLevels,
-          ...ringIslandLevels,
-          ...mushroomLevels,
-          ...secretsLevels,
-          ...haltKitContent().levels,
-          ...rotundaContent().levels,
-          ...cliffKitContent(true).levels,
-          canopyCleft,
-        ],
-      ),
-      'content/built',
-      true,
-    );
+    const { prefabs, levels } = authoredContent(true);
+    writeArtifacts(compile(prefabs, levels), 'content/built', true);
   } finally {
     Object.assign(Math, original);
   }

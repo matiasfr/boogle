@@ -146,8 +146,13 @@ function ticketFileOp(action: () => void) {
 }
 
 function scan(dir = directory) {
-  return fs
-    .readdirSync(dir)
+  const entries = fs.readdirSync(dir);
+  for (const name of entries) {
+    if (!name.endsWith('.json.shared')) continue;
+    const file = path.join(dir, name);
+    if (!fs.existsSync(file.slice(0, -'.shared'.length))) ticketFileOp(() => fs.rmSync(file, { force: true }));
+  }
+  return entries
     .filter((name) => name.endsWith('.json'))
     .flatMap((name) => {
       const file = path.join(dir, name);
