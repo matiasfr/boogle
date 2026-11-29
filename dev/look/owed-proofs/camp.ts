@@ -53,7 +53,6 @@ export async function run({ pages, onBoth, until, pair }: Proof) {
     };
     const board = () => {
       const at = { x: HALL_BOARD.x + ORIGIN.x, z: HALL_BOARD.z };
-      move(at.x - 2, at.z, HALL.floor + 0.9);
       const boards = [];
       scene.traverse((node) => {
         if (node.name === 'railway:works-board') {
@@ -63,8 +62,11 @@ export async function run({ pages, onBoth, until, pair }: Proof) {
       });
       const {node,p} = boards.sort((a,b) => a.dist-b.dist)[0];
       const n = node.position.clone().set(0,0,1).applyQuaternion(node.getWorldQuaternion(node.quaternion.clone()));
-      p.y += 0.65;
+      // The post face starts 0.65 m above the floor and is 1.65 m tall.
+      p.y += 0.65 + 1.65 / 2;
       const eye = p.clone().addScaledVector(n, 2.85);
+      const behindCamera = eye.clone().addScaledVector(n, 2);
+      move(behindCamera.x, behindCamera.z, HALL.floor + 0.9);
       window.__debugCam.set(eye.toArray(), p.toArray(), 43);
     };
     const sign = scene.children.flatMap(function walk(node) {
