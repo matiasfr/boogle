@@ -124,16 +124,21 @@ const freshWood = [
  * land on `floor` and fade over a few seconds. The rest disappear on landing.
  */
 export function woodChips(x: number, y: number, z: number, n: number, floor: number, settle: number, yaw: number) {
-  if (reducedMotion) return;
   const airborne = n - settle;
   chips(x, y, z, lowerParticleDetail() ? Math.ceil(airborne / 2) : airborne, floor, yaw, false, 1.6, freshWood);
+  chip.shape = 'chip';
   chip.floor = floor + 0.025;
   for (let k = 0; k < settle; k++) {
     const a = yaw + (Math.random() - 0.5) * 2.4,
       speed = 1.3 + Math.random() * 1.1;
-    chip.vx = Math.sin(a) * speed;
-    chip.vz = Math.cos(a) * speed;
-    chip.vy = 0.8 + Math.random();
+    // With reduced motion the same three flakes start at rest beside the cut.
+    const spread = reducedMotion ? speed * 0.35 : 0;
+    chip.x = x + Math.sin(a) * spread;
+    chip.z = z + Math.cos(a) * spread;
+    chip.y = reducedMotion ? chip.floor : y;
+    chip.vx = reducedMotion ? 0 : Math.sin(a) * speed;
+    chip.vz = reducedMotion ? 0 : Math.cos(a) * speed;
+    chip.vy = reducedMotion ? 0 : 0.8 + Math.random();
     chip.life = 4 + Math.random() * 2;
     chip.fade = 0.35;
     chip.settle = true;
