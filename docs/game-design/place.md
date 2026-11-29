@@ -3026,7 +3026,7 @@ Twelve metres farther along the west terrace, Quarry stone collects beside the n
 
 Moved and extended as [Trade](trade.md). The heading stays here so existing K2 and plan links still resolve.
 
-Home station's front hall has the works board in the north bay and the welcome-back board across the centreline in the south bay. Both face the square.
+Home station's front hall has the works board in the north bay and the welcome-back board across the centreline in the south bay. Both face the square. From the hall pad, the welcome board's full face sits between the uprights.
 
 Once a second the welcome board checks for entered friends more than 150 m from Home and within 250 m of a standing halt. The eligible friend nearest the current works picks the halt. Row five reads [placeholder: Out on the line · <Friend> at <Halt>], naming up to three friends there in first-seen order, then +N. When the last eligible friend leaves, the original Helping now row returns.
 
