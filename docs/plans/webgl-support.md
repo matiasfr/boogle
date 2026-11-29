@@ -1,6 +1,6 @@
 ﻿# Scope of WebGL 2 support
 
-**Recommend B if the owner wants WebGL-only guests to play. Keep C as the release contract until that decision.** One renderer can take a guest all the way from the lobby to a server-accepted log deposit on WebGL 2. Two startup guards alone still leave broken particle positions and a visibly different sky and underwater image. Budget for a second backend, one cosmetic simulation fallback and recurring visual verification. A second scene graph or a port to WebGLRenderer would buy little.
+**Approved (Option B — Playable fallback, 29 November 2026, [decision](../decisions-look.md#d-2026-11-29-webgl-fallback-go)).** One renderer can take a guest all the way from the lobby to a server-accepted log deposit on WebGL 2. Two startup guards alone still leave broken particle positions and a visibly different sky and underwater image. Budget for a second backend, one cosmetic simulation fallback and recurring visual verification. A second scene graph or a port to WebGLRenderer would buy little.
 
 ## Evidence
 
@@ -65,4 +65,4 @@ The recurring cost is a capability decision whenever new work reads/writes arbit
 | Keep one scene and output graph and place differences at capability boundaries. | Default | Cheap to revise, consistent with [look development](../research/lookdev-loop.md). The corrupted particle readback changes step 3 even with clean GL error status. |
 | Support GL-only guests with the same co-op rules and readable feedback, permitting reduced cosmetic detail. | New | Recommend B. A friend opening a room link should see where to help, see the chop land and see the delivered material and reward. No server rules, progression, travel gates or authored dialogue change. |
 
-**Owner go/no-go:** fund B, require A, or retain C? Recommend B only with budget for the recurring checks. The existing GL-specific appearance is below the visual bar. This plan authorizes no renderer rollout. The two notice lines identified in #2904 still require the owner's voice. Not tested on a device.
+**Owner decision (29 November 2026):** **Go on Option B** ([decision](../decisions-look.md#d-2026-11-29-webgl-fallback-go): "from the screenshots webgl seemed to work fine except for the sky, at least as a fallback. it' a go"). Automatic production fallback stays gated behind `?forceWebGL=1` / `?webglFallback=1` during steps 1–4 and turns on by default in step 5 once the particle pool (step 3) and sky/water fixes (step 4) are verified. The two notice lines identified in #2904 still require the owner's voice. Not tested on a device.

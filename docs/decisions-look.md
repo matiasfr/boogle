@@ -4,6 +4,7 @@ One topic of the owner's decision log: [decisions.md](decisions.md) routes every
 
 ## Current rules
 
+- 2026-11-29 · Playable WebGL 2 fallback under WebGPURenderer (Option B of [webgl-support](plans/webgl-support.md)) is approved, fixing the sky and particle pool ([entry](#d-2026-11-29-webgl-fallback-go))
 - 2026-11-29 · The shape pass’s pilot, Bell Rock’s lower cut, is built as option B: the banks cut back and the crossing landed on two sandstone abutments ([entry](#d-2026-11-29-bell-rock-option-b))
 - 2026-11-28 · Leaving greybox is shape first, then surface: a place's box massing is rebuilt as the geometry the world should have before it is textured; no new dressing card goes on raw box massing until the shape plan's previz has his pick ([entry](#d-2026-11-28-shape-before-surface))
 - 2026-11-25 · The White Wall stays chalk: the Sickle horizon's chalk islets take the kit's stepped courses in pale chalk, the other islands the kit's sandstone ([entry](#d-2026-11-25-white-wall-chalk))
@@ -72,6 +73,8 @@ One line per entry in force, in the log's order, linking to it. An italic note m
 - 2026-11-01 · night stays light, moonlit ([entry](#d-2026-11-01-night-stays-light-moonlit))
 
 ## Decided
+
+- <a id="d-2026-11-29-webgl-fallback-go"></a>**2026-11-29, WebGL 2 fallback under WebGPURenderer: go (Option B)** (owner, 29 November 2026 UTC, in the orchestrator thread, shown the [WebGL 2 scoping plan](plans/webgl-support.md) and its matched WebGPU/WebGL 2 stills with Option B recommended: "from the screenshots webgl seemed to work fine except for the sky, at least as a fallback. it' a go"). Boogle supports WebGL 2 as a playable fallback under three.js’s `WebGPURenderer` following Option B of [webgl-support](plans/webgl-support.md): WebGPU stays primary, live automatic fallback turns on once the bounded CPU/instanced particle pool (step 3) and sky/water fixes (step 4) are verified, and recurring backend capability choices stay at each effect boundary. The two blocked-notice copy lines from [webgpu-notice](reports/webgpu-notice.md) (#2904) stay open for his wording.
 
 - <a id="d-2026-11-29-bell-rock-option-b"></a>**2026-11-29, the shape pass’s pilot: Bell Rock is option B** (owner, 29 November 2026 UTC, in the orchestrator thread, shown the [comparison sheet](plans/shape-pass/bell-rock.png) with B recommended: "B for bell rock"). Of the [shape pass](plans/shape-pass.md)’s two views of Bell Rock’s lower cut, B is built: the banks are cut back to a near shoulder and a second, set-back bank, water enters the recess behind the working deck, and the upper crossing lands on two broad sandstone abutments tied into the banks, so the perimeter solid changes with its mesh; rails, stops, platforms and the ramp stay where they are. The orchestrator’s reading, his to change: this is his pick for the pilot the [shape-first rule](#d-2026-11-28-shape-before-surface) asked for, so the pilot builds now (`codex/shape-pass-bell-rock`) and the plan’s later places follow its build order, each still shown to him as it lands; A stays the plan’s option for a place whose landform already reads.
 
