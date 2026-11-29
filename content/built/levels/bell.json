@@ -75,7 +75,7 @@
             ],
             "compute": "point",
             "frame": {
-              "operand": 7
+              "operand": 9
             }
           },
           "upper-out-s-end": {
@@ -85,7 +85,7 @@
             ],
             "compute": "point",
             "frame": {
-              "operand": 8
+              "operand": 10
             }
           },
           "upper-step": {
@@ -226,7 +226,7 @@
           ],
           "compute": "point",
           "frame": {
-            "operand": 7
+            "operand": 9
           }
         },
         "upperOutS": {
@@ -236,7 +236,7 @@
           ],
           "compute": "point",
           "frame": {
-            "operand": 8
+            "operand": 10
           }
         },
         "westRock": {
@@ -400,11 +400,131 @@
           "frame": {
             "operand": 0
           },
-          "h": 0.5,
+          "h": 0.18,
           "id": "lower-east",
-          "posts": true,
           "tone": "light",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            -20,
+            20,
+            6.05,
+            6.75
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.18,
+          "id": "lower-east-stringer",
+          "posts": true,
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.32,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -19.6,
+            -19.2,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-0",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -9.9,
+            -9.5,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-1",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -0.2,
+            0.2,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-2",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            9.5,
+            9.9,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-3",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            19.2,
+            19.6,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-4",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
         },
         {
           "bounds": [
@@ -417,11 +537,131 @@
           "frame": {
             "operand": 0
           },
-          "h": 0.5,
+          "h": 0.18,
           "id": "lower-west",
-          "posts": true,
           "tone": "light",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            -28,
+            20,
+            -6.15,
+            -5.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.18,
+          "id": "lower-west-stringer",
+          "posts": true,
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.32,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -27.6,
+            -27.2,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-0",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -15.9,
+            -15.5,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-1",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -4.2,
+            -3.8,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-2",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            7.5,
+            7.9,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-3",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            19.2,
+            19.6,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-4",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
         },
         {
           "bounds": [
@@ -937,15 +1177,32 @@
           "frame": {
             "operand": 3
           },
-          "h": {
-            "a": 15.9,
-            "b": 14,
-            "compute": "sub"
-          },
+          "h": 0.46,
           "id": "upper-in-n-0",
           "over": true,
           "tone": "light",
           "top": 15.9
+        },
+        {
+          "bounds": [
+            -0.2,
+            11.14,
+            -0.45,
+            0.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 3
+          },
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
+          "id": "upper-in-n-bearer-0",
+          "over": true,
+          "tone": "dark",
+          "top": 15.44
         },
         {
           "bounds": [
@@ -980,15 +1237,32 @@
           "frame": {
             "operand": 4
           },
-          "h": {
-            "a": 15.9,
-            "b": 14,
-            "compute": "sub"
-          },
+          "h": 0.46,
           "id": "upper-in-s-0",
           "over": true,
           "tone": "light",
           "top": 15.9
+        },
+        {
+          "bounds": [
+            -0.2,
+            9.26,
+            -0.45,
+            0.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 4
+          },
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
+          "id": "upper-in-s-bearer-0",
+          "over": true,
+          "tone": "dark",
+          "top": 15.44
         },
         {
           "bounds": [
@@ -1021,38 +1295,34 @@
           ],
           "compute": "rect",
           "frame": {
-            "o": {
-              "x": -30.66,
-              "z": -844.18
-            },
-            "u": {
-              "axis": {
-                "x": -1043,
-                "z": -337
-              },
-              "compute": "unit"
-            },
-            "v": {
-              "axis": {
-                "axis": {
-                  "x": -1043,
-                  "z": -337
-                },
-                "compute": "unit"
-              },
-              "compute": "perp",
-              "sign": -1
-            }
+            "operand": 5
           },
-          "h": {
-            "a": 15.9,
-            "b": 14,
-            "compute": "sub"
-          },
+          "h": 0.46,
           "id": "upper-in-n-1",
           "over": true,
           "tone": "light",
           "top": 15.9
+        },
+        {
+          "bounds": [
+            -0.2,
+            11.16,
+            -0.45,
+            0.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 5
+          },
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
+          "id": "upper-in-n-bearer-1",
+          "over": true,
+          "tone": "dark",
+          "top": 15.44
         },
         {
           "bounds": [
@@ -1063,38 +1333,34 @@
           ],
           "compute": "rect",
           "frame": {
-            "o": {
-              "x": -34.98,
-              "z": -833.42
-            },
-            "u": {
-              "axis": {
-                "x": -857,
-                "z": -279
-              },
-              "compute": "unit"
-            },
-            "v": {
-              "axis": {
-                "axis": {
-                  "x": -857,
-                  "z": -279
-                },
-                "compute": "unit"
-              },
-              "compute": "perp",
-              "sign": -1
-            }
+            "operand": 6
           },
-          "h": {
-            "a": 15.9,
-            "b": 14,
-            "compute": "sub"
-          },
+          "h": 0.46,
           "id": "upper-in-s-1",
           "over": true,
           "tone": "light",
           "top": 15.9
+        },
+        {
+          "bounds": [
+            -0.2,
+            9.21,
+            -0.45,
+            0.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 6
+          },
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
+          "id": "upper-in-s-bearer-1",
+          "over": true,
+          "tone": "dark",
+          "top": 15.44
         },
         {
           "bounds": [
@@ -1105,17 +1371,34 @@
           ],
           "compute": "rect",
           "frame": {
-            "operand": 5
+            "operand": 7
           },
-          "h": {
-            "a": 15.9,
-            "b": 14,
-            "compute": "sub"
-          },
+          "h": 0.46,
           "id": "upper-out-n-2",
           "over": true,
           "tone": "light",
           "top": 15.9
+        },
+        {
+          "bounds": [
+            -0.2,
+            17.62,
+            -0.45,
+            0.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 7
+          },
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
+          "id": "upper-out-n-bearer-2",
+          "over": true,
+          "tone": "dark",
+          "top": 15.44
         },
         {
           "bounds": [
@@ -1126,17 +1409,34 @@
           ],
           "compute": "rect",
           "frame": {
-            "operand": 6
+            "operand": 8
           },
-          "h": {
-            "a": 15.9,
-            "b": 14,
-            "compute": "sub"
-          },
+          "h": 0.46,
           "id": "upper-out-s-2",
           "over": true,
           "tone": "light",
           "top": 15.9
+        },
+        {
+          "bounds": [
+            -0.2,
+            14.69,
+            -0.45,
+            0.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 8
+          },
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
+          "id": "upper-out-s-bearer-2",
+          "over": true,
+          "tone": "dark",
+          "top": 15.44
         },
         {
           "bounds": [
@@ -1147,17 +1447,34 @@
           ],
           "compute": "rect",
           "frame": {
-            "operand": 7
+            "operand": 9
           },
-          "h": {
-            "a": 15.9,
-            "b": 14,
-            "compute": "sub"
-          },
+          "h": 0.46,
           "id": "upper-out-n-3",
           "over": true,
           "tone": "light",
           "top": 15.9
+        },
+        {
+          "bounds": [
+            -0.2,
+            17.74,
+            -0.45,
+            0.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 9
+          },
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
+          "id": "upper-out-n-bearer-3",
+          "over": true,
+          "tone": "dark",
+          "top": 15.44
         },
         {
           "bounds": [
@@ -1168,7 +1485,7 @@
           ],
           "compute": "rect",
           "frame": {
-            "operand": 7
+            "operand": 9
           },
           "h": 0.3,
           "id": "upper-out-n-end",
@@ -1190,17 +1507,34 @@
           ],
           "compute": "rect",
           "frame": {
-            "operand": 8
+            "operand": 10
           },
-          "h": {
-            "a": 15.9,
-            "b": 14,
-            "compute": "sub"
-          },
+          "h": 0.46,
           "id": "upper-out-s-3",
           "over": true,
           "tone": "light",
           "top": 15.9
+        },
+        {
+          "bounds": [
+            -0.2,
+            14.55,
+            -0.45,
+            0.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 10
+          },
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
+          "id": "upper-out-s-bearer-3",
+          "over": true,
+          "tone": "dark",
+          "top": 15.44
         },
         {
           "bounds": [
@@ -1211,7 +1545,7 @@
           ],
           "compute": "rect",
           "frame": {
-            "operand": 8
+            "operand": 10
           },
           "h": 0.3,
           "id": "upper-out-s-end",
@@ -1691,7 +2025,7 @@
           ],
           "compute": "rect",
           "frame": {
-            "operand": 5
+            "operand": 7
           },
           "id": "upper-out-n lever end",
           "y0": 15.9,
@@ -1706,7 +2040,7 @@
           ],
           "compute": "rect",
           "frame": {
-            "operand": 6
+            "operand": 8
           },
           "id": "upper-out-s lever end",
           "y0": 15.9,
@@ -1831,6 +2165,54 @@
             "axis": {
               "x": -803,
               "z": -419
+            },
+            "compute": "unit"
+          },
+          "compute": "perp",
+          "sign": -1
+        }
+      },
+      {
+        "o": {
+          "x": -30.66,
+          "z": -844.18
+        },
+        "u": {
+          "axis": {
+            "x": -1043,
+            "z": -337
+          },
+          "compute": "unit"
+        },
+        "v": {
+          "axis": {
+            "axis": {
+              "x": -1043,
+              "z": -337
+            },
+            "compute": "unit"
+          },
+          "compute": "perp",
+          "sign": -1
+        }
+      },
+      {
+        "o": {
+          "x": -34.98,
+          "z": -833.42
+        },
+        "u": {
+          "axis": {
+            "x": -857,
+            "z": -279
+          },
+          "compute": "unit"
+        },
+        "v": {
+          "axis": {
+            "axis": {
+              "x": -857,
+              "z": -279
             },
             "compute": "unit"
           },

@@ -330,8 +330,8 @@ test('authored layouts reject malformed geometry and mixed expanded data before 
     /coexist/,
   );
   const resolved = validation.loadLevelArtifact(bell, definitions);
-  // Bell Rock has nine bed chords and two platform chords per side of each half.
-  assert.equal(resolved.placements.length, 81);
+  // Bell's expanded bridge, lower platform framing, signs and bank prefab.
+  assert.equal(resolved.placements.length, 101);
   assert.ok(!('layout' in resolved));
   assert.deepEqual(
     { ...metadata, format: 'boogle-level', place: 'empty', placements: [] },

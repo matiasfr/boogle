@@ -139,7 +139,20 @@ const platforms = bellChords.flatMap((c, i) =>
     const foot = i === 0 ? -4 : (p.lengthCm + 400) / 100;
     return {
       piece: {
-        ...p.frame.box(`${id}-${i}`, -0.2, (p.lengthCm + 20) / 100, inner, outerEdge, UPPER, sub(UPPER, ROCK), 'light'),
+        ...p.frame.box(`${id}-${i}`, -0.2, (p.lengthCm + 20) / 100, inner, outerEdge, UPPER, 0.46, 'light'),
+        over: true,
+      },
+      bearer: {
+        ...p.frame.box(
+          `${id}-bearer-${i}`,
+          -0.2,
+          (p.lengthCm + 20) / 100,
+          -0.45,
+          0.45,
+          UPPER - 0.46,
+          sub(UPPER - 0.46, ROCK),
+          'dark',
+        ),
         over: true,
       },
       ramp: outer
@@ -153,11 +166,44 @@ const platforms = bellChords.flatMap((c, i) =>
 );
 
 function bell() {
+  // All timber below the walking surface fits inside the original half-metre slab.
+  // Existing pile centres and the slipway opening stay clear at swimmer height.
+  function lowerPlatform(id: string, start: number, left: number, right: number) {
+    const leftCm = Math.round(left * 100),
+      rightCm = Math.round(right * 100);
+    const midCm = (leftCm + rightCm) / 2;
+    const bents = Math.ceil((20 - start) / 12);
+    const firstBentCm = start * 100 + 60,
+      lastBentCm = 2000 - 60;
+    const pieces = [
+      ne.box(id, start, 20, left, right, LOWER, 0.18, 'light'),
+      {
+        ...ne.box(id + '-stringer', start, 20, (midCm - 35) / 100, (midCm + 35) / 100, sub(LOWER, 0.32), 0.18, 'dark'),
+        posts: true,
+      },
+    ];
+    for (let i = 0; i <= bents; i++) {
+      const centreCm = firstBentCm + (i * (lastBentCm - firstBentCm)) / bents;
+      pieces.push(
+        ne.box(
+          id + '-crosshead-' + i,
+          (centreCm - 20) / 100,
+          (centreCm + 20) / 100,
+          (leftCm + 16) / 100,
+          (rightCm - 16) / 100,
+          sub(LOWER, 0.18),
+          0.14,
+          'dark',
+        ),
+      );
+    }
+    return pieces;
+  }
   const pieces: unknown[] = [
     // The lower level, in the cut (the cut is sea: everything here stands on posts).
     { ...ne.box('ns-bed', -60, 60, -BED, BED, NS_RAIL - 0.1, 0.4, 'dark'), posts: true },
-    { ...ne.box('lower-east', -20, 20, BED, 9, LOWER, 0.5, 'light'), posts: true },
-    { ...ne.box('lower-west', -28, 20, -PLAT, -BED, LOWER, 0.5, 'light'), posts: true },
+    ...lowerPlatform('lower-east', -20, BED, 9),
+    ...lowerPlatform('lower-west', -28, -PLAT, -BED),
     { ...ne.box('lower-deck', -26, 26, -24, -PLAT, LOWER, 0.5, 'grey'), posts: true },
     // Nobody is stranded: a swimmer in the cut climbs out here, at the west platform's north end.
     ne.ramp('slipway', -48, -1.4, -28, LOWER, -7.7, -5.3, 'light'),
@@ -173,7 +219,7 @@ function bell() {
     // t 94 the rail is within a body sphere's radius (0.45 m) of the rock's top. Each down into the rock (0.85 m).
     bayIn.box('bay-bed-on', 70, 79.793, -BED, BED, sub(BAY_RAIL, 0.15), 0.85, 'dark'),
     { ...bayIn.ramp('bay-bed-climb', 79.793, sub(BAY_RAIL, 0.15), 94, 14.29, -BED, BED, 'dark'), h: 0.85 },
-    ...platforms.flatMap((p) => (p.ramp ? [p.piece, p.ramp] : [p.piece])),
+    ...platforms.flatMap((p) => (p.ramp ? [p.piece, p.bearer, p.ramp] : [p.piece, p.bearer])),
     ne.box('upper-deck', -30, 1, -46, -24, UPPER, sub(UPPER, ROCK), 'grey'),
     // Call 119: the deck stays 1.9 m over the rock, with a short ramp down.
     en.ramp('upper-step', -46, UPPER, -50, ROCK, -15, -11, 'grey'),

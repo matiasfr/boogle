@@ -1,45 +1,84 @@
-// Bell Rock's map-outline prisms, captured from the old massing prism at a935137ed.
-// Explicit portable triangles preserve the rim, outward top/wall winding and body insertion order.
-import { definePrefab } from '../../prefab/types.ts';
+// Each section runs from the walkable rim to the brow, then to the submerged toe.
+// The brow can tuck under an existing walkable rim. Both cut faces retreat inside the old
+// vertical wall, so a swimmer in the previous cut remains in open water.
+import { definePrefab, type ColliderDef } from '../../prefab/types.ts';
+
+type Section = readonly [x: number, z: number, browX?: number, browHeight?: number, toeX?: number];
+const west: Section[] = [
+  [-65, -751],
+  [-99, -757],
+  [-142, -774],
+  [-158, -806],
+  [-183, -839],
+  [-180, -874],
+  [-141, -896],
+  [-122, -930],
+  [-87, -941],
+  [-53, -949],
+  [-57, -877],
+  [-72, -877, -75, 12, -72],
+  [-82, -871.9, -84, 12, -79],
+  [-84, -856.6, -87, 13, -81],
+  [-74, -851.5, -78, 12, -75],
+  [-74.8, -841.3, -75.8, 13, -74.8],
+  [-75.2, -836.2, -76.2, 13, -75.2],
+  [-76, -826, -83, 10, -78],
+  [-61, -825],
+];
+const east: Section[] = [
+  [84, -850],
+  [53, -820],
+  [32, -796],
+  [19, -756],
+  [-33, -772],
+  [-46, -766],
+  [-43, -814.25, -33, 11, -38],
+  [-41.8, -833.55, -40.8, 13, -41.8],
+  [-41.2, -843.2, -40.2, 13, -41.2],
+  [-40, -862.5, -28, 12, -33],
+  [-38.8, -881.8, -34, 10, -37],
+  [-34, -959],
+  [-25, -962],
+  [21, -948],
+  [28, -902],
+  [55, -880],
+];
+
+// Upward-facing triangles on the two concave walkable rims.
+const westCap = [
+  0, 18, 17, 2, 1, 0, 5, 4, 3, 8, 7, 6, 10, 9, 8, 15, 14, 13,
+  2, 0, 17, 5, 3, 2, 10, 8, 6, 16, 15, 13, 2, 17, 16, 6, 5, 2,
+  11, 10, 6, 2, 16, 13, 12, 11, 6, 2, 13, 12, 12, 6, 2,
+];
+const eastCap = [
+  0, 15, 14, 4, 3, 2, 6, 5, 4, 9, 8, 7, 12, 11, 10, 14, 13, 12,
+  1, 0, 14, 4, 2, 1, 7, 6, 4, 10, 9, 7, 14, 12, 10, 4, 1, 14,
+  10, 7, 4, 4, 14, 10,
+];
+
+function bank(sections: Section[], cap: number[]): ColliderDef {
+  const count = sections.length;
+  const indices = [...cap];
+  const vertices = [
+    ...sections.flatMap(([x, z]) => [x, 14, z]),
+    ...sections.flatMap(([x, z, brow = x, y = 9]) => [brow, y, z]),
+    ...sections.flatMap(([x, z, , , toe = x]) => [toe, -10, z]),
+  ];
+  for (const start of [0, count]) {
+    for (let i = 0; i < count; i++) {
+      const a = start + i,
+        b = start + ((i + 1) % count);
+      indices.push(a, b, a + count, b, b + count, a + count);
+    }
+  }
+  return { shape: 'trimesh', at: [0, 0, 0], vertices, indices };
+}
+
 export const prefabs = [
   definePrefab({
     key: 'greybox.bell-rock',
-    visual: {
-      none: true,
-    },
-    colliders: [
-      {
-        shape: 'trimesh',
-        at: [0, 0, 0],
-        vertices: [
-          -65, 14, -751, -99, 14, -757, -142, 14, -774, -158, 14, -806, -183, 14, -839, -180, 14, -874, -141, 14, -896,
-          -122, 14, -930, -87, 14, -941, -53, 14, -949, -57, 14, -877, -72, 14, -877, -76, 14, -826, -61, 14, -825, -65,
-          -10, -751, -99, -10, -757, -142, -10, -774, -158, -10, -806, -183, -10, -839, -180, -10, -874, -141, -10,
-          -896, -122, -10, -930, -87, -10, -941, -53, -10, -949, -57, -10, -877, -72, -10, -877, -76, -10, -826, -61,
-          -10, -825,
-        ],
-        indices: [
-          12, 0, 13, 0, 2, 1, 3, 5, 4, 6, 8, 7, 8, 10, 9, 12, 2, 0, 2, 5, 3, 6, 10, 8, 11, 2, 12, 2, 6, 5, 6, 11, 10,
-          11, 6, 2, 0, 1, 14, 1, 15, 14, 1, 2, 15, 2, 16, 15, 2, 3, 16, 3, 17, 16, 3, 4, 17, 4, 18, 17, 4, 5, 18, 5, 19,
-          18, 5, 6, 19, 6, 20, 19, 6, 7, 20, 7, 21, 20, 7, 8, 21, 8, 22, 21, 8, 9, 22, 9, 23, 22, 9, 10, 23, 10, 24, 23,
-          10, 11, 24, 11, 25, 24, 11, 12, 25, 12, 26, 25, 12, 13, 26, 13, 27, 26, 13, 0, 27, 0, 14, 27,
-        ],
-      },
-      {
-        shape: 'trimesh',
-        at: [0, 0, 0],
-        vertices: [
-          84, 14, -850, 53, 14, -820, 32, 14, -796, 19, 14, -756, -33, 14, -772, -46, 14, -766, -34, 14, -959, -25, 14,
-          -962, 21, 14, -948, 28, 14, -902, 55, 14, -880, 84, -10, -850, 53, -10, -820, 32, -10, -796, 19, -10, -756,
-          -33, -10, -772, -46, -10, -766, -34, -10, -959, -25, -10, -962, 21, -10, -948, 28, -10, -902, 55, -10, -880,
-        ],
-        indices: [
-          9, 0, 10, 2, 4, 3, 4, 6, 5, 6, 8, 7, 9, 1, 0, 1, 4, 2, 4, 8, 6, 9, 4, 1, 4, 9, 8, 0, 1, 11, 1, 12, 11, 1, 2,
-          12, 2, 13, 12, 2, 3, 13, 3, 14, 13, 3, 4, 14, 4, 15, 14, 4, 5, 15, 5, 16, 15, 5, 6, 16, 6, 17, 16, 6, 7, 17,
-          7, 18, 17, 7, 8, 18, 8, 19, 18, 8, 9, 19, 9, 20, 19, 9, 10, 20, 10, 21, 20, 10, 0, 21, 0, 11, 21,
-        ],
-      },
-    ],
+    visual: { none: true },
     scope: 'place',
+    colliders: [bank(west, westCap), bank(east, eastCap)],
   }),
 ];
