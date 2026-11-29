@@ -131,7 +131,6 @@ addWelcomeItem({
 // ---------------------------------------------------------------- the card
 const room = getRoomId();
 const then = roomMemory(room); // before this visit remembers anything
-let enteredAt = 0;
 let shown = !!showCard(); // a first visit gets the card instead
 let savedAt = -1e9;
 let liveAt = -Infinity;
@@ -153,7 +152,9 @@ function refreshLiveRow(now: number) {
     const halt = pick?.platforms[0];
     if (halt && halt.line !== undefined && halt.stop !== undefined) {
       const names = friends
-        .filter((f) => f === pick.friend || friendDestination([f], standing, home, works)?.platforms[0]?.halt === halt.halt)
+        .filter(
+          (f) => f === pick.friend || friendDestination([f], standing, home, works)?.platforms[0]?.halt === halt.halt,
+        )
         .map((f) => f.name);
       const who = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
       // [placeholder: Out on the line · <Friend> at <Halt>]
@@ -200,6 +201,7 @@ const known = () => {
 // The wait for the room: done once the card is up. A first visit has none to wait for.
 defineKind('welcome-back', { lateUpdate: 44 });
 if (!shown) {
+  let enteredAt = 0;
   const splash = globalThis.document?.querySelector('.splash');
   const waiting: GameEntity = spawn({
     kind: 'welcome-back',
