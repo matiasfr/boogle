@@ -12,6 +12,8 @@ import { H } from '../../src/place/terrain.ts';
 import { inside, layout, parseMapPage, type XZ as MapXZ } from '../../src/sickle/map-data.ts';
 import { ORIGIN } from '../../src/place/layout.ts';
 import { WORLD_LINES } from '../../src/sim/railway-world-lines.ts';
+import { GORGE_HANGOUT_2 } from '../../src/sim/railway-route.ts';
+import { SPLASH_PLANK, SPLASH_RINGS, gorgeAt } from '../../src/entities/route-greybox/massing.ts';
 import { RAIL_GATES, RAIL_GRANTS, RAIL_LEGS, legFrame, legRack, sectionFromCm } from '../../src/sim/railway-route.ts';
 import type { XZ } from '../../src/entities/route-greybox/leg2-layout.ts';
 import type { Leg2Analysis, Reserve } from '../../src/content/levels/leg2.ts';
@@ -430,7 +432,41 @@ function west(entries: Entry[]) {
 
 function gorge(entries: Entry[]) {
   entries.push({ kind: 'section', message: "High Gorge's incline platforms" });
-  reserves(entries, 'gorge');
+  const site = GORGE_HANGOUT_2,
+    plank = SPLASH_PLANK;
+  const reserve = (
+    id: string,
+    a: number,
+    c: number,
+    along: number,
+    across: number,
+    y0: number,
+    y1: number,
+  ): Reserve => ({
+    id,
+    ...gorgeAt(a, c),
+    d: along,
+    w: across,
+    yaw: Math.atan2(0.8565, 0.5162),
+    y0,
+    y1,
+  });
+  reserves(entries, 'gorge', [
+    reserve('second hangout', site.a, site.c, 4.4, 5.4, site.floor + 0.09, site.floor + 3.1),
+    ...[-1.2, 1.2].map((d) =>
+      reserve('purchase board ' + d, site.a + 4, site.c + d, 0.5, 1.3, site.floor + 0.1, site.floor + 3.5),
+    ),
+    reserve(
+      'diving plank',
+      (plank.root + plank.tip) / 2,
+      plank.c,
+      plank.tip - plank.root,
+      plank.width,
+      site.floor + 0.1,
+      site.floor + plank.rise,
+    ),
+    ...SPLASH_RINGS.map(([a, c], i) => reserve('splash-ring ' + i, a, c, 2.8, 2.8, 0.01, 0.3)),
+  ]);
 }
 
 /** Whether a catalog point (world cm) lies inside a reserve's rectangle (reserves' own transform, as `inRock`). */

@@ -36,7 +36,7 @@ import {
   plotSlot,
   plotsStaked,
   fareOf,
-  lineYard,
+  yardAtStop,
   outwardAvailable,
   routeAhead,
   townBuildings,
@@ -47,6 +47,7 @@ import {
   yardId,
 } from './railway-queries-trade.ts';
 import type { Act, Tick } from './railway-sys-core.ts';
+import { legDone } from './railway-queries-route.ts';
 
 /** The yards' production (as the forge pours: ./railway-sys-line2.ts, layLine2): while the trains are awake, a crate
  * for every whole `everyTicks` since the last, up to the cap; a full yard's clock stays at the tick, so its next crate
@@ -83,23 +84,23 @@ export function freightLoads(w: World, slot: number) {
   const r = w.get(Train, trainId(w, slot))!;
   if (r.phase !== TRAIN_PHASE.STAND || deckHeld(r)) return;
   const dir = trainDir(r),
-    y = lineYard(RAIL_TRAINS[slot]!.line, dir);
+    y = yardAtStop(RAIL_TRAINS[slot]!.line, r.at, dir);
   const outward = dir > 0;
   if (
     y < 0 ||
-    r.at !== TRADE.yards[y]!.stop ||
-    (r.freight && r.outward !== outward) ||
+    (y === 3 && !legDone(w, 0)) ||
+    (r.freight && r.freightOrigin !== y + 1) ||
     (outward && !outwardAvailable(w, slot))
   )
     return;
   let room = TRADE.freightCap - r.freight;
-  if (outward && room > 0) {
+  if (y === 2 && room > 0) {
     takeGivers(
       w,
       room,
       (_aid, index, count) => {
         const car = w.mut(Train, trainId(w, slot))!;
-        car.outward = true;
+        car.freightOrigin = y + 1;
         car.freight += count;
         car.stoneGivers += index.toString(16).padStart(2, '0').repeat(count);
         w.mut(HaltYard, w.lookup(HaltYard, QUARRY_YARD)!)!.stone -= count;
@@ -114,7 +115,7 @@ export function freightLoads(w: World, slot: number) {
   w.mut(Yard, id)!.stock -= n;
   const car = w.mut(Train, trainId(w, slot))!;
   car.freight += n;
-  car.outward = outward;
+  car.freightOrigin = y + 1;
 }
 /** Train `slot` has just come to a stand at its yard's `home` halt: its freight lands in the yard's `town`, in its
  * goods' count (today both yards' town is the Village: timber at line 1's halt, stone at line 2's). */
@@ -122,9 +123,7 @@ export function freightArrives(w: World, slot: number) {
   // Freight stays with the yard served by the slot's original cars.
   const r = w.get(Train, trainId(w, slot))!;
   if (!r.freight) return;
-  const y = lineYard(RAIL_TRAINS[slot]!.line, r.outward ? 1 : -1);
-  if (y < 0) return;
-  const yard = TRADE.yards[y]!;
+  const yard = TRADE.yards[r.freightOrigin - 1]!;
   if (r.at !== yard.home) return;
   w.mut(Town, townId(w, yard.town))![yard.goods] += r.freight;
   if (r.stoneGivers) {
@@ -135,7 +134,7 @@ export function freightArrives(w: World, slot: number) {
       if (landed.has(index++)) w.mut(Account, aid)!.workThanks |= 64;
     });
   }
-  Object.assign(w.mut(Train, trainId(w, slot))!, { freight: 0, outward: false, stoneGivers: '' });
+  Object.assign(w.mut(Train, trainId(w, slot))!, { freight: 0, freightOrigin: 0, stoneGivers: '' });
 }
 /** The yards' away credit (R2): `ticks` of production (railAwayCredit's, the same as the forge's and the cart's) gives
  * each yard `floor(ticks / everyTicks)` crates, never past its cap, while the trains are awake; `made` grows with it

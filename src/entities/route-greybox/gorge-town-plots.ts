@@ -8,7 +8,10 @@ import { interactTarget, type Interactable } from '../../player/hands.ts';
 import { me } from '../../player/state.ts';
 import { net, onRoomReady } from '../../netplay/net.ts';
 import { createLimiter } from '../../sim/social.ts';
-import { GORGE_HANGOUT as site, gorgeAt } from '../../sim/railway-route.ts';
+import { GORGE_HANGOUT, GORGE_HANGOUT_2, gorgeAt } from '../../sim/railway-route.ts';
+import { freightStake } from '../town/freight-stake.ts';
+import { gorgeSplashBoard } from './gorge-splash-board.ts';
+import { legDone } from '../../sim/railway-queries-route.ts';
 import { Plot, Till } from '../../sim/railway-components.ts';
 import { plotsStaked, plotPrice } from '../../sim/railway-queries-trade.ts';
 import { TRADE } from '../../sim/railway-trade-layout.ts';
@@ -19,13 +22,41 @@ import { offerLines, createChoiceCues, plotFence } from '../town/choice-plot-cue
 import { paintBoard } from '../town/plot-board.ts';
 
 const vec = (p: { x: number; y: number; z: number }) => new THREE.Vector3(p.x, p.y, p.z);
-const point = (u: number, l: number, y: number) => vec(gorgeAt(site.a + l, site.c + u, site.floor + y));
+
 const yaw = Math.atan2(-0.5162, 0.8565);
 export function createGorgeTownPlots(owner: OwnedView) {
-  const footing = { point, yaw, floor: site.floor, deck: 4, flat: true };
-  const buildings = [false, true].map((perch) =>
-    createHangoutBuilding(owner, { islandH: () => site.floor }, perch, footing),
-  );
+  const plots = [createPlot(owner, 32), createPlot(owner, 33)];
+  const targets: Interactable[] = [];
+  return {
+    targets,
+    update(dt: number) {
+      targets.length = 0;
+      for (const plot of plots) {
+        plot.update(dt);
+        targets.push(...plot.targets);
+      }
+    },
+  };
+}
+function createPlot(owner: OwnedView, slot: 32 | 33) {
+  const second = slot === 33;
+  const site = second ? GORGE_HANGOUT_2 : GORGE_HANGOUT;
+  const point = (u: number, l: number, y: number) => vec(gorgeAt(site.a + l, site.c + u, site.floor + y));
+  const ground = { islandH: () => site.floor };
+  const footing = {
+    point,
+    yaw,
+    floor: site.floor,
+    deck: 4,
+    flat: true,
+    stairSign: second ? -1 : 1,
+    raftU: -26 - site.c,
+  };
+  const kinds = second ? [8, 9, 15] : [8, 9];
+  const buildings = kinds.map((kind) => createHangoutBuilding(owner, ground, kind === 9, footing));
+  const stake = second ? freightStake(owner, ground, point, yaw, 2) : undefined;
+  const toy = second ? gorgeSplashBoard(owner) : undefined;
+  const prefix = second ? 'gorge.plot.33.' : 'gorge.plot.';
   const targets: Interactable[] = [];
   let held = 0,
     progress = 0,
@@ -40,15 +71,16 @@ export function createGorgeTownPlots(owner: OwnedView) {
   const near = (p: THREE.Vector3) => !!me.body && p.distanceTo(me.body.position) <= 3.2;
   const middle = point(0, 4, 1);
   // Placeholder building names, board text and interactions for the owner.
-  const boards = ['Echo Horn House', 'Canyon Hook-Perch'].map((name, i) => {
-    const kind = 8 + i,
-      p = point(i === 0 ? -1.2 : 1.2, 4, 0);
+  const names = ['Echo Horn House', 'Canyon Hook-Perch', 'Canyon Splash-Board'];
+  const boards = kinds.map((kind, i) => {
+    const name = second ? '[Placeholder: ' + names[i] + ']' : names[i]!;
+    const p = point((second ? kind !== 15 : i === 0) ? -1.2 : 1.2, 4, 0);
     const begin = () => {
       release();
       held = kind;
     };
     const action: Interactable = {
-      id: 'gorge.plot.' + kind,
+      id: prefix + kind,
       at: p.clone().add(new THREE.Vector3(0, 1, 0)),
       verb: 'Hold to build',
       run: begin,
@@ -134,7 +166,7 @@ export function createGorgeTownPlots(owner: OwnedView) {
     sounded = false;
   const greet = townGreeting(
     owner,
-    32,
+    slot,
     hornAt,
     () => active === 8,
     () => {
@@ -158,7 +190,7 @@ export function createGorgeTownPlots(owner: OwnedView) {
           if (
             active === 8 &&
             m?.t === 'echo' &&
-            m.id === 32 &&
+            m.id === slot &&
             typeof from === 'string' &&
             limiter.allow(from, performance.now())
           )
@@ -167,15 +199,15 @@ export function createGorgeTownPlots(owner: OwnedView) {
       );
   });
   const pull: Interactable = {
-    id: 'gorge.echo',
+    id: second ? 'gorge.echo.33' : 'gorge.echo',
     verb: 'Blow echo horn',
     at: hornAt,
     run: () => {
       if (active !== 8 || !near(hornAt) || performance.now() - lastPull < 1500) return;
       lastPull = performance.now();
       echo('');
-      for (const hear of localTownPulls) hear(32);
-      net.room?.send({ t: 'echo', id: 32 });
+      for (const hear of localTownPulls) hear(slot);
+      net.room?.send({ t: 'echo', id: slot });
     },
   };
   return {
@@ -184,16 +216,21 @@ export function createGorgeTownPlots(owner: OwnedView) {
       greet(performance.now());
       const read = railwayWorldRead();
       const w = read?.ready() ? read.world() : null;
-      const row = w?.get(Plot, w.lookup(Plot, 32) ?? -1);
+      const row = w?.get(Plot, w.lookup(Plot, slot) ?? -1);
+      const first = w?.get(Plot, w.lookup(Plot, 32) ?? -1);
+      const k = slot - 32;
       const tick = read?.tick() ?? 0;
-      const offered = !!(row && w && row.at < 0 && plotsStaked(w, 2).includes(0));
+      const offered = !!(row && w && row.at < 0 && plotsStaked(w, 2).includes(k));
+      if (w && row) stake?.update(w, row.at < 0 && !offered && legDone(w, 0));
+      else stake?.hide();
       const money = w?.get(Till, w.single(Till))?.boogles ?? 0;
-      const price = w && read ? plotPrice(w, 2, 0, read.trade().pricePct ?? 50) : 0;
+      const price = w && read ? plotPrice(w, 2, k, read.trade().pricePct ?? 50) : 0;
       targets.length = 0;
       const labelChanged = money !== lastMoney || price !== lastPrice;
       for (const b of boards) {
-        b.record.setEnabled(offered);
-        if (!offered) continue;
+        const visible = offered && (!second || b.kind !== first?.kind);
+        b.record.setEnabled(visible);
+        if (!visible) continue;
         if (labelChanged) b.record.relabel('label', offerLines(b.name, b.kind, money, price));
         b.action.run = money >= price ? b.begin : undefined;
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
@@ -203,9 +240,9 @@ export function createGorgeTownPlots(owner: OwnedView) {
       lastMoney = offered ? money : -1;
       lastPrice = price;
       if (held) {
-        if (!targets.some((t) => t.id === 'gorge.plot.' + held) || money < price) release();
+        if (!targets.some((t) => t.id === prefix + held) || money < price) release();
         else if ((progress += dt) >= 1) {
-          railwayCommands()?.buy(32, held);
+          railwayCommands()?.buy(slot, held);
           release();
         }
       }
@@ -214,15 +251,16 @@ export function createGorgeTownPlots(owner: OwnedView) {
       const preview = cues(
         offered,
         money >= price,
-        held || (focused === boards[0]!.action ? boards[0]!.kind : focused === boards[1]!.action ? boards[1]!.kind : 0),
+        held || boards.find((b) => b.action.id === focused?.id)?.kind || 0,
         row && row.at >= 0 ? row.kind : 0,
         performance.now() / 1000,
       );
       active = 0;
       buildings.forEach((b, i) => {
-        b.preview(preview === 8 + i);
-        if (b.construction(row && row.at >= 0 && row.kind === 8 + i ? (tick - row.at) / TRADE.buildTicks : -1))
-          active = 8 + i;
+        const kind = kinds[i]!;
+        b.preview(preview === kind);
+        if (b.construction(row && row.at >= 0 && row.kind === kind ? (tick - row.at) / TRADE.buildTicks : -1))
+          active = kind;
         const p = me.body?.position;
         if (p) {
           const dx = p.x - hornAt.x,
@@ -235,6 +273,7 @@ export function createGorgeTownPlots(owner: OwnedView) {
           );
         }
       });
+      toy?.(active === 15, dt);
       horn.visible = roofHorn.visible = crank.visible = active === 8;
       crank.rotation.z = Math.min(1, (performance.now() - echoed) / 600) * Math.PI * 2;
       if (horn.visible && near(hornAt)) targets.push(pull);

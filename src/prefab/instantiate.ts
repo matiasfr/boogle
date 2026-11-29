@@ -1,6 +1,7 @@
 // The only runtime door: compiled data becomes owned meshes, bodies and seat registrations.
 // Local only. Seat authority, ids and registration lifetime retain the existing seat service's contract.
 import * as THREE from 'three/webgpu';
+import { WALKABLE_NY } from '../constants.ts';
 import { compiled } from './catalogue.ts';
 import workshop from '../../content/built/levels/workshop.json' with { type: 'json' };
 import gorge from '../../content/built/levels/gorge.json' with { type: 'json' };
@@ -50,7 +51,7 @@ import { CAVE_GROUP } from '../constants.ts';
 import { makeGreyboxLabel } from './builders/greybox-label.ts';
 import { registerSeat, type Seat } from '../entities/railway/seat.ts';
 import { ROOM_GROUP, staticBody } from '../place/land.ts';
-import { capsuleOverlaps, type Body, type Shape } from '../physics/engine.ts';
+import { forEachContact, capsuleOverlaps, type Body, type Shape } from '../physics/engine.ts';
 import { createLiftOrWait, type Clearing, type Solid } from '../place/clearance.ts';
 import type { OwnedView } from '../render/owned-view.ts';
 import type { Platform } from '../physics/platforms.ts';
@@ -69,6 +70,19 @@ export function liftOrWait<S extends Solid>(
 ): Clearing<S> {
   lifter ??= createLiftOrWait(capsuleOverlaps); // on first use: loading the door builds nothing
   return lifter(solids, body, o);
+}
+/** Whether a walkable face of this enabled record supports the body this step. */
+export function supportsBody(record: { bodies: readonly Body[] }, body: Body) {
+  let supported = false;
+  forEachContact(
+    body,
+    (_nx, ny, _nz, other) => {
+      supported = ny > WALKABLE_NY && record.bodies.includes(other);
+      return supported;
+    },
+    { support: true },
+  );
+  return supported;
 }
 for (const name of names.builders)
   if (!builders.has(name as BuilderName)) throw new Error(`prefabs: missing builder ${name}`);

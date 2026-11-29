@@ -56,7 +56,7 @@ test('Canopy pulls reach a completed Ring bellhouse and skip the unfinished Gorg
       PLOT_KIND,
       createLimiter,
       answerFor: townAnswer,
-      plotBuilt: (_: unknown, slot: number) => slot !== 32,
+      plotBuilt: (_: unknown, slot: number) => slot !== 32 && slot !== 33,
       Plot: {},
       localTownPulls: new Set(),
       performance: { now: () => now },
@@ -89,7 +89,7 @@ test('Canopy pulls reach a completed Ring bellhouse and skip the unfinished Gorg
   frame();
   assert.deepEqual(
     pulses.map((p) => p.visible),
-    [true, false, false, false, false],
+    SIGNAL_HOUSES.map((s) => s.slot === 16),
   );
   now = 1000;
   receive({ t: 'chime', id: 48 }, 'second');

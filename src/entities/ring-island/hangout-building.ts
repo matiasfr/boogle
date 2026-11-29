@@ -21,7 +21,15 @@ export function createHangoutBuilding(
   owner: OwnedView,
   ground: Pick<IslandGround, 'islandH'>,
   tower: boolean,
-  site = { point: hangoutPoint, floor, yaw, deck: 6, flat: false },
+  site: {
+    point: typeof hangoutPoint;
+    floor: number;
+    yaw: number;
+    deck: number;
+    flat: boolean;
+    stairSign?: number;
+    raftU?: number;
+  } = { point: hangoutPoint, floor, yaw, deck: 6, flat: false },
   frontRamp = false,
 ) {
   const records: ReturnType<typeof instantiate>[] = [];
@@ -97,7 +105,8 @@ export function createHangoutBuilding(
   }
   if (tower) {
     box('deck', 0, 0, site.deck - 0.1, 5.6, 4.6, 0.2, teal, true);
-    // Four parallel flights with a shared landing between each pair.
+    const sign = site.stairSign ?? (site.flat ? -1 : 1);
+    // Keep the stair outside the alley between the two Gorge shells.
     for (let flight = 0; flight < 4; flight++) {
       const outward = flight % 2 === 0,
         // At Gorge, keep the outer flight inside the gap between the next plot’s corner stakes.
@@ -106,7 +115,7 @@ export function createHangoutBuilding(
         const u = 3.32 + (outward ? i : 9 - i) * 0.32;
         box(
           'step' + flight + '-' + i,
-          site.flat ? -u : u,
+          sign * u,
           l,
           ((flight + (i + 1) / 10) * site.deck) / 4 - 0.08,
           0.34,
@@ -117,7 +126,7 @@ export function createHangoutBuilding(
       }
       box(
         'landing' + flight,
-        (outward ? 6.76 : 2.95) * (site.flat ? -1 : 1),
+        (outward ? 6.76 : 2.95) * sign,
         l - (flight === 3 ? 0 : 0.55),
         ((flight + 1) * site.deck) / 4 - 0.08,
         outward ? 0.82 : 0.72,
@@ -126,13 +135,13 @@ export function createHangoutBuilding(
         teal,
       );
     }
-    box('foot', site.flat ? -2.95 : 2.95, 2.4, -0.1, 0.72, 1.7, 0.2, timber);
+    box('foot', sign * 2.95, 2.4, -0.1, 0.72, 1.7, 0.2, timber);
   } else if (!site.flat) {
     box('belfry', 0, 0, 5.93, 5.0, 3.9, 0.25, teal, true);
     box('beam', 0, 0, 5.55, 0.24, 3.6, 0.26, timber, true);
   }
   // The perch's splash landing is in the same clearance-checked set as its porch.
-  if (site.flat && tower) box('raft', -6.5, 30.5, 0.15 - site.floor, 2.4, 3.2, 0.32, timber);
+  if (site.flat && tower) box('raft', site.raftU ?? -6.5, 30.5, 0.15 - site.floor, 2.4, 3.2, 0.32, timber);
   ghost.commit();
   ghost.mesh.visible = false;
   const poles = [-2.85, 2.85].flatMap((u) =>

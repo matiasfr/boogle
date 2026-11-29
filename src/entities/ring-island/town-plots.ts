@@ -22,7 +22,8 @@ import type { IslandGround } from './ground.ts';
 import { ringUL } from './ground.ts';
 import { summitPathFoot } from './path.ts';
 import { RING_HANGOUT, RING_HANGOUT_2, ringAt } from '../../sim/railway-ring-layout.ts';
-import { ringStake, ringToss } from './second-plot.ts';
+import { ringToss } from './second-plot.ts';
+import { freightStake } from '../town/freight-stake.ts';
 import { createHangoutBuilding, yaw } from './hangout-building.ts';
 import { offerLines, createChoiceCues, plotFence } from '../town/choice-plot-cues.ts';
 import { townReadyCue } from '../town/town-ready-cue.ts';
@@ -71,7 +72,7 @@ function createPlot(
   const site = { point: hangoutPoint, floor, yaw, deck: 6, flat: false };
   const tower = createHangoutBuilding(owner, ground, true, site, second),
     house = createHangoutBuilding(owner, ground, false, site, second);
-  const stake = second ? ringStake(owner, ground, hangoutPoint, yaw) : undefined;
+  const stake = second ? freightStake(owner, ground, hangoutPoint, yaw, 1) : undefined;
   const toss = second ? ringToss(owner, ground, hangoutPoint) : undefined;
   const boardAt = hangoutPoint(0, 4, 0);
   let held = 0,

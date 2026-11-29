@@ -8,7 +8,7 @@
 import type { World } from '../ecs/index.ts';
 import { legDone } from './railway-queries-route.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
-import { RIDER_UNIT, TRADE, validPlotKind, lineRoute } from './railway-trade-layout.ts';
+import { RIDER_UNIT, TRADE, deliveredForPlot, validPlotKind, lineRoute } from './railway-trade-layout.ts';
 import { LINE2, RAIL_TRAINS } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
 import { aperture, plot, till, townClock, towns, trains, yardClock, yards } from './railway-rows.ts';
@@ -46,12 +46,18 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
     trains(w).some(
       (r) =>
         !railInt(r.freight, TRADE.freightCap) ||
-        (r.outward && (!r.freight || RAIL_TRAINS[r.slot]!.line !== LINE2 || aperture(w).joined < 0)),
+        !railInt(r.freightOrigin, TRADE.yards.length) ||
+        Boolean(r.freight) !== Boolean(r.freightOrigin) ||
+        (r.freight > 0 && TRADE.yards[r.freightOrigin - 1]?.line !== RAIL_TRAINS[r.slot]!.line) ||
+        (r.freightOrigin > 2 && aperture(w).joined < 0) ||
+        (r.freightOrigin === 4 && !legDone(w, 0)),
     ) ||
     ts.some(
       (t) =>
         !railInt(t.wood) ||
         !railInt(t.stone) ||
+        !railInt(t.steel) ||
+        (t.steel > 0 && (t.slot !== 2 || !legDone(w, 0))) ||
         (t.slot === 1 && t.stone > 0 && aperture(w).joined < 0) ||
         !railInt(t.giftStone, t.slot === 1 ? Math.min(16, t.stone) : 0),
     )
@@ -62,7 +68,8 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
     ys.some((y, slot) => {
       const row = TRADE.yards[slot]!;
       const t = ts[row.town]!;
-      return y.made !== y.stock + freightAboard(w, slot) + t[row.goods] - t.giftStone;
+      const gifts = slot === 2 ? t.giftStone : 0;
+      return y.made !== y.stock + freightAboard(w, slot) + t[row.goods] - gifts;
     })
   )
     bad('freight conservation');
@@ -119,7 +126,9 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
         )
           bad('plot before arrival');
       }
-      if (p.at >= 0 && (ts[town]!.wood < threshold.wood || ts[town]!.stone < threshold.stone)) bad('plot thresholds');
+      const received = ts[town]!;
+      if (p.at >= 0 && !deliveredForPlot(threshold, received.wood, received.stone, received.steel))
+        bad('plot thresholds');
       paid += p.paid;
     }),
   );

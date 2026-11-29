@@ -39,7 +39,7 @@ test('Port Quay calls reach the other four towns and share their greeting cooldo
       return () => {};
     },
     // This room chose its bellhouse on the first Ring plot.
-    plotBuilt: (_world: unknown, slot: number) => slot !== 17,
+    plotBuilt: (_world: unknown, slot: number) => slot !== 17 && slot !== 33,
     railwayWorldRead: () => ({
       ready: () => true,
       tick: () => 100,

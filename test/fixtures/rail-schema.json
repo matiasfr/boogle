@@ -1,5 +1,5 @@
 {
- "worldNs": "v94",
+ "worldNs": "v95",
  "components": [
   {
    "kind": "rail",
@@ -897,8 +897,8 @@
      "int"
     ],
     [
-     "outward",
-     "bool"
+     "freightOrigin",
+     "int"
     ],
     [
      "stoneGivers",
@@ -1254,6 +1254,10 @@
     ],
     [
      "giftStone",
+     "int"
+    ],
+    [
+     "steel",
      "int"
     ],
     [

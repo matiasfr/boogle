@@ -161,6 +161,10 @@ Joining the Ring crossing stakes slot 16 with zero freight. Either the Lookout T
 
 Finishing the Stack line stakes slot 32 beside the High Gorge gangway. The two placeholder boards offer Echo Horn House and Canyon Hook-Perch for 150 Boogles at the default tune. A one-second hold spends the shared price once. The house sends three echoes across the split. A friend sounding the horn within three seconds adds a chord. The perch has a four-metre launch deck, three hook rings and a cowbell raft beside the slipway. Either completed building adds one rider per minute to the same far queue as Ring Island.
 
+### High Gorge’s second choice
+
+Outward Line 2 trains unload Quarry stone at Ring Island and can pick up Ringworks steel on the same stand once the Stack line is complete. The garage keeps its own casts and upgrade pool. A stockpile behind a closed gate leaves freight running. Trains yield to work that a feeder can serve. At 16 delivered steel and after the first purchase, the room can spend 300 Boogles at default prices on the missing first building or the [placeholder] Canyon Splash-Board. The completed plot adds one rider per minute to High Gorge’s far queue.
+
 ### Port Quay's first choice
 
 Completing the cave line in either branch order stakes slot 64 on the Roundhouse apron. Both placeholder boards cost 150 Boogles at the default tune. The Harbour Foghorn House plays two low notes and harmonizes with a friend's honk. The Quay Buoy-Alley has a wooden ball, six striped pins, and a porch reset lever. Either finished building adds one rider per minute to the far queue. The riders travel to High Gorge at fare 34.

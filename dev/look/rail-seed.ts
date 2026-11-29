@@ -37,7 +37,9 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
   const progress =
     stage === 'ring-stone-half' || stage === 'ring-stone-thanks'
       ? () => ringStoneProgress(stage === 'ring-stone-thanks')
-      : null;
+      : ['gorge-steel-half', 'gorge-spare-staked', 'gorge-splash-board'].includes(stage)
+        ? () => gorgeSpare(stage)
+        : null;
   const recovery = ['q6-gift-queued', 'q6-gift-aboard', 'q6-gift-landed'].includes(stage)
     ? () => q6GiftSeed(stage.slice(8))
     : stage === 'q3-yard-recovery'
@@ -78,6 +80,20 @@ export async function writeRailSeed(dataDir: string, room: string, stage: string
     updatedAt: new Date().toISOString(),
   });
   if (result.status !== 200) throw new Error(`rail seed ${stage}: the store refused it (${result.status})`);
+}
+
+function gorgeSpare(stage: string) {
+  const seed = buildSeedWorld('gorge-reached');
+  if (act(seed, 'a', 'rail.buy', { id: 32, kind: PLOT_KIND.echo }) !== 1) throw new Error('Gorge first purchase');
+  const want = stage === 'gorge-steel-half' ? 8 : 16,
+    deadline = seed.t + 12000;
+  while (town(seed.w, 2).steel < want && seed.t < deadline) advance(seed, 1);
+  if (town(seed.w, 2).steel !== want) throw new Error('Gorge steel never landed');
+  if (stage === 'gorge-splash-board') {
+    if (!act(seed, 'a', 'rail.buy', { id: 33, kind: PLOT_KIND.diving })) throw new Error('Gorge spare purchase');
+    advance(seed, TRADE.buildTicks);
+  }
+  return seedDoc(seed);
 }
 
 function ringStoneProgress(withGift: boolean) {

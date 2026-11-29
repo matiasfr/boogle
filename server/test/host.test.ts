@@ -10,8 +10,7 @@ import { createService, loadConfig } from './helpers/accounts.ts';
 import { WORLD_NS, worldRoomId } from '../../src/world/namespace.ts';
 import { plot, till } from '../../src/sim/railway-rows.ts';
 import { townPlotBoard } from '../../src/place/town-plan.ts';
-import { RING_HANGOUT, ringAt } from '../../src/sim/railway-ring-layout.ts';
-import { CANOPY_CHIME, GORGE_HORN, QUAY_FOGHORN } from '../../src/sim/railway-route.ts';
+import { SIGNAL_HOUSES } from '../../src/sim/railway-route.ts';
 import { RAILWAY_PLAY_NS, railwayRoomId } from '../../src/world/railway-namespace.ts';
 import { COSMETIC_BOUND } from '../../src/sim/social.ts';
 import type { RailwayWorldHost } from '../src/host/world-host.ts';
@@ -605,10 +604,11 @@ test('relay: messages reach the others with from; oversize and host-only types d
 for (const [event, slot] of [
   ['bell', 16],
   ['echo', 32],
+  ['echo', 33],
   ['chime', 48],
   ['foghorn', 64],
 ] as const)
-  test(`${event} relays one nearby visible pull to the other client after construction`, async (t) => {
+  test(`${event} at slot ${slot} relays one nearby visible pull to the other client after construction`, async (t) => {
     const { svc, base } = await start({ SERVER_ROOMS: '*' });
     const room = railwayRoomId(event);
     try {
@@ -616,15 +616,8 @@ for (const [event, slot] of [
         b = connect(base, room, 'listener');
       await Promise.all([a.next(is('list')), b.next(is('list'))]);
       const world = svc.roomHost()!.room(room)!.world as RailwayWorldHost;
-      const rope = ringAt(RING_HANGOUT.u, RING_HANGOUT.lat);
-      const p =
-        slot === 64
-          ? [QUAY_FOGHORN.x, QUAY_FOGHORN.y, QUAY_FOGHORN.z]
-          : slot === 48
-            ? [CANOPY_CHIME.x, CANOPY_CHIME.y, CANOPY_CHIME.z]
-            : slot === 32
-              ? [GORGE_HORN.x, GORGE_HORN.y, GORGE_HORN.z]
-              : [rope.x / 100, RING_HANGOUT.floor / 100 + 1, rope.z / 100];
+      const { at } = SIGNAL_HOUSES.find((site) => site.slot === slot)!;
+      const p = [at.x, at.y, at.z];
       let seq = 0;
       const pose = (v: number, at: number[]) => a.send({ t: 'p', s: ++seq, d: { v, p: at } });
       const pull = (id: number = slot) => a.send({ t: 'm', d: { t: event, id } });

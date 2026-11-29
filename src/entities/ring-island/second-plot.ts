@@ -1,84 +1,14 @@
 import * as THREE from 'three/webgpu';
-import type { ReadWorld } from '../../sim/railway-rows.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import type { Interactable } from '../../player/hands.ts';
 import { handPosition, me } from '../../player/state.ts';
 import { launch } from '../../player/throw.ts';
 import { chargeOf } from '../../player/throw-curve.ts';
-import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { dustRing } from '../../render/particle-effects.ts';
 import { clank } from '../../render/machine-sfx.ts';
-import { rules } from '../../world/game-world.ts';
-import { accounts, town } from '../../sim/railway-rows.ts';
-import { growingLines, paintBoard } from '../town/plot-board.ts';
 import type { IslandGround } from './ground.ts';
 
 type Point = (u: number, lat: number, y: number) => THREE.Vector3;
-
-export function ringStake(owner: OwnedView, ground: IslandGround, point: Point, yaw: number) {
-  const batch = createPrefabBatch('town.plot-crate', 8, owner);
-  const stone = new THREE.Color('#949ca2');
-  const crates = Array.from({ length: 8 }, (_, i) => {
-    const p = point((i % 2) * 0.82 - 0.4, (Math.floor(i / 2) % 2) * 0.82, 0);
-    const crate = instantiate(
-      'town.plot-crate',
-      {
-        id: 'ring.stake.' + i,
-        prefab: 'town.plot-crate',
-        pos: [p.x, ground.islandH(p.x, p.z) + 0.4 + Math.floor(i / 4) * 0.8, p.z],
-        scale: [0.8, 0.8, 0.8],
-      },
-      { owner, batch: { target: batch, index: i } },
-    );
-    batch.mesh.setColorAt(i, stone);
-    return crate;
-  });
-  const p = point(-2.6, 5.4, 0);
-  const board = instantiate(
-    'railway.waiting-board',
-    {
-      id: 'ring.stone.progress',
-      prefab: 'railway.waiting-board',
-      pos: [p.x, ground.islandH(p.x, p.z), p.z],
-      rot: [yaw + Math.PI / 2, 0, 0],
-      labels: { sign: 'progress' },
-    },
-    { owner, texts: { progress: [''] }, paintLabel: (face, lines) => paintBoard(face, lines, 'stone') },
-  );
-  let label = '';
-  function hide() {
-    board.setEnabled(false);
-    for (const c of crates) c.setEnabled(false);
-  }
-  hide();
-  return {
-    hide,
-    update(w: ReadWorld, visible: boolean) {
-      const t = town(w, 1);
-      if (!visible && !t.giftStone) {
-        hide();
-        return;
-      }
-      crates.forEach((c, i) => c.setEnabled(visible && i < Math.ceil(t.stone / 2)));
-      const names = accounts(w)
-        .filter((a) => a.workThanks & 64)
-        .map((a) => rules.roster.nameOf(rules.roster.indexOf(a.pid)))
-        .filter(Boolean);
-      const thanks = names.length ? '[Placeholder: Thanks ' + names.join(', ') + ']' : '';
-      const lines = visible
-        ? growingLines(0, 0, Math.min(16, t.stone), 16, thanks)
-        : [
-            '[Placeholder: Stone ' + Math.min(16, t.stone) + ' / 16]',
-            names.length ? '[Placeholder: Thanks ' + names.join(', ') + ']' : '',
-          ];
-      board.setEnabled(true);
-      if (label !== lines.join('\n')) {
-        label = lines.join('\n');
-        board.relabel('sign', lines);
-      }
-    },
-  };
-}
 
 export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
   const group = new THREE.Group();
