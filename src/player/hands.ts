@@ -221,9 +221,15 @@ export const interactUp = () => {
   releaseTarget = undefined;
   me.suppressUp = false;
 };
+/** Whether the press took the use path and should receive a use release. */
 export function touchDown() {
   const t = me.charging ? null : pressTarget();
-  return t ? interact(t) : useDown();
+  if (t) {
+    interact(t);
+    return false;
+  }
+  useDown();
+  return true;
 }
 export const throwDown = windUp;
 

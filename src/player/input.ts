@@ -11,7 +11,7 @@ import { dom } from './dom.ts';
 import { input, inputState } from './input-state.ts';
 import { useDown, useUp, interactDown, interactUp, touchDown } from './hands.ts';
 import { cancelCharge } from './throw.ts';
-import { registerAction, describeControl, isTyping, triggerAction, setMouseGate } from './controls.ts';
+import { actionById, registerAction, describeControl, isTyping, triggerAction, setMouseGate } from './controls.ts';
 import { devInputBlocked, devCursorFree } from './dev-input.ts';
 
 export { input, inputState } from './input-state.ts';
@@ -246,23 +246,38 @@ export function initInput() {
     pressJump();
   });
   for (const ev of ['pointerup', 'pointercancel']) jumpBtn.addEventListener(ev, releaseJump);
+  let grabPointer: number | null = null;
+  let pressingGrab = false;
+  let useOnGrabUp = false;
+  function pressInteract() {
+    if (pressingGrab) useOnGrabUp = touchDown();
+    else interactDown();
+  }
   grabBtn.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
-    if (devInputBlocked()) return;
+    if (devInputBlocked() || grabPointer !== null) return;
     grabBtn.setPointerCapture(e.pointerId);
-    touchDown();
+    grabPointer = e.pointerId;
+    pressingGrab = true;
+    try {
+      triggerAction('interact', 'down');
+    } finally {
+      pressingGrab = false;
+    }
   });
-  grabBtn.addEventListener('pointerup', (e) => {
-    e.stopPropagation();
-    if (!devInputBlocked()) useUp();
-    interactUp();
-  });
-  grabBtn.addEventListener('pointercancel', () => {
-    interactUp();
-    me.charging = false;
+  function releaseGrab(e: PointerEvent) {
+    if (e.type === 'pointerup') e.stopPropagation();
+    if (e.pointerId !== grabPointer) return;
+    grabPointer = null;
+    if (e.type === 'pointerup' && useOnGrabUp && !devInputBlocked()) useUp();
+    useOnGrabUp = false;
+    // An active hold must still let go if Dev took input after the press.
+    actionById('interact')?.up?.();
+    if (e.type === 'pointercancel') me.charging = false;
     me.suppressUp = false;
-  });
-  grabBtn.addEventListener('lostpointercapture', interactUp);
+  }
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+    grabBtn.addEventListener(ev, releaseGrab);
 
   // Gamepad layout for the built-in controls (src/player/controls.ts; features register their own).
   describeControl('move', {
@@ -309,7 +324,7 @@ export function initInput() {
     touch: 'Grab',
     group: 'hands',
     order: 0,
-    down: interactDown,
+    down: pressInteract,
     up: interactUp,
   });
   registerAction('use', {

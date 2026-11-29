@@ -19,6 +19,7 @@ import { HALL } from '../src/place/home-station.ts';
 import { advanceHold } from '../src/components/hold/view.ts';
 import { pickInteract } from '../src/sim/interact-pick.ts';
 import { railRoom } from './helpers/rail-room.ts';
+import * as controls from '../src/player/controls.ts';
 import type { Interactable } from '../src/player/hands.ts';
 import type { RailwayRefusal } from '../src/adapters/railway-effects.ts';
 import type { RailwayAdapter } from '../src/adapters/railway-session.ts';
@@ -157,12 +158,120 @@ test('lifting a thumb before one second cancels an affordable Boathouse purchase
   view.update(read(), 0);
   const target = view.targets().find((t) => t.id === 'town.plot.2.3');
   assert.ok(target?.run);
-  target.run();
+  const input = holdInput(() => target);
+  controls.wrapAction('interact', { up: (next) => (view.release(), next()) });
+  input.grab('pointerdown');
   view.update(read(), 0.08);
-  // The touch button calls hands.interactUp(), which invokes the pressed target's release callback.
-  target.release?.();
+  input.grab('pointerup');
   for (let i = 0; i < 70; i++) view.update(read(), 1 / 60);
-  assert.notEqual(target.blocked, 'Waiting for town', 'an 80 ms tap queued a purchase');
+  room.run(3);
+  assert.equal(plot(room.serverWorld(), 2).at, -1, 'an 80 ms tap queued a purchase');
+  input.grab('pointerdown');
+  view.update(read(), 1.1);
+  view.update(read(), 1.1);
+  input.grab('pointerup');
+  room.run(3);
+  assert.equal(plot(room.serverWorld(), 2).kind, 3);
+  assert.equal(input.throws(), 0);
+});
+
+// Run the real input listeners and action registry with lightweight element and hands stand-ins.
+function holdInput(pick: () => Interactable | null) {
+  const grabBtn = Object.assign(new EventTarget(), { setPointerCapture() {} });
+  const me = { charging: false, suppressUp: false };
+  let released: (() => void) | undefined;
+  let thrown = 0;
+  const interactDown = () => {
+    const target = pick();
+    released = target?.release;
+    target?.run?.();
+  };
+  const interactUp = () => {
+    released?.();
+    released = undefined;
+    me.suppressUp = false;
+  };
+  const useDown = () => (me.charging = true);
+  const useUp = () => {
+    if (me.charging && !me.suppressUp) thrown++;
+    me.charging = me.suppressUp = false;
+  };
+  const touchDown = sourceFunction<() => boolean>('src/player/hands.ts', 'touchDown', {
+    me,
+    pressTarget: pick,
+    interact: interactDown,
+    useDown,
+  });
+  const globals = new EventTarget();
+  const noop = () => {};
+  sourceFunction<() => void>('src/player/input.ts', 'initInput', {
+    ...controls,
+    addEventListener: globals.addEventListener.bind(globals),
+    document: new EventTarget(),
+    canvas: new EventTarget(),
+    dom: { grabBtn, jumpBtn: new EventTarget(), touchEl: new EventTarget() },
+    isTouch: false,
+    me,
+    inputState: { canLock: false },
+    releaseInputFn: null,
+    lockRefused: noop,
+    devInputBlocked: () => false,
+    pressJump: noop,
+    releaseJump: noop,
+    respawnBall: noop,
+    touchDown,
+    interactDown,
+    interactUp,
+    useDown,
+    useUp,
+  })();
+  return {
+    grab: (type: string) => grabBtn.dispatchEvent(Object.assign(new Event(type), { pointerId: 1 })),
+    throws: () => thrown,
+  };
+}
+
+for (const release of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  test(`Grab Install hold ends on ${release} and completes once if held`, () => {
+    const input = holdInput(() => null);
+    let holding = false;
+    let installed = 0;
+    const tick = (seconds: number) => {
+      if (!holding || seconds < 1) return;
+      installed++;
+      holding = false;
+    };
+    // The open garage consumes both edges of Interact, before the held-item fallback.
+    controls.wrapAction('interact', {
+      down: () => {
+        holding = true;
+      },
+      up: () => {
+        holding = false;
+      },
+    });
+    input.grab('pointerdown');
+    assert.equal(holding, true);
+    tick(0.08);
+    input.grab(release);
+    tick(1);
+    assert.equal(installed, 0);
+    input.grab('pointerdown');
+    tick(1);
+    tick(1);
+    input.grab(release);
+    input.grab('lostpointercapture');
+    assert.equal(installed, 1);
+    assert.equal(input.throws(), 0);
+  });
+}
+
+test('Grab with no interact target still throws on pointerup', () => {
+  const input = holdInput(() => null);
+  input.grab('pointerdown');
+  input.grab('pointerup');
+  input.grab('lostpointercapture');
+  assert.equal(input.throws(), 1);
 });
 
 test('the toy shown during a hold matches the selected board', () => {
