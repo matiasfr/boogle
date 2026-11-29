@@ -7,6 +7,7 @@ import {
   boiler,
   buildSeedWorld,
   cart,
+  cartWants,
   chopTo,
   leaveTimber,
   logs,
@@ -23,7 +24,8 @@ import {
 import { railGrowthMask, RECOVERY_MINUTES } from '../src/sim/railway-supply.ts';
 import { railMaxDuration } from '../src/sim/railway-queries-line1.ts';
 import { railAwayCredit } from '../src/sim/railway-away.ts';
-import { cartCycleTicks } from '../src/sim/railway-cart.ts';
+import { CART_PHASE, cartCycleTicks } from '../src/sim/railway-cart.ts';
+import { Cart, Forge, Rail } from '../src/sim/railway-components.ts';
 import { campThanks } from '../src/sim/railway-queries-gift.ts';
 import { railwayCheck } from '../src/sim/railway-check.ts';
 import { haltYardStock } from '../src/sim/railway-queries-yard.ts';
@@ -102,13 +104,36 @@ for (const [stage, job] of [
   ['hook-earned', 3],
   ['q4-done', 4],
 ] as const) {
+  const base = unaudited(buildSeedWorld(stage));
   test(stage + ' keeps Camp timber ordinary while the works board asks for a gate', () => {
-    const s = unaudited(buildSeedWorld(stage));
+    const s = unaudited(base);
     offer(s, 'b', 8);
     assert.equal(account(s.w, 'b')!.campGift, 0);
     assert.equal(haltYardStock(s.w, 1, 0), 8);
     assert.deepEqual(campThanks(s.w, job), []);
   });
+  if (stage === 'q4-done') {
+    for (const phase of ['LOAD', 'OUT', 'FORGE', 'RUN'] as const)
+      test(`one away cycle matches the Q5 cart's forge pickup from ${phase}`, () => {
+        const s = unaudited(base);
+        act(s, 'a', 'rail.seaSwitch');
+        until(s, () => cart(s.w).phase === CART_PHASE[phase]);
+        if (phase === 'FORGE' || phase === 'RUN') {
+          // Leave one rail at the forge. Only a cart still there can pick it up.
+          s.w.mut(Cart, s.w.single(Cart))!.rails--;
+          s.w.mut(Rail, s.w.single(Rail))!.shelfOut--;
+          s.w.mut(Forge, s.w.single(Forge))!.rack++;
+          assert.equal(cartWants(s.w, job), 1);
+        }
+        const live = unaudited(s);
+        const ticks = cartCycleTicks(job);
+        advance(live, ticks);
+        railResume(s.w, 0, 1, s.t, ticks);
+        railwayCheck(s.w);
+        assert.equal(rail(live.w).depotRails, phase === 'RUN' ? 23 : 24);
+        assert.equal(rail(s.w).depotRails, rail(live.w).depotRails);
+      });
+  }
 }
 
 test('a full minted Q2 cart leaves both gifts queued, withdrawal keeps the earliest donor, and a stocked depot still receives a gift trip', () => {

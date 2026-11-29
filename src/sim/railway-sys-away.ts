@@ -50,6 +50,7 @@ import {
   boilerId,
   cartId,
   cartServing,
+  cartWants,
   depotNeed,
   FOOT,
   forgeId,
@@ -123,6 +124,8 @@ function awayCredit(w: World, ticks: number, tick: number, timing: () => LineTim
   if (trips > 0) {
     // An outbound cart uses the first credited delivery. A returning cart has already unloaded.
     const freshTrips = trips - (c.phase >= CART_PHASE.LOAD && c.phase <= CART_PHASE.RUN ? 1 : 0);
+    if (c.phase >= CART_PHASE.LOAD && c.phase <= CART_PHASE.FORGE)
+      cartTakeRails(w, Math.min(cartWants(w, k), w.get(Forge, fid)!.rack));
     cartUnload(w, tick, timing);
     cartArriveHome(w, tick, tick);
     if (freshTrips > 0 && k >= 0 && cartServing(w) === k) {
