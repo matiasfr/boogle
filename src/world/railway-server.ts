@@ -315,21 +315,23 @@ export function railValid(w: World, e: RailAction, actor: Actor, tick = 0): bool
       return height(LINE2_GLIDE.y) && near(LINE2_GLIDE.x, LINE2_GLIDE.z, 320);
     case 'rail.buy': {
       if (!railInt(e.id) || !TRADE.plots[Math.floor(e.id / 16)]?.[e.id % 16]) return false;
+      const reach = TOWN_BOARD.reach * 100;
       if (e.id === 16 || e.id === 17) {
         const board = e.id === 16 ? RING_HANGOUT_BOARD : RING_HANGOUT_2_BOARD;
         const terrace = e.id === 16 ? RING_HANGOUT : RING_HANGOUT_2;
-        return height(terrace.floor) && actor.reach(board.x, board.z, TOWN_BOARD.reach * 100);
+        return actor.height(terrace.floor, reach) && actor.reach(board.x, board.z, reach);
       }
       const outer = outerBoards.get(e.id);
       if (outer) {
+        // The outer boards offer their prompt one metre above the terrace.
         return (
-          height(outer.y * 100) &&
-          actor.reach(Math.round(outer.x * 100), Math.round(outer.z * 100), TOWN_BOARD.reach * 100)
+          actor.height(Math.round((outer.y + 1) * 100), reach) &&
+          actor.reach(Math.round(outer.x * 100), Math.round(outer.z * 100), reach)
         );
       }
       const board = townPlotBoard(e.id % 16);
       // Place-local x + 1000 is the world's Home origin, as in the other railway anchors.
-      return actor.reach(Math.round((board.x + 1000) * 100), Math.round(board.z * 100), TOWN_BOARD.reach * 100);
+      return actor.reach(Math.round((board.x + 1000) * 100), Math.round(board.z * 100), reach);
     }
     case 'rail.sack':
       return (

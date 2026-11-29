@@ -283,7 +283,8 @@ for (const [slot, first, signal, stage, board] of [
         const at = [board.x, board.y, board.z].map((n) => Math.round(n * 100));
         const before = till(f.w).boogles;
         assert.equal(f.send({ id: slot, kind }).result?.status, 'rejected');
-        assert.equal(f.send({ id: slot, kind }, 'alice', at).result?.status, 'accepted');
+        const jumping = [at[0]!, at[1]! + 305, at[2]!];
+        assert.equal(f.send({ id: slot, kind }, 'alice', jumping).result?.status, 'accepted', 'jump inside the prompt');
         assert.equal(f.send({ id: slot, kind: 2 * first + 1 - kind }, 'bob', at).result?.status, 'rejected');
         assert.equal(till(f.w).boogles, before - 150);
         await f.step(TRADE.buildTicks);
@@ -492,6 +493,10 @@ for (const kind of [6, 7]) {
         await t.test('the spare board is out of reach while gliding above the terrace', () => {
           const overhead = [spare[0]!, RING_HANGOUT_2.floor + 1000, spare[2]!];
           assert.equal(f.send({ id: 17, kind: other }, 'alice', overhead).result?.status, 'rejected');
+        });
+        await t.test('the spare board accepts a hold finishing inside its 3.2 m prompt during a jump', () => {
+          const jumping = [spare[0]! + 50, RING_HANGOUT_2.floor + 305, spare[2]!];
+          assert.equal(f.send({ id: 17, kind: other }, 'alice', jumping).result?.status, 'accepted');
         });
       }
     } finally {
