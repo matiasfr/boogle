@@ -6,7 +6,7 @@ export function growingLines(wood: number, woodNeed: number, stone: number, ston
     header,
     ...(woodNeed ? [`[Placeholder: Timber ${wood} / ${woodNeed}]`] : []),
     ...(stoneNeed ? [`[Placeholder: Stone ${stone} / ${stoneNeed}]`] : []),
-    woodNeed ? '[Placeholder: Camp & Quarry � Pick 1 of 2]' : '[Placeholder: Quarry trains � Pick 1 of 2 at 16]',
+    woodNeed ? '[Placeholder: Camp & Quarry · Pick 1 of 2]' : '[Placeholder: Quarry trains · Pick 1 of 2 at 16]',
     ...(thanks ? [thanks] : []),
   ];
 }

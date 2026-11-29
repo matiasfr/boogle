@@ -1,15 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { growingLines } from '../src/entities/town/plot-board.ts';
+import { paintBoard, growingLines } from '../src/entities/town/plot-board.ts';
 for (const [name, timber, stone] of [
-  ['plot1', 16, 16],
-  ['plot4', 16, 8],
+  ['plot1', 40, 16],
+  ['plot4', 56, 24],
   ['Ring', 0, 16],
 ] as const) {
-  for (const fraction of [0, 0.5, 1])
+  for (const fraction of [0, 0.5, 1, 2])
     test(name + ' progress ' + fraction, () => {
-      const have = (need: number) => Math.max(0, Math.min(need - 1, need * fraction));
+      const have = (need: number) => (fraction === 2 ? need : Math.max(0, Math.min(need - 1, need * fraction)));
       const lines = growingLines(have(timber), timber, have(stone), stone);
+      const bars: number[] = [];
+      const text: string[] = [];
+      const g = {
+        fillStyle: '',
+        strokeRect() {},
+        fillRect(_x: number, _y: number, w: number) {
+          if (this.fillStyle === '#78cfbc') bars.push(w);
+        },
+        fillText(line: string, x: number, _y: number, max: number) {
+          assert.ok(x - max / 2 >= 0 && x + max / 2 <= 100);
+          text.push(line);
+        },
+      };
+      paintBoard({ g: g as unknown as CanvasRenderingContext2D, cw: 100, ch: 60 }, lines);
+      assert.deepEqual(bars, [...(timber ? [(80 * have(timber)) / timber] : []), (80 * have(stone)) / stone]);
+      assert.deepEqual(text, lines);
       if (timber) assert.ok(lines.includes('[Placeholder: Timber ' + have(timber) + ' / ' + timber + ']'));
       assert.ok(lines.includes('[Placeholder: Stone ' + have(stone) + ' / ' + stone + ']'));
     });
