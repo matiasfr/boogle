@@ -64,6 +64,27 @@
         },
         {
           "bounds": [
+            18.35,
+            19.94,
+            -7.775,
+            -3.825
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.36,
+          "id": "nose-bevel--1",
+          "rise": {
+            "a": 4.84,
+            "b": 4.52,
+            "compute": "sub"
+          },
+          "tone": "light",
+          "top": 4.52
+        },
+        {
+          "bounds": [
             20,
             24.8,
             -7.8,
@@ -178,6 +199,27 @@
           "id": "platform-1",
           "tone": "light",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            18.35,
+            19.94,
+            3.825,
+            7.775
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.36,
+          "id": "nose-bevel-1",
+          "rise": {
+            "a": 4.84,
+            "b": 4.52,
+            "compute": "sub"
+          },
+          "tone": "light",
+          "top": 4.52
         },
         {
           "bounds": [
