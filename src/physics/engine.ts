@@ -105,7 +105,7 @@ export const addBody: (body: Body) => void = backend.addBody;
 export const removeBody: (body: Body) => void = backend.removeBody;
 export const teleport: (body: Body, x: number, y: number, z: number) => void = backend.teleport;
 export const material: (name: string, props: MaterialProps) => Material = backend.material;
-export const onPreStep: (fn: () => void, opts?: StepOpts) => void = backend.onPreStep;
+export const onPreStep: (fn: () => void, opts?: StepOpts) => () => void = backend.onPreStep;
 export const onPostStep: (fn: () => void, opts?: StepOpts) => void = backend.onPostStep;
 export const stepPhysics: (dt: number) => void = backend.stepPhysics;
 export const stepFixed: () => void = backend.stepFixed;
