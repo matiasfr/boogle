@@ -397,9 +397,10 @@ export function createGarageView(
   const activeRig = () => liftingGear[activePart() === 'blast' ? 'blast' : 'barrel'];
   const size = () => activeRig().size;
   function showPart() {
-    const blast = activePart() === 'blast';
+    const part = activePart();
+    const blast = part === 'blast';
     liftedPipe.visible = blast;
-    const short = activePart() === 'strong';
+    const short = part === 'strong';
     lifted.forEach((m) => (m.visible = !blast && !short));
     liftedShort.forEach((m) => (m.visible = short));
     pipeFlash.visible = blast;

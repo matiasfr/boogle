@@ -19,11 +19,13 @@ export function riderQueuePoint(
   point: { x: number; y: number; z: number; yaw: number },
 ) {
   const { ux, uz } = tangent,
-    along = -1.9 + (k % 6) * 0.85 + Math.floor(k / 6) * 0.12,
-    across = (end ? -0.3 : 1.25) + Math.floor(k / 6) * (end ? 0.7 : -0.7);
+    row = Math.floor(k / 6),
+    along = -1.9 + (k % 6) * 0.85 + row * 0.12,
+    across = (end ? -0.3 : 1.25) + row * (end ? 0.7 : -0.7),
+    facing = end ? -1 : 1;
   point.x = platform.x / 100 + ux * along - uz * across;
   point.y = platform.y / 100;
   point.z = platform.z / 100 + uz * along + ux * across;
-  point.yaw = Math.atan2(-uz * (end ? -1 : 1), ux * (end ? -1 : 1));
+  point.yaw = Math.atan2(-uz * facing, ux * facing);
   return point;
 }
