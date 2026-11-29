@@ -1,5 +1,9 @@
 # Two-player proofs on Music Man
 
+## Friend reward card on touch — 2026-11-29
+
+Two WebGPU Chromium players on Windows, with touch emulated at 390 × 844. The finder woke the track layer. The friend received one multi-axe card, with its prompt above Ping, Grab and Jump. The still shows a touch held on Grab. Zero pointer-down events reached the button, and lifting the finger dismissed the card. Not tested on a device. [Friend holding Grab](friend-card-grab.png)
+
 The original runs used origin/main at `db4b30888`. The occupied first-fall retakes used `31802cc5d`. The runs use two independent Chromium profiles, WebGPU via Metal, and the local room host. Each capture logs the world tick immediately before and after the screenshot RPC. Both pages run at 1×. No device was tested.
 
 ## Camp guest gift
