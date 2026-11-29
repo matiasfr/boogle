@@ -1,3 +1,4 @@
+import { gorgeAt, INCLINE_BORE } from '../src/entities/route-greybox/massing.ts';
 import type { Builder } from '../src/prefab/builders.ts';
 import { gorgeSurfaces } from '../src/entities/route-greybox/gorge-surfaces.ts';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -120,4 +121,51 @@ test('Gorge collider and placement values match the old massing', async (t) => {
   }
   matrices.restore();
   owner.dispose();
+});
+
+test('a swimmer beyond the Gorge platform meets solid stone at the visible cheek', () => {
+  const root = new THREE.Group();
+  const collars = sourceFunction<(owner: unknown) => void>(
+    'src/entities/route-greybox/massing-incline.ts',
+    'boreCollars',
+    { THREE, gorgeAt, INCLINE_BORE, mergeGeometries },
+  );
+  collars({ add: (mesh: THREE.Mesh) => root.add(mesh), cleanup() {} });
+  const along = new THREE.Vector2(0.741, 0.672).normalize();
+  const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const bodies = JSON.parse(fs.readFileSync('test/fixtures/prefab-gorge-colliders.json', 'utf8')) as {
+    shape: Extract<Shape, { kind: 'box' }> | { kind: 'trimesh'; vertices: number[]; indices: number[] };
+    at: number[];
+    rotation?: number[];
+  }[];
+  const meshes = bodies.map(({ shape, at, rotation }) => {
+    const geometry =
+      shape.kind === 'box'
+        ? new THREE.BoxGeometry(2 * shape.hx, 2 * shape.hy, 2 * shape.hz)
+        : new THREE.BufferGeometry()
+            .setAttribute('position', new THREE.Float32BufferAttribute(shape.vertices, 3))
+            .setIndex(shape.indices);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.fromArray(at);
+    if (rotation) mesh.quaternion.fromArray(rotation);
+    mesh.updateMatrixWorld();
+    return mesh;
+  });
+  for (const side of [1, -1]) {
+    for (let offset = 6; offset <= 9; offset += 0.25) {
+      const lateral = side * offset;
+      const point = (t: number) => {
+        const p = gorgeAt(along.x * t - along.y * lateral, along.y * t + along.x * lateral, 0);
+        return new THREE.Vector3(p.x, p.y, p.z);
+      };
+      const ray = new THREE.Raycaster(point(56), point(57).sub(point(56)).normalize(), 0, 25);
+      const visual = ray.intersectObjects(root.children)[0];
+      const solid = ray.intersectObjects(meshes)[0];
+      assert.ok(visual && solid, 'waterline cheek and rock at lateral ' + lateral);
+      assert.ok(
+        Math.abs(solid.distance - visual.distance) <= PLAYER_R,
+        'lateral ' + lateral + ': visible cheek at ' + visual.distance + ' m, first solid at ' + solid.distance + ' m',
+      );
+    }
+  }
 });

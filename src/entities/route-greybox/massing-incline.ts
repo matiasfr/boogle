@@ -186,7 +186,9 @@ function boreCollars(owner: OwnedView) {
         const lateral = lintel
           ? (across * 2 - 1) * outer
           : THREE.MathUtils.lerp(side > 0 ? spread : -outer, side > 0 ? outer : -spread, across);
-        const face = station + skew * lateral + outward * (-1.2 + depth * 5.8);
+        // Bed the Gorge toe against the solid cut. The middle course leans out to carry the lintel.
+        const reach = !exit && !lintel && course + up <= 1 ? 1.4 : 5.8;
+        const face = station + skew * lateral + outward * (-1.2 + depth * reach);
         // The Gorge boarding deck ends at station 56. Leave water visible past its outer corner.
         const t = exit ? face : Math.max(57, face);
         const p = gorgeAt(along.x * t - along.y * lateral, along.y * t + along.x * lateral, y);
