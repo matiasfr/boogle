@@ -261,6 +261,12 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
         if (caption) rackFace.relabel('sign', rows);
       }
     }
+    if (rackCaption) {
+      // Keep the queued caption above a friend's face in a narrow giving view.
+      const scale = THREE.MathUtils.clamp(innerWidth / innerHeight, 0.5, 1);
+      rackFace.root.scale.setScalar(scale);
+      rackFace.root.position.y = camp.y + 1.2 + (1 - scale) * 1.25;
+    }
     recover(w);
     for (const pointer of pointers) {
       const shown = pointer.yard === 0 ? forge(w).used >= LINE2_FORGE.logs : haltYardOpen(w, pointer.yard);
