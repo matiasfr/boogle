@@ -187,6 +187,48 @@ for (const [town, slot, first, beforeStage, stage] of [
 ] as const)
   test(stage + ' stakes slot ' + slot + ' and each completed choice feeds only the far queue', async (t) => {
     const early = buildSeedWorld(beforeStage);
+    if (beforeStage === 'gorge-reached') {
+      const outward = [...TRADE.yards.entries()].filter(([, row]) => 'dir' in row && row.dir === 1);
+      await t.test('every outward yard delivers unattended at the shut gate', () => {
+        const s = { w: copy(early.w), t: early.t };
+        const landed = outward.map(([slot, row]) => {
+          const id = s.w.lookup(Town, row.town)!;
+          const delivered = () => s.w.get(Town, id)![row.goods];
+          const before = delivered();
+          while (s.t < early.t + 12000 && delivered() === before) advance(s, 1);
+          const stock = yard(s.w, slot);
+          assert.equal(stock.made, stock.stock + freightAboard(s.w, slot) + delivered());
+          return delivered() - before;
+        });
+        assert.deepEqual(landed, [8, 8]);
+      });
+      await t.test('every outward yard leaves an active build trip its headway', () => {
+        const w = copy(early.w);
+        const [slot, other] = LINE2_SLOTS;
+        w.mut(Train, w.lookup(Train, other!)!)!.workStop = 1;
+        const car = w.mut(Train, w.lookup(Train, slot!)!)!;
+        Object.assign(car, {
+          phase: TRAIN_PHASE.STAND,
+          track: 0,
+          wagon: false,
+          legKit: false,
+          workStop: 0,
+          logs: 0,
+          rails: 0,
+          steel: 0,
+          foot: 0,
+          freight: 0,
+          freightOrigin: 0,
+        });
+        for (const [index, row] of outward) {
+          car.at = row.stop;
+          w.mut(Yard, yardId(w, index))!.stock = 8;
+          assert.equal(freightStop(w, slot!, car, row.stop, 1), false);
+          freightLoads(w, slot!);
+          assert.deepEqual([car.freight, yard(w, index).stock], [0, 8]);
+        }
+      });
+    }
     if (beforeStage === 'gorge-reached')
       await t.test('Quarry supplies the Ring stake while the room leaves the Gorge gate shut', () => {
         const idle = copy(early.w);
@@ -876,6 +918,16 @@ test('the trade check refuses a corrupt or hostile save, each with its message',
   );
 });
 
+test('trade conservation refuses a Quarry gift tag on a minted Camp crate', () => {
+  const w = copy(ON.w);
+  const car = w.mut(Train, w.lookup(Train, LINE1_SLOT)!)!;
+  assert.equal(car.freightOrigin, CAMP + 1);
+  railwayCheck(w);
+  car.stoneGivers = '00';
+  assert.throws(() => railwayCheck(w), /stone conservation/);
+  assert.throws(() => checkTrade(w), /freight conservation|Quarry stone manifest/);
+});
+
 // ---------------------------------------------------------------- R2: the away credit and the staked plots
 /** The host's one credit for `away` ticks (world-host.ts credit()): the job's ticks, the marker, the yards' ticks. */
 const resumeAway = (w: World, away: number, marker: number, tick: number) =>
@@ -1087,11 +1139,15 @@ test("R2b: a rider's ask homeward at the Quarry still loads stone before the foo
   for (let i = 0; i < 4000; i++) {
     const k = LINE2_SLOTS.find((j) => train(s.w, j).phase === TRAIN_PHASE.RUN && train(s.w, j).track === 1);
     if (k !== undefined && act(s, 'a', 'rail.call', { id: halt, dir: -1, train: k }) === 1) {
+      assert.equal(train(s.w, k).freight, 0);
+      assert.equal(yard(s.w, QUARRY).stock, q.cap);
+      assert.equal(freightStop(s.w, k, train(s.w, k), q.stop, -1), false);
       for (let j = 0; j < 3000; j++) {
         advance(s, 1);
         const r = train(s.w, k);
         if (r.phase === TRAIN_PHASE.STAND && r.at === q.stop) {
           assert.equal(r.track, 1);
+          assert.equal(r.freightOrigin, QUARRY + 1);
           assert.equal(r.freight, TRADE.freightCap);
           return;
         }

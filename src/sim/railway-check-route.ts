@@ -14,6 +14,7 @@
 import type { World } from '../ecs/index.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS } from './railway-lines.ts';
+import { TRADE, type TradeYard } from './railway-trade-layout.ts';
 import { RAIL_GATES, RAIL_GRANTS, RAIL_LEGS, RAIL_YARDS } from './railway-route.ts';
 import { Account, Cart, LegYard, Rail, Town, Train } from './railway-components.ts';
 import { cartServing, ringJoined } from './railway-queries.ts';
@@ -166,9 +167,10 @@ export function checkRoute(w: World) {
   // kit rides ahead (its leg before reached), with cargo aboard (steel first, call 64: the mark is what keeps the
   // works' kit and a leg's apart).
   w.each([Train], (_id, t) => {
+    const yard: TradeYard | undefined = TRADE.yards[t.freightOrigin - 1];
     if (
       t.stoneGivers &&
-      (t.freightOrigin !== 3 ||
+      (!yard?.gift ||
         t.stoneGivers.length > 2 * t.freight ||
         !/^(?:[0-9a-f]{2})+$/.test(t.stoneGivers) ||
         giverList(t.stoneGivers).some((i) => i >= accounts))

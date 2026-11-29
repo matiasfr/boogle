@@ -92,8 +92,8 @@ import type { LineTiming } from './railway-line-schedule.ts';
 import type { Act, Tick } from './railway-sys-core.ts';
 import { freightArrives, freightLoads, ridersArrive, ridersBoard } from './railway-sys-trade.ts';
 import { lapSlots, runLine } from './railway-lap.ts';
-import { deckHeld, footCap, footCarrier, freightStop, outwardAvailable } from './railway-queries-trade.ts';
-import { TRADE, type TradePct } from './railway-trade-layout.ts';
+import { deckHeld, footCap, footCarrier, freightStop, outwardAvailable, yardLive } from './railway-queries-trade.ts';
+import { TRADE, type TradePct, type TradeYard } from './railway-trade-layout.ts';
 import { boilerAdopt, lightSteel, steelArrives, steelLoads, steelService } from './railway-sys-steel.ts';
 import { legKitArrive, legKitLoad, legKitService, legRailheadHold } from './railway-sys-route-kit.ts';
 import { fleetOf } from './railway-train.ts';
@@ -190,16 +190,20 @@ function footingsArrive(w: World, row: Row<typeof Train>, tick: number) {
  * homeward train that is empty and on no build errand when a whole trainload waits (never while the wagon is owed
  * footings). Riders add no stop (the ruling of 12 November): they board and step off where a train already stands.
  * Trains run end to end on their track since v26, so no ask can turn one back short of an errand. */
-function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick: number): ServiceStop {
+function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick: number, joined: boolean): ServiceStop {
   // Slice 5 R2b: a yard's full-load stop, on any line from its TRADE.yards row (freightStop); the greybox route's kit
   // at its rack, on any line with an open leg (legKitService).
   const route = legKitService(w, slot, r);
-  const freight: ServiceStop = (k, dir) => freightStop(w, slot, r, k, dir) || route(k, dir);
-  // Only line 2's original coaches and freight cars need these service stops.
+  const yard: TradeYard | undefined = TRADE.yards[r.freightOrigin - 1];
+  const home = yard && yardLive(yard, joined).home;
+  const freight: ServiceStop = (k, dir) =>
+    freightStop(w, slot, r, k, dir, joined) ||
+    route(k, dir) ||
+    (k === home && (yard?.dir !== 1 || outwardAvailable(w, slot)));
+  // Build and gift errands stay with their original consists.
   if (RAIL_TRAINS[slot]!.line !== LINE2) return freight;
   return (k, dir) =>
     freight(k, dir) ||
-    (r.freightOrigin > 2 && k === TRADE.yards[r.freightOrigin - 1]!.home && outwardAvailable(w, slot)) ||
     (k === 1 && dir > 0 && quarryCarrier(r) && quarryQueued(w) > 0) ||
     (r.workStop !== 0 && (k === workHalt(r.workStop) || k === 0)) ||
     (k === 0 && dir < 0 && (rideableLogs(w) > 0 || w.get(Rail, railId(w))!.stoneRack > 0) && workDestination(w) > 0) ||
@@ -250,7 +254,7 @@ function trainIO(
     stops: (line) => open[line]!,
     awake: w.get(Rail, railId(w))!.trains,
     headPct,
-    service: (slot) => serviceOf(w, slot, row(slot), tick),
+    service: (slot) => serviceOf(w, slot, row(slot), tick, joined),
     arrive(slot) {
       if (
         RAIL_TRAINS[slot]!.line === causeway.line &&
@@ -259,7 +263,7 @@ function trainIO(
         legDone(w, causewaySlot)
       )
         w.mut(Route, routeId(w))!.reached = tick;
-      freightArrives(w, slot);
+      freightArrives(w, slot, joined);
       ridersArrive(w, slot, pct, tick);
       // The greybox route: a leg's kit off at its rack (none while a Q job's kit is owed: one open leg comes after Q7).
       legKitArrive(w, slot, tick);
@@ -328,7 +332,7 @@ function trainIO(
     standing(slot, tick) {
       // A train standing at its line's yard heading home loads, whatever it stopped for (slice 5; R2b's full-load stop
       // in serviceOf is the one stop freight adds).
-      freightLoads(w, slot);
+      freightLoads(w, slot, joined);
       // R3: riders waiting here to ride its way board, whatever it stopped for.
       ridersBoard(w, slot);
       const r = row(slot);
