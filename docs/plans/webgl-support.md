@@ -45,6 +45,19 @@ HOTBOX, RTX 3080, Chromium, ANGLE/D3D11 on forced GL. The pairs below use the th
 
 **Step 3 dependency.** At resident Home the existing GL particle sprite can cover the sky and far terrain in pink. Hiding that one draw reveals the clouds, foliage and buildings behind it. The two GL frames in each pair show the ordinary scene first and the isolated scene second. Recheck Home with the production particle draw enabled after integration. These captures cover desktop hardware at two sample counts. [1× isolation](webgl-support/step4-particles-1x.jpg) · [4× isolation](webgl-support/step4-particles-4x.jpg)
 
+### Step 5 results
+
+The HOTBOX production preview reached `boot:interactive` offline on WebGPU (NVIDIA Ampere) and forced WebGL 2. With the WebGPU API unavailable and neither query flag set, the same build selected WebGL 2 automatically. With both APIs unavailable it recorded `graphics_notice_shown` with reason `no-api` and zero `boot:gpu` or `boot:interactive` marks. A startup failure after backend initialization fails the boot probe.
+
+`npm run smoke:webgl2` joined a local room on Chromium, ANGLE/D3D11 and the RTX 3080. The context reported 16 vertex attributes, 16 fragment texture units, a 16,384-pixel maximum texture dimension, 12 vertex uniform blocks and 4 framebuffer samples. The probe saw 4 completed game frames advance and found all 8 emitted chips at their expected coordinates with positive scale. The production pool had 14 live slots and 1 draw. GL error was 0, with zero page, console or graphics errors. These loaded runs measure correctness only. Not tested on a device.
+
+**Step 4 integration recheck.** All four Home captures used the `awake` save, the Step 4 camera and FOV, fixed DPR and a 960 × 600 viewport. Each player settled at (904.6, 18.45, 33.4). Eight gold chips were emitted into the production pool above the waterline. The chips stay small and distinct against the horizon. Both cloud banks, the trees and grass, the station roofs, track and carts remain visible. The pink overlay is gone at both sample counts. All four captures advanced completed frames and reported zero page or console errors.
+
+| Home | WebGPU | Forced WebGL 2 | Pool at capture (GPU / GL) |
+| --- | --- | --- | --- |
+| 1×, GL framebuffer multisamples 0 | [WebGPU still](webgl-support/step5-home-gpu-1x.jpg) | [GL2 still](webgl-support/step5-home-gl-1x.jpg) | 11 / 10 slots, one draw each |
+| 4×, GL framebuffer multisamples 4 | [WebGPU still](webgl-support/step5-home-gpu-4x.jpg) | [GL2 still](webgl-support/step5-home-gl-4x.jpg) | 11 / 11 slots, one draw each |
+
 ## What the pinned renderer actually implements
 
 Paths and line numbers below refer to the baseline. Three paths are relative to node_modules/three/src. package.json:104 permits ^0.187.0, package-lock.json:4534 installs exactly 0.187.0.

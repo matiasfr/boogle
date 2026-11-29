@@ -1,4 +1,5 @@
-// npm run smoke:webgl2. Look owns the local room, completed-frame sample and console/page error checks.
+// driven by: npm run smoke:webgl2
+// Look owns the local room, completed-frame sample and console/page error checks.
 const { renderer, webglInfo, scene, gpuDone } = (await import(
   '/src/render/scene.ts' as string
 )) as typeof import('../../../src/render/scene.ts');
