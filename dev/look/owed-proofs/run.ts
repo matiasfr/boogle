@@ -101,6 +101,7 @@ async function capture(proof: string, variant?: string) {
     fs.writeFileSync(path.join(out, 'sheet.jpg'), Buffer.from(jpg, 'base64'));
   }
   let clock: Awaited<ReturnType<typeof startCoopWarp>> | undefined;
+  let failure: { error: unknown } | undefined;
   try {
     console.log('START', proof, variant, 'LOAD', machineLoad(), 'SLOT', JSON.stringify(slotRecord()));
     const witness = (await import('./' + proof + '.ts')) as {
@@ -133,25 +134,28 @@ async function capture(proof: string, variant?: string) {
     console.log('COMPLETED FRAMES/S', checks, 'FINAL LOAD', machineLoad(), 'SHARED', wasShared());
     if (errors.length || pages.some((page) => page.gfx !== 'webgpu') || checks.some((fps) => fps <= 0))
       throw new Error(JSON.stringify(errors));
+  } catch (error) {
+    failure = { error };
+  }
+  try {
+    if (clock) {
+      await clock.stop();
+      console.log('HARNESS CLOCK PASS');
+    }
+  } catch (error) {
+    failure = { error: new ClockFailure('Harness clock failed', { cause: error }) };
   } finally {
     try {
-      if (clock) {
-        try {
-          await clock.stop();
-          console.log('HARNESS CLOCK PASS');
-        } catch (error) {
-          throw new ClockFailure('Harness clock failed', { cause: error });
-        }
-      }
+      await sheet();
     } finally {
       try {
-        await sheet();
-      } finally {
         await browser.close();
+      } finally {
         await stack.close();
       }
     }
   }
+  if (failure) throw failure.error;
 }
 
 export type Proof = {
