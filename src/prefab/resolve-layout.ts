@@ -222,6 +222,7 @@ export function resolveLayout(level: LevelDef): LevelDef {
   }
   if (layout.kind !== 'gorge' || level.place !== 'gorge') throw new Error('prefabs: unknown layout kind');
   const boxes = evaluate(layout.boxes!) as unknown as {
+    prefab?: string;
     x: number;
     y: number;
     z: number;
@@ -251,7 +252,7 @@ export function resolveLayout(level: LevelDef): LevelDef {
       i < 10 && i % 2 === 0
         ? `gorge.platform-n.${i / 2}`
         : `gorge.massing.${i < inclineAt ? i : i + incline.placements.length}`,
-    prefab: boxPrefab(b),
+    prefab: b.prefab ?? boxPrefab(b),
     pos: [b.x, b.y, b.z],
     rot: [b.yaw, -(b.pitch ?? 0), 0],
     scale: [b.w, b.h, b.d],
