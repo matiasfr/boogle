@@ -5,7 +5,7 @@ import test from 'node:test';
 const { me } = await import('../src/player/state.ts');
 const { fallRespawn } = await import('../src/entities/player/state.ts');
 const { chaseKinematic, makePlayerBody, remotePlayerContact, NOT_SCENERY, GROUP } = await import('../src/physics/physics.ts');
-const { physicsReady, teleport, addBody, removeBody, createBody, stepFixed, getMask } =
+const { physicsReady, teleport, addBody, removeBody, createBody, stepFixed, getMask, forEachContact } =
   await import('../src/physics/engine.ts');
 const { BALL_R, BALL_MASS, PLAYER_R, SPAWN } = await import('../src/constants.ts');
 
@@ -148,6 +148,48 @@ test('players who walk apart after a stacked arrival can nudge each other again'
       if (i === 20) assert.equal(getMask(peer), NOT_SCENERY);
     }
     assert.ok(local.position.x < 299.5, JSON.stringify(local.position));
+  });
+});
+
+test('a long fall at terminal speed cannot shove a waiting player', async () => {
+  await withLanding((local, peer, y) => {
+    const contact = remotePlayerContact(peer);
+    // Presence rounds the guest's x/z to centimetres on the waiting player's page.
+    const x = 299.99745, z = 300.00326;
+    teleport(peer, x, y + 12, z);
+    for (let i = 0; i <= 75; i++) {
+      chaseKinematic(peer, x, y + Math.max(0, 12 - i * 20 / 60), z);
+      contact(local, false);
+      stepFixed();
+      assert.ok(Math.hypot(local.position.x - 300, local.position.y - y, local.position.z - 300) < 0.01,
+        JSON.stringify(local.position));
+    }
+    // After the fall the peer walks clear, then walks back into ordinary solid contact.
+    for (let i = 1; i <= 40; i++) {
+      chaseKinematic(peer, x + Math.min(i, 40 - i) * 5.6 / 60, y, z);
+      contact(local, false);
+      stepFixed();
+      if (i === 20) assert.equal(getMask(peer), NOT_SCENERY);
+    }
+    assert.ok(local.position.x < 299.5);
+  });
+});
+
+test('a buddy landing an ordinary jump can still make head contact', async () => {
+  await withLanding((local, peer, y) => {
+    const contact = remotePlayerContact(peer);
+    // Jump across from a ledge: the feet reach the head before dropping a normal jump height.
+    teleport(peer, 300.3, y + 2.5, 300);
+    let touched = false;
+    for (let i = 0; i <= 30; i++) {
+      const descent = Math.max(0, i - 15) * 5 / 60;
+      chaseKinematic(peer, 300.3, y + 2.5 - descent, 300);
+      contact(local, false);
+      stepFixed();
+      forEachContact(local, (_x, _y, _z, other) => { if (other === peer) touched = true; });
+    }
+    assert.ok(touched);
+    assert.equal(getMask(peer), NOT_SCENERY);
   });
 });
 

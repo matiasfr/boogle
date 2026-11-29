@@ -22,6 +22,7 @@ Version comparisons and verification limits live in the [upgrade assessment](../
   after support, independently of jump eligibility. A supported jump, or one within the existing 6 cm floor-snap
   deadband, retains ground steering for its first 0.1 s. A coyote jump over empty air gets no new steering grace.
   These separate clocks preserve takeoff and run-off inertia without granting another jump.
+- A friend dropping a full body height within the presence interpolation window can land on an occupied footprint. The two players can walk apart and nudge each other again. An ordinary jump landing on another player keeps its head contact.
 - Falls top out at 20 m/s (about an 11 m drop), so a step never moves the body further than its radius and long falls
   can't tunnel through the ground. A player or ball whose centre still ends up under the terrain is put back on top
   (`catchFallThrough`, [src/physics/physics.ts](../../src/physics/physics.ts); `npm run scenario -- falls`).
