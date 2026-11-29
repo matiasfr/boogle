@@ -196,6 +196,22 @@ function coastalReach(check: (message: string, passed: boolean) => void, id: 'sa
     }
   }
   if (!salt) {
+    // Follow the marked walk itself. The metre-grid flood can go around a lip or jump over it.
+    const faces = colliders.flatMap((c) => c.volume.triangles);
+    const floor = (x: number, z: number) => heightAt(faces, { x, z }) ?? -Infinity;
+    const walk = (from: XZ, to: XZ) => {
+      const dx = to[0] - from[0], dz = to[1] - from[1];
+      const length = Math.hypot(dx, dz), steps = Math.ceil(length / 0.1);
+      let previous = floor(...from);
+      for (let i = 1; i <= steps; i++) {
+        const next = floor(from[0] + dx * i / steps, from[1] + dz * i / steps);
+        if (!Number.isFinite(next) || Math.abs(next - previous) > MOVER.walkSlope * length / steps) return false;
+        previous = next;
+      }
+      return true;
+    };
+    check('Quay walks from ramp foot through head onto the 55 m top without jumping',
+      walk([109, 982], [10, 996]) && walk([10, 996], [0, 1000]) && Math.abs(floor(0, 1000) - 55) < 0.01);
     const front = level.placements.find((p) => p.id === 'quay.yard-front')!;
     const ring = level.placements.find((p) => p.id === 'quay.yard-ring')!;
     const yaw = front.rot![0];
