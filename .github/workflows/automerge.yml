@@ -1,4 +1,6 @@
 name: Auto-merge
+# A workflow_run is recorded against main. Expose the triggering CI run's identity to ship-queue.
+run-name: Auto-merge ${{ github.event.workflow_run.head_branch }} @${{ github.event.workflow_run.head_sha }} (${{ github.event.workflow_run.event }})
 
 # Merges green work into main, then deploys. Two ways in:
 # - `npm run ship` pushes a ship/<name>-<sha> branch and CI runs on that push. This opens its PR (red or green, so
