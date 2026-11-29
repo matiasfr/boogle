@@ -11,6 +11,7 @@ import { okPid } from '../sim/roster.ts';
 import { pieceMesh, pieceColor, commitPieces } from '../render/haul-pieces.ts';
 import { SHOWN, shownOf, lenOf, frameOf, fitOf, pieceAt, bandAt, makeBundleBands } from '../render/haul-bundle.ts';
 import { camera, toScreen } from '../render/scene.ts';
+import { momentBusy } from '../render/buddy-frame.ts';
 import { PLAYER_R, reducedMotion } from '../constants.ts';
 import { pauseSections } from '../player/pause-pages.ts';
 import { padModal } from '../player/controls.ts';
@@ -163,6 +164,7 @@ const overlaps = (x: number, y: number, w: number, h: number, r: DOMRect) =>
   r.width > 0 && r.height > 0 && x < r.right + 12 && x + w > r.left - 12 && y < r.bottom + 12 && y + h > r.top - 12;
 
 function tickCarry(load: CarryReadout, now: number) {
+  const busy = momentBusy();
   if (!carryStarted) {
     carryStarted = true;
     pauseSections.push(pauseCarry);
@@ -185,7 +187,7 @@ function tickCarry(load: CarryReadout, now: number) {
   if (refused && refused !== lastRefused) {
     rowUntil[refused] = now + 2000;
     carryUntil = now + 2000;
-    if (!load.big) shake(tagRows[refused]);
+    if (!busy && !load.big) shake(tagRows[refused]);
   }
   lastRefused = refused;
   const key = `${load.logs}/${load.rails}/${load.stone}/${load.big}/${kinds.map((k) => load.capacity[k]).join(',')}`;
@@ -210,12 +212,16 @@ function tickCarry(load: CarryReadout, now: number) {
   }
   // Otherwise a row for each kind carried, or just refused or grown.
   for (const k of kinds) {
+    if (busy) rowUntil[k] = 0;
     tagRows[k].el.hidden = !!load.big || (!load[k] && now >= rowUntil[k]);
-    fillRow(tagRows[k], load.capacity[k], landed[k], true);
+    fillRow(tagRows[k], load.capacity[k], landed[k], !busy);
   }
   if (load.attention) carryUntil = Math.max(carryUntil, now + 2000);
+  // Keep Pause's rows current but discard the temporary display during a full-screen moment.
+  if (busy) carryUntil = 0;
   // Retain the tag's hold and fade as counts change.
-  const opacity = me.entered && !padModal() ? Math.min(1, Math.max(0, (carryUntil + 200 - now) / 200)) : 0;
+  const opacity =
+    me.entered && !padModal() && !busy && carryUntil ? Math.min(1, Math.max(0, (carryUntil + 200 - now) / 200)) : 0;
   tag.style.opacity = String(opacity);
   if (!opacity || !me.body) return;
   placeCarry(load.big);
