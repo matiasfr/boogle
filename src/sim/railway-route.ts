@@ -346,7 +346,7 @@ export const RAIL_GRANTS: readonly { id: string; label: string; leg: number; at:
   // Bell Rock's reserved seeds spot on the lower deck (src/content/levels/leg2.ts, marks.seeds: ne.at(-4, -15)).
   { id: 'seeds', label: 'Crystal seeds', leg: 1, at: { x: -6473, z: -85491, y: 490, reach: 400 } },
   { id: 'cloth', label: 'Glider cloth', leg: 3, at: { x: CANOPY_CLOTH.x, z: CANOPY_CLOTH.z, y: 1390, reach: 400 } },
-  { id: 'lantern', label: 'Lantern', leg: 6, at: { x: -162000, z: -98600, y: 600, reach: 400 } },
+  { id: 'lantern', label: 'Lantern', leg: 6, at: { x: -162000, z: -99800, y: 600, reach: 400 } },
 ];
 const grant = (id: string) => RAIL_GRANTS.findIndex((g) => g.id === id);
 

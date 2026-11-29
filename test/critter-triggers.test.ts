@@ -3,7 +3,7 @@ import test, { mock } from 'node:test';
 import type { Group, InstancedMesh } from 'three/webgpu';
 import { CANOPY_TRUNKS, isleGround, landPoints } from '../src/content/levels/leg3.ts';
 import { lapSlots } from '../src/sim/railway-lap.ts';
-import { ROW_LINE } from '../src/sim/railway-route.ts';
+import { RAIL_GRANTS, ROW_LINE } from '../src/sim/railway-route.ts';
 import { LINE2, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
 
 type View = { kind: string; mesh: Group; update(ctx: { dt: number; elapsed: number }): void; dispose?(): void };
@@ -12,6 +12,8 @@ const starts: (() => void)[] = [];
 const ball = { x: 0, y: 0, z: 0 };
 const beachBall = { pose: { p: ball, v: { x: 0, y: 0, z: 0 } }, held: false };
 const me = { body: { position: { x: 0, z: 0 } } };
+const lantern = RAIL_GRANTS.find((grant) => grant.id === 'lantern')!.at;
+const lanternPost = { x: lantern.x / 100, z: lantern.z / 100 };
 let trainId = '';
 const engine = { position: { x: 987, y: 1, z: 106 }, velocity: { x: 5, z: 0 } };
 let beach = false;
@@ -1362,7 +1364,7 @@ test('Notch and causeway arrivals, clearance, detail and residency across render
             me.body.position = { x: 2000, z: 0 };
             update(zone, 0);
             assert.ok(!views.has(kind));
-            me.body.position = near ? { x: -1619, z: -986 } : f;
+            me.body.position = near ? { ...lanternPost, x: lanternPost.x + 1 } : f;
             Object.assign(me.body.position, { y: 7 });
             update(zone, 0);
             trainId = 'railway:train' + slot + '-0';
@@ -1391,7 +1393,7 @@ test('Notch and causeway arrivals, clearance, detail and residency across render
                 const a: ArrayLike<number> = moth.instanceMatrix.array,
                   k = i * 16;
                 assert.ok(a[k + 14]! < -983.1 && a[k + 14]! > -1016);
-                assert.ok(Math.hypot(a[k + 12]! + 1620, a[k + 14]! + 986) > 1);
+                assert.ok(Math.hypot(a[k + 12]! - lanternPost.x, a[k + 14]! - lanternPost.z) > 1);
               }
             }
             const x = mats[12]!,
@@ -1497,10 +1499,9 @@ test('lantern moths opt into display-range unlit exposure compensation', () => {
   assert.ok((moths.material as import('three/webgpu').MeshBasicNodeMaterial).colorNode);
 });
 
-test('collecting the lantern moves the post moths to the arch opening', async (t) => {
-  const { RAIL_GRANTS } = await import('../src/sim/railway-route.ts');
+test('collecting the lantern moves the post moths to the arch opening', (t) => {
   visibleGrants = 0;
-  me.body.position = { x: -1620, z: -986 };
+  me.body.position = { ...lanternPost };
   update('notch-wildlife-zone', 0);
   t.after(() => {
     visibleGrants = undefined;
@@ -1509,8 +1510,9 @@ test('collecting the lantern moves the post moths to the arch opening', async (t
   });
   const moths = update('notch-wildlife', 0).mesh.getObjectByName('lantern-moths') as InstancedMesh;
   const atPost = () =>
-    Array.from({ length: moths.count }, (_, i) => moths.instanceMatrix.array[16 * i + 14]!).filter((z) => z > -991)
-      .length;
+    Array.from({ length: moths.count }, (_, i) => moths.instanceMatrix.array[16 * i + 14]!).filter(
+      (z) => z > lanternPost.z - 5,
+    ).length;
   assert.equal(atPost(), 30);
   visibleGrants = 1 << RAIL_GRANTS.findIndex((g) => g.id === 'lantern');
   for (let i = 0; i < 120; i++) update('notch-wildlife', 1 / 60);

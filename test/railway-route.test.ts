@@ -190,7 +190,7 @@ test('each gate shuts the section it names and stands at that frame', () => {
   });
 });
 
-test("the grants after the first stand at their leg's destination halt; `pick` on the stack's rim is its own", () => {
+test('route grants unlock with their legs and use their authored pickup sites', () => {
   assert.deepEqual(
     RAIL_GRANTS.map((g) => [g.id, RAIL_LEGS[g.leg]!.id]),
     [
@@ -213,7 +213,7 @@ test("the grants after the first stand at their leg's destination halt; `pick` o
     y: 1390,
     reach: 400,
   });
-  assert.deepEqual(RAIL_GRANTS[3]!.at, { x: -162000, z: -98600, y: 600, reach: 400 });
+  assert.deepEqual(RAIL_GRANTS[3]!.at, { x: -162000, z: -99800, y: 600, reach: 400 });
   const end = row('ns').pts.at(-1)!;
   assert.ok(Math.abs(Math.hypot(RAIL_ARRIVAL.x - end[0], RAIL_ARRIVAL.z - end[1]) - 1200) < 5);
   for (const leg of RAIL_LEGS.slice(-2)) {

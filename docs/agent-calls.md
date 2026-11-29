@@ -111,6 +111,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 29 Nov | Default. Set the Lantern Notch post at (−1620, −998) on the 6 m reef, with its existing 4 m pickup reach. | [Notch arrival](reports/owed-proofs/README.md#lantern-notch-arrival-and-platform-sightline) | Builder | Both bay tracks look past the near arch pier to the lamp. | open |
 | 29 Nov | Default. Scale the Camp gift face with portrait aspect down to half size and lift it up to 0.625 m. | [Camp rack](game-design/place.md) | Builder | Fit both lines above a friend at the giving spot while retaining the landscape read. | open |
 | 2026-11-28 | New, Keep Saltpan freight running across the Wall join | [Part 15](plans/lane-c-part15.md), call 9 | Design review | The same salt must reach Port Quay when cave stops and direction reverse. | open |
 | 2026-11-28 | Default, queued and aboard Ring stone wait for an awake train trip | [Part 11](plans/lane-c-part11.md) | Builder | Applies RC-393 and R2 to Quarry freight. | open |

@@ -15,10 +15,20 @@ import { TRADE } from '../src/sim/railway-trade-layout.ts';
 import { Route, Yard, YardClock } from '../src/sim/railway-components.ts';
 import { laySection, legStagesOn } from '../src/sim/railway-seed-legs.ts';
 import { legRailheadHold } from '../src/sim/railway-sys-route-kit.ts';
-import { act, advance, buildSeedWorld, invariant, unaudited } from './helpers/rail.ts';
+import { account, act, advance, apply, buildSeedWorld, invariant, unaudited } from './helpers/rail.ts';
 import { routeRulesShard } from './helpers/railway-route-rules.ts';
 
 routeRulesShard(4);
+test('the world check refuses a completed Wall with its deep-span barrier still shut', () => {
+  const { w } = unaudited(buildSeedWorld('wall-closed'));
+  const gate = RAIL_GATES.findIndex((g) => g.id === 'deep-span');
+  assert.equal(legRow(w, 5).laid, RAIL_LEGS[5]!.sections.length);
+  assert.ok(routeRow(w).gates & (1 << gate));
+  assert.equal(invariant(w), null);
+  w.mut(Route, w.single(Route))!.gates &= ~(1 << gate);
+  assert.equal(invariant(w), 'railway: laid section behind closed gate');
+});
+
 test('Saltpan service preserves the second Wall kit deadline after a pause at Port Quay', () => {
   const room = unaudited(buildSeedWorld('port-reached'));
   advance(room, 900);
@@ -156,9 +166,10 @@ test('cave trains relay six Wall kits through the prefix of open halts', (t) => 
       const withoutSeeds = unaudited(port);
       const room = withoutSeeds.w.mut(Route, withoutSeeds.w.single(Route))!;
       room.grants &= ~(1 << RAIL_GATES[id]!.needs);
-      // The earlier Canopy barrier used the same seeds. Keep the negative fixture's grant/gate bits consistent.
-      room.gates &= ~(1 << RAIL_GATES.findIndex((g) => g.id === 'canopy'));
-      assert.equal(act(withoutSeeds, 'a', 'rail.gate', op), 0);
+      // The earlier Canopy barrier already used the seeds. Exercise the op on this deliberately invalid world.
+      const a = account(withoutSeeds.w, 'a')!;
+      const action = { op: 'rail.gate', id, epoch: a.epoch, request: a.request + 1 };
+      assert.equal(apply(withoutSeeds.w, 'a', action, withoutSeeds.t).accepted, 0);
       for (let i = 0; legRow(w, k).rackLogs === 0; i++) {
         assert.ok(i < 8000);
         advance(port, 1);
