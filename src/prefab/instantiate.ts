@@ -423,8 +423,8 @@ export function instantiate(
     glass,
     targets: () => (enabled && !disposed ? handlers.flatMap((handler) => handler()) : []),
     bodies,
-    /** The world solids this record makes while enabled, in order, as shapes with their world offset and rotation
-     * (an owner's mount clearance reads them before the bodies exist). */
+    /** The solids this record makes while enabled, in order. Offsets and rotations use the parent's frame
+     * for parented placements and the world frame otherwise. Mount clearance can read them before bodies exist. */
     solids: recipes.map((r): Shape => ({
       ...r.shape,
       offset: { x: r.at.x, y: r.at.y, z: r.at.z },

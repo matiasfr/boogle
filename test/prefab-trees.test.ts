@@ -9,6 +9,7 @@ import { TREE_SOURCES } from '../src/place/tree-sources.ts';
 import { H } from '../src/place/terrain.ts';
 import { collidersOf, footprintOf } from '../src/prefab/scenery.ts';
 import { validateLevel } from '../src/prefab/validate.ts';
+import { RING_BRACE, ringAt } from '../src/sim/railway-ring-layout.ts';
 import {
   PROP_PREFABS as PROP_BLUEPRINTS,
   scatterProps,
@@ -172,7 +173,7 @@ test('runtime scatter body grouping retains the golden home bodies and tile orde
   assert.deepEqual(actual, expected);
 });
 
-// Step 13 (src/pois/): the fixture was captured on the pre-record code (capturePoisBefore at 093f8029) and is never
+// Step 13 (src/pois/): the fixture was captured on the pre-record code (capturePoisBefore at ab4d29ea) and is never
 // rewritten. Runtime values use the shared tolerance; part matrices are full precision, before Float32 quantization.
 test('POI parts, poses, colliders and lights match the pre-record code', async () => {
   const actual = sameTurns(JSON.parse(JSON.stringify(await capturePoisAfter(loadLevel(null).groundAt))));
@@ -269,6 +270,7 @@ test('Ring Island pieces, poses, colliders, clearance and frames match the pre-r
 // tolerance as above; it pins the furnished island as it stood on main, piece by piece and in draw order. It holds the
 // later sittings' cuts too (the sea ramps and the Pilgrims' Way became placements against it, unchanged).
 test('Ring Island massing pieces, colliders and clearance match the pre-placement code', async () => {
+  assert.deepEqual(ringAt(28450, 340), { x: RING_BRACE.x, z: RING_BRACE.z });
   prefabGolden(await ringAfter(), ringFixture('test/fixtures/prefab-ring-massing.json'), 'ring-massing');
 });
 
