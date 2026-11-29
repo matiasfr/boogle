@@ -1,11 +1,10 @@
 # Rendering
 
 Boogle draws with three.js's `WebGPURenderer` (`three/webgpu`) and writes every custom shader in TSL (`three/tsl`).
-**WebGPU only** (since 2026-10-31): Chrome and Edge, Safari 26 on iOS, iPadOS and macOS, Firefox on Windows and Apple
-Silicon. There is no WebGL 2 fallback (`scene.ts` turns three's off), so a browser without WebGPU gets a note in the
-lobby instead of the island. In return any feature may use compute shaders, storage buffers, storage textures and
-indirect draws directly, with no second path and no `isWebGPUBackend` check. CI runs WebGPU too (SwiftShader over
-Vulkan). How the migration went: [docs/plans/done/webgpu-migration.md](../../docs/archive/plans/done/webgpu-migration.md).
+WebGPU is primary. If initialization fails, the renderer automatically tries WebGL 2. Both backends share the
+scene, materials and output graph. Handle compute, storage and other capability differences inside the effect
+that owns them. Exercise WebGL 2 with `?forceWebGL=1` and `npm run smoke:webgl2`.
+See the [support decision](../../docs/decisions-look.md#d-2026-11-29-webgl-fallback-go) and [rollout evidence](../../docs/plans/webgl-support.md).
 
 ## The frame
 
@@ -44,7 +43,8 @@ Existing grow/shrink/fade/default dots retain their meaning. A floor normally ki
 gives one short rebound and clamps remaining life to 180 ms. It is a local plane, not a terrain collision query.
 
 Budget: 720 fixed slots, 256 births per frame, oldest-slot replacement, excess births dropped.
-One packed state buffer and three draw buffers use four update storage bindings; spawn uses two.
+WebGL 2 steps CPU slots and uploads three instanced vec4 attributes. On WebGPU,
+one packed state buffer and three draw buffers use four update storage bindings; spawn uses two.
 GPU buffers total 194,816 bytes; a nonempty queue uploads 45,056 bytes. Idle expiry skips compute/draw.
 `particleCounts()` reports estimated occupancy, caps, admitted/dropped/replaced births, draws and upload bytes.
 The update and scalar queue writer create no per-frame arrays; shared chip/dust recipes reuse birth records.
