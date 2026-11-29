@@ -57,47 +57,31 @@
           "frame": {
             "operand": 0
           },
-          "h": 0.2,
+          "h": 0.4,
           "id": "platform--1",
           "tone": "light",
           "top": 4.9
         },
         {
           "bounds": [
-            -20,
-            18.8,
-            -7.8,
-            -3.8
+            18.35,
+            19.94,
+            -7.7749999999999995,
+            -3.8249999999999997
           ],
           "compute": "rect",
           "frame": {
             "operand": 0
           },
-          "h": 0.2,
-          "id": "deck-soffit--1",
-          "tone": "light",
-          "top": 4.7
-        },
-        {
-          "bounds": [
-            18.8,
-            19.97,
-            -7.78,
-            -3.82
-          ],
-          "compute": "rect",
-          "frame": {
-            "operand": 0
-          },
-          "h": 0.2,
+          "h": 0.36,
           "id": "nose-bevel--1",
           "rise": {
-            "a": 4.88,
-            "b": 4.7,
+            "a": 4.84,
+            "b": 4.52,
             "compute": "sub"
           },
           "tone": "light",
-          "top": 4.7
+          "top": 4.52
         },
         {
           "bounds": [
@@ -211,47 +195,31 @@
           "frame": {
             "operand": 0
           },
-          "h": 0.2,
+          "h": 0.4,
           "id": "platform-1",
           "tone": "light",
           "top": 4.9
         },
         {
           "bounds": [
-            -20,
-            18.8,
-            3.8,
-            7.8
+            18.35,
+            19.94,
+            3.8249999999999997,
+            7.7749999999999995
           ],
           "compute": "rect",
           "frame": {
             "operand": 0
           },
-          "h": 0.2,
-          "id": "deck-soffit-1",
-          "tone": "light",
-          "top": 4.7
-        },
-        {
-          "bounds": [
-            18.8,
-            19.97,
-            3.82,
-            7.78
-          ],
-          "compute": "rect",
-          "frame": {
-            "operand": 0
-          },
-          "h": 0.2,
+          "h": 0.36,
           "id": "nose-bevel-1",
           "rise": {
-            "a": 4.88,
-            "b": 4.7,
+            "a": 4.84,
+            "b": 4.52,
             "compute": "sub"
           },
           "tone": "light",
-          "top": 4.7
+          "top": 4.52
         },
         {
           "bounds": [
