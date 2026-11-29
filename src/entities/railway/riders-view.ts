@@ -8,12 +8,14 @@ import kit from '../../../content/built/levels/railway-till.json' with { type: '
 import { TRADE } from '../../sim/railway-trade-layout.ts';
 import { Town } from '../../sim/railway-components.ts';
 import { routeFar } from '../../sim/railway-queries-trade.ts';
-import { railCallPlatform, trainStops } from '../../sim/railway-queries-trains.ts';
+import { railCallPlatform, railPlatformEnd, trainStops } from '../../sim/railway-queries-trains.ts';
 import { ringHead, ringOpen } from '../../sim/railway-queries.ts';
 import { RING_HEAD } from '../../sim/railway-ring-layout.ts';
 import type { RailPlatform } from '../../sim/railway-lines.ts';
 import { line2Trains } from '../../sim/railway-queries-line2.ts';
 import { LINE_HALTS } from '../../sim/railway-train.ts';
+import { gorgeStop } from '../../sim/railway-lap.ts';
+import { gorgeRiderPlatform, riderQueuePoint } from './rider-platform.ts';
 import { line2At } from './line2-path.ts';
 import { folk } from '../../place/folk.ts';
 import { deckPlatform } from './railhead-shape.ts';
@@ -36,23 +38,15 @@ export function createRiders(adapter: RailwayAdapter, owner: OwnedView) {
     const crowd = {
       count: -1,
       stop: -1,
-      platform: null as RailPlatform | null,
+      platform: null as Pick<RailPlatform, 'x' | 'y' | 'z'> | null,
       remaining() {
         const w = adapter.read.world();
         const row = w.get(Town, w.lookup(Town, route.town)!)!;
         return end ? row.wait1 : row.wait0;
       },
       tangent: { x: 0, z: 0, ux: 0, uz: 1 },
-      at(k: number) {
-        const { ux, uz } = crowd.tangent,
-          p = crowd.platform!,
-          along = -1.9 + (k % 6) * 0.85 + Math.floor(k / 6) * 0.12,
-          across = (end ? -0.3 : 1.25) + Math.floor(k / 6) * (end ? 0.7 : -0.7);
-        point.x = p.x / 100 + ux * along - uz * across;
-        point.y = p.y / 100;
-        point.z = p.z / 100 + uz * along + ux * across;
-        point.yaw = Math.atan2(-uz * (end ? -1 : 1), ux * (end ? -1 : 1));
-        return point;
+      at(k: number, platform?: Pick<RailPlatform, 'x' | 'y' | 'z'>) {
+        return riderQueuePoint(k, end, platform ?? crowd.platform!, crowd.tangent, point);
       },
     };
     board.setEnabled(false);
@@ -86,7 +80,13 @@ export function createRiders(adapter: RailwayAdapter, owner: OwnedView) {
       // still board a train at the old head, as the sim has it (the plan's accepted gap: at most 20 m for about 6 s).
       const riding = end === 1 && stop === RAILHEAD && ringHead(w) !== ringOpen(w).head;
       const deckEnd = riding ? railheadEnd() : 0;
-      const platform = riding ? deckPlatform(deckEnd) : railCallPlatform(w, halt, end ? -1 : 1, adapter.read.tickNow());
+      const tick = adapter.read.tickNow();
+      const platform =
+        stop === gorgeStop
+          ? gorgeRiderPlatform(!railPlatformEnd(w, route.line, stop, tick, stops))
+          : riding
+            ? deckPlatform(deckEnd)
+            : railCallPlatform(w, halt, end ? -1 : 1, tick);
       const raw = end ? row.wait1 : row.wait0;
       const n = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
       // Counts can stay fixed while the route grows or its boarding side changes. Repose on either edge.
