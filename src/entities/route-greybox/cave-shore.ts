@@ -111,8 +111,10 @@ export async function hoodLining(owner: OwnedView) {
 
 function saltBoardingEdge(owner: OwnedView, deck: Placement) {
   const [width, height, length] = deck.scale!;
-  const count = Math.floor(length / 1.25);
-  const pitch = length / count;
+  // Leave a joint at the chord ends where the next ramp or deck turns.
+  const run = length - 0.12;
+  const count = Math.max(1, Math.round(run / 1.25));
+  const pitch = run / count;
   const geometry = new THREE.BoxGeometry();
   const blocks = new THREE.InstancedMesh(geometry, material('stone', { colour: '#b8ab92' }), count);
   blocks.name = deck.id + ':coping';
@@ -124,7 +126,7 @@ function saltBoardingEdge(owner: OwnedView, deck: Placement) {
   for (let i = 0; i < count; i++)
     blocks.setMatrixAt(
       i,
-      matrix.setPosition(side * (width / 2 - 0.15), height / 2 - 0.055, (i + 0.5) * pitch - length / 2),
+      matrix.setPosition(side * (width / 2 - 0.16), height / 2 - 0.055, (i + 0.5) * pitch - run / 2),
     );
   owner.add(blocks);
   geometry.dispose();

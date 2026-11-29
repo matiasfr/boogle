@@ -167,8 +167,17 @@ export function createBackdrop() {
       chalkParts.set(geo, chalkArea(land.id));
       continue;
     }
-    cap(outline, top);
     if (land.id === 'salt-land') {
+      const bank = definitions['greybox.salt-land']!.colliders![0]!;
+      if (bank.shape !== 'trimesh') throw new Error('Saltpan needs its bank mesh');
+      const mesh = (surface: 'crust' | 'bank') => {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(bank.vertices, 3));
+        // landPrism emits one cap triangle followed by the two beach triangles per segment.
+        geo.setIndex(bank.indices.filter((_, i) => surface === (i % 9 < 3 ? 'crust' : 'bank')));
+        geo.computeVertexNormals();
+        return geo;
+      };
       // Salt crystallises at the edges of shallow pans. The shore band covers the outer rim.
       const p = positionWorld.xz;
       const damp = mx_noise_float(p.mul(0.045));
@@ -179,9 +188,18 @@ export function createBackdrop() {
       // Let single seams dissolve into the broad salt colour at a rider’s grazing angle.
       const near = smoothstep(12, 42, cameraPosition.xz.distance(p)).oneMinus();
       salt.colorNode = mix(bed, color('#d3c8b6'), crust.mul(near).mul(0.52));
-      saltFlat = new THREE.Mesh(geometry(), salt);
+      saltFlat = new THREE.Mesh(mesh('crust'), salt);
       saltFlat.name = 'Saltpan crust';
-    } else add(geometry(), stack ? '#725940' : land.horizon ? '#7d8a84' : WALK);
+      add(mesh('bank'), '#c2b4a1');
+      const beach = parts.at(-1)!;
+      const wet = new THREE.Color('#776e61');
+      for (let i = 0; i < beach.attributes.position!.count; i++) {
+        if (beach.attributes.position!.getY(i) < 0) beach.attributes.color!.setXYZ(i, wet.r, wet.g, wet.b);
+      }
+      continue;
+    }
+    cap(outline, top);
+    add(geometry(), stack ? '#725940' : land.horizon ? '#7d8a84' : WALK);
     vertices.length = 0;
     // A few blades rooted in the north cap, leaving the pickup plinth and the way off the stair clear.
     if (land.id === 'stack-n') {

@@ -92,14 +92,27 @@ function bakedBlocks(write: boolean) {
   const { saltLand, portIsle, portTop, salt, saltBed, quayBed } = bake();
   const shore = ({ centre, beach }: typeof saltLand) => ({ centre, beach });
   const outline = ({ centre, ring }: typeof saltLand) => ({ centre, ring });
+  // Two shallow drainage mouths on the eastern and south-eastern arcs, clear of the railway.
+  const saltRing = (distance: number) =>
+    saltLand.ring.map(({ x, z }, i) => {
+      const dx = x - saltLand.centre.x,
+        dz = z - saltLand.centre.z;
+      const cut = Math.max(0, 1 - Math.min(Math.abs(i - 3), Math.abs(i - 10)) / 2);
+      const shift = (distance - cut * 10) / Math.hypot(dx, dz);
+      return { x: Math.round((x + dx * shift) * 100) / 100, z: Math.round((z + dz * shift) * 100) / 100 };
+    });
   const files = [
     [
       new URL('../../src/content/levels/leg4.ts', import.meta.url),
-      { saltLand: shore(saltLand), portIsle: shore(portIsle), salt, saltBed, quayBed },
+      { saltLand: { centre: saltLand.centre }, portIsle: shore(portIsle), salt, saltBed, quayBed },
     ],
     [
       new URL('../../src/content/prefabs/leg4-lands.ts', import.meta.url),
-      { saltLand: outline(saltLand), portIsle: outline(portIsle), portTop: outline(portTop) },
+      {
+        saltLand: { centre: saltLand.centre, ring: saltRing(-5), toe: saltRing(8) },
+        portIsle: outline(portIsle),
+        portTop: outline(portTop),
+      },
     ],
   ] as const;
   return files
@@ -408,8 +421,16 @@ export function checkLeg4() {
     [1, 'salt-land', 0],
     [2, 'port-isle', 10],
   ] as const) {
-    const h = row.halts[index]!,
-      outline = map.land.find((l) => l.id === isle)!.outline;
+    const h = row.halts[index]!;
+    let outline = map.land.find((l) => l.id === isle)!.outline;
+    if (isle === 'salt-land') {
+      const bank = loadPrefabArtifact(prefabInput).prefabs['greybox.salt-land']!.colliders[0]!;
+      if (bank.shape !== 'trimesh') throw new Error('Saltpan needs its bank mesh');
+      outline = Array.from({ length: (bank.vertices.length / 3 - 1) / 2 }, (_, i) => [
+        bank.vertices[i * 3]! - ORIGIN.x,
+        bank.vertices[i * 3 + 2]! - ORIGIN.z,
+      ]);
+    }
     const distance = shoreDistance([h.x / 100 - ORIGIN.x, h.z / 100 - ORIGIN.z], outline);
     check(`${h.name} stop ${distance.toFixed(2)} m inside the shore`, distance > minimum);
   }
