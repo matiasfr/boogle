@@ -8,6 +8,7 @@ import { consistOf, roleIndex } from '../entities/railway/cars.ts';
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { guardInstances } from '../render/draw-count.ts';
+import { background } from '../async.ts';
 import kitUrl from '../../assets/built/place-kit.glb?url';
 import { camera } from '../render/scene.ts';
 import { viewScale } from '../render/view-distance.ts';
@@ -174,18 +175,21 @@ function logColors(g: THREE.BufferGeometry) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
 // The machine feeder requests kit pieces with look=none too.
-void import('../render/assets.ts')
-  .then((a) => a.loadAsset(kitUrl))
-  .then((asset) => {
-    asset.gltf.scene.updateMatrixWorld(true);
-    loadedKit = asset.gltf.scene;
-    for (const [name, meshes] of waiting) {
-      const g = kitGeometry(name);
-      for (const m of meshes) useKitGeometry(m, g);
-    }
-    waiting.clear();
-    for (const c of liveChunks) c.level = 0; // every batch has just taken its full shape
-  });
+background(
+  import('../render/assets.ts')
+    .then((a) => a.loadAsset(kitUrl))
+    .then((asset) => {
+      asset.gltf.scene.updateMatrixWorld(true);
+      loadedKit = asset.gltf.scene;
+      for (const [name, meshes] of waiting) {
+        const g = kitGeometry(name);
+        for (const m of meshes) useKitGeometry(m, g);
+      }
+      waiting.clear();
+      for (const c of liveChunks) c.level = 0; // every batch has just taken its full shape
+    }),
+  'place kit',
+);
 function useKitGeometry(mesh: THREE.Mesh, geometry: THREE.BufferGeometry) {
   setViewGeometry(mesh, geometry);
   // Static station bounds must include the loaded piece, not the startup speck.
