@@ -58,11 +58,17 @@ export function stackPieces(
   const boxes: GreyBox[] = [],
     planks: GreyBox[] = [];
   const ramps: GreyBox[] = [];
+  const panels = new Map<GreyBox, GreyBox[]>();
   for (const side of west ? [STACK_EAST, STACK_WEST] : [STACK_EAST]) {
     const { lat, w, up } = side;
     function supported(a: number, b: number, level: number) {
       const box = stackSpan(a, b, lat, level, level, w, 0.5, colours.deck);
       const underside = box.y - box.h / 2;
+      const boards = [stackSpan(a, b, lat, level, level, w, 0.16, colours.deck)];
+      for (const offset of [-1.45, 1.45])
+        boards.push(stackSpan(a, b, lat + offset, level - 0.16, level - 0.16, 0.32, 0.18, colours.pile));
+      boards.push({ ...box, y: underside + 0.08, w: w - 0.24, d: 0.6, h: 0.16, colour: colours.plank });
+      panels.set(box, boards);
       boxes.push(box, {
         x: box.x,
         z: box.z,
@@ -98,5 +104,5 @@ export function stackPieces(
       edge = end + 0.28;
     }
   }
-  return { boxes, slab, planks, ramps };
+  return { boxes, slab, planks, ramps, panels };
 }

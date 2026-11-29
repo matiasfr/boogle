@@ -453,9 +453,10 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
     (sum, l) => sum + 60 * (1 + l.sections.length),
     0,
   );
-  const deck = createBoxBatch(owner, 10500 + endingCapacity + swingCapacity, false),
+  const stackCapacity = 3 * Math.ceil((SPECS[0]!.END.at(-1)! - SPECS[0]!.from) / SEG);
+  const deck = createBoxBatch(owner, 10500 + endingCapacity + swingCapacity + stackCapacity, false),
     // A served Stack head adds 23 boxes; both earlier heads can also be held under their occupants (35 each).
-    things = createBoxBatch(owner, 800, false);
+    things = createBoxBatch(owner, 1000, false);
   // Named, so a look can count what the leg's views add to a frame (dev/look/evals/stack-draws.ts).
   deck.mesh.name = 'route-greybox:deck';
   things.mesh.name = 'route-greybox:things';
@@ -589,10 +590,21 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
         const s1 = Math.min(end, s0 + SEG);
         if (lay?.waiting.some((x) => s0 < x.s1 - 1e-6 && s1 > x.s0 + 1e-6)) continue;
         const slabStart = sp === causeway ? Math.max(s0, BELL_STOP + 60) : s0;
-        if (s1 > slabStart) along(slabStart, s1, mid, mid, 0, sp.width, 0.5, GREY);
+        const timber = !!sp.crossing;
+        const atBent = Math.round((s0 - sp.from) / SEG) % 2 === 0 && bentFree(s0);
+        if (timber) {
+          // Carry the bent rhythm through to the surface visible from the car.
+          const joint = atBent ? Math.min(s1, s0 + 0.55) : s0;
+          if (atBent) along(s0, joint, mid, mid, 0, sp.width, 0.4, TIMBER);
+          if (joint < s1) along(joint, s1, mid, mid, 0, sp.width, 0.4, LOG);
+          for (const side of [-1, 1]) {
+            const lat = mid + side * (sp.width / 2 - 0.9);
+            along(s0, s1, lat, lat, -0.4, 0.65, 0.75, TIMBER);
+          }
+        } else if (s1 > slabStart) along(slabStart, s1, mid, mid, 0, sp.width, 0.5, GREY);
         for (const t of tracks) track(s0, s1, t, t, cuts);
         // A bent every 20 m where the deck stands clear of the ground: two posts to the sea bed and a cap.
-        if (Math.round((s0 - sp.from) / SEG) % 2 === 0 && bentFree(s0)) {
+        if (atBent) {
           const y = geo.y(s0);
           geo.world(s0, mid, q);
           const foot = Math.max(
@@ -605,10 +617,29 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
             const yaw = Math.atan2(P.ux, P.uz);
             for (const lat of [mid - sp.width / 2 + 0.9, mid + sp.width / 2 - 0.9]) {
               geo.world(s0, lat, q);
-              deck.box(q.x, (y - 0.5 + foot) / 2, q.z, 0.5, y - 0.5 - foot, 0.5, GREY_DARK, yaw);
+              const top = y - (timber ? 1.65 : 0.5);
+              deck.box(
+                q.x,
+                (top + foot) / 2,
+                q.z,
+                timber ? 0.8 : 0.5,
+                top - foot,
+                timber ? 0.8 : 0.5,
+                timber ? TIMBER : GREY_DARK,
+                yaw,
+              );
             }
             geo.world(s0, mid, q);
-            deck.box(q.x, y - 0.75, q.z, sp.width, 0.5, 0.6, GREY_DARK, yaw);
+            deck.box(
+              q.x,
+              y - (timber ? 1.4 : 0.75),
+              q.z,
+              sp.width,
+              0.5,
+              timber ? 1 : 0.6,
+              timber ? LOG : GREY_DARK,
+              yaw,
+            );
           }
         }
       }
@@ -729,13 +760,14 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
         const r = R[j - 1]!;
         if (sp.crossing) {
           const head = stackPieces(r, westStands(j, laid), SEA_BED, {
-            deck: GREY_LIGHT,
-            ramp: GREY,
-            pile: GREY_DARK,
+            deck: LOG,
+            ramp: '#ad987a',
+            pile: TIMBER,
             plank: LOG,
             slab: BED,
           });
           out.push(...head.boxes);
+          for (const [panel, boards] of head.panels) plankSpans.set(panel, boards);
           if (head.slab) plankSpans.set(head.slab, head.planks);
           if (closes !== undefined) temporaryHeads.set(j, head.boxes);
           continue;
