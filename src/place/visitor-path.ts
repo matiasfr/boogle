@@ -6,6 +6,8 @@ export const visitorHz = 1000 / RULE_MS;
 const period = 240;
 const periodTicks = period * visitorHz;
 const window = 35;
+const surfaceHeight = 0.18;
+export const spraySeconds = 2;
 
 export function visitorPose(tick: number, rest = false) {
   const seconds = (tick % periodTicks) / visitorHz;
@@ -15,11 +17,11 @@ export function visitorPose(tick: number, rest = false) {
   const z = crossing.z + 65 * Math.sin(angle);
   const edge = Math.min(seconds, window - seconds);
   const depth = Math.min(seconds - window, period - seconds);
-  const height = surfaced ? 0.95 * Math.min(1, edge / 3) : -2.8 * Math.min(1, depth / 5);
+  const height = surfaced ? surfaceHeight * Math.min(1, edge / 3) : -2.8 * Math.min(1, depth / 5);
   return {
     x,
     z,
-    height: rest ? 0.95 : height,
+    height: rest ? surfaceHeight : height,
     yaw: Math.atan2(-34 * Math.sin(angle), 65 * Math.cos(angle)),
     surfaced,
     seconds,
@@ -32,7 +34,7 @@ export function visitorOnset() {
   let latest = -1;
   return (tick: number) => {
     const cycle = Math.floor(tick / periodTicks);
-    const crossed = cycle > latest && previous < cycle * periodTicks && tick - previous <= visitorHz;
+    const crossed = cycle > latest && previous < cycle * periodTicks && tick - previous <= spraySeconds * visitorHz;
     latest = Math.max(latest, cycle);
     previous = tick;
     return crossed;
