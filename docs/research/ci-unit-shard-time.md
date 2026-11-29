@@ -3,6 +3,49 @@
 > **Status:** adopted (reconciled 17 November 2026). **Verdict:** Process-tree supervisor and shard-drift follow-up shipped in #1984 after the original #1723/#1724 work.
 > **Recommendation:** Use the follow-up rather than the superseded thread-only watchdog or original timing estimates.
 
+## 29 November, route fixture setup and unit weights
+
+The route-rule partitions now build the pre-rivet leaf, accepted rivet sequence, and third-section lay fixtures on
+first use. The leaf still comes from the audited seed helper. The two third-section cases each keep their original
+replay, including the redirect search and its checks. The ending partition now registers “two-line service health
+with Strong on the bay and both barriers open”. It and the re-pick test already ask for the same `trade-fitted` seed,
+so they share the audited build. The move is a separate commit from lazy setup.
+
+The six files passed all 62 cases in both versions, including nested cases. The sorted name lists matched with
+multiplicity (26 in the leg 5, leg 6 and route 2 batch and 36 in the route 0, 1 and 3 batch). Leg 5 and leg 6 went
+from 10 and 4 cases to 9 and 5 respectively. The only moved case is the two-line service test named above, whose
+callback and options are unchanged. There are no new unit entry files.
+
+| File | Local before (s) | Local after (s) | Refreshed CI weight (s) |
+| --- | ---: | ---: | ---: |
+| `railway-leg5-rules` | 336.70 | 209.60 | 335 |
+| `railway-leg6-rules` | 218.45 | 147.01 | 236 |
+| `railway-route-rules-2` | 312.10 | 207.81 | 347 |
+| `railway-route-rules` | 186.42 | 398.34 | 307 |
+| `railway-route-rules-1` | 137.46 | 298.66 | 232 |
+| `railway-route-rules-3` | 191.89 | 445.97 | 295 |
+| Observed total | 1,383.02 | 1,707.39 | |
+
+The local runs used Node 26.13.0, `RAIL_AUDIT=1`, `FUZZ_STRIDE=1` and three file workers, with a deadline per
+focused command. The first batch's baseline overlapped another ship check and capture work, while its after run
+started around 15% CPU use with no other test or capture running. The second batch started at 5–18% CPU use,
+but Unreal Editor and compiler processes saturated the host during its after run. The observed totals above
+are diagnostic. They establish test completion but cannot establish a timing improvement or a calibrated weight.
+
+The top baseline ran all 190 cases in `railway-golden-11`, `railway-r3b2-review` and `railway-ring`. Its observed
+whole-file times were 360.63, 376.68 and 301.26 s. Other build, capture and ship checks pushed CPU use to 98%,
+so those timings were excluded as well. The top files remain intact pending paired measurements. They share
+expensive audited prefixes in-process, so starting a fresh sibling would replay that setup. The Ring fuzz could
+reuse the already-built deck in `railway-check-ring`. The Q6 golden stages could reuse the train prefix in
+`railway-golden-8`. Those candidate moves were left out without usable before-and-after timings.
+
+`node dev/ci/unit-weights.ts` read the 311 completed observations from [main run 46243499119](https://github.com/matiasfr/boogle/actions/runs/46243499119).
+Taking the maximum against the existing table raised 12 weights by 171 s combined. Existing contended values
+stand for the changed files unless the main log raised them. The `unit-shards.ts` three-worker projection for
+ten shards is **432 / 432 / 432 / 432 / 432 / 432 / 432 / 431 / 432 / 432 s**. Eleven shards still project a
+425 s maximum, with the golden file alone. The 240 s per-file and 420 s shard targets remain open. Actual
+post-change CI timings await the first main run.
+
 ## 28 November, evening: the balance drifted in a day
 
 Ten hours after the refresh below, shard 4 took 562 seconds of tests on main ([run](https://github.com/matiasfr/boogle/actions/runs/46176635269), 9 min 47 s for the job) and 580 on a ship branch, whose job was cancelled at the ten-minute limit with all 329 tests passed (PR #2790, rerun). Shard 3 took 519 seconds; the other six took 237 to 373. Two causes. The day's merges added 22 test files, which weigh 1 second until measured ( 50 s,  45 s,  36 s). And the rail files grew as rule branches extended the route seed:  140 to 273 s,  195 to 325 s,  204 to 274 s,  296 to 350 s.
