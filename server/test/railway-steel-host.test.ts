@@ -407,7 +407,11 @@ test("route host: a leaver's leg rack rails stay counted through the grace, then
     await r.ticks(3);
     assert.equal(legRow(r.w, 0).heldRails, held, 'the loaded host keeps the rails counted halfway through grace');
     assert.equal(legKitNeed(r.w, 0).rails, needed);
-    r.later(grace / 2);
+    // Each rule tick advances the fixture clock 100 ms. Exercise maintenance just before the deadline.
+    r.later(grace / 2 - 1000);
+    await r.ticks(3);
+    assert.equal(legRow(r.w, 0).heldRails, held, 'the loaded host retains the rails until the deadline');
+    r.later(1000);
     await r.ticks(3);
     assert.equal(legKitNeed(r.w, 0).rails, needed + held);
     r.open('t');
