@@ -58,7 +58,14 @@ export function createRoomHost(cfg: RoomHostCfg, store: Store, resolveSession: (
       write: (...a) => (fence.up ? refused() : store.write(...a)),
       create: (...a) => (fence.up ? refused() : store.create(...a)),
     };
-    const room = createHostedRoom({ roomId: id, store: own, cfg, boot, log: cfg.log });
+    const room = createHostedRoom({
+      roomId: id,
+      store: own,
+      cfg,
+      boot,
+      log: cfg.log,
+      onFatalStep: () => closeRoom(id, room, false),
+    });
     fences.set(room, fence);
     failed.delete(id);
     rooms.set(id, room);
@@ -112,9 +119,14 @@ export function createRoomHost(cfg: RoomHostCfg, store: Store, resolveSession: (
     void p
       .finally(() => unloading.delete(p))
       .then((ok) => (ok ? undefined : drain(id)))
-      .finally(() => {
+      .then(() => {
         if (rooms.get(id) === room) rooms.delete(id);
         closing.delete(id);
+      })
+      .catch((error: unknown) => {
+        // Without a confirmed drain it is unsafe to admit a new writer.
+        failed.set(id, error);
+        cfg.log(`room ${id}: close did not drain`, error);
       });
   }
   // Keep the authority's map slot until its close has durably drained (or failed, been fenced and had its queued writes

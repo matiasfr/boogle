@@ -29,6 +29,7 @@ import { createHostBoogler } from './host-boogler.ts';
 type Msg = Record<string, unknown>;
 
 export type RailwayHostOptions = WorldHostOptions & {
+  onFatalStep?: () => void;
   /** Every connected session, including unknown poses. Unknown blocks maintenance. */
   positions?: () => (RailwayPosition | null)[];
   hasPlayers?: () => boolean;
@@ -61,6 +62,7 @@ export function createRailwayWorldHost({
   now = Date.now,
   meter,
   log = () => {},
+  onFatalStep,
   replication = createReplicator(),
   awake = true,
 }: RailwayHostOptions) {
@@ -145,6 +147,11 @@ export function createRailwayWorldHost({
     meter,
     checkpoint,
     maintain: maintenance.maintain,
+    onStepError: (error) => {
+      sync.failRecovery('railway step failed');
+      log(`world ${roomId}: railway step failed`, error);
+      onFatalStep?.();
+    },
     receive: requests.receive,
     failed: requests.failed,
     seats,

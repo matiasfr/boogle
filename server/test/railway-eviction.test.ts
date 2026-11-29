@@ -52,11 +52,11 @@ function connect(base: string, room: string, sid: string) {
   const send = (m: Obj) => ws.send(JSON.stringify(m));
   return { ws, messages, closed, first, world, send, received, acked };
 }
-async function manager(store: Store) {
+async function manager(store: Store, serverRooms = ['*']) {
   const logs: unknown[][] = [];
   const rooms = createRoomHost(
     {
-      serverRooms: ['*'],
+      serverRooms,
       roomIdleMs: 0,
       maxHostedRooms: 8,
       upgradesPerMin: 1000,
@@ -143,6 +143,54 @@ function upgradeStatus(base: string) {
     });
     req.on('error', reject);
     req.end();
+  });
+}
+
+for (const listed of [false, true]) {
+  test(`fatal railway timer drains the ${listed ? 'listed' : 'dynamic'} room before reconnect`, async (t) => {
+    const id = railwayRoomId('timer');
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'boogle-fatal-room-'));
+    const store = createStore({ dataDir: dir, maxRooms: 1 });
+    await store.init();
+    const app = await manager(store, listed ? [id] : ['*']);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    t.after(async () => {
+      release();
+      await app.close();
+      await fs.rm(dir, { recursive: true, force: true });
+    });
+    const first = connect(app.base, id, 'first');
+    assert.equal((await first.first()).t, 'welcome');
+    const old = app.rooms.room(id)!;
+    await railwayHost(old).whenReady();
+    await old.world.sync.whenDurable(); // the first join can have a wake checkpoint in flight
+    old.world.sync.world.seed = 12345;
+    assert.equal(old.world.sync.saveNow(true), true);
+    await old.world.sync.whenDurable();
+    const blocked = store.withLock(id, () => gate);
+    t.mock.method(old.world.sync, 'stepWorld', () => {
+      old.world.sync.world.seed = 67890;
+      throw new Error('timer fixture');
+    });
+    await until(() => app.logs.some(([line]) => String(line).includes('railway step failed')), 'fatal step logged');
+    const during = connect(app.base, id, 'during');
+    assert.deepEqual(await during.first(), { t: 'bye', why: 'restart' });
+    assert.equal(await during.closed, CLOSE.RESTART);
+    assert.equal(await first.closed, CLOSE.RESTART);
+    assert.ok(first.messages.some((m) => m.t === 'bye' && m.why === 'restart'));
+    assert.equal(app.rooms.room(id), old);
+    release();
+    await blocked;
+    await until(() => !app.rooms.room(id), 'failed room drained');
+    const retry = connect(app.base, id, 'first');
+    assert.equal((await retry.first()).t, 'welcome');
+    const fresh = app.rooms.room(id)!;
+    assert.notEqual(fresh, old);
+    await railwayHost(fresh).whenReady();
+    assert.equal(fresh.world.sync.world.seed, 12345);
   });
 }
 

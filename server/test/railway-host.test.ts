@@ -39,6 +39,27 @@ import { TRAIN_PHASE, trainArrives } from '../../src/sim/railway-train.ts';
 
 type Obj = Record<string, unknown>;
 
+test('rail timer failure logs the cause once and blocks room checkpoints', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'boogle-rail-step-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const store = createStore({ dataDir: dir, maxRooms: 1 });
+  await store.init();
+  const roomId = railwayRoomId('timer');
+  const logs: unknown[][] = [];
+  const host = createRailwayWorldHost({ roomId, store, log: (...args) => logs.push(args) });
+  await host.whenReady();
+  const error = new Error('step fixture');
+  t.mock.method(host.sync, 'stepWorld', () => {
+    throw error;
+  });
+  t.mock.timers.tick(100);
+  assert.deepEqual(logs, [[`world ${roomId}: railway step failed`, error]]);
+  assert.equal(host.status().ready, false);
+  assert.equal(host.sync.saveNow(true), false);
+  await assert.rejects(host.close(), /railway step failed/);
+});
+
 test('a Camp yard edit is reach checked and delivers the authenticated guest’s timber to Q2', async () => {
   const f = await fixture(railwayRoomId('camp-cart-gift'), 600000);
   try {

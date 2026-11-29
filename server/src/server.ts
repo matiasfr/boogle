@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import express from 'express';
+import { boundedJson } from './bounded-json.ts';
 import type { Request, Response, NextFunction } from 'express';
 import { createStore } from './store.ts';
 import { createAccountStore } from './account-store.ts';
@@ -347,7 +348,7 @@ export function createService(cfg: ServerConfig) {
   app.post(
     '/report',
     createRateLimiter({ perMinute: cfg.reportRatePerMin, fromFly: cfg.replaceFlyProxy }),
-    express.json({ limit: '8kb', type: ['application/json', 'text/plain'] }),
+    boundedJson(8 * 1024, ['application/json', 'text/plain']),
     async (req: Request, res: Response, next: NextFunction) => {
       if (req.body?.kind === 'review-v1') return reviewReport(req, res);
       const list: (Report | null)[] = (Array.isArray(req.body) ? req.body : [req.body])
@@ -463,7 +464,10 @@ export function createService(cfg: ServerConfig) {
   });
 
   // ---- room sockets (./host/upgrade.ts) ----
-  const server = http.createServer(app);
+  const server = http.createServer(
+    { requestTimeout: 30000, headersTimeout: 15000, connectionsCheckingInterval: 1000 },
+    app,
+  );
   routeUpgrades(server, { roomHost: () => roomHost });
 
   // ---- errors ----

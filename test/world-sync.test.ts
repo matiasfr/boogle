@@ -50,6 +50,19 @@ test('server checkpoint restores roster, rail tuning and railway state exactly',
   assert.equal('seq' in disk.saved(), false);
 });
 
+test('a fatal host step cancels a queued checkpoint and refuses future saves', async () => {
+  const disk = store();
+  const sync = createSync();
+  attach(sync, disk.recovery);
+  await sync.whenDurable();
+  const before = disk.writes();
+  assert.equal(sync.saveNow(true), true);
+  sync.failRecovery('railway step failed');
+  await assert.rejects(sync.whenDurable());
+  assert.equal(sync.saveNow(true), false);
+  assert.equal(disk.writes(), before);
+});
+
 test('checkpoint checksum corruption never replaces the last good file', async () => {
   const disk = store();
   const host = serverWorld();

@@ -420,6 +420,7 @@ export function createSync() {
     snapshot,
     loadSnapshot,
     saveNow: (force = false) => persist(force),
+    failRecovery,
     whenDurable,
     worldHash,
     attachWorld,

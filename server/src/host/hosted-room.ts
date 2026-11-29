@@ -97,12 +97,14 @@ export function createHostedRoom({
   cfg,
   boot,
   log = () => {},
+  onFatalStep,
 }: {
   roomId: string;
   store: Store;
   cfg: HostCfg;
   boot: string;
   log?: (...a: unknown[]) => void;
+  onFatalStep?: () => void;
 }) {
   const graceMs = cfg.reconnectGraceMs ?? 1500;
   const born = store.born(roomId); // this world's id (null: unreadable save); a reset or restore loads a new room
@@ -133,6 +135,7 @@ export function createHostedRoom({
   const pauseMs = cfg.roomPauseMs ?? RAIL_AWAY.pauseMs;
   const world = createRoomWorldHost({
     ...hostOptions,
+    onFatalStep,
     replication,
     awake: false, // the first join wakes it, with the away credit since its last save
     hasPlayers: () => clients.size > 0,

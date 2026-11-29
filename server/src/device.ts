@@ -24,7 +24,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import express from 'express';
+import { boundedJson } from './bounded-json.ts';
 import type { Express, NextFunction, Request, RequestHandler, Response } from 'express';
 
 export type DeviceConfig = {
@@ -243,7 +243,7 @@ export function addDevice(
     (req: Request, res: Response, next: NextFunction) => {
       if (opts.authed(req, res)) next();
     },
-    express.json({ limit: '2kb' }),
+    boundedJson(2 * 1024),
     async (req: Request, res: Response, next: NextFunction) => {
       const b: unknown = req.body;
       if (

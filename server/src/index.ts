@@ -2,8 +2,6 @@ import { createService, loadConfig } from './server.ts';
 
 const cfg = loadConfig();
 const svc = createService(cfg);
-const port = await svc.listen();
-cfg.log(`boogle-server listening on :${port} (data: ${cfg.dataDir}, origins: ${cfg.allowedOrigins.join(',')})`);
 
 let stopping = false;
 async function shutdown(signal: string) {
@@ -20,12 +18,21 @@ async function shutdown(signal: string) {
   }, 9000);
   hard.unref();
   try {
-    await svc.close();
+    await svc.close({ save: !process.exitCode });
   } catch (error) {
     cfg.log('shutdown failed (detail logged above):', String(error));
     process.exit(1);
   }
-  process.exit(0);
+  process.exit(process.exitCode ?? 0);
 }
+function fatal(event: string, error: unknown) {
+  process.exitCode = 1;
+  cfg.log(event, error);
+  void shutdown(event);
+}
+process.on('uncaughtException', (error) => fatal('uncaughtException', error));
+process.on('unhandledRejection', (reason) => fatal('unhandledRejection', reason));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
+const port = await svc.listen();
+cfg.log(`boogle-server listening on :${port} (data: ${cfg.dataDir}, origins: ${cfg.allowedOrigins.join(',')})`);
