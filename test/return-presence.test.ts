@@ -233,7 +233,7 @@ test('reload returns in place over two real sockets: the watcher is never sent a
     tabA.net.sendPresence(); // entered at the spawn, the return still pending
     await b.next((m) => m.t === 'p' && m.id === 'after');
     const search = createReturnSearch(readReturnSpot(structuredClone(spot), 2000, 1800000), haltLandings());
-    const probes = { settled: () => true, standable: () => true, near: () => null };
+    const probes = { settled: () => true, standable: (p: { y: number }) => p.y, near: () => null };
     search.step(0, probes);
     const landed = search.step(0.02, probes);
     assert.equal(landed.kind, 'land');

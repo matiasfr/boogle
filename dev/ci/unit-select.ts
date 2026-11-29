@@ -111,8 +111,9 @@ export const UNFOLLOWED: Record<string, { reaches: readonly string[]; why: strin
     why: 'evaluates net.ts, return-settle.ts and the arrival reader from sources read by rooted literals the walk follows',
   },
   'test/friend-arrival-review.test.ts: sourceModule': {
+    count: 2,
     reaches: ['src/entities/railway/arrival.ts'],
-    why: 'executes the railway arrival update method from its source with the room and renderer supplied by the test',
+    why: 'executes the arrival update and Get unstuck recovery from the railway arrival source',
   },
   'dev/sim/hooks.ts: registerHooks': {
     reaches: [],

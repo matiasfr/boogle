@@ -13,10 +13,8 @@ import {
   rayHit,
   setCcd,
   teleport,
-  sweepSphere,
   type Body,
 } from '../../physics/engine.ts';
-import { GROUP } from '../../physics/physics.ts';
 import { aboard, carry } from '../../physics/platforms.ts';
 import { inputState } from '../../player/input-state.ts';
 import {
@@ -180,7 +178,7 @@ export async function createRailwayArrival(
         standing,
         pos,
         yaw: me.yaw,
-        standable: standing && posePolicy.standableAt(pos.x, pos.y, pos.z),
+        standable: standing && posePolicy.standableAt(pos.x, pos.y, pos.z) !== null,
         halt: halts.next(aboard()?.id), // riding a train: a reload gets off where it was going
       },
       Date.now(),
@@ -223,7 +221,11 @@ export async function createRailwayArrival(
       const p = r.entered ? r.avatar?.position : undefined;
       return !!p && Math.hypot(p.x - x, p.z - z) < 1.2 && Math.abs(p.y - y) < 3;
     });
-  const landingSpot = (to: RecoveryPoint) => freeLanding(to, (x, z) => !taken(x, to.y, z) && surfaceAt(x, to.y, z));
+  const landingSpot = (to: RecoveryPoint) =>
+    freeLanding(to, (x, z) => {
+      const y = surfaceAt(x, to.y, z);
+      return y !== null && !taken(x, y, z) ? y : null;
+    });
   const land = (to: JumpLand) => {
     const body = me.body;
     if (!body) return;
@@ -232,8 +234,7 @@ export async function createRailwayArrival(
       console.warn(`[jump-in] no free surface at the landing (${to.x}, ${to.y}, ${to.z}); keeping the spawn`);
       return;
     }
-    teleport(body, spot.x, to.y + PLAYER_R + 0.4, spot.z);
-    body.velocity.set(0, 0, 0);
+    placeReturn(spot);
     if (to.yaw !== undefined) cam.yaw = me.yaw = to.yaw;
     cam.pitch = -0.14;
   };
@@ -267,18 +268,20 @@ export async function createRailwayArrival(
     const remember = (x: number, y: number, z: number) => {
       savedPose = captureReturnSpot(
         savedPose,
-        { standing: true, standable: posePolicy.standableAt(x, y, z), pos: { x, y, z }, yaw: me.yaw },
+        { standing: true, standable: posePolicy.standableAt(x, y, z) !== null, pos: { x, y, z }, yaw: me.yaw },
         Date.now(),
       );
       savePose(true);
     };
     const home = ring.ringUnstuck(island, body.position.x, body.position.z);
     if (home) {
-      const spot = landingSpot(home) ?? home;
-      teleport(body, spot.x, home.y + PLAYER_R + 0.4, spot.z);
-      body.velocity.set(0, 0, 0);
+      const spot =
+        landingSpot(home) ??
+        posePolicy.standableNear(home.x, home.y, home.z, [3, 6], (x, y, z) => !taken(x, y, z)) ??
+        home;
+      placeReturn(spot);
       if (home.yaw !== undefined) cam.yaw = me.yaw = home.yaw;
-      remember(spot.x, home.y, spot.z);
+      remember(spot.x, spot.y, spot.z);
       return;
     }
     for (let radius = 2; radius <= 40; radius += 2) {
@@ -296,14 +299,6 @@ export async function createRailwayArrival(
             [0, -1],
             [0, 1],
           ].some(([dx, dz]) => Math.abs(H(x + dx!, z + dz!) - h) > 0.5)
-        )
-          continue;
-        const from = { x, y: h + 128, z };
-        const to = { x, y: h + PLAYER_R + 0.4, z };
-        if (
-          (['skip', 'only'] as const).some(
-            (thin) => sweepSphere(from, to, PLAYER_R, { mask: GROUP.SCENERY, thin }) >= 0,
-          )
         )
           continue;
         teleport(body, x, h + PLAYER_R + 0.4, z);
@@ -439,15 +434,19 @@ export async function createRailwayArrival(
             (y > SEA &&
               !visitors.some((p) => Math.hypot(p.x - x, p.z - z) < 1.2 && Math.abs(p.y - y) < 3) &&
               !capsuleOverlaps({ x, y: y + PLAYER_R + 0.02, z }, PLAYER_R, HEAD_OFFSET, { of: body })));
+        const lift = friend ? 0.02 : 0.4;
         const result = returning.step(performance.now() / 1000, {
           settled: (p) => ready && tick > 0 && scenery.ready() && areasSettled(p.x, p.z),
           deck: friend && haltOpen ? (p) => passengerSpot(halts, p, available) : undefined,
-          standable: (p) => haltOpen && available(p.x, p.y, p.z) && posePolicy.standableAt(p.x, p.y, p.z),
-          near: (p, radii) => (haltOpen ? posePolicy.standableNear(p.x, p.y, p.z, radii, available) : null),
+          standable: (p) => {
+            const y = haltOpen ? posePolicy.standableAt(p.x, p.y, p.z, lift) : null;
+            return y !== null && available(p.x, y, p.z) ? y : null;
+          },
+          near: (p, radii) => (haltOpen ? posePolicy.standableNear(p.x, p.y, p.z, radii, available, lift) : null),
         });
         if (result.kind !== 'hold') {
           if (result.kind === 'land') {
-            placeReturn(result.at, friend ? 0.02 : 0.4);
+            placeReturn(result.at, lift);
             // Your own spot keeps the way you faced; a fallback halt faces its track, the boarding edge.
             let track = result.from.track;
             if (friend) track = result.deck ? friend : (track ?? friend);

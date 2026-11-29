@@ -50,7 +50,7 @@
       "reason": "2026-11-13: Owner-approved structural module boundary baseline; existing imports/calls and public names."
     },
     "src/entities/railway/arrival.ts": {
-      "count": 3,
+      "count": 2,
       "reason": "2026-11-13: Owner-approved structural module boundary baseline; existing imports/calls and public names."
     },
     "src/entities/railway/boiler-view.ts": {

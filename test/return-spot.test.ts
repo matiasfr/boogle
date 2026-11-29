@@ -65,7 +65,7 @@ const halts = [
 ];
 const probes = {
   settled: () => true,
-  standable: () => true,
+  standable: (p: { y: number }) => p.y,
   near: (): ReturnPosition | null => null,
 };
 test('return search holds before querying, then places the valid spot', () => {
@@ -80,7 +80,7 @@ test('a gone or occupied exact spot uses a ring before considering halts', () =>
   const beside = { x: 11.4, y: 12, z: 20 };
   const p = {
     ...probes,
-    standable: () => false,
+    standable: () => null,
     near: (_p: ReturnPosition, radii: readonly number[]) => {
       assert.deepEqual(radii, [1.4, 3, 6]);
       return beside;
@@ -91,7 +91,7 @@ test('a gone or occupied exact spot uses a ring before considering halts', () =>
 });
 test('a removed deck and missing ring fall back to the nearest standing halt, then the second', () => {
   const search = createReturnSearch(spot, halts);
-  const p = { ...probes, standable: (at: ReturnPosition) => at.x === 200 };
+  const p = { ...probes, standable: (at: ReturnPosition) => (at.x === 200 ? at.y : null) };
   search.step(0, p);
   assert.deepEqual(search.step(0.02, p), { kind: 'hold' });
   assert.equal(search.current()!.x, 100);
@@ -144,7 +144,7 @@ test('every unsettled candidate times out after 2.5 seconds, ending at Home', ()
 });
 test('settled candidates with no standing surface exhaust the chain to Home', () => {
   const search = createReturnSearch(spot, halts);
-  const p = { ...probes, standable: () => false };
+  const p = { ...probes, standable: () => null };
   search.step(0, p);
   search.step(0.02, p);
   search.step(0.04, p);
@@ -195,7 +195,7 @@ test('halts not standing in this room are never candidates, however near', () =>
   const expected = standing[0]!;
   const result = run(createReturnSearch(riding, all, built), {
     settled: () => true,
-    standable: (p) => p === expected,
+    standable: (p) => (p === expected ? p.y : null),
     near: (p) => (p === expected ? expected : null),
   });
   assert.equal(result.kind, 'land');
@@ -219,7 +219,7 @@ test('a failed Gorge landing goes on to the next standing halt, and the third ne
   for (const k of [1, 2]) {
     const result = run(createReturnSearch(spot, all, built), {
       settled: () => true,
-      standable: (p) => p === halts[k],
+      standable: (p) => (p === halts[k] ? p.y : null),
       near: (p) => (p === halts[k] ? halts[k]! : null),
     });
     assert.equal(result.kind === 'land' && result.from.halt, halts[k]!.halt, `halt ${k + 1} nearest`);
@@ -228,7 +228,7 @@ test('a failed Gorge landing goes on to the next standing halt, and the third ne
 test('the search gives up for Home once its time budget is spent, however many halts remain', () => {
   const all = haltLandings();
   const search = createReturnSearch({ x: 0, y: 5, z: 0, yaw: 0, at: 1000 }, all, built);
-  const p = { settled: () => false, standable: () => false, near: () => null };
+  const p = { settled: () => false, standable: () => null, near: () => null };
   for (let t = 0; t <= RETURN_BUDGET_S; t += 0.5) {
     assert.deepEqual(search.step(t, p), { kind: 'hold' });
   }

@@ -419,7 +419,7 @@ test('a saved Port Quay ride keeps its destination after the sixth lay', () => {
   const search = createReturnSearch(saved, candidates, (p) =>
     haltStands(p.line!, p.stop!, stopsOf(s.w, p.line!).length),
   );
-  const probes = { settled: () => true, standable: () => true, near: () => null };
+  const probes = { settled: () => true, standable: (p: { y: number }) => p.y, near: () => null };
   for (let i = 0; i < 80; i++) {
     const result = search.step(i / 10, probes);
     if (result.kind === 'hold') continue;

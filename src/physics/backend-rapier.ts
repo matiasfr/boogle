@@ -563,6 +563,22 @@ export function forEachContact(body: Body, fn: ContactFn, { sinceStepStart = fal
 
 const isThinCollider = (handle: number) => thinColliders.has(handle),
   notThinCollider = (handle: number) => !thinColliders.has(handle);
+/** Measure penetration at the destination, including when a support sweep started inside a solid. */
+export function capsulePenetrates(at: V3, r: number, up: number, mask: number) {
+  if (!R || !world) return true;
+  const center = { x: at.x, y: at.y + up / 2, z: at.z };
+  const shape = new R.Capsule(up / 2, r);
+  let blocked = false;
+  world.collidersWithAabbIntersectingAabb(center, { x: r, y: r + up / 2, z: r }, (collider) => {
+    const body = byCollider.get(collider.handle);
+    if (body?.response && body.kind !== 'dynamic' && body.group & mask && body.mask) {
+      const contact = collider.contactShape(shape, center, IDENTITY, 0);
+      blocked = contact !== null && contact.distance < -0.0001; // allow tangency at f32 precision
+    }
+    return !blocked;
+  });
+  return blocked;
+}
 // A camera sweeps twice a frame, and world.castShape makes four WASM objects a call, each registered for finalization, and
 // a hit with four vectors. So this calls what's under it with the same arguments, on inputs it keeps (npm run hitches).
 type RawVector = ReturnType<typeof RAPIER.VectorOps.intoRaw>;

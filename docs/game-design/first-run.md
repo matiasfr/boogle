@@ -76,7 +76,7 @@ stand-up-to-town and town-to-machine durations. The shore follows option A in
   and on tab hiding; unchanged spots are written at least once a minute. Aboard, seated, swimming, falling or down,
   it retains the last standing spot and refreshes the time and current `ride` position; it never writes null. The
   first-visit fall and unready scenery do not save. A record is read only within `railway.returnMinutes` (Local,
-  default 30; 0 disables returns), with no migration from v0. Get unstuck records its checked surface. Past the Ring Island gap it keeps the Pier as the destination, trying six positions 1.4 m around an occupied landing and accepting only supported ground. Fall respawn uses the same ring around its spawn. Both recoveries use their original point when no alternative is clear. A recent
+  default 30; 0 disables returns), with no migration from v0. Get unstuck records its checked surface. Past the Ring Island gap it keeps the Pier as the destination, trying six positions 1.4 m around the landing, then rings at 3 and 6 m for clear, supported footing. Fall respawn tries the 1.4 m ring around its spawn. Both recoveries use their original point when no alternative is clear. A recent
   return tries the remembered spot, then free rings 1.4, 3 and 6 m beside it, then halts, then Home. Only halts that
   stand in this room now are tried (open stops of their line, from the accepted state, and not a stack head closed
   behind the railhead). The train's saved destination gets all its distinct landings first, including when the
@@ -88,7 +88,8 @@ stand-up-to-town and town-to-machine durations. The shore follows option A in
   did; at a fallback halt you face its track, the boarding edge. When a saved ride points straight to a station,
   its scenery starts loading behind the cover before the search. Each candidate is held in place while nearby
   scenery mounts and one physics step completes; it must pass the live standable-surface test, with a 2.5 s limit
-  per candidate. Where the browser blocks storage nothing is read or saved and you arrive at Home. Checked catalogue
+  per candidate. A return uses the measured floor height and needs room for the whole body at touchdown.
+  Where the browser blocks storage nothing is read or saved and you arrive at Home. Checked catalogue
   halt landings are reused; other halts probe 3, 4.5, 6 and 8 m rings for the highest
   surface between 0.5 m below and 1.5 m above the platform datum. Occupied points are skipped.
   With no usable recent spot and trains running, a returning visitor waits up to 1.5 s for the first entered

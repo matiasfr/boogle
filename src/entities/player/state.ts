@@ -289,10 +289,10 @@ export function backToSpawn() {
   const spot =
     freeLanding(SPAWN, (x, z) => {
       const y = groundHeight(x, z);
-      return (
-        Math.abs(y - ground) <= 0.5 &&
+      return Math.abs(y - ground) <= 0.5 &&
         !capsuleOverlaps({ x, y: y + PLAYER_R + 0.05, z }, PLAYER_R, HEAD_OFFSET, { of: b })
-      );
+        ? y
+        : null;
     }) ?? SPAWN;
   teleport(b, spot.x, groundHeight(spot.x, spot.z) + 1.2, spot.z);
   b.velocity.set(0, 0, 0);
