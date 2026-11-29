@@ -102,7 +102,8 @@ The third house opens onto the ring road. Its offer opens after the room chooses
 The first 150-Boogles offer has two boards. Holding one for a second buys the room's choice. The first accepted purchase spends the price once and saves the choice on the plot. Both houses bring the retired driver and one rider per minute. The Seed Shed and Horn Pavilion names and board words are placeholders.
 
 When the box can afford a staked plot, a gold outline shows its house. Approach the board and hold Interact for one
-second. Its board shows the benefit, price and box balance; an unaffordable offer gives the shortfall.
+second. On touch, hold the main action button and lift your finger early to cancel. Its board shows the benefit,
+price and box balance; an unaffordable offer gives the shortfall.
 Only an accepted server purchase spends the shared box and starts construction. At the current 50 percent room
 price, the first offer is 150 Boogles; after buying it the second rises from 400 to 800. The third offer's base is 800,
 so after both earlier buys its price is 1,600. A box above a reduced cap retains its Boogles; further fares stop
