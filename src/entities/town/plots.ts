@@ -217,6 +217,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
     }
     ghost.commit();
     ghost.mesh.visible = false;
+    // The choice face quotes the cumulative freight gate. Other plots retain their incremental piles.
     const previous = prices[k - 1];
     const woodNeed = need.wood - (previous?.wood ?? 0),
       stoneNeed = need.stone - (previous?.stone ?? 0);
@@ -330,6 +331,8 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
       offered: false,
       wood: -1,
       stone: -1,
+      deliveredWood: -1,
+      deliveredStone: -1,
       price: -1,
       money: -1,
       bought: -1,
@@ -435,6 +438,9 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
           p.percent = percent;
           p.target.verb = percent < 0 ? 'Hold to build' : `Hold ${percent}%`;
         }
+        const freight = prices[p.k]!;
+        const deliveredWood = Math.min(freight.wood, drawn(read?.wood ?? 0));
+        const deliveredStone = Math.min(freight.stone, drawn(read?.stone ?? 0));
         const wood = Math.min(p.woodNeed, drawn((read?.wood ?? 0) - (p.previous?.wood ?? 0)));
         const stone = Math.min(p.stoneNeed, drawn((read?.stone ?? 0) - (p.previous?.stone ?? 0)));
         if (p.choices.length) {
@@ -445,8 +451,8 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
             c.action.blocked = growing
               ? '[Placeholder: Needs ' +
                 ([
-                  wood < p.woodNeed ? p.woodNeed - wood + ' more timber' : '',
-                  stone < p.stoneNeed ? p.stoneNeed - stone + ' more stone' : '',
+                  deliveredWood < freight.wood ? freight.wood - deliveredWood + ' more timber' : '',
+                  deliveredStone < freight.stone ? freight.stone - deliveredStone + ' more stone' : '',
                 ]
                   .filter(Boolean)
                   .join(' / ') || 'town choice') +
@@ -458,7 +464,9 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
               : holding === p.k && heldKind === c.kind
                 ? p.target.verb
                 : 'Hold to build';
-            const allowed = validPlotKind(prices[p.k]!, c.kind, firstKind);
+            // The disc is guaranteed on the spare plot even before the first house chooses the other board.
+            const allowed =
+              validPlotKind(freight, c.kind, firstKind) || (growing && p.k === 2 && !firstKind && c.kind === 3);
             const boardChanged = c.topper.root.visible !== (visible && allowed);
             if (boardChanged) c.topper.setEnabled(visible && allowed);
             if (!allowed) continue;
@@ -472,7 +480,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
                 offered !== p.offered ||
                 money !== p.money ||
                 price !== p.price ||
-                (!offered && (wood !== p.wood || stone !== p.stone)))
+                (!offered && (deliveredWood !== p.deliveredWood || deliveredStone !== p.deliveredStone)))
             ) {
               const title = choiceNames[c.kind]!;
               c.topper.relabel(
@@ -480,7 +488,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
                 offered
                   ? offerLines(title, c.kind, money, price)
                   : p.k >= 2
-                    ? growingLines(wood, p.woodNeed, stone, p.stoneNeed)
+                    ? growingLines(deliveredWood, freight.wood, deliveredStone, freight.stone)
                     : [
                         title,
                         `Timber ${wood} / ${p.woodNeed}`,
@@ -493,6 +501,8 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
         if (offered) {
           if (near(p.at)) for (const target of p.offeredTargets) targets.push(target);
         }
+        p.deliveredWood = deliveredWood;
+        p.deliveredStone = deliveredStone;
         p.bought = bought;
         p.winner = bought >= 0 ? row!.kind : 0;
         if (
