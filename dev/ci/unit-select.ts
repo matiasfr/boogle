@@ -7,6 +7,7 @@
 // A ship takes the full suite when the owner's call says so (lockstep and review-path ships "keep the unit suite for
 // now", 11 November), when the change is something review-path code loads, or when it can reach any test without a
 // load showing it. Main, an empty diff and a deleted file are full too.
+// So is a selection too heavy for one job (SHIP_SELECTION_BUDGET_S).
 //
 // A test's closure (createWalker) is change-class.ts's import walk plus what tests hand to something else to load: a
 // repo-rooted path literal (an esbuild entry, a script spawned with --check, a source evaluated by dev/level/source.ts,
@@ -18,7 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { importClosure, relativeLoads } from './change-class.ts';
 import { REVIEW_PATHS } from '../review-stamp.ts';
-import { CI_UNIT_SHARDS } from './unit-shards.ts';
+import { CI_UNIT_SHARDS, unitWeight } from './unit-shards.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const posix = (f: string) => f.split(path.sep).join('/');
@@ -317,6 +318,16 @@ export function affectedTests(files: readonly string[], root = ROOT, walker = cr
 
 export type UnitPlan = { full: true; why: string } | { full: false; tests: string[] };
 
+/** The most measured work (dev/ci/unit-weights.json, summed) one ship job takes. The job runs three files at a time
+ * under ci.yml's 10 minute limit, setup included; a heavier selection takes the ten balanced shards instead
+ * (29 November: a level change selected 95 files, 1,518 s; all passed and the job was cancelled at the limit). */
+export const SHIP_SELECTION_BUDGET_S = 1200;
+
+/** A selection's measured whole-file seconds; an unmeasured file counts 1, as in unit-shards.ts. */
+export function selectionSeconds(tests: readonly string[], weight = (file: string) => unitWeight(file) ?? 1): number {
+  return tests.reduce((sum, file) => sum + weight(file), 0);
+}
+
 /** The unit run a diff needs. `files` are repo-relative posix paths (both sides of a rename); `root` the checkout. */
 export function unitPlan(files: readonly string[], root = ROOT): UnitPlan {
   if (files.length === 0) return { full: true, why: 'empty diff' };
@@ -331,7 +342,11 @@ export function unitPlan(files: readonly string[], root = ROOT): UnitPlan {
   for (const f of files)
     if (/^test\/.*\.test\.ts$/.test(f) && [...walker.closure([f])].some(underReview))
       return { full: true, why: `${f}: asserts review-path code` };
-  return { full: false, tests: affectedTests(files, root, walker) };
+  const tests = affectedTests(files, root, walker);
+  const seconds = selectionSeconds(tests);
+  if (seconds > SHIP_SELECTION_BUDGET_S)
+    return { full: true, why: `${tests.length} affected tests weigh ${Math.round(seconds)} s, too much for one job` };
+  return { full: false, tests };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

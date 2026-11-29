@@ -10,7 +10,17 @@ import { execFileSync } from 'node:child_process';
 import { parseSync, type Node } from 'oxc-parser';
 import { importClosure } from '../dev/ci/change-class.ts';
 import { needsLevelCheck } from '../dev/ci/level-select.ts';
-import { CORE_TESTS, FULL_ON, UNFOLLOWED, createWalker, unitPlan, unitTests } from '../dev/ci/unit-select.ts';
+import {
+  CORE_TESTS,
+  FULL_ON,
+  SHIP_SELECTION_BUDGET_S,
+  UNFOLLOWED,
+  affectedTests,
+  createWalker,
+  selectionSeconds,
+  unitPlan,
+  unitTests,
+} from '../dev/ci/unit-select.ts';
 import { CI_UNIT_SHARDS, unitShards } from '../dev/ci/unit-shards.ts';
 import { isMetaUrl, literal, walk } from '../dev/scan/parse.ts';
 import { REVIEW_PATHS } from '../dev/review-stamp.ts';
@@ -40,9 +50,11 @@ const selectionCases: [string, string, string][] = [
 ];
 for (const [changed, want, how] of selectionCases) {
   test(`${changed} selects ${want} (${how})`, () => {
+    // The selection holds the test whether it runs in one job or, too heavy for that, in the ten shards.
     const p = plan(changed);
-    assert.equal(p.full, false, p.full ? p.why : '');
-    if (!p.full) assert.ok(p.tests.includes(want), `${want} not in ${p.tests.join(' ')}`);
+    if (p.full) assert.match(p.why, /too much for one job/);
+    const tests = affectedTests([changed], ROOT);
+    assert.ok(tests.includes(want), `${want} not in ${tests.join(' ')}`);
   });
 }
 
@@ -55,6 +67,22 @@ test("the selector's import closure is computed into FULL_ON and takes the full 
     const p = plan(...files);
     assert.equal(p.full, true, files.join(', '));
   }
+});
+
+test('a selection too heavy for one job takes the ten shards', () => {
+  assert.equal(
+    selectionSeconds(['test/a.test.ts', 'test/b.test.ts'], (f) => (f.includes('/a.') ? 700 : 600)),
+    1300,
+  );
+  assert.equal(selectionSeconds(['test/never-measured.test.ts']), 1);
+  // Port Quay's ramp, 29 November: the built prefab catalogue changed, 95 rail files, and one job ran past the limit.
+  const heavy = plan('content/built/prefabs.json');
+  assert.equal(heavy.full, true);
+  if (heavy.full) assert.match(heavy.why, /too much for one job/);
+  // A light selection still runs in one job.
+  const light = plan('dev/heartbeat.sh');
+  assert.equal(light.full, false);
+  if (!light.full) assert.ok(selectionSeconds(light.tests) <= SHIP_SELECTION_BUDGET_S);
 });
 
 test('a file review-path code loads from outside REVIEW_PATHS takes the full suite', () => {
