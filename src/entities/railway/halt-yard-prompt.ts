@@ -1,9 +1,8 @@
-import type { World } from '../../ecs/index.ts';
 import { cartServing } from '../../sim/railway-queries.ts';
 import { campMarked, campRoom } from '../../sim/railway-queries-gift.ts';
 import { WORKS_LABELS } from './works-lines.ts';
 
-export function campRackRows(w: World) {
+export function campRackRows(w: Parameters<typeof campRoom>[0]) {
   const job = cartServing(w);
   const room = campRoom(w, job);
   const queued = room && Math.min(room, campMarked(w, job));
