@@ -17,6 +17,7 @@ import {
 import html from '../../../docs/world/map-prototypes.html?raw';
 import { clipHalf, layout, parseMapPage, type XZ } from '../../sickle/map-data.ts';
 import { rockLayers } from '../../place/ground-material.ts';
+import { definitions } from '../../prefab/catalogue.ts';
 import { addPart, mergeParts } from '../../render/geometry-parts.ts';
 import { freezeInPlace } from '../../render/instances.ts';
 import { WORLD_LINES } from '../../sim/railway-world-lines.ts';
@@ -79,6 +80,29 @@ export function createBackdrop() {
   // Flat tops and battered cliffs; the shared layout preserves the Gorge's clipped gap. No shelves or seabed grid.
   for (const land of map.land) {
     if (land.existing || land.id === 'home-land' || land.id === 'ring-land') continue;
+    if (land.id === 'bell-w' || land.id === 'bell-e') {
+      // Keep both distance tiers on the physical surface, including the wet recess under the west deck.
+      const bank = definitions['greybox.bell-rock']!.colliders![land.id === 'bell-w' ? 0 : 1]!;
+      if (bank.shape !== 'trimesh') throw new Error('Bell bank needs its landform triangles');
+      const n = bank.vertices.length / 9;
+      // Collinear stations along the rim need no top triangles.
+      const firstWall = bank.indices.findIndex((i) => i >= n);
+      const split = firstWall - (firstWall % 3);
+      for (const [indices, tint] of [
+        [bank.indices.slice(0, split), WALK],
+        [bank.indices.slice(split), CLIFF],
+      ] as const) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(bank.vertices, 3));
+        geo.setIndex([...indices]);
+        const flat = geo.toNonIndexed();
+        flat.computeVertexNormals();
+        add(flat, tint);
+        if (tint === CLIFF) sandstone.add(parts.at(-1)!);
+        geo.dispose();
+      }
+      continue;
+    }
     const top = land.horizon ? 10 : (land.top ?? 10);
     const outline = land.outline;
     const vertices: number[] = [];

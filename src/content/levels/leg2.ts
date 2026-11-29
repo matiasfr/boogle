@@ -139,7 +139,20 @@ const platforms = bellChords.flatMap((c, i) =>
     const foot = i === 0 ? -4 : (p.lengthCm + 400) / 100;
     return {
       piece: {
-        ...p.frame.box(`${id}-${i}`, -0.2, (p.lengthCm + 20) / 100, inner, outerEdge, UPPER, sub(UPPER, ROCK), 'light'),
+        ...p.frame.box(`${id}-${i}`, -0.2, (p.lengthCm + 20) / 100, inner, outerEdge, UPPER, 0.46, 'light'),
+        over: true,
+      },
+      bearer: {
+        ...p.frame.box(
+          `${id}-bearer-${i}`,
+          -0.2,
+          (p.lengthCm + 20) / 100,
+          -0.45,
+          0.45,
+          UPPER - 0.46,
+          UPPER - 0.46 - ROCK,
+          'dark',
+        ),
         over: true,
       },
       ramp: outer
@@ -173,7 +186,7 @@ function bell() {
     // t 94 the rail is within a body sphere's radius (0.45 m) of the rock's top. Each down into the rock (0.85 m).
     bayIn.box('bay-bed-on', 70, 79.793, -BED, BED, sub(BAY_RAIL, 0.15), 0.85, 'dark'),
     { ...bayIn.ramp('bay-bed-climb', 79.793, sub(BAY_RAIL, 0.15), 94, 14.29, -BED, BED, 'dark'), h: 0.85 },
-    ...platforms.flatMap((p) => (p.ramp ? [p.piece, p.ramp] : [p.piece])),
+    ...platforms.flatMap((p) => (p.ramp ? [p.piece, p.bearer, p.ramp] : [p.piece, p.bearer])),
     ne.box('upper-deck', -30, 1, -46, -24, UPPER, sub(UPPER, ROCK), 'grey'),
     // Call 119: the deck stays 1.9 m over the rock, with a short ramp down.
     en.ramp('upper-step', -46, UPPER, -50, ROCK, -15, -11, 'grey'),

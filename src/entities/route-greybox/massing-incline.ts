@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { color, mix, normalWorldGeometry, positionWorld, smoothstep } from 'three/tsl';
+import { definitions } from '../../prefab/catalogue.ts';
 import { patchNode } from '../../render/material-patch.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { kitMaterial } from '../../prefab/builders/terrain-kit.ts';
@@ -9,40 +10,56 @@ import type { Placement } from '../../prefab/types.ts';
 
 /** Rock lining around the lower cut and a timber facing under the upper deck. */
 export async function bellCut(owner: OwnedView, placements: readonly Placement[]) {
-  // Recessed ends of the cut face inward across the lower deck. Both lie outside the working floor.
-  const rock = await rockShoulders(owner, [
-    [-64.5, -876.8, 0, 2.65, 4.64],
-    [-68.5, -825.7, Math.PI - 0.067, 2.65, 4.64],
-  ]);
-  if (!owner.alive || !rock) return;
-  // The west return runs from (-72, -877) to (-76, -826). Keep the relief shallow beside the stair.
-  const length = Math.hypot(4, 51);
-  const widths = [11, 9, 12, 10, length - 42];
-  // The opposite bank follows the straight mapped edge from (-34, -959) to (-46, -766).
-  const eastLength = Math.hypot(12, 193);
-  const eastCount = Math.ceil(eastLength / 14);
-  const wall = new THREE.InstancedMesh(rock.pieces.get('face_10')!, rock.material, widths.length + eastCount);
-  wall.name = 'bell:cut-faces';
-  const pose = new THREE.Object3D();
-  pose.rotation.y = Math.atan2(51, 4);
-  let along = 0;
-  for (const [i, width] of widths.entries()) {
-    const t = (along + width / 2) / length;
-    pose.position.set(-72 - 4 * t + 0.18, -0.15, -877 + 51 * t);
-    pose.scale.set(width / 10, 1, 0.08);
-    pose.updateMatrix();
-    wall.setMatrixAt(i, pose.matrix);
-    along += width;
+  const kit = await terrainKitGeometry();
+  if (!owner.alive) return;
+  // Dress the two bearing faces. Each transform follows the batter of the backing
+  // triangles from tide level to the brow; the shallow relief stays below its rim.
+  const transforms: THREE.Matrix4[] = [];
+  for (const [side, bank] of definitions['greybox.bell-rock']!.colliders!.entries()) {
+    if (bank.shape !== 'trimesh') continue;
+    const ring = bank.vertices.length / 9;
+    const point = (i: number) => new THREE.Vector3().fromArray(bank.vertices, i * 3);
+    for (let i = 0; i < ring; i++) {
+      const j = (i + 1) % ring;
+      const a = point(i + ring),
+        b = point(j + ring);
+      if (
+        Math.min(a.z, b.z) < -882 ||
+        Math.max(a.z, b.z) > -824 ||
+        (side === 0 ? Math.min(a.x, b.x) < -90 : Math.max(a.x, b.x) > -26)
+      )
+        continue;
+      const footA = point(i + 2 * ring),
+        footB = point(j + 2 * ring);
+      const width = Math.hypot(a.x - b.x, a.z - b.z);
+      const count = Math.max(1, Math.ceil(width / 10));
+      for (let k = 0; k < count; k++) {
+        const t = (k + 0.5) / count;
+        const brow = a.clone().lerp(b, t),
+          toe = footA.clone().lerp(footB, t);
+        const base = toe.clone().lerp(brow, (0.2 - toe.y) / (brow.y - toe.y));
+        const across = a
+          .clone()
+          .sub(b)
+          .multiplyScalar(1 / (10 * count));
+        across.y = 0;
+        const up = brow
+          .clone()
+          .sub(base)
+          .multiplyScalar(0.94 / 14.4);
+        const normal = new THREE.Vector3(-across.z, 0, across.x).normalize();
+        transforms.push(
+          new THREE.Matrix4()
+            .makeBasis(across, up, normal.clone().multiplyScalar(0.1))
+            .setPosition(base.addScaledVector(normal, 0.09)),
+        );
+      }
+    }
   }
-  pose.rotation.y = Math.atan2(-193, -12);
-  pose.scale.set(eastLength / (eastCount * 10), 1, 0.08);
-  for (let i = 0; i < eastCount; i++) {
-    const t = (i + 0.5) / eastCount;
-    pose.position.set(-34 - 12 * t - 0.24, -0.15, -959 + 193 * t);
-    pose.updateMatrix();
-    wall.setMatrixAt(widths.length + i, pose.matrix);
-  }
-  owner.add(wall);
+  const faces = new THREE.InstancedMesh(kit.get('face_10')!, kitMaterial(), transforms.length);
+  transforms.forEach((matrix, i) => faces.setMatrixAt(i, matrix));
+  faces.name = 'bell:cut-faces';
+  owner.add(faces);
   owner.root.name = 'bell:cut-dressing';
   boardUpperBay(owner, placements);
   for (const p of placements) {
@@ -55,7 +72,7 @@ function boardUpperBay(owner: OwnedView, placements: readonly Placement[]) {
   const deck = placements.find((p) => p.id === 'bell.upper-deck')!;
   const [w, h, d] = deck.scale!;
   // The upper lip, platform fascias and boards share one timber batch.
-  const platforms = placements.filter((p) => p.id.startsWith('bell.upper-in-') || p.id.startsWith('bell.upper-out-'));
+  const platforms = placements.filter((p) => /^bell\.upper-(in|out)-[ns]-(\d+|end)$/.test(p.id));
   const boardCount = (p: Placement) => (p.id.endsWith('-end') ? 0 : Math.ceil((p.scale![2] - 1.4) / 0.55));
   const count = platforms.reduce((total, p) => total + 1 + boardCount(p), 1);
   const geometry = new THREE.BoxGeometry();
