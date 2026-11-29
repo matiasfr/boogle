@@ -262,7 +262,8 @@ function headland(id: keyof typeof rings) {
       y,
       (Math.round(z * 100) * (100 - percent) + cz * 100 * percent) / 10000,
     ];
-    mesh.vertices.splice(3 * i, 3, ...point(shoulder, crest));
+    // Retain the complete old roof footprint for returning guests as the back rolls down.
+    mesh.vertices[3 * i + 1] = crest;
     mesh.vertices.splice(3 * (n + i), 3, ...point(toe, -10));
     const upper = Math.floor(0.78 * crest);
     const middle = Math.floor((upper + tide) / 2);

@@ -1,5 +1,5 @@
-import { Vector3 } from 'three';
 import { readFileSync } from 'node:fs';
+import { Vector3 } from 'three';
 import { ORIGIN } from '../../src/place/layout.ts';
 import { layout, parseMapPage, type XZ } from '../../src/sickle/map-data.ts';
 import { CANOPY_TRUNKS } from '../../src/content/levels/leg3.ts';
@@ -198,10 +198,13 @@ export function checkLeg5() {
       check(
         placement.id + ' keeps its surveyed lip over a recessed sea toe',
         outline.every(([x, z], i) => {
-          const lip = vertex(5 * n + 1 + i),
+          const rim = vertex(i),
+            lip = vertex(5 * n + 1 + i),
             foot = vertex(n + i);
           return (
             Math.hypot(lip.x - x - ORIGIN.x, lip.z - z - ORIGIN.z) < 0.009 &&
+            rim.x === lip.x &&
+            rim.z === lip.z &&
             lip.y > 0 &&
             foot.y < 0 &&
             Math.hypot(foot.x - crest.x, foot.z - crest.z) < Math.hypot(lip.x - crest.x, lip.z - crest.z)
@@ -212,9 +215,10 @@ export function checkLeg5() {
         minCrown = 1,
         crownFaces = 0;
       for (let k = 0; k < collider.indices.length; k += 3) {
-        const [a, b, c] = collider.indices.slice(k, k + 3).map(vertex) as [Vector3, Vector3, Vector3];
+        const face = collider.indices.slice(k, k + 3);
+        const [a, b, c] = face.map(vertex) as [Vector3, Vector3, Vector3];
         const y = b.sub(a).cross(c.sub(a)).normalize().y;
-        if (collider.indices.slice(k, k + 3).includes(2 * n)) {
+        if (face.includes(2 * n)) {
           minCrown = Math.min(minCrown, y);
           crownFaces++;
         } else maxSide = Math.max(maxSide, Math.abs(y));
