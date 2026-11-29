@@ -246,21 +246,26 @@ export function initInput() {
     pressJump();
   });
   for (const ev of ['pointerup', 'pointercancel']) jumpBtn.addEventListener(ev, releaseJump);
+  let grabPointerId: number | null = null;
   grabBtn.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
-    if (devInputBlocked()) return;
+    if (devInputBlocked() || (grabPointerId !== null && me.charging)) return;
     grabBtn.setPointerCapture(e.pointerId);
+    grabPointerId = e.pointerId;
     touchDown();
   });
   grabBtn.addEventListener('pointerup', (e) => {
     e.stopPropagation();
-    if (!devInputBlocked()) useUp();
-    interactUp();
+    endGrab(e, devInputBlocked());
   });
-  function cancelGrab() {
+  function endGrab(e: PointerEvent, cancelled: boolean) {
+    if (e.pointerId !== grabPointerId) return;
+    grabPointerId = null;
+    if (cancelled) cancelCharge();
+    useUp();
     interactUp();
-    cancelCharge();
   }
+  const cancelGrab = (e: PointerEvent) => endGrab(e, true);
   grabBtn.addEventListener('pointercancel', cancelGrab);
   grabBtn.addEventListener('lostpointercapture', cancelGrab);
 
@@ -367,6 +372,10 @@ export function initInput() {
     input.triggerL = input.triggerR = 0;
     releaseJump();
     cancelCharge();
+    if (grabPointerId !== null) {
+      grabPointerId = null;
+      useUp();
+    }
     // A held interact (the boiler install's hold) lets go through its wrapped release, as a keyup would.
     triggerAction('interact', 'up');
   }
