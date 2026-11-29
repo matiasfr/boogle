@@ -10,7 +10,7 @@ import { dustRing } from '../../render/particle-effects.ts';
 import { clank } from '../../render/machine-sfx.ts';
 import { rules } from '../../world/game-world.ts';
 import { accounts, town } from '../../sim/railway-rows.ts';
-import { paintBoard } from '../town/plot-board.ts';
+import { growingLines, paintBoard } from '../town/plot-board.ts';
 import type { IslandGround } from './ground.ts';
 
 type Point = (u: number, lat: number, y: number) => THREE.Vector3;
@@ -64,10 +64,13 @@ export function ringStake(owner: OwnedView, ground: IslandGround, point: Point, 
         .filter((a) => a.workThanks & 64)
         .map((a) => rules.roster.nameOf(rules.roster.indexOf(a.pid)))
         .filter(Boolean);
-      const lines = [
-        '[Placeholder: Stone ' + Math.min(16, t.stone) + ' / 16]',
-        names.length ? '[Placeholder: Thanks ' + names.join(', ') + ']' : '',
-      ];
+      const thanks = names.length ? '[Placeholder: Thanks ' + names.join(', ') + ']' : '';
+      const lines = visible
+        ? growingLines(0, 0, Math.min(16, t.stone), 16, thanks)
+        : [
+            '[Placeholder: Stone ' + Math.min(16, t.stone) + ' / 16]',
+            names.length ? '[Placeholder: Thanks ' + names.join(', ') + ']' : '',
+          ];
       board.setEnabled(true);
       if (label !== lines.join('\n')) {
         label = lines.join('\n');

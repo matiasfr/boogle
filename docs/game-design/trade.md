@@ -126,6 +126,7 @@ immediately, before construction finishes. Current main distinguishes the second
 shows `Every train`, its house shell still goes up and its loader jib enables at completion, but its riders value
 is zero. The first and third offers each add one rider per minute in each direction. Loader completion marks its
 Works benefit; carrying still waits for the wagon's commissioning. This is existing main behavior, not a K3 rule.
+Home's growing choice boards show delivery bars and preview a blueprint within 3.2 m. Ring's second plot keeps its stakes around incoming stone. Each town's entrance pennant points toward its nearest affordable choice, with a coloured finial ring while a friend browses a ready board.
 Sources:
 [plot interaction and view](../../src/entities/town/plots.ts), [construction](../../src/place/sites.ts),
 [buy rules](../../src/sim/railway-sys-trade.ts), [trade layout](../../src/sim/railway-trade-layout.ts),
