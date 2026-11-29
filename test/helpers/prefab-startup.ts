@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { mock } from 'node:test';
 import { parseSync } from 'oxc-parser';
 import * as validation from '../../src/prefab/validate.ts';
-import { names } from '../../src/prefab/names.ts';
+import { stubPrefabBuilders } from './prefab-builder-stubs.ts';
 
 const sourceRoot = new URL('../../src/', import.meta.url);
 const consumerPaths = [
@@ -63,7 +63,7 @@ for (const [url, exports] of dependencies) {
   if (url.endsWith('/proto/flags.ts')) values.productionRailway = false;
   if (url.endsWith('/world/game-world.ts')) values.railwayMirror = null;
   if (url.endsWith('/render/cosmetic-parts.ts')) values.GIFTS = [];
-  if (url.endsWith('/prefab/builders.ts')) values.builders = new Map(names.builders.map((name) => [name, () => {}]));
+  if (url.endsWith('/prefab/builders.ts')) values.builders = stubPrefabBuilders();
   mock.module(url, { exports: values, cache: true });
 }
 const load = mock.fn(validation.loadPrefabArtifact);

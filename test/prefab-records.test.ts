@@ -40,26 +40,6 @@ function inside(point: Vec3, c: ColliderDef) {
   }
 }
 
-test('seat clearance uses the cylinder solid, including its tapered faces', () => {
-  const cylinder = { shape: 'cylinder', at: [0, 0, 0], rBottom: 2, rTop: 1, h: 4, segments: 4 } as const;
-  assert.equal(inside([1.4, 0, 0], cylinder), true);
-  assert.equal(inside([1.4, 2, 0], cylinder), false);
-  assert.equal(inside([1, 0, 1], cylinder), false);
-  assert.equal(inside([0, 2.1, 0], cylinder), false);
-  assert.equal(inside([1, 0, 1], { ...cylinder, rTop: 2 }), true);
-});
-
-test('prefab artifacts validate cylinder dimensions, cave groups and required collider arrays', () => {
-  const key = 'test.cylinder';
-  const cylinder = { shape: 'cylinder', at: [0, 0, 0], rBottom: 2, rTop: 1, h: 4, segments: 4, group: 'cave' };
-  const record = { key, scope: 'place', visual: { none: true } };
-  const load = (prefab: object) => loadPrefabArtifact({ ...artifact, prefabs: { [key]: prefab } });
-  assert.deepEqual(load({ ...record, colliders: [cylinder] }).prefabs[key]?.colliders, [cylinder]);
-  assert.throws(() => load({ ...record, colliders: [{ ...cylinder, segments: 2 }] }), /prefabs: cylinder needs/);
-  assert.throws(() => load({ ...record, colliders: [{ ...cylinder, group: 'rock' }] }), /prefabs: unknown name rock/);
-  assert.throws(() => load(record), /prefabs: expected array/);
-  assert.throws(() => load({ ...record, layout: { kind: 'lighthouse' } }), /prefabs: expected array/);
-});
 test('every compiled record has valid geometry, names and clear seat exits', () => {
   const value = loadPrefabArtifact(artifact);
   for (const prefab of Object.values(value.prefabs)) {

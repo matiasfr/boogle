@@ -45,8 +45,7 @@ function coloured(g: THREE.BufferGeometry, color: string) {
     col = new Float32Array(n * 3);
   for (let k = 0; k < n; k++) col.set([c.r, c.g, c.b], k * 3);
   return g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-} // Both only up at the box's level: one on a ledge isn't in reach from the ground under it, nor from the top of one jump
-// beside it (src/player/reach.ts; G27, docs/plans/grant-c8-batch.md).
+}
 const BUMP = 1.25, // m: walking into a box opens it (Place's)
   REACH = 3.4, // m: Open the crate
   SPARKLE_NEAR = 60;
