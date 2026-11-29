@@ -2,7 +2,13 @@ import * as THREE from 'three/webgpu';
 import { instantiate } from '../../prefab/instantiate.ts';
 import { material } from '../../render/materials.ts';
 import { mulberry32 } from '../../sim/rng.ts';
+import { WALL_LEG } from '../../sim/railway-lines.ts';
+import { legDone, legRow } from '../../sim/railway-queries-route.ts';
+import { RAIL_LEGS } from '../../sim/railway-route.ts';
+import { railwayWorldRead } from '../railway/state.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
+
+const caveLeg = RAIL_LEGS.findIndex((leg) => leg.id === 'cave');
 
 export function mountQuayEdges(owner: OwnedView) {
   // Local x runs along the platforms. Local z points out across the straight dock face.
@@ -46,13 +52,6 @@ export function mountQuayEdges(owner: OwnedView) {
   ] as const) {
     course(x, z, dx, dz, 2.35, 0.66, 0.32);
     course(x, z, dx, dz, 2.84, 0.3, 0.2);
-  }
-
-  // Permanent sleeper cribs behind the cave line's two removable stops.
-  // Keep the upper course outside the 2.6 m buffer width and the crossing at x=28 clear.
-  for (const track of [-2, 2]) {
-    for (const x of [23.9, 24.95]) box(x, 3.15, track - 0.17, 0.34, 0.42, 3.24, timber);
-    for (const side of [-1, 1]) box(24.28, 3.46, track - 0.17 + side * 1.51, 1.92, 0.2, 0.24, '#644a34');
   }
 
   // Road zero terminates on the raised yard. A second pair of cheeks cups its stop posts.
@@ -144,6 +143,12 @@ export function mountQuayEdges(owner: OwnedView) {
       }
     }
   }
+  // Last in the batch so the cribs appear with the terminal and retire when the Wall rails run through.
+  const permanentCount = boxes.length;
+  for (const track of [-2, 2]) {
+    for (const x of [23.9, 24.95]) box(x, 3.15, track - 0.17, 0.34, 0.42, 3.24, timber);
+    for (const side of [-1, 1]) box(24.28, 3.46, track - 0.17 + side * 1.51, 1.92, 0.2, 0.24, '#644a34');
+  }
   const cube = new THREE.BoxGeometry();
   const mesh = new THREE.InstancedMesh(cube, material('timber', { colour: '#ffffff' }), boxes.length);
   boxes.forEach(({ matrix, colour }, i) => {
@@ -153,4 +158,11 @@ export function mountQuayEdges(owner: OwnedView) {
   root.add(mesh);
   owner.add(root);
   cube.dispose();
+  function update() {
+    const read = railwayWorldRead();
+    const world = read?.whole() && read.world();
+    mesh.count = world && legDone(world, caveLeg) && legRow(world, WALL_LEG).laid === 0 ? boxes.length : permanentCount;
+  }
+  update();
+  return update;
 }

@@ -24,7 +24,13 @@ export const quayArea = {
       import('./quay-edges.ts'),
     ]);
     if (!owner.alive) return;
-    mountQuayEdges(owner);
-    return mountQuayRoundhouse(owner);
+    const updateEdges = mountQuayEdges(owner);
+    const roundhouse = mountQuayRoundhouse(owner);
+    return {
+      update() {
+        updateEdges();
+        roundhouse.update();
+      },
+    };
   },
 };
