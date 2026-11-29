@@ -325,3 +325,5 @@ Not tested on a device.
 ### High Gorge occupied-platform exchange · 2026-11-29
 
 [Two-player capture](high-gorge-doorway-clearance.jpg). At tick 18963 both clients showed four active exiting figures (seats 0–3) and two boarding figures (seats 0–1) after the arrival at 18961. In the final right-hand frame the red rider is on the step, the purple rider has reached the deck and the orange rider is farther along it. The capture ends during the exchange. Across the four tested Gorge layouts, the minimum separation between the first four visible exit paths was 0.60 m.
+
+[Starting flow and guide framing on HOTBOX](2026-11-29-starting-flow-and-guides.md)
