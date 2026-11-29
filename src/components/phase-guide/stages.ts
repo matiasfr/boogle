@@ -45,28 +45,28 @@ export const KILN_HAND_LINES: Record<KilnHandStage, GuideLines> = {
     ],
   },
   kiln: {
-    bark: "Kiln's cold! Bring Home logs and stone from the bowl.",
+    bark: "Kiln's cold! Check what's left — Home logs or bowl stone.",
     talk: [
-      'The kiln wants logs from Home and stone mined from the bowl up the cut. Feed it and watch it roar.',
+      "The kiln takes logs from Home and stone from the bowl up the cut — fill what's left and watch it roar.",
       'Got a friend? One can haul logs from Home while the other mines the bowl.',
     ],
   },
   footings: {
     bark: "Grab a footing off the rack — Home's Roundhouse needs them!",
     talk: [
-      'Fresh footings roll right down to the rack. Shoulder two back to Home to build the Roundhouse stall.',
+      'Footings roll down to the rack — shoulder them home one by one until the Roundhouse stall has both.',
       "Heavy, aren't they? Good concrete should feel like it's arguing with your shoes.",
     ],
   },
   pier: {
     talk: [
-      "Get the Roundhouse wagon rolling and it'll haul these footings out to the pier for you.",
+      'The Roundhouse wagon hauls footings out to the pier rack — from there, shoulder and set them on the pier.',
       "I'll keep the kiln humming. A warm kiln is a happy kiln, and my lunch stays toasty.",
     ],
   },
   idle: {
     idle: true,
-    talk: ["Good day at the quarry. Dusty boots, warm bricks, nothing on fire that shouldn't be."],
+    talk: ["Good day at the quarry. Dusty boots, quiet rocks, nothing rolling off that shouldn't be."],
   },
 };
 
@@ -97,9 +97,9 @@ export function roundhouseHandStage(w: ReadWorld): RoundhouseHandStage {
 // Draft lines for the owner's edit (docs/brainstorms/guide-lines-drafts.md).
 export const ROUNDHOUSE_HAND_LINES: Record<RoundhouseHandStage, GuideLines> = {
   stall: {
-    bark: 'Bring two footings from Quarry halt for the stall!',
+    bark: 'Bring Quarry halt footings for the stall sockets!',
     talk: [
-      'Shoulder two footings off the Quarry halt rack and set them in the Roundhouse stall sockets.',
+      'Once the slab seam is open, shoulder Quarry halt footings one by one until both stall sockets are full.',
       "That old stall's been napping for years. A couple of footings should wake it right up.",
     ],
   },
@@ -111,9 +111,9 @@ export const ROUNDHOUSE_HAND_LINES: Record<RoundhouseHandStage, GuideLines> = {
     ],
   },
   turn: {
-    bark: 'Turn the table and hit the garage post to roll the wagon out!',
+    bark: 'Turntable lined up? Use the garage post to roll the wagon out!',
     talk: [
-      'Turn the turntable bridge, then install the upgrade at the garage post to roll the wagon onto line 2.',
+      'Once the turntable bridge is turned, install the upgrade at the garage post to send the wagon onto line 2.',
       "Best toy in the yard, that turntable. Don't tell the engines — they think it's serious business.",
     ],
   },
@@ -161,7 +161,10 @@ export const HOOTER_STAGE_LINES: Record<HooterStage, GuideLines> = {
     talk: ["Steel's rolling! Line 2 carries it Home to the Roundhouse for the longer boiler!", HOOTER[2]],
   },
   'high-gorge': {
-    talk: ['West platform, eyes up! Start the High Gorge line from the frame over there!', HOOTER[0]],
+    talk: [
+      'Eyes up! The High Gorge line starts off the west platform — follow the railhead to the next frame!',
+      HOOTER[0],
+    ],
   },
   idle: {
     idle: true,

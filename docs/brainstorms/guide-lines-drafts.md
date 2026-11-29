@@ -39,18 +39,18 @@ Stands at Quarry halt beside the roller road (`src/entities/railway/station-guid
 ### 4. Kiln unlit — approach bark (`KILN_HAND_LINES.kiln.bark`)
 - **Placeholder:** `"[placeholder — owner's line: the kiln needs logs from Home and stone from the bowl]"` (`src/components/phase-guide/stages.ts:47`)
 - **Who / when:** Kiln hand barks once on approach after the throat seam is struck and while the kiln is unlit.
-- **A (Pick):** `Kiln's cold! Bring Home logs and stone from the bowl.`
+- **A (Pick):** `Kiln's cold! Check what's left — Home logs or bowl stone.`
 - **B:** `Feed the kiln — logs from Home, stone from the bowl.`
 - **C:** `Logs from Home and bowl stone will light this kiln!`
-- **Why:** Immediate physical cue ("Kiln's cold!") followed by both materials and where each comes from, compact for a bark bubble.
+- **Why:** Immediate physical cue ("Kiln's cold!") that stays true even when one of the two bills is already full, compact for a bark bubble.
 
 ### 5. Kiln unlit — Talk 1 (`KILN_HAND_LINES.kiln.talk[0]`)
 - **Placeholder:** `"[placeholder — owner's line: the kiln wants Home logs and stone mined from the bowl up the cut]"` (`src/components/phase-guide/stages.ts:49`)
 - **Who / when:** First Talk line while the kiln is unlit; the kiln hand points at the kiln.
 - **A:** `To light the kiln, bring logs from Home and mine stone in the bowl up the cut.`
-- **B (Pick):** `The kiln wants logs from Home and stone mined from the bowl up the cut. Feed it and watch it roar.`
+- **B (Pick):** `The kiln takes logs from Home and stone from the bowl up the cut — fill what's left and watch it roar.`
 - **C:** `She needs logs from Home and fresh stone out of the bowl up the cut before she'll light.`
-- **Why:** Covers both sources (Home logs, stone mined from the bowl up the cut) and adds a warm kiln-hand flourish at the end.
+- **Why:** Covers both sources (Home logs, stone from the bowl up the cut) while staying accurate if one bill is already full.
 
 ### 6. Kiln unlit — Talk 2 (`KILN_HAND_LINES.kiln.talk[1]`)
 - **Placeholder:** `"[placeholder — owner's line: co-op tip — one can haul logs from Home while another mines the bowl]"` (`src/components/phase-guide/stages.ts:50`)
@@ -71,10 +71,10 @@ Stands at Quarry halt beside the roller road (`src/entities/railway/station-guid
 ### 8. Footings for stall — Talk 1 (`KILN_HAND_LINES.footings.talk[0]`)
 - **Placeholder:** `"[placeholder — owner's line: footings roll down to the rack — shoulder two home to build the Roundhouse stall]"` (`src/components/phase-guide/stages.ts:56`)
 - **Who / when:** First Talk line during the footings stage; the kiln hand points at the rack.
-- **A (Pick):** `Fresh footings roll right down to the rack. Shoulder two back to Home to build the Roundhouse stall.`
+- **A (Pick):** `Footings roll down to the rack — shoulder them home one by one until the Roundhouse stall has both.`
 - **B:** `The kiln drops footings onto the rack here. Carry two home to finish the Roundhouse stall.`
 - **C:** `Watch the rack — footings roll down ready to lift. Shoulder two home for the Roundhouse stall.`
-- **Why:** Explicitly names the roller-to-rack flow, the verb ("shoulder"), the count ("two"), and the goal ("Roundhouse stall").
+- **Why:** Explicitly names the roller-to-rack flow, single-footing carry ("one by one"), and the two-socket goal ("until the Roundhouse stall has both"), staying true even after the first footing is installed.
 
 ### 9. Footings for stall — Talk 2 (`KILN_HAND_LINES.footings.talk[1]`)
 - **Placeholder:** `"[placeholder — owner's line: local kiln-hand quirk about the heavy concrete footings]"` (`src/components/phase-guide/stages.ts:57`)
@@ -88,9 +88,9 @@ Stands at Quarry halt beside the roller road (`src/entities/railway/station-guid
 - **Placeholder:** `"[placeholder — owner's line: once the Roundhouse wagon is rolling, it hauls footings out to the pier]"` (`src/components/phase-guide/stages.ts:62`)
 - **Who / when:** First Talk line after the Roundhouse stall is built and while the pier still needs footings (no bark).
 - **A:** `Once the Roundhouse wagon's rolling, it'll haul our footings straight out to the pier.`
-- **B (Pick):** `Get the Roundhouse wagon rolling and it'll haul these footings out to the pier for you.`
+- **B (Pick):** `The Roundhouse wagon hauls footings out to the pier rack — from there, shoulder and set them on the pier.`
 - **C:** `No need to carry these all the way — once the Roundhouse wagon's out, it hauls footings to the pier.`
-- **Why:** Clearly tells the player the wagon is what moves footings to the pier, nudging them toward finishing the Roundhouse setup.
+- **Why:** Clearly explains both the wagon's haul to the pier rack and the manual set on the pier, staying accurate even after all twelve footings have arrived at the pier rack.
 
 ### 11. Pier footings — Talk 2 (`KILN_HAND_LINES.pier.talk[1]`)
 - **Placeholder:** `"[placeholder — owner's line: local kiln-hand remark about keeping the kiln firing]"` (`src/components/phase-guide/stages.ts:63`)
@@ -104,9 +104,9 @@ Stands at Quarry halt beside the roller road (`src/entities/railway/station-guid
 - **Placeholder:** `"[placeholder — owner's line: relaxed idle remark from the kiln hand at Quarry halt]"` (`src/components/phase-guide/stages.ts:68`)
 - **Who / when:** Talk line before the breaker is taken or after all pier footings are set (no `…`, wave, or bark).
 - **A:** `Quiet out here at Quarry halt. Just me, the dust, and the echo.`
-- **B (Pick):** `Good day at the quarry. Dusty boots, warm bricks, nothing on fire that shouldn't be.`
+- **B (Pick):** `Good day at the quarry. Dusty boots, quiet rocks, nothing rolling off that shouldn't be.`
 - **C:** `Nice breeze through the cut today. Makes up for all the rock dust.`
-- **Why:** Relaxed, funny sign-off that works both before the Works opens and after the pier footings are done (doesn't assume the kiln is lit or unlit).
+- **Why:** Relaxed, funny sign-off that stays true both before the breaker is taken (cold quarry) and after the pier footings are done.
 
 ---
 
@@ -117,18 +117,18 @@ Stands on the NNE apron beside Home's turntable (`src/entities/railway/station-g
 ### 13. Stall footings — approach bark (`ROUNDHOUSE_HAND_LINES.stall.bark`)
 - **Placeholder:** `"[placeholder — owner's line: bring two footings from the Quarry halt for the stall]"` (`src/components/phase-guide/stages.ts:98`)
 - **Who / when:** Roundhouse hand barks once on approach after the kiln is lit and while the stall needs footings.
-- **A (Pick):** `Bring two footings from Quarry halt for the stall!`
+- **A (Pick):** `Bring Quarry halt footings for the stall sockets!`
 - **B:** `The stall's waiting on two footings from Quarry halt.`
 - **C:** `Two footings from Quarry halt will wake this stall!`
-- **Why:** Direct, concise, names the count (two), source (Quarry halt), and target (stall) cleanly inside a 280 px bubble.
+- **Why:** Direct, concise, names source (Quarry halt) and target (stall sockets) cleanly inside a 280 px bubble, and stays true even after the first footing is installed.
 
 ### 14. Stall footings — Talk 1 (`ROUNDHOUSE_HAND_LINES.stall.talk[0]`)
 - **Placeholder:** `"[placeholder — owner's line: shoulder two footings from the Quarry halt rack into the Roundhouse stall sockets]"` (`src/components/phase-guide/stages.ts:100`)
 - **Who / when:** First Talk line during the stall stage; the roundhouse hand points at the stall.
 - **A:** `Grab two footings off the Quarry halt rack and drop them in the Roundhouse stall sockets.`
-- **B (Pick):** `Shoulder two footings off the Quarry halt rack and set them in the Roundhouse stall sockets.`
+- **B (Pick):** `Once the slab seam is open, shoulder Quarry halt footings one by one until both stall sockets are full.`
 - **C:** `Bring two footings from Quarry halt's rack and slot them into the stall sockets over there.`
-- **Why:** Uses the exact in-world verb ("shoulder"), source ("Quarry halt rack"), count ("two"), and target ("Roundhouse stall sockets").
+- **Why:** Accounts for an unbroken Home slab ("Once the slab seam is open"), single-footing carry ("one by one"), and either 0/2 or 1/2 sockets filled ("until both stall sockets are full").
 
 ### 15. Stall footings — Talk 2 (`ROUNDHOUSE_HAND_LINES.stall.talk[1]`)
 - **Placeholder:** `"[placeholder — owner's line: local roundhouse-hand quirk about waking the old stall]"` (`src/components/phase-guide/stages.ts:101`)
@@ -165,18 +165,18 @@ Stands on the NNE apron beside Home's turntable (`src/entities/railway/station-g
 ### 19. Turn table & garage post — approach bark (`ROUNDHOUSE_HAND_LINES.turn.bark`)
 - **Placeholder:** `"[placeholder — owner's line: turn the turntable and use the garage post to send the wagon out]"` (`src/components/phase-guide/stages.ts:112`)
 - **Who / when:** Roundhouse hand barks once on approach when the cradle is fitted and the wagon is waiting to go out.
-- **A (Pick):** `Turn the table and hit the garage post to roll the wagon out!`
+- **A (Pick):** `Turntable lined up? Use the garage post to roll the wagon out!`
 - **B:** `Spin the turntable, then use the garage post to send her out.`
 - **C:** `Turntable first, then the garage post — wagon's ready to roll!`
-- **Why:** Both steps in exact order, energetic, fits on two lines in the bark bubble.
+- **Why:** Prompts the turntable step when it isn't lined up yet and still reads true when the bridge is already turned and only the garage post remains.
 
 ### 20. Turn table & garage post — Talk 1 (`ROUNDHOUSE_HAND_LINES.turn.talk[0]`)
 - **Placeholder:** `"[placeholder — owner's line: turn the turntable bridge and install the upgrade at the garage post to roll the wagon onto line 2]"` (`src/components/phase-guide/stages.ts:114`)
 - **Who / when:** First Talk line during the turn stage; the roundhouse hand points at the turntable.
 - **A:** `Spin the turntable bridge, then install the upgrade at the garage post to send the wagon onto line 2.`
-- **B (Pick):** `Turn the turntable bridge, then install the upgrade at the garage post to roll the wagon onto line 2.`
+- **B (Pick):** `Once the turntable bridge is turned, install the upgrade at the garage post to send the wagon onto line 2.`
 - **C:** `Line up the turntable bridge and use the garage post to install the upgrade — that rolls the wagon onto line 2.`
-- **Why:** Matches the exact in-game verbs ("turn", "install the upgrade", "garage post", "line 2") in one clean sentence.
+- **Why:** Matches the exact in-game verbs ("install the upgrade", "garage post", "line 2") while staying true even after the turntable bridge has already been turned.
 
 ### 21. Turn table & garage post — Talk 2 (`ROUNDHOUSE_HAND_LINES.turn.talk[1]`)
 - **Placeholder:** `"[placeholder — owner's line: local roundhouse-hand remark about the turntable]"` (`src/components/phase-guide/stages.ts:115`)
@@ -268,9 +268,9 @@ Stands by the `RINGWORKS` board on Ring Island (`src/entities/ring-folk/view.ts`
 - **Placeholder:** `"[placeholder — owner's line: Hooter on High Gorge — start the High Gorge line from the frame on the west platform]"` (`src/components/phase-guide/stages.ts:171`)
 - **Who / when:** First Talk line after line 2 has the longer boiler and before the High Gorge (`stack`) leg is done.
 - **A:** `Next shift: High Gorge! Start the line from the frame on the west platform.`
-- **B (Pick):** `West platform, eyes up! Start the High Gorge line from the frame over there!`
+- **B (Pick):** `Eyes up! The High Gorge line starts off the west platform — follow the railhead to the next frame!`
 - **C:** `High Gorge is next! Find the frame on the west platform to get it going!`
-- **Why:** Leads with the location ("West platform") in Hooter's unmistakable watchman voice, then gives the exact next step.
+- **Why:** Keeps Hooter's watchman voice ("Eyes up!"), points to the west platform for section one, and directs returning builders along the advancing railhead for sections two to four.
 
 ---
 
@@ -338,9 +338,9 @@ The middle of the three forge crew at the pedestal (`src/entities/railway/forge-
 - **Placeholder:** `"owner's line: the trains now carry Q6's goods"` (`src/entities/railway/forge-guide.ts:36`)
 - **Who / when:** Second Talk line while the breaker waits on the pedestal (explains the newly running trains).
 - **A:** `Trains are awake and hauling Q6's kit to Far Head now. Saves your boots.`
-- **B (Pick):** `Heard the whistles? The trains carry Q6's goods now — no need to lug them yourself.`
+- **B (Pick):** `Heard the whistles? The trains haul Q6's goods to Far Head now — you just carry them into the frame.`
 - **C:** `Trains are running at last, and they're carrying Q6's goods straight out for you.`
-- **Why:** Connects the sudden trains (G19) directly to Q6's goods with a warm, reassuring crew-boss aside.
+- **Why:** Connects the sudden trains (G19) to Q6's goods while accurately distinguishing the train haul to Far Head from the manual carry into Q6's frame.
 
 ### 40. First seam — approach bark (`FOREMAN_LINES.seam.bark`)
 - **Placeholder:** `"owner's line: where the first seam is"` (`src/entities/railway/forge-guide.ts:40`)

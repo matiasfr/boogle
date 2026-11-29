@@ -33,7 +33,7 @@ export const FOREMAN_LINES: Record<GuideStage, { bark: string; talk: readonly st
     bark: 'Grab the breaker! It opens up the Works.',
     talk: [
       "That's the breaker — cracks rock seams wide open. Take it; the Works is next.",
-      "Heard the whistles? The trains carry Q6's goods now — no need to lug them yourself.",
+      "Heard the whistles? The trains haul Q6's goods to Far Head now — you just carry them into the frame.",
     ],
   },
   seam: {

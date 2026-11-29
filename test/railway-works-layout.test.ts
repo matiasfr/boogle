@@ -286,7 +286,7 @@ test('one footing for every use', () => {
   assert.equal(WORKS_BREAKER.y, Math.round(H(WORKS_BREAKER.x / 100, WORKS_BREAKER.z / 100) * 100));
 });
 
-const debugMarker = /placeholder|owner's line/i;
+const debugMarker = /placeholder|owner\\?'s line/i;
 
 test('Wave 1 phase-guide stage queries cover every stage and guide lines contain no placeholder text', () => {
   const w = createRailwayWorld();
