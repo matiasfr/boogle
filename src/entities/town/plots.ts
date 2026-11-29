@@ -448,8 +448,8 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
         const wood = Math.min(p.woodNeed, drawn((read?.wood ?? 0) - (p.previous?.wood ?? 0)));
         const stone = Math.min(p.stoneNeed, drawn((read?.stone ?? 0) - (p.previous?.stone ?? 0)));
         if (p.choices.length) {
+          const growing = visible && !offered;
           for (const c of p.choices) {
-            const growing = visible && !offered;
             // Empty hands can inspect a click target; occupied hands keep their touch action.
             c.action.growingPlot = growing;
             c.action.click = growing;
@@ -472,8 +472,9 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
             // The disc is guaranteed on the spare plot even before the first house chooses the other board.
             const allowed =
               validPlotKind(freight, c.kind, firstKind) || (growing && p.k === 2 && !firstKind && c.kind === 3);
-            const boardChanged = c.topper.root.visible !== (visible && allowed);
-            if (boardChanged) c.topper.setEnabled(visible && allowed);
+            const boardVisible = visible && allowed;
+            const boardChanged = c.topper.root.visible !== boardVisible;
+            if (boardChanged) c.topper.setEnabled(boardVisible);
             if (!allowed) continue;
             if (offered) cue.board(c.topper.root.position, money >= price);
             if ((growing || (offered && near(p.at))) && near(c.action.at) && (holding !== p.k || chosen === c))

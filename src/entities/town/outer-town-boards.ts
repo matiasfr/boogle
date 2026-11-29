@@ -97,6 +97,7 @@ export function outerTownBoards(
       const offered = !!(row && w && row.at < 0 && plotsStaked(w, town).includes(index));
       const money = w?.get(Till, w.single(Till))?.boogles ?? 0;
       const price = w && read ? plotPrice(w, town, index, read.trade().pricePct ?? 50) : 0;
+      const affordable = money >= price;
       targets.length = 0;
       const growing = !!(stake && w && row && row.at < 0 && !offered && legDone(w, town === 3 ? 5 : 4));
       if (w && growing) stake?.update(w, true);
@@ -108,10 +109,10 @@ export function outerTownBoards(
         const revealed = visible && !b.record.root.visible;
         b.record.setEnabled(visible);
         if (!visible) continue;
-        plot?.entrance?.board(b.action.at, money >= price);
+        plot?.entrance?.board(b.action.at, affordable);
         if (revealed || money !== lastMoney || price !== lastPrice)
           b.record.relabel('label', offerLines('[Placeholder: ' + b.name + ']', b.kind, money, price));
-        b.action.run = money >= price ? b.begin : undefined;
+        b.action.run = affordable ? b.begin : undefined;
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
         b.action.verb = held === b.kind ? 'Hold ' + Math.floor(progress * 100) + '%' : '[Placeholder: Hold to build]';
         if (near(middle) && near(b.action.at)) targets.push(b.action);
@@ -127,7 +128,7 @@ export function outerTownBoards(
       }
       const focused = targets.length ? interactTarget() : null;
       const focus = held || boards.find((b) => b.action === focused)?.kind || 0;
-      const preview = cues(offered, money >= price, focus, row && row.at >= 0 ? row.kind : 0, performance.now() / 1000);
+      const preview = cues(offered, affordable, focus, row && row.at >= 0 ? row.kind : 0, performance.now() / 1000);
       building.preview(!!preview);
       const active = row && row.at >= 0 && building.construction((tick - row.at) / TRADE.buildTicks) ? row.kind : 0;
       if (!row || row.at < 0) building.construction(-1);
@@ -143,7 +144,7 @@ export function outerTownBoards(
         );
       }
 
-      return { active, preview: preview ?? 0 };
+      return { active, preview };
     },
   };
 }

@@ -88,8 +88,9 @@ export function freightStake(
         ? growingLines(0, 0, delivered, 16, thanks, goods, kitOwed)
         : ['[Placeholder: Stone ' + delivered + ' / 16]', thanks];
       board.setEnabled(true);
-      if (label !== lines.join('\n')) {
-        label = lines.join('\n');
+      const nextLabel = lines.join('\n');
+      if (label !== nextLabel) {
+        label = nextLabel;
         board.relabel('sign', lines);
       }
     },
