@@ -10,7 +10,7 @@ The turntable instruction wraps onto three lines. The card has 16 px of space on
 
 ![Eight revised guide cards, each shown at full viewport width](guide-card-bottoms.jpg)
 
-The fix-round source diff at d81806230 contains eight changed talk strings and three changed approach barks. Each cell preserves the full 390 px width and the bottom 225 px of its viewport. Reading across each row shows the kiln and footings, the pier and idle Quarry, the slab and turntable, then Hooter's High Gorge line and the Foreman's Far Head line. All eight wrap to three lines with both edges clear. Each Bye button measured 326 ? 44 px at (32, 756), and all eight appear unobstructed. The separate approach bubbles were outside this card-layout check.
+The fix-round source diff at d81806230 contains eight changed talk strings and three changed approach barks. Each cell preserves the full 390 px width and the bottom 225 px of its viewport. Reading across each row shows the kiln and footings, the pier and idle Quarry, the slab and turntable, then Hooter's High Gorge line and the Foreman's Far Head line. All eight wrap to three lines with both edges clear. Each Bye button measured 326 by 44 px at (32, 756), and all eight appear unobstructed. The separate approach bubbles were outside this card-layout check.
 
 ## Camp bill after delivery
 
