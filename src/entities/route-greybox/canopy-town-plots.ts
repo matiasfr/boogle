@@ -1,3 +1,5 @@
+import { PLOT_NAMES } from '../../place/railway-names.ts';
+import { PLOT_KIND } from '../../sim/railway-trade-layout.ts';
 import * as THREE from 'three/webgpu';
 import { outerTownBoards } from '../town/outer-town-boards.ts';
 import { createPullSignal } from '../town/pull-signal.ts';
@@ -32,18 +34,11 @@ export function createCanopyTownPlots(owner: OwnedView) {
 
 function canopyPlot(owner: OwnedView, second: boolean) {
   const point = (u: number, l: number, y: number) => canopyPoint(u + (second ? 10 : 0), l - (second ? 11 : 0), y);
-  const boards = outerTownBoards(
-    owner,
-    site,
-    point,
-    3,
-    10,
-    second
-      ? ['Canopy Bounce Net', 'Treetop Wind Chime', 'Canopy Teeter-Log']
-      : ['Canopy Bounce Net', 'Treetop Wind Chime'],
-    second ? 'canopy.plot.49.' : 'canopy.plot.',
-    { second },
-  );
+  const names = [PLOT_NAMES[PLOT_KIND.net]!, PLOT_NAMES[PLOT_KIND.chime]!];
+  if (second) names.push(PLOT_NAMES[PLOT_KIND.seesaw]!);
+  const boards = outerTownBoards(owner, site, point, 3, 10, names, second ? 'canopy.plot.49.' : 'canopy.plot.', {
+    second,
+  });
   const { targets, near } = boards;
   let active = 0;
   const striker = point(0, 0, 1);

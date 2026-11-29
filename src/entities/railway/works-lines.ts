@@ -1,9 +1,10 @@
 // Drafted for the owner's edit; none is The Boogler's.
 import type { RoomWorks, WorksKind, WorksSite } from '../../sim/railway-queries-room.ts';
+import { WORKS_NAMES } from '../../place/railway-names.ts';
 
 export const WORKS_LINES = {
   wake: { name: "The camp's track layer", objective: 'Wake the track layer at camp.' }, // draft:
-  forge: { name: 'The forge', objective: 'Help at the forge.' }, // draft:
+  forge: { name: WORKS_NAMES.forge, objective: 'Help at the forge.' }, // draft:
   lever: { name: 'The quarry lever', objective: 'Help at the quarry lever.' }, // draft:
   hook: { name: 'The hook shot', objective: 'Help at the hook shot.' }, // draft:
   sea: { name: 'The sea switch', objective: 'Help at the sea switch.' }, // draft:
@@ -12,7 +13,7 @@ export const WORKS_LINES = {
   breaker: { name: 'The breaker', objective: 'Help at the breaker.' }, // draft:
   slab: { name: 'The stall slab', objective: 'Help at the stall slab.' }, // draft:
   throat: { name: 'The kiln throat', objective: 'Help at the kiln throat.' }, // draft:
-  kiln: { name: 'The kiln', objective: 'Help at the kiln.' }, // draft:
+  kiln: { name: WORKS_NAMES.kiln, objective: 'Help at the kiln.' }, // draft:
   stall: { name: 'The Roundhouse stall', objective: 'Help at the Roundhouse stall.' }, // draft:
   cradle: { name: 'The cradle', objective: 'Help at the cradle.' }, // draft:
   table: { name: 'The Roundhouse table', objective: 'Help at the Roundhouse table.' }, // draft:
@@ -23,7 +24,7 @@ export const WORKS_LINES = {
   weights: { name: 'The counterweight', objective: 'Help at the counterweight.' }, // draft:
   rivet: { name: 'The rivet', objective: 'Help at the rivet.' }, // draft:
   steelworks: {
-    name: "Ring Island's steel works",
+    name: WORKS_NAMES.steel,
     objective: "Light Ring Island's steel works. Ride line 2 to the island; the train brings its kit.",
   }, // draft:
   install: {
