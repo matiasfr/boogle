@@ -119,6 +119,13 @@ body.touch .prompt-chip.prompt-also {
   white-space: nowrap;
 }
 
+.growing-plot-prompt .prompt-why {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  white-space: normal;
+  text-align: center;
+}
+
 /* In The Boogler's name tag; the tag's own arrow points at him. */
 .boogler-tag-prompt {
   display: flex;

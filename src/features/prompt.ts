@@ -6,6 +6,7 @@
 // docs/research/ui-patterns.md, recs 1-2.
 import '../ui/ui-kit.css';
 import './prompt.css';
+import { growingPromptX } from '../ui/prompt-position.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
 import { toScreen, view } from '../render/scene.ts';
 import { me } from '../player/player.ts';
@@ -82,7 +83,10 @@ spawn({
     const visible = !behind && x > 0 && x < view.w && y > 0 && y < view.h;
     root.hidden = !visible;
     if (!visible) return;
-    root.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    const growing = 'growingPlot' in t && t.growingPlot === true;
+    root.classList.toggle('growing-plot-prompt', growing);
+    const anchorX = growing ? growingPromptX(x, inner.offsetWidth, view.w) : x;
+    root.style.transform = `translate(${anchorX.toFixed(1)}px, ${y.toFixed(1)}px)`;
   },
 });
 

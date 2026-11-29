@@ -1,4 +1,3 @@
-import { townReadyCue } from '../town/town-ready-cue.ts';
 import * as THREE from 'three/webgpu';
 import { townGreeting } from '../town/greeting.ts';
 import { localTownPulls } from '../town/signal-state.ts';
@@ -26,6 +25,7 @@ import { RING_HANGOUT, RING_HANGOUT_2, ringAt } from '../../sim/railway-ring-lay
 import { ringStake, ringToss } from './second-plot.ts';
 import { createHangoutBuilding, yaw } from './hangout-building.ts';
 import { offerLines, createChoiceCues, plotFence } from '../town/choice-plot-cues.ts';
+import { townReadyCue } from '../town/town-ready-cue.ts';
 import { paintBoard } from '../town/plot-board.ts';
 
 export function createRingPlot(owner: OwnedView, ground: IslandGround) {

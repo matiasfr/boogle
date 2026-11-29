@@ -1,8 +1,8 @@
-import { townReadyCue } from './town-ready-cue.ts';
 // The RoundÃ¢â‚¬â„¢s delivered freight and B2 house purchase. Local views follow accepted Plot rows; a hold only sends an intent.
 import { Color, Vector3, Matrix4, type BoxGeometry, type Mesh, type MeshStandardMaterial } from 'three/webgpu';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { offerLines, createChoiceCues } from './choice-plot-cues.ts';
+import { townReadyCue } from './town-ready-cue.ts';
 import { growingLines, paintBoard } from './plot-board.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { definitions } from '../../prefab/catalogue.ts';
@@ -227,7 +227,12 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
         ? need.choices.map((kind, i) => {
             const point = layout.boards[k === 2 ? Number(kind === 3) : i]!;
             const position = new Vector3(toWorld(point.x), at.y - 0.85, point.z);
-            const action: Interactable = { id: `town.plot.${k}.${kind}`, verb: 'Hold to build', at: position, release };
+            const action: Interactable & { growingPlot?: boolean } = {
+              id: `town.plot.${k}.${kind}`,
+              verb: 'Hold to build',
+              at: position,
+              release,
+            };
             const begin = () => start(kind);
             const topper = instantiate(
               'town.choice-board',
@@ -447,6 +452,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
           for (const c of p.choices) {
             const growing = visible && !offered && p.k >= 2;
             // Empty hands fall back to click targets after every ordinary interaction.
+            c.action.growingPlot = growing;
             c.action.click = growing && !heldId();
             c.action.blocked = growing
               ? '[Placeholder: Needs ' +
