@@ -21,6 +21,12 @@ import {
 import { RAIL_LEGS } from './railway-route.ts';
 
 export const GIFT_LEGS = RAIL_LEGS.flatMap((_leg, k) => (legBuilt(k) ? [k] : []));
+// A deposit reserves only the open bills, even if the entire back goes into the bin.
+export const MAX_RESERVED_RAILS = GIFT_LEGS.reduce(
+  (sum, k) => sum + Math.max(...RAIL_LEGS[k]!.sections.map((s) => s.rails)),
+  0,
+);
+if (MAX_RESERVED_RAILS > 255) throw new Error('route exceeds the Village rail reservation column');
 export function giftLegs(w: World, line: number) {
   return GIFT_LEGS.filter(
     (k) =>
@@ -187,6 +193,9 @@ export function quarryOffer(w: World) {
 export function railGiftRides(w: World) {
   return GIFT_LEGS.some((k) => giftPourRoom(w, k, 'giftRails') > 0);
 }
+export function railGiftDemand(w: World) {
+  return GIFT_LEGS.reduce((n, k) => n + giftPourRoom(w, k, 'giftRails'), 0);
+}
 export function giftRides(w: World, stone = false) {
   if (stone) {
     const room = castRoom(w) - workAboard(w, CAST, false);
@@ -219,7 +228,10 @@ function conversionNeed(w: World) {
   return Math.max(0, rails - direct);
 }
 export function giftInTransit(w: World, mark: 'gift' | 'giftRails' = 'gift') {
-  let total = giftAboard(w, undefined, mark);
+  return giftAboard(w, undefined, mark) + giftAtRelay(w, mark);
+}
+export function giftAtRelay(w: World, mark: 'gift' | 'giftRails' = 'gift') {
+  let total = 0;
   w.each([LegYard], (_id, yard) => {
     total += yard[mark];
   });
@@ -244,7 +256,7 @@ export function takeGivers(
   w: World,
   count: number,
   take: (aid: number, index: number, n: number) => void,
-  key: 'queuedGift' | 'queuedStone' | 'quarryGift' | 'quarryStoneGift' | 'campGift' = 'queuedGift',
+  key: 'queuedGift' | 'queuedStone' | 'queuedRails' | 'quarryGift' | 'quarryStoneGift' | 'campGift' = 'queuedGift',
   reserved = 0,
   campJob = 0,
 ) {
@@ -286,13 +298,16 @@ export function worksThanks(w: World, stop = 0) {
   let local = stop === 3 ? quarryQueued(w) : 0;
   const first = stop && stop !== 1 ? workNeed(w, 1) : 0;
   let queued = 0;
+  let railDemand = stop ? 0 : railGiftDemand(w);
   let index = 0;
   w.each([Account], (_id, a) => {
     const end = queued + (stop === CAST && batch.stone ? a.queuedStone : a.queuedGift);
     const waiting = demand > 0 && end > queued && end > first && queued < first + demand;
     const here = Math.min(local, a.quarryGift);
     local -= here;
-    if (here || waiting || aboard.has(index) || (stop ? a.workThanks & (1 << stop) : a.thanks === step))
+    const rails = Math.min(railDemand, a.queuedRails);
+    railDemand -= rails;
+    if (rails || here || waiting || aboard.has(index) || (stop ? a.workThanks & (1 << stop) : a.thanks === step))
       pids.push(a.pid);
     queued = end;
     index++;

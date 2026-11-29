@@ -3,2717 +3,2717 @@
   [
    "early jump",
    0,
-   3269422981
+   2371840813
   ],
   [
    "early pack",
    0,
-   2519911672
+   2486353760
   ],
   [
    "axe before the forge",
    0,
-   817244847
+   2070301431
   ],
   [
    "reject",
    0,
-   3296919706
+   2154854818
   ],
   [
    "unknown op",
    0,
-   456065153
+   583139817
   ],
   [
    "chop",
    1,
-   775170436
+   2148050540
   ],
   [
    "drop",
    1,
-   4135737253
+   2851893069
   ],
   [
    "take part",
    1,
-   1088175453
+   3441584357
   ],
   [
    "take wrong kind",
    0,
-   510551952
+   2556621656
   ],
   [
    "drop for recovery",
    1,
-   1232349169
+   2332518201
   ],
   [
    "supply pulse 1",
    0,
-   2539988977
+   2037933881
   ],
   [
    "supply pulse 2 recovers the pile",
    1,
-   3333804690
+   2029541370
   ],
   [
    "rackTake stone",
    0,
-   3602232217
+   1516195873
   ],
   [
    "rackTake rails",
    0,
-   3486987260
+   4029229572
   ],
   [
    "rackTake logs",
    1,
-   649876707
+   2894976971
   ],
   [
    "drop the rest",
    1,
-   3122538846
+   1073939622
   ],
   [
    "beamChop 0",
    1,
-   4010379743
+   3402717543
   ],
   [
    "beamChop 1",
    1,
-   1583928816
+   3526391640
   ],
   [
    "beamChop 2",
    1,
-   2431227625
+   4122798609
   ],
   [
    "beamChop 3",
    1,
-   614287930
+   82696706
   ],
   [
    "beamChop 4",
    1,
-   217516107
+   2541604275
   ],
   [
    "beamChop 5",
    1,
-   1278639468
+   1133308852
   ],
   [
    "beamChop 6",
    1,
-   200163573
+   3704675101
   ],
   [
    "beamChop 7",
    1,
-   2893949846
+   2237841982
   ],
   [
    "beamChop 8",
    1,
-   1613668759
+   285534271
   ],
   [
    "beamChop 9",
    1,
-   3586875176
+   4236423344
   ],
   [
    "beamChop 10",
    1,
-   2002763329
+   3632120457
   ],
   [
    "beamChop 11",
    1,
-   53788170
+   4086151522
   ],
   [
    "beamTake",
    1,
-   3396704274
+   2830879722
   ],
   [
    "beamStood",
    1,
-   2026909138
+   2169781290
   ],
   [
    "beamStood same spot",
    0,
-   2026909138
+   2169781290
   ],
   [
    "beamRelease stale revision",
    0,
-   2026909138
+   2169781290
   ],
   [
    "beamRelease",
    1,
-   1908585025
+   1819243129
   ],
   [
    "beamTake again",
    1,
-   2190694803
+   1596953195
   ],
   [
    "beamDrop",
    1,
-   3994183306
+   1320567794
   ],
   [
    "supply pulse beam age",
    0,
-   3428722314
+   4189979634
   ],
   [
    "supply pulse beam recovers",
    1,
-   2846039759
+   2413643879
   ],
   [
    "beamTake from the tree",
    1,
-   1557489177
+   1501017585
   ],
   [
    "beamPutDown",
    1,
-   1339357797
+   2608235053
   ],
   [
    "beamPutDown not held",
    0,
-   1339357797
+   2608235053
   ],
   [
    "beamTake from the ground",
    1,
-   182711262
+   3310757494
   ],
   [
    "beamDeposit",
    1,
-   528465350
+   3880213598
   ],
   [
    "resume",
    200,
-   1947844038
+   728980574
   ],
   [
    "resume same marker",
    0,
-   1947844038
+   728980574
   ],
   [
    "session epoch 2",
    1,
-   2123120070
+   2681855070
   ],
   [
    "session epoch skipped",
    0,
-   2123120070
+   2681855070
   ]
  ],
  "pillar": [
   [
    "jump after T3",
    1,
-   3611856350
+   3023806982
   ],
   [
    "jump already shared",
    0,
-   2121571124
+   1560615196
   ]
  ],
  "axe": [
   [
    "axe before the last log",
    0,
-   3971702243
+   3595281323
   ],
   [
    "the last log lights the forge",
    1,
-   1564069434
+   4213985346
   ],
   [
    "axe",
    1,
-   1560277562
+   2495020418
   ],
   [
    "axe again",
    0,
-   468113919
+   2745656519
   ],
   [
    "chop 0",
    5,
-   3947486623
+   3617544903
   ],
   [
    "drop 0",
    5,
-   2966638998
+   1290710846
   ],
   [
    "chop 1",
    5,
-   353677483
+   2581522483
   ],
   [
    "drop 1",
    3,
-   522031660
+   3480995700
   ],
   [
    "chop 2",
    1,
-   2653296260
+   2599356268
   ],
   [
    "drop 2",
    3,
-   3891256331
+   2318885747
   ],
   [
    "chop 3",
    5,
-   2720988887
+   1425100415
   ],
   [
    "drop 3",
    5,
-   1773619470
+   3415323062
   ],
   [
    "chop 4",
    5,
-   1242804681
+   713378353
   ],
   [
    "drop 4",
    5,
-   3220471376
+   1693479256
   ],
   [
    "chop 5",
    5,
-   2697549181
+   584298597
   ],
   [
    "drop 5",
    3,
-   100896106
+   1284080594
   ],
   [
    "chop a hardwood",
    5,
-   1103637223
+   4071766575
   ],
   [
    "chop the other hardwood",
    5,
-   2299068676
+   563975884
   ],
   [
    "supply pulse 1",
    0,
-   1126170884
+   1502254796
   ],
   [
    "supply pulse 2 regrows",
    0,
-   1143533828
+   184133324
   ],
   [
    "supply pulse 3 regrows",
    0,
-   1685518596
+   540098252
   ]
  ],
  "boiler": [
   [
    "boilerTake",
    1,
-   3080444730
+   2762509922
   ],
   [
    "boilerStood",
    1,
-   2630263738
+   187329506
   ],
   [
    "boilerStood same spot",
    0,
-   2630263738
+   187329506
   ],
   [
    "boilerPutDown",
    1,
-   659497392
+   1882656680
   ],
   [
    "boilerPutDown not held",
    0,
-   659497392
+   1882656680
   ],
   [
    "boilerTake from the ground",
    1,
-   3318292488
+   3490178736
   ],
   [
    "boilerDrop",
    1,
-   3046519591
+   2796346367
   ],
   [
    "supply pulse 1",
    0,
-   1870738215
+   2483936255
   ],
   [
    "supply pulse 2 recovers",
    1,
-   1129096738
+   1895827482
   ]
  ],
  "call": [
   [
    "call 0 (line 0 stop 0) dir -1",
    0,
-   2285561090
+   1989424362
   ],
   [
    "call 0 (line 0 stop 0) dir 1",
    1,
-   1068663151
+   2622182391
   ],
   [
    "call 1 (line 0 stop 1) dir -1",
    1,
-   1441187768
+   2850537696
   ],
   [
    "call 1 (line 0 stop 1) dir 1",
    0,
-   2920796613
+   3448218061
   ],
   [
    "call 2 (line 1 stop 0) dir -1",
    0,
-   53766054
+   2057789134
   ],
   [
    "call 2 (line 1 stop 0) dir 1",
    1,
-   1786179011
+   2917474827
   ],
   [
    "call 3 (line 1 stop 1) dir -1",
    1,
-   2037357372
+   1057314308
   ],
   [
    "call 3 (line 1 stop 1) dir 1",
    1,
-   2841264969
+   1563711281
   ],
   [
    "call 4 (line 1 stop 2) dir -1",
    1,
-   3570368570
+   286166978
   ],
   [
    "call 4 (line 1 stop 2) dir 1",
    0,
-   2612710183
+   869643599
   ],
   [
    "call 5 (line 1 stop 3) dir -1",
    0,
-   2799995504
+   2390721784
   ],
   [
    "call 5 (line 1 stop 3) dir 1",
    0,
-   2105642653
+   1808642757
   ],
   [
    "call 6 (line 1 stop 4) dir -1",
    0,
-   1450061598
+   3634251302
   ],
   [
    "call 6 (line 1 stop 4) dir 1",
    0,
-   1145080795
+   1189366787
   ],
   [
    "call 7 (line 1 stop 5) dir -1",
    0,
-   2418676788
+   2676560476
   ],
   [
    "call 7 (line 1 stop 5) dir 1",
    0,
-   4099103476
+   785004092
   ],
   [
    "call 8 (line 1 stop 6) dir -1",
    0,
-   2174371426
+   579983690
   ],
   [
    "call 8 (line 1 stop 6) dir 1",
    0,
-   3450789175
+   1235482975
   ],
   [
    "call 9 (line 1 stop 7) dir -1",
    0,
-   932572496
+   1750842072
   ],
   [
    "call 9 (line 1 stop 7) dir 1",
    0,
-   2685317893
+   349899149
   ],
   [
    "call 10 (line 1 stop 8) dir -1",
    0,
-   458753158
+   1772594222
   ],
   [
    "call 10 (line 1 stop 8) dir 1",
    0,
-   874113515
+   973823699
   ],
   [
    "call 11 (line 1 stop 9) dir -1",
    0,
-   42503924
+   1111882716
   ],
   [
    "call 11 (line 1 stop 9) dir 1",
    0,
-   714127817
+   2605357489
   ],
   [
    "call 12 (line 1 stop 10) dir -1",
    0,
-   1650641563
+   3918824835
   ],
   [
    "call 12 (line 1 stop 10) dir 1",
    0,
-   1192822975
+   1791051783
   ],
   [
    "call 13 (line 1 stop 11) dir -1",
    0,
-   3350187813
+   640760749
   ],
   [
    "call 13 (line 1 stop 11) dir 1",
    0,
-   990373952
+   2211729032
   ],
   [
    "call 14 (line 1 stop 12) dir -1",
    0,
-   1738869374
+   1365029318
   ],
   [
    "call 14 (line 1 stop 12) dir 1",
    0,
-   397505722
+   2207109954
   ],
   [
    "call 15 (line 1 stop 13) dir -1",
    0,
-   3366283785
+   689800977
   ],
   [
    "call 15 (line 1 stop 13) dir 1",
    0,
-   521524524
+   1257501588
   ],
   [
    "call 16 (line 1 stop 14) dir -1",
    0,
-   2063268491
+   96427443
   ],
   [
    "call 16 (line 1 stop 14) dir 1",
    0,
-   2981308126
+   3316694950
   ],
   [
    "call 17 (line 2 stop 0) dir -1",
    0,
-   3577665005
+   847855765
   ],
   [
    "call 17 (line 2 stop 0) dir 1",
    0,
-   877693520
+   4267460504
   ],
   [
    "call 18 (line 2 stop 1) dir -1",
    0,
-   2285734415
+   3676284055
   ],
   [
    "call 18 (line 2 stop 1) dir 1",
    0,
-   4089549490
+   2266144026
   ],
   [
    "call 19 (line 2 stop 2) dir -1",
    0,
-   3816560225
+   2016874697
   ],
   [
    "call 19 (line 2 stop 2) dir 1",
    0,
-   2974504865
+   1961686889
   ],
   [
    "call 20 (line 2 stop 3) dir -1",
    0,
-   1218491827
+   960759867
   ],
   [
    "call 20 (line 2 stop 3) dir 1",
    0,
-   1837242126
+   2853441942
   ],
   [
    "call 21 (line 3 stop 0) dir -1",
    0,
-   2248902317
+   1618297493
   ],
   [
    "call 21 (line 3 stop 0) dir 1",
    0,
-   636167160
+   1836493792
   ],
   [
    "call 22 (line 3 stop 1) dir -1",
    0,
-   2445204631
+   3903666047
   ],
   [
    "call 22 (line 3 stop 1) dir 1",
    0,
-   3082080802
+   2716351434
   ],
   [
    "call 23 (line 3 stop 2) dir -1",
    0,
-   3050593409
+   3770612073
   ],
   [
    "call 23 (line 3 stop 2) dir 1",
    0,
-   2268846636
+   3696526100
   ],
   [
    "call 24 (line 3 stop 3) dir -1",
    0,
-   2763079531
+   575206291
   ],
   [
    "call 24 (line 3 stop 3) dir 1",
    0,
-   283366182
+   3817624462
   ],
   [
    "call 25 (line 3 stop 4) dir -1",
    0,
-   4127198277
+   4019424845
   ],
   [
    "call 25 (line 3 stop 4) dir 1",
    0,
-   1316648461
+   3136221429
   ],
   [
    "call 26 (line 3 stop 5) dir -1",
    0,
-   1165486655
+   1346725959
   ],
   [
    "call 26 (line 3 stop 5) dir 1",
    0,
-   56657075
+   2545326203
   ],
   [
    "call 27 (line 3 stop 6) dir -1",
    0,
-   2945487657
+   3810314225
   ],
   [
    "call 27 (line 3 stop 6) dir 1",
    0,
-   1294952996
+   3841328812
   ],
   [
    "call 28 (line 4 stop 0) dir -1",
    0,
-   1478910435
+   955257707
   ],
   [
    "call 28 (line 4 stop 0) dir 1",
    0,
-   3045165038
+   585124406
   ],
   [
    "call 29 (line 4 stop 1) dir -1",
    0,
-   2565174189
+   1464946581
   ],
   [
    "call 29 (line 4 stop 1) dir 1",
    0,
-   3110214312
+   448776464
   ],
   [
    "call 30 (line 4 stop 2) dir -1",
    0,
-   1558503367
+   2019895983
   ],
   [
    "call 30 (line 4 stop 2) dir 1",
    0,
-   1415884482
+   1347130282
   ],
   [
    "call 31 (line 4 stop 3) dir -1",
    0,
-   1719022145
+   4175581097
   ],
   [
    "call 31 (line 4 stop 3) dir 1",
    0,
-   3015999004
+   2270362564
   ],
   [
    "call 32 (line 4 stop 4) dir -1",
    0,
-   390043355
+   221853635
   ],
   [
    "call 32 (line 4 stop 4) dir 1",
    0,
-   2408152326
+   3153833006
   ],
   [
    "call 33 (line 4 stop 5) dir -1",
    0,
-   2021416325
+   2690228621
   ],
   [
    "call 33 (line 4 stop 5) dir 1",
    0,
-   1586454592
+   3837851656
   ],
   [
    "call 34 (line 4 stop 6) dir -1",
    0,
-   3058608735
+   255205287
   ],
   [
    "call 34 (line 4 stop 6) dir 1",
    0,
-   4204607130
+   940839202
   ],
   [
    "call 35 (line 4 stop 7) dir -1",
    0,
-   2489073081
+   4065994369
   ],
   [
    "call 35 (line 4 stop 7) dir 1",
    0,
-   1311727220
+   2862455164
   ],
   [
    "call 36 (line 4 stop 8) dir -1",
    0,
-   1103761203
+   2637830779
   ],
   [
    "call 36 (line 4 stop 8) dir 1",
    0,
-   217196734
+   4267017862
   ],
   [
    "call 37 (line 4 stop 9) dir -1",
    0,
-   3874531837
+   271451621
   ],
   [
    "call 37 (line 4 stop 9) dir 1",
    0,
-   3415787704
+   3554549408
   ],
   [
    "call bad id",
    0,
-   1979771415
+   3163146879
   ],
   [
    "call bad dir",
    0,
-   1306990738
+   384635578
   ],
   [
    "aboard train 0 calls 0 dir -1",
    0,
-   334622481
+   3610837049
   ],
   [
    "aboard train 0 calls 0 dir 1",
    0,
-   3991423084
+   2247993492
   ],
   [
    "aboard train 0 calls 1 dir -1",
    0,
-   3561087787
+   1501482259
   ],
   [
    "aboard train 0 calls 1 dir 1",
    0,
-   3098125078
+   3691157054
   ],
   [
    "aboard train 1 calls 2 dir -1",
    0,
-   2181765205
+   2102658461
   ],
   [
    "aboard train 1 calls 2 dir 1",
    0,
-   2623981136
+   2873088280
   ],
   [
    "aboard train 1 calls 3 dir -1",
    0,
-   2499682159
+   2726935287
   ],
   [
    "aboard train 1 calls 3 dir 1",
    1,
-   950316714
+   2670290162
   ],
   [
    "aboard train 1 calls 4 dir -1",
    0,
-   2877299081
+   1401924817
   ],
   [
    "aboard train 1 calls 4 dir 1",
    0,
-   1694757124
+   1227882124
   ],
   [
    "aboard train 1 calls 5 dir -1",
    0,
-   4046213827
+   2659147467
   ],
   [
    "aboard train 1 calls 5 dir 1",
    0,
-   4248697934
+   1077065750
   ],
   [
    "aboard train 1 calls 6 dir -1",
    0,
-   3021479693
+   1076947829
   ],
   [
    "aboard train 1 calls 6 dir 1",
    0,
-   2939393416
+   1062294000
   ],
   [
    "aboard train 1 calls 7 dir -1",
    0,
-   312071207
+   1762061199
   ],
   [
    "aboard train 1 calls 7 dir 1",
    0,
-   1171609634
+   459796234
   ],
   [
    "aboard train 1 calls 8 dir -1",
    0,
-   295396641
+   3120726025
   ],
   [
    "aboard train 1 calls 8 dir 1",
    0,
-   490136444
+   222637988
   ],
   [
    "aboard train 1 calls 9 dir -1",
    0,
-   3075622715
+   754628515
   ],
   [
    "aboard train 1 calls 9 dir 1",
    0,
-   61966182
+   402695054
   ],
   [
    "aboard train 1 calls 10 dir -1",
    0,
-   4168852837
+   106867437
   ],
   [
    "aboard train 1 calls 10 dir 1",
    0,
-   2825715360
+   3522129384
   ],
   [
    "aboard train 1 calls 11 dir -1",
    0,
-   3783281215
+   3966552071
   ],
   [
    "aboard train 1 calls 11 dir 1",
    0,
-   2488782586
+   2052674434
   ],
   [
    "aboard train 1 calls 12 dir -1",
    0,
-   3199795865
+   428830049
   ],
   [
    "aboard train 1 calls 12 dir 1",
    0,
-   4155666516
+   2273525980
   ],
   [
    "aboard train 1 calls 13 dir -1",
    0,
-   2135602579
+   403652571
   ],
   [
    "aboard train 1 calls 13 dir 1",
    0,
-   3777997854
+   1063464678
   ],
   [
    "aboard train 1 calls 14 dir -1",
    0,
-   2187138909
+   966728133
   ],
   [
    "aboard train 1 calls 14 dir 1",
    0,
-   3397614360
+   1440079360
   ],
   [
    "aboard train 1 calls 15 dir -1",
    0,
-   843692279
+   1611301727
   ],
   [
    "aboard train 1 calls 15 dir 1",
    0,
-   1995122674
+   380152090
   ],
   [
    "aboard train 1 calls 16 dir -1",
    0,
-   3816898801
+   3974645785
   ],
   [
    "aboard train 1 calls 16 dir 1",
    0,
-   1297449292
+   1697844852
   ],
   [
    "aboard train 2 calls 2 dir -1",
    0,
-   2516092299
+   200920691
   ],
   [
    "aboard train 2 calls 2 dir 1",
    0,
-   3475537142
+   1749139358
   ],
   [
    "aboard train 2 calls 3 dir -1",
    0,
-   3242527029
+   1787742973
   ],
   [
    "aboard train 2 calls 3 dir 1",
    0,
-   2478737712
+   3700131960
   ],
   [
    "aboard train 2 calls 4 dir -1",
    0,
-   3671271503
+   4087710167
   ],
   [
    "aboard train 2 calls 4 dir 1",
    0,
-   2248131594
+   331779410
   ],
   [
    "aboard train 2 calls 5 dir -1",
    0,
-   1271399529
+   625232689
   ],
   [
    "aboard train 2 calls 5 dir 1",
    0,
-   1704308324
+   858967788
   ],
   [
    "aboard train 2 calls 6 dir -1",
    0,
-   3260777251
+   3843588523
   ],
   [
    "aboard train 2 calls 6 dir 1",
    0,
-   3580937006
+   4273450614
   ],
   [
    "aboard train 2 calls 7 dir -1",
    0,
-   2141258221
+   238729685
   ],
   [
    "aboard train 2 calls 7 dir 1",
    0,
-   118229736
+   2821984592
   ],
   [
    "aboard train 2 calls 8 dir -1",
    0,
-   526951943
+   345294575
   ],
   [
    "aboard train 2 calls 8 dir 1",
    0,
-   2765023234
+   1392417770
   ],
   [
    "aboard train 2 calls 9 dir -1",
    0,
-   3925690753
+   1179474921
   ],
   [
    "aboard train 2 calls 9 dir 1",
    0,
-   3972782428
+   2176691716
   ],
   [
    "aboard train 2 calls 10 dir -1",
    0,
-   3532897051
+   814557955
   ],
   [
    "aboard train 2 calls 10 dir 1",
    0,
-   135928646
+   3869032046
   ],
   [
    "aboard train 2 calls 11 dir -1",
    0,
-   2587163333
+   3251503309
   ],
   [
    "aboard train 2 calls 11 dir 1",
    0,
-   1734207104
+   3323606600
   ],
   [
    "aboard train 2 calls 12 dir -1",
    0,
-   612243359
+   3845501671
   ],
   [
    "aboard train 2 calls 12 dir 1",
    0,
-   65598170
+   644730978
   ],
   [
    "aboard train 2 calls 13 dir -1",
    0,
-   3738603769
+   979950017
   ],
   [
    "aboard train 2 calls 13 dir 1",
    0,
-   1728401588
+   2296177852
   ],
   [
    "aboard train 2 calls 14 dir -1",
    0,
-   3421364595
+   141820347
   ],
   [
    "aboard train 2 calls 14 dir 1",
    0,
-   2502195966
+   3972667846
   ],
   [
    "aboard train 2 calls 15 dir -1",
    0,
-   2745034301
+   118810405
   ],
   [
    "aboard train 2 calls 15 dir 1",
    0,
-   2130200824
+   1463736544
   ],
   [
    "aboard train 2 calls 16 dir -1",
    0,
-   134737239
+   831685823
   ],
   [
    "aboard train 2 calls 16 dir 1",
    0,
-   3323549650
+   1793587194
   ],
   [
    "aboard train 3 calls 2 dir -1",
    0,
-   2169613649
+   1228015225
   ],
   [
    "aboard train 3 calls 2 dir 1",
    0,
-   4266380972
+   1539834068
   ],
   [
    "aboard train 3 calls 3 dir -1",
    0,
-   908461931
+   452896339
   ],
   [
    "aboard train 3 calls 3 dir 1",
    0,
-   3280158038
+   1413126782
   ],
   [
    "aboard train 3 calls 4 dir -1",
    0,
-   565224853
+   3683556829
   ],
   [
    "aboard train 3 calls 4 dir 1",
    0,
-   514553232
+   3791334488
   ],
   [
    "aboard train 3 calls 5 dir -1",
    0,
-   4104736943
+   3861868343
   ],
   [
    "aboard train 3 calls 5 dir 1",
    0,
-   1806249962
+   2298824242
   ],
   [
    "aboard train 3 calls 6 dir -1",
    0,
-   3021482697
+   621776401
   ],
   [
    "aboard train 3 calls 6 dir 1",
    0,
-   3958383940
+   4101111500
   ],
   [
    "aboard train 3 calls 7 dir -1",
    0,
-   1935964675
+   3261985803
   ],
   [
    "aboard train 3 calls 7 dir 1",
    0,
-   3240062094
+   800761174
   ],
   [
    "aboard train 3 calls 8 dir -1",
    0,
-   2994347597
+   1706090165
   ],
   [
    "aboard train 3 calls 8 dir 1",
    0,
-   981970632
+   1643311408
   ],
   [
    "aboard train 3 calls 9 dir -1",
    0,
-   1233822567
+   565113807
   ],
   [
    "aboard train 3 calls 9 dir 1",
    0,
-   1059597922
+   422328138
   ],
   [
    "aboard train 3 calls 10 dir -1",
    0,
-   2010932577
+   1601677641
   ],
   [
    "aboard train 3 calls 10 dir 1",
    0,
-   292276668
+   1575841508
   ],
   [
    "aboard train 3 calls 11 dir -1",
    0,
-   3758237051
+   1471495651
   ],
   [
    "aboard train 3 calls 11 dir 1",
    0,
-   2710650790
+   1918793934
   ],
   [
    "aboard train 3 calls 12 dir -1",
    0,
-   169044645
+   2524402221
   ],
   [
    "aboard train 3 calls 12 dir 1",
    0,
-   4285099744
+   2070629416
   ],
   [
    "aboard train 3 calls 13 dir -1",
    0,
-   2102337663
+   869040711
   ],
   [
    "aboard train 3 calls 13 dir 1",
    0,
-   3722084666
+   2112284098
   ],
   [
    "aboard train 3 calls 14 dir -1",
    0,
-   876065497
+   2856469153
   ],
   [
    "aboard train 3 calls 14 dir 1",
    0,
-   279750292
+   1054145308
   ],
   [
    "aboard train 3 calls 15 dir -1",
    0,
-   1879851731
+   4143926043
   ],
   [
    "aboard train 3 calls 15 dir 1",
    0,
-   2916015710
+   91777830
   ],
   [
    "aboard train 3 calls 16 dir -1",
    0,
-   1745586845
+   1221716741
   ],
   [
    "aboard train 3 calls 16 dir 1",
    0,
-   1686819160
+   3675915584
   ],
   [
    "aboard train 4 calls 2 dir -1",
    0,
-   2491267895
+   721997727
   ],
   [
    "aboard train 4 calls 2 dir 1",
    0,
-   4134136882
+   2375893594
   ],
   [
    "aboard train 4 calls 3 dir -1",
    0,
-   3245835057
+   3502846809
   ],
   [
    "aboard train 4 calls 3 dir 1",
    0,
-   147308428
+   3382629556
   ],
   [
    "aboard train 4 calls 4 dir -1",
    0,
-   3362171339
+   2553668275
   ],
   [
    "aboard train 4 calls 4 dir 1",
    0,
-   4233711926
+   1026767582
   ],
   [
    "aboard train 4 calls 5 dir -1",
    0,
-   398102389
+   3689415997
   ],
   [
    "aboard train 4 calls 5 dir 1",
    0,
-   2906718576
+   3539675832
   ],
   [
    "aboard train 4 calls 6 dir -1",
    0,
-   330123663
+   94031383
   ],
   [
    "aboard train 4 calls 6 dir 1",
    0,
-   165179722
+   1848992914
   ],
   [
    "aboard train 4 calls 7 dir -1",
    0,
-   3578089897
+   3560970353
   ],
   [
    "aboard train 4 calls 7 dir 1",
    0,
-   1670703780
+   3960168748
   ],
   [
    "aboard train 4 calls 8 dir -1",
    0,
-   457240675
+   3971192811
   ],
   [
    "aboard train 4 calls 8 dir 1",
    0,
-   3682666606
+   2984497846
   ],
   [
    "aboard train 4 calls 9 dir -1",
    0,
-   2924242477
+   1493681685
   ],
   [
    "aboard train 4 calls 9 dir 1",
    0,
-   811467048
+   2812863376
   ],
   [
    "aboard train 4 calls 10 dir -1",
    0,
-   1649176647
+   4053075247
   ],
   [
    "aboard train 4 calls 10 dir 1",
    0,
-   1584769346
+   2146462250
   ],
   [
    "aboard train 4 calls 11 dir -1",
    0,
-   2053518529
+   3984654377
   ],
   [
    "aboard train 4 calls 11 dir 1",
    0,
-   525406876
+   2861775428
   ],
   [
    "aboard train 4 calls 12 dir -1",
    0,
-   1625794395
+   786547267
   ],
   [
    "aboard train 4 calls 12 dir 1",
    0,
-   3028300166
+   1578445998
   ],
   [
    "aboard train 4 calls 13 dir -1",
    0,
-   2423769093
+   2052657165
   ],
   [
    "aboard train 4 calls 13 dir 1",
    0,
-   3922690752
+   3345723528
   ],
   [
    "aboard train 4 calls 14 dir -1",
    0,
-   1583402207
+   585924647
   ],
   [
    "aboard train 4 calls 14 dir 1",
    0,
-   2477702938
+   972851618
   ],
   [
    "aboard train 4 calls 15 dir -1",
    0,
-   2888494137
+   3610528513
   ],
   [
    "aboard train 4 calls 15 dir 1",
    0,
-   2306047732
+   3848374780
   ],
   [
    "aboard train 4 calls 16 dir -1",
    0,
-   4162219443
+   82699003
   ],
   [
    "aboard train 4 calls 16 dir 1",
    0,
-   207332670
+   3787762950
   ],
   [
    "aboard train 5 calls 2 dir -1",
    0,
-   3908963453
+   3455600229
   ],
   [
    "aboard train 5 calls 2 dir 1",
    0,
-   939490104
+   1563767584
   ],
   [
    "aboard train 5 calls 3 dir -1",
    0,
-   3391924375
+   557660415
   ],
   [
    "aboard train 5 calls 3 dir 1",
    0,
-   745060114
+   3280846138
   ],
   [
    "aboard train 5 calls 4 dir -1",
    0,
-   1056949649
+   3818500281
   ],
   [
    "aboard train 5 calls 4 dir 1",
    0,
-   3001341676
+   1631057172
   ],
   [
    "aboard train 5 calls 5 dir -1",
    0,
-   2787411883
+   1093356947
   ],
   [
    "aboard train 5 calls 5 dir 1",
    0,
-   1211118998
+   577074366
   ],
   [
    "aboard train 5 calls 6 dir -1",
    0,
-   1410998485
+   363075613
   ],
   [
    "aboard train 5 calls 6 dir 1",
    0,
-   498827984
+   3525596056
   ],
   [
    "aboard train 5 calls 7 dir -1",
    0,
-   1145010159
+   3077998967
   ],
   [
    "aboard train 5 calls 7 dir 1",
    0,
-   3071154474
+   1368208754
   ],
   [
    "aboard train 5 calls 8 dir -1",
    0,
-   2531750921
+   3275533649
   ],
   [
    "aboard train 5 calls 8 dir 1",
    0,
-   955281284
+   3247366924
   ],
   [
    "aboard train 5 calls 9 dir -1",
    0,
-   2070344003
+   324048715
   ],
   [
    "aboard train 5 calls 9 dir 1",
    0,
-   1669677774
+   1334687382
   ],
   [
    "aboard train 5 calls 10 dir -1",
    0,
-   631174029
+   827870197
   ],
   [
    "aboard train 5 calls 10 dir 1",
    0,
-   1550766088
+   3983422576
   ],
   [
    "aboard train 5 calls 11 dir -1",
    0,
-   1397216935
+   2393386511
   ],
   [
    "aboard train 5 calls 11 dir 1",
    0,
-   2876584098
+   2638669194
   ],
   [
    "aboard train 5 calls 12 dir -1",
    0,
-   3099442593
+   1643415689
   ],
   [
    "aboard train 5 calls 12 dir 1",
    0,
-   1186016252
+   4078044708
   ],
   [
    "aboard train 5 calls 13 dir -1",
    0,
-   2879255995
+   3656868899
   ],
   [
    "aboard train 5 calls 13 dir 1",
    0,
-   1875902950
+   1485636110
   ],
   [
    "aboard train 5 calls 14 dir -1",
    0,
-   1211737061
+   3056795501
   ],
   [
    "aboard train 5 calls 14 dir 1",
    0,
-   283384608
+   958170728
   ],
   [
    "aboard train 5 calls 15 dir -1",
    0,
-   3532287167
+   2771223175
   ],
   [
    "aboard train 5 calls 15 dir 1",
    0,
-   2436206970
+   3175875074
   ],
   [
    "aboard train 5 calls 16 dir -1",
    0,
-   954543897
+   453897185
   ],
   [
    "aboard train 5 calls 16 dir 1",
    0,
-   1059201748
+   729693020
   ],
   [
    "aboard train 6 calls 2 dir -1",
    0,
-   2518379539
+   3721984091
   ],
   [
    "aboard train 6 calls 2 dir 1",
    0,
-   1531403422
+   2663056230
   ],
   [
    "aboard train 6 calls 3 dir -1",
    0,
-   3139322333
+   2115732549
   ],
   [
    "aboard train 6 calls 3 dir 1",
    0,
-   21888408
+   3765104256
   ],
   [
    "aboard train 6 calls 4 dir -1",
    0,
-   3236769655
+   3792946655
   ],
   [
    "aboard train 6 calls 4 dir 1",
    0,
-   3549097074
+   3575706522
   ],
   [
    "aboard train 6 calls 5 dir -1",
    0,
-   1573608817
+   2720318105
   ],
   [
    "aboard train 6 calls 5 dir 1",
    0,
-   1434315724
+   1785595636
   ],
   [
    "aboard train 6 calls 6 dir -1",
    0,
-   66386443
+   2328613107
   ],
   [
    "aboard train 6 calls 6 dir 1",
    0,
-   550586230
+   73519646
   ],
   [
    "aboard train 6 calls 7 dir -1",
    0,
-   3437097909
+   293377405
   ],
   [
    "aboard train 6 calls 7 dir 1",
    0,
-   3203442608
+   1850271480
   ],
   [
    "aboard train 6 calls 8 dir -1",
    0,
-   1290752719
+   4260708951
   ],
   [
    "aboard train 6 calls 8 dir 1",
    0,
-   2554464906
+   1574830034
   ],
   [
    "aboard train 6 calls 9 dir -1",
    0,
-   1445500137
+   3262522801
   ],
   [
    "aboard train 6 calls 9 dir 1",
    0,
-   2753784548
+   1109826412
   ],
   [
    "aboard train 6 calls 10 dir -1",
    0,
-   1883237795
+   1062788139
   ],
   [
    "aboard train 6 calls 10 dir 1",
    0,
-   4144985006
+   1062673142
   ],
   [
    "aboard train 6 calls 11 dir -1",
    0,
-   185441901
+   4013423701
   ],
   [
    "aboard train 6 calls 11 dir 1",
    0,
-   3325685608
+   2751668688
   ],
   [
    "aboard train 6 calls 12 dir -1",
    0,
-   77715591
+   2022233455
   ],
   [
    "aboard train 6 calls 12 dir 1",
    0,
-   2132169858
+   2036379242
   ],
   [
    "aboard train 6 calls 13 dir -1",
    0,
-   3340832257
+   2742603369
   ],
   [
    "aboard train 6 calls 13 dir 1",
    0,
-   584843740
+   1700989060
   ],
   [
    "aboard train 6 calls 14 dir -1",
    0,
-   4179432347
+   4225083267
   ],
   [
    "aboard train 6 calls 14 dir 1",
    0,
-   3799236550
+   2217762030
   ],
   [
    "aboard train 6 calls 15 dir -1",
    0,
-   3214807365
+   617409357
   ],
   [
    "aboard train 6 calls 15 dir 1",
    0,
-   4082233600
+   1143169736
   ],
   [
    "aboard train 6 calls 16 dir -1",
    0,
-   1167365151
+   3301261159
   ],
   [
    "aboard train 6 calls 16 dir 1",
    0,
-   2587738970
+   19133154
   ],
   [
    "aboard train 7 calls 17 dir -1",
    0,
-   778651001
+   721016385
   ],
   [
    "aboard train 7 calls 17 dir 1",
    0,
-   2415630132
+   3333557564
   ],
   [
    "aboard train 7 calls 18 dir -1",
    0,
-   1875507187
+   2049176123
   ],
   [
    "aboard train 7 calls 18 dir 1",
    0,
-   2289475454
+   2110825542
   ],
   [
    "aboard train 7 calls 19 dir -1",
    0,
-   447923901
+   2653025701
   ],
   [
    "aboard train 7 calls 19 dir 1",
    0,
-   973000056
+   2344985440
   ],
   [
    "aboard train 7 calls 20 dir -1",
    0,
-   3767518167
+   3366529343
   ],
   [
    "aboard train 7 calls 20 dir 1",
    0,
-   3898883154
+   3582768762
   ],
   [
    "aboard train 8 calls 17 dir -1",
    0,
-   3991377873
+   1547763961
   ],
   [
    "aboard train 8 calls 17 dir 1",
    0,
-   2474795308
+   4013605204
   ],
   [
    "aboard train 8 calls 18 dir -1",
    0,
-   1164993515
+   4116037843
   ],
   [
    "aboard train 8 calls 18 dir 1",
    0,
-   2660851670
+   2495463678
   ],
   [
    "aboard train 8 calls 19 dir -1",
    0,
-   4074896405
+   752410205
   ],
   [
    "aboard train 8 calls 19 dir 1",
    0,
-   208876048
+   3947492568
   ],
   [
    "aboard train 8 calls 20 dir -1",
    0,
-   1390035759
+   695829943
   ],
   [
    "aboard train 8 calls 20 dir 1",
    0,
-   1499372138
+   1703918258
   ],
   [
    "aboard train 9 calls 21 dir -1",
    0,
-   3237060425
+   3617061009
   ],
   [
    "aboard train 9 calls 21 dir 1",
    0,
-   2455309764
+   1017048908
   ],
   [
    "aboard train 9 calls 22 dir -1",
    0,
-   4285442691
+   2529330827
   ],
   [
    "aboard train 9 calls 22 dir 1",
    0,
-   993221390
+   2423693270
   ],
   [
    "aboard train 9 calls 23 dir -1",
    0,
-   3540381389
+   1934644021
   ],
   [
    "aboard train 9 calls 23 dir 1",
    0,
-   1000955208
+   11909040
   ],
   [
    "aboard train 9 calls 24 dir -1",
    0,
-   1064605159
+   4222205007
   ],
   [
    "aboard train 9 calls 24 dir 1",
    0,
-   1278007522
+   3860012490
   ],
   [
    "aboard train 9 calls 25 dir -1",
    0,
-   4175555553
+   2805433289
   ],
   [
    "aboard train 9 calls 25 dir 1",
    0,
-   987386428
+   3163814244
   ],
   [
    "aboard train 9 calls 26 dir -1",
    0,
-   2612717051
+   1640436835
   ],
   [
    "aboard train 9 calls 26 dir 1",
    0,
-   4150793254
+   201408846
   ],
   [
    "aboard train 9 calls 27 dir -1",
    0,
-   3408200485
+   2729349805
   ],
   [
    "aboard train 9 calls 27 dir 1",
    0,
-   3434510688
+   3523008680
   ],
   [
    "aboard train 10 calls 21 dir -1",
    0,
-   87160575
+   1470231751
   ],
   [
    "aboard train 10 calls 21 dir 1",
    0,
-   1604636090
+   2926982210
   ],
   [
    "aboard train 10 calls 22 dir -1",
    0,
-   3231797081
+   851575073
   ],
   [
    "aboard train 10 calls 22 dir 1",
    0,
-   986534676
+   3445314460
   ],
   [
    "aboard train 10 calls 23 dir -1",
    0,
-   2849621843
+   797850523
   ],
   [
    "aboard train 10 calls 23 dir 1",
    0,
-   1262624990
+   2336711078
   ],
   [
    "aboard train 10 calls 24 dir -1",
    0,
-   150225181
+   1777640325
   ],
   [
    "aboard train 10 calls 24 dir 1",
    0,
-   1921603032
+   2872985536
   ],
   [
    "aboard train 10 calls 25 dir -1",
    0,
-   549579191
+   173450271
   ],
   [
    "aboard train 10 calls 25 dir 1",
    0,
-   579035314
+   2588869850
   ],
   [
    "aboard train 10 calls 26 dir -1",
    0,
-   47252913
+   2944049625
   ],
   [
    "aboard train 10 calls 26 dir 1",
    0,
-   3792500748
+   3860898612
   ],
   [
    "aboard train 10 calls 27 dir -1",
    0,
-   3367498315
+   640783155
   ],
   [
    "aboard train 10 calls 27 dir 1",
    0,
-   3759069622
+   1934703454
   ],
   [
    "aboard train 11 calls 21 dir -1",
    0,
-   1393854453
+   3467897277
   ],
   [
    "aboard train 11 calls 21 dir 1",
    0,
-   1209989616
+   3414846776
   ],
   [
    "aboard train 11 calls 22 dir -1",
    0,
-   414172175
+   2061956247
   ],
   [
    "aboard train 11 calls 22 dir 1",
    0,
-   1508184010
+   705428242
   ],
   [
    "aboard train 11 calls 23 dir -1",
    0,
-   2547062313
+   1329193713
   ],
   [
    "aboard train 11 calls 23 dir 1",
    0,
-   4112396580
+   2481497516
   ],
   [
    "aboard train 11 calls 24 dir -1",
    0,
-   2134109411
+   2609457771
   ],
   [
    "aboard train 11 calls 24 dir 1",
    0,
-   352956142
+   99106102
   ],
   [
    "aboard train 11 calls 25 dir -1",
    0,
-   187560621
+   1462247061
   ],
   [
    "aboard train 11 calls 25 dir 1",
    0,
-   3267870120
+   1183730704
   ],
   [
    "aboard train 11 calls 26 dir -1",
    0,
-   2598603463
+   3821873583
   ],
   [
    "aboard train 11 calls 26 dir 1",
    0,
-   1770557890
+   3096447658
   ],
   [
    "aboard train 11 calls 27 dir -1",
    0,
-   360919361
+   558453417
   ],
   [
    "aboard train 11 calls 27 dir 1",
    0,
-   3407786268
+   4057522884
   ],
   [
    "aboard train 12 calls 28 dir -1",
    0,
-   492427739
+   1097196227
   ],
   [
    "aboard train 12 calls 28 dir 1",
    0,
-   2667897862
+   2088985390
   ],
   [
    "aboard train 12 calls 29 dir -1",
    0,
-   678679685
+   1557239949
   ],
   [
    "aboard train 12 calls 29 dir 1",
    0,
-   3562106688
+   230729480
   ],
   [
    "aboard train 12 calls 30 dir -1",
    0,
-   2655154527
+   1756420775
   ],
   [
    "aboard train 12 calls 30 dir 1",
    0,
-   2764048794
+   3258333218
   ],
   [
    "aboard train 12 calls 31 dir -1",
    0,
-   1108232377
+   1455577473
   ],
   [
    "aboard train 12 calls 31 dir 1",
    0,
-   1184190836
+   2989162620
   ],
   [
    "aboard train 12 calls 32 dir -1",
    0,
-   3138373171
+   677308795
   ],
   [
    "aboard train 12 calls 32 dir 1",
    0,
-   3998158782
+   1218589062
   ],
   [
    "aboard train 12 calls 33 dir -1",
    0,
-   1303860477
+   145981669
   ],
   [
    "aboard train 12 calls 33 dir 1",
    0,
-   4109037496
+   1138182560
   ],
   [
    "aboard train 12 calls 34 dir -1",
    0,
-   3097964823
+   1895228799
   ],
   [
    "aboard train 12 calls 34 dir 1",
    0,
-   104166290
+   271129018
   ],
   [
    "aboard train 12 calls 35 dir -1",
    0,
-   2210946577
+   3050811193
   ],
   [
    "aboard train 12 calls 35 dir 1",
    0,
-   1900672876
+   686076820
   ],
   [
    "aboard train 12 calls 36 dir -1",
    0,
-   3400630827
+   4195384339
   ],
   [
    "aboard train 12 calls 36 dir 1",
    0,
-   2421040662
+   23578942
   ],
   [
    "aboard train 12 calls 37 dir -1",
    0,
-   3800185685
+   597200029
   ],
   [
    "aboard train 12 calls 37 dir 1",
    0,
-   3992318288
+   1960686616
   ],
   [
    "aboard train 13 calls 28 dir -1",
    0,
-   2801241711
+   4017019383
   ],
   [
    "aboard train 13 calls 28 dir 1",
    0,
-   2462121386
+   3468313586
   ],
   [
    "aboard train 13 calls 29 dir -1",
    0,
-   3717660809
+   784673745
   ],
   [
    "aboard train 13 calls 29 dir 1",
    0,
-   781244420
+   2970683788
   ],
   [
    "aboard train 13 calls 30 dir -1",
    0,
-   121327043
+   960682443
   ],
   [
    "aboard train 13 calls 30 dir 1",
    0,
-   1647930190
+   2889751318
   ],
   [
    "aboard train 13 calls 31 dir -1",
    0,
-   3243769357
+   499102325
   ],
   [
    "aboard train 13 calls 31 dir 1",
    0,
-   369415304
+   3111720176
   ],
   [
    "aboard train 13 calls 32 dir -1",
    0,
-   408967975
+   2332536463
   ],
   [
    "aboard train 13 calls 32 dir 1",
    0,
-   1414700834
+   849717770
   ],
   [
    "aboard train 13 calls 33 dir -1",
    0,
-   352812065
+   653693705
   ],
   [
    "aboard train 13 calls 33 dir 1",
    0,
-   2781235836
+   3278891684
   ],
   [
    "aboard train 13 calls 34 dir -1",
    0,
-   48096827
+   3122392739
   ],
   [
    "aboard train 13 calls 34 dir 1",
    0,
-   4057286246
+   3053674126
   ],
   [
    "aboard train 13 calls 35 dir -1",
    0,
-   3006486629
+   2217367021
   ],
   [
    "aboard train 13 calls 35 dir 1",
    0,
-   2602848672
+   1487098088
   ],
   [
    "aboard train 13 calls 36 dir -1",
    0,
-   3278977343
+   4026001159
   ],
   [
    "aboard train 13 calls 36 dir 1",
    0,
-   3984969210
+   2751985282
   ],
   [
    "aboard train 13 calls 37 dir -1",
    0,
-   504910233
+   1804181601
   ],
   [
    "aboard train 13 calls 37 dir 1",
    0,
-   4219277140
+   2722402268
   ],
   [
    "aboard train 14 calls 28 dir -1",
    0,
-   537009299
+   1056019163
   ],
   [
    "aboard train 14 calls 28 dir 1",
    0,
-   3034401566
+   502156774
   ],
   [
    "aboard train 14 calls 29 dir -1",
    0,
-   719529565
+   2779077829
   ],
   [
    "aboard train 14 calls 29 dir 1",
    0,
-   1532438040
+   2199909632
   ],
   [
    "aboard train 14 calls 30 dir -1",
    0,
-   1437132791
+   3306173023
   ],
   [
    "aboard train 14 calls 30 dir 1",
    0,
-   703532786
+   29214746
   ],
   [
    "aboard train 14 calls 31 dir -1",
    0,
-   3459634161
+   2287651609
   ],
   [
    "aboard train 14 calls 31 dir 1",
    0,
-   505225292
+   1180678516
   ],
   [
    "aboard train 14 calls 32 dir -1",
    0,
-   2633733259
+   3409385843
   ],
   [
    "aboard train 14 calls 32 dir 1",
    0,
-   4176666614
+   3940641438
   ],
   [
    "aboard train 14 calls 33 dir -1",
    0,
-   2396069941
+   1523953149
   ],
   [
    "aboard train 14 calls 33 dir 1",
    0,
-   3546156080
+   2682378104
   ],
   [
    "aboard train 14 calls 34 dir -1",
    0,
-   471841615
+   3426521303
   ],
   [
    "aboard train 14 calls 34 dir 1",
    0,
-   3427149578
+   1198224466
   ],
   [
    "aboard train 14 calls 35 dir -1",
    0,
-   1094272873
+   3315180081
   ],
   [
    "aboard train 14 calls 35 dir 1",
    0,
-   3140542820
+   56713708
   ],
   [
    "aboard train 14 calls 36 dir -1",
    0,
-   106438179
+   3809655979
   ],
   [
    "aboard train 14 calls 36 dir 1",
    0,
-   1811287598
+   1914782070
   ],
   [
    "aboard train 14 calls 37 dir -1",
    0,
-   1028818157
+   418775253
   ],
   [
    "aboard train 14 calls 37 dir 1",
    0,
-   2059650536
+   1858147408
   ],
   [
    "aboard train 15 calls 28 dir -1",
    0,
-   686375175
+   3208810991
   ],
   [
    "aboard train 15 calls 28 dir 1",
    0,
-   1434154754
+   1124134634
   ],
   [
    "aboard train 15 calls 29 dir -1",
    0,
-   3705099393
+   2778006249
   ],
   [
    "aboard train 15 calls 29 dir 1",
    0,
-   1856961628
+   2650506500
   ],
   [
    "aboard train 15 calls 30 dir -1",
    0,
-   1295210011
+   3366059523
   ],
   [
    "aboard train 15 calls 30 dir 1",
    0,
-   3239607878
+   583133550
   ],
   [
    "aboard train 15 calls 31 dir -1",
    0,
-   3142178245
+   4230474701
   ],
   [
    "aboard train 15 calls 31 dir 1",
    0,
-   3631347072
+   3190041928
   ],
   [
    "aboard train 15 calls 32 dir -1",
    0,
-   1481782943
+   849370599
   ],
   [
    "aboard train 15 calls 32 dir 1",
    0,
-   2862693850
+   2045567842
   ],
   [
    "aboard train 15 calls 33 dir -1",
    0,
-   1172586489
+   2586092737
   ],
   [
    "aboard train 15 calls 33 dir 1",
    0,
-   4272544692
+   4001525692
   ],
   [
    "aboard train 15 calls 34 dir -1",
    0,
-   1794330739
+   545612987
   ],
   [
    "aboard train 15 calls 34 dir 1",
    0,
-   2990738942
+   3729222854
   ],
   [
    "aboard train 15 calls 35 dir -1",
    0,
-   398751037
+   3241038373
   ],
   [
    "aboard train 15 calls 35 dir 1",
    0,
-   3978699768
+   1627036640
   ],
   [
    "aboard train 15 calls 36 dir -1",
    0,
-   1763811415
+   1205883839
   ],
   [
    "aboard train 15 calls 36 dir 1",
    0,
-   2739080914
+   1966603002
   ],
   [
    "aboard train 15 calls 37 dir -1",
    0,
-   1173306449
+   1885415801
   ],
   [
    "aboard train 15 calls 37 dir 1",
    0,
-   3403965868
+   4108812244
   ],
   [
    "aboard train 16 calls 28 dir -1",
    0,
-   2268598891
+   2876846419
   ],
   [
    "aboard train 16 calls 28 dir 1",
    0,
-   615944278
+   3878277502
   ],
   [
    "aboard train 16 calls 29 dir -1",
    0,
-   2026400917
+   212668637
   ],
   [
    "aboard train 16 calls 29 dir 1",
    0,
-   1527628944
+   1235801944
   ],
   [
    "aboard train 16 calls 30 dir -1",
    0,
-   3013327791
+   1639883319
   ],
   [
    "aboard train 16 calls 30 dir 1",
    0,
-   2141389546
+   573627698
   ],
   [
    "aboard train 16 calls 31 dir -1",
    0,
-   3154204105
+   3313048849
   ],
   [
    "aboard train 16 calls 31 dir 1",
    0,
-   3107948612
+   1875758540
   ],
   [
    "aboard train 16 calls 32 dir -1",
    0,
-   3880989955
+   57081611
   ],
   [
    "aboard train 16 calls 32 dir 1",
    0,
-   2498786190
+   1445296214
   ],
   [
    "aboard train 16 calls 33 dir -1",
    0,
-   2662042957
+   2543235509
   ],
   [
    "aboard train 16 calls 33 dir 1",
    0,
-   745109960
+   2621484080
   ],
   [
    "aboard train 16 calls 34 dir -1",
    0,
-   1217533543
+   91497167
   ],
   [
    "aboard train 16 calls 34 dir 1",
    0,
-   1833562466
+   423944778
   ],
   [
    "aboard train 16 calls 35 dir -1",
    0,
-   816947297
+   2385825865
   ],
   [
    "aboard train 16 calls 35 dir 1",
    0,
-   828492988
+   3816503780
   ],
   [
    "aboard train 16 calls 36 dir -1",
    0,
-   2957949051
+   3640372451
   ],
   [
    "aboard train 16 calls 36 dir 1",
    0,
-   300276390
+   2538893262
   ],
   [
    "aboard train 16 calls 37 dir -1",
    0,
-   3100939685
+   558477613
   ],
   [
    "aboard train 16 calls 37 dir 1",
    0,
-   4144443872
+   3692774184
   ],
   [
    "advance 300",
    300,
-   4119038688
+   3135353384
   ],
   [
    "call 0 dir 1 after",
    1,
-   2649256734
+   1453842534
   ],
   [
    "call 1 dir 1 after",
    0,
-   1534936906
+   900174354
   ],
   [
    "call 2 dir 1 after",
    0,
-   1313043980
+   1788051412
   ],
   [
    "call 3 dir 1 after",
    0,
-   3324747652
+   1826907660
   ],
   [
    "call 4 dir 1 after",
    0,
-   941443986
+   3745213818
   ],
   [
    "call 5 dir 1 after",
    0,
-   2128159438
+   2645014358
   ],
   [
    "call 6 dir 1 after",
    0,
-   4057534448
+   4175378744
   ],
   [
    "call 7 dir 1 after",
    0,
-   9043192
+   901577696
   ],
   [
    "call 8 dir 1 after",
    0,
-   486752822
+   2779188766
   ],
   [
    "call 9 dir 1 after",
    0,
-   2405506306
+   4063922602
   ],
   [
    "call 10 dir 1 after",
    0,
-   1376767076
+   1032718860
   ],
   [
    "call 11 dir 1 after",
    0,
-   2545976668
+   2029298372
   ],
   [
    "call 12 dir 1 after",
    0,
-   2230707786
+   867764818
   ],
   [
    "call 13 dir 1 after",
    0,
-   793998886
+   3743934414
   ],
   [
    "call 14 dir 1 after",
    0,
-   948729576
+   1700733136
   ],
   [
    "call 15 dir 1 after",
    0,
-   3177072176
+   2022233464
   ],
   [
    "call 16 dir 1 after",
    0,
-   2775526894
+   2089150966
   ],
   [
    "call 17 dir 1 after",
    0,
-   2523208346
+   3533384226
   ],
   [
    "call 18 dir 1 after",
    0,
-   3369461852
+   1861215908
   ],
   [
    "call 19 dir 1 after",
    0,
-   2073669524
+   2234432284
   ],
   [
    "call 20 dir 1 after",
    0,
-   791241826
+   2689816522
   ],
   [
    "call 21 dir 1 after",
    0,
-   3276297374
+   34340390
   ],
   [
    "call 22 dir 1 after",
    0,
-   2502072960
+   3868047304
   ],
   [
    "call 23 dir 1 after",
    0,
-   2957588488
+   917375344
   ],
   [
    "call 24 dir 1 after",
    0,
-   73667334
+   1272078318
   ],
   [
    "call 25 dir 1 after",
    0,
-   1283431762
+   1002432570
   ],
   [
    "call 26 dir 1 after",
    0,
-   3038246516
+   1348579548
   ],
   [
    "call 27 dir 1 after",
    0,
-   3097928428
+   1460939476
   ],
   [
    "call 28 dir 1 after",
    0,
-   151288282
+   1613233186
   ],
   [
    "call 29 dir 1 after",
    0,
-   3789167542
+   3546281438
   ],
   [
    "call 30 dir 1 after",
    0,
-   516719096
+   3139306784
   ],
   [
    "call 31 dir 1 after",
    0,
-   615056192
+   4059714312
   ],
   [
    "call 32 dir 1 after",
    0,
-   2892001022
+   1207973446
   ],
   [
    "call 33 dir 1 after",
    0,
-   2380139050
+   2135679986
   ],
   [
    "call 34 dir 1 after",
    0,
-   1168695916
+   3004718132
   ],
   [
    "call 35 dir 1 after",
    0,
-   322116964
+   1128798444
   ],
   [
    "call 36 dir 1 after",
    0,
-   1900489842
+   3565499610
   ],
   [
    "call 37 dir 1 after",
    0,
-   407716142
+   1510179382
   ]
  ],
  "foot": [
   [
    "footTake works rack",
    1,
-   1992962228
+   3958234652
   ],
   [
    "footRelease",
    1,
-   806236340
+   678551068
   ],
   [
    "footRelease nothing held",
    0,
-   806236340
+   678551068
   ],
   [
    "footTake pier rack",
    0,
-   2526831673
+   2663568097
   ]
  ]
 }

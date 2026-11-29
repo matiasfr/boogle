@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { sourceModule } from '../dev/level/source.ts';
 import { WORKS_STEPS, roomWorks, type RoomWorks } from '../src/sim/railway-queries-room.ts';
 import * as giftReads from '../src/sim/railway-queries-gift.ts';
-import { LINE2_STATIONS } from '../src/sim/railway-line2-layout.ts';
+import { observeWorks } from './helpers/works-board.ts';
 import { advance, unaudited } from './helpers/rail.ts';
 import { RAIL_GATES, RAIL_GRANTS, RAIL_LEGS } from '../src/sim/railway-route.ts';
 import { laySection, railwayAtLegs } from '../src/sim/railway-seed-legs.ts';
@@ -39,7 +39,6 @@ import {
   accounts,
   boiler,
   buildSeedWorld,
-  cart,
   pilesWithIds,
   rail,
   railJobs,
@@ -1116,48 +1115,6 @@ test('a disposed adapter does not stay ready, inside the frame it was disposed i
   assert.equal(a.adapter.read.ready(), false, 'ready 30 frames after dispose');
 });
 
-async function observeWorks(read: unknown, confirmed: Client['mirror']['confirmed']) {
-  const sites: string[] = [];
-  let thanks: string[] = [];
-  const shells = Object.fromEntries(
-    'createRailwayBreaker createRailwayWorks createRailwayRoundhouse createRailwayCrossing createRingSteel createLegView createRailwayFootings createRailwayRailhead createRailwayLeaf createRingMeet createRingFolk createStationGuides createBoilerInstall'
-      .split(' ')
-      .map((name) => [name, () => ({ points: [], update() {} })]),
-  );
-  const { createRailwayWorksLive } = sourceModule<{
-    createRailwayWorksLive(adapter: unknown, owner: unknown, deps: unknown): Promise<{ update(dt: number): void }>;
-  }>(
-    fs
-      .readFileSync('src/entities/railway/works-live.ts', 'utf8')
-      .replace("import('../../render/part-geometry.ts')", 'Promise.resolve({})'),
-    {
-      ...shells,
-      ...giftReads,
-      LINE2_STATIONS,
-      cart,
-      roomWorks,
-      WORKS_STEPS,
-      railwayMirror: { confirmed },
-      rules: { roster: { indexOf: (pid: string) => ['a', 'b'].indexOf(pid), nameOf: (i: number) => ['a', 'b'][i] } },
-      islandGround: () => ({}),
-      createDockPost: () => ({ retry() {} }),
-      createRouteGuides: () => ({
-        read: (w: ReturnType<typeof confirmed>, work: RoomWorks) => {
-          assert.equal(w, confirmed());
-          assert.equal(work.site, roomWorks(w).site);
-        },
-        update() {},
-      }),
-      createWorksBoard: () => (work: RoomWorks, names: string[]) => {
-        sites.push(work.site);
-        thanks = names;
-      },
-      createWorksSignal: () => (work: RoomWorks) => sites.push(work.site),
-    },
-  );
-  const mounted = await createRailwayWorksLive({ read }, {}, {});
-  return { update: () => mounted.update(0), sites, thanks: () => thanks };
-}
 test('works board and plume keep the confirmed site after a predicted wake disconnects', async () => {
   const w = world(),
     a = w.join('a', 'alice', 6);

@@ -34,29 +34,48 @@ test('taking the sixteen surplus Quarry logs preserves the donor of the eight pr
   assert.deepEqual(worksThanks(s.w, 3), expected);
 });
 
-test(
-  "a player retrieving another donor's entire rail load leaves no frame contribution",
-  { todo: 'Village rails record frame Thanks at deposit and have no per-donor queue.' },
-  () => {
-    const s = unaudited(buildSeedWorld('stack-rails'));
-    const before = worksThanks(s.w);
-    const n = act(s, 'a', 'rail.depotRailTake', { leg: 0 });
-    assert.ok(n > 0);
-    assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), n);
-    railSession(s.w, 'guest', 1);
-    assert.equal(act(s, 'guest', 'rail.haltTake', { yard: 0, kind: 2 }), n);
-    assert.equal(haltYardStock(s.w, 0, 2), 0);
-    railwayCheck(s.w);
-    assert.deepEqual(worksThanks(s.w), before);
-  },
-);
+test("a player retrieving another donor's entire rail load leaves no frame contribution", () => {
+  const s = unaudited(buildSeedWorld('stack-rails'));
+  const before = worksThanks(s.w);
+  const n = act(s, 'a', 'rail.depotRailTake', { leg: 0 });
+  assert.ok(n > 0);
+  assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), n);
+  railSession(s.w, 'guest', 1);
+  assert.equal(act(s, 'guest', 'rail.haltTake', { yard: 0, kind: 2 }), n);
+  assert.equal(haltYardStock(s.w, 0, 2), 0);
+  railwayCheck(s.w);
+  assert.deepEqual(worksThanks(s.w), before);
+});
+
+test('a partial Village pickup keeps the first rail donor reserved for dispatch', () => {
+  const s = unaudited(buildSeedWorld('stack-rails'));
+  railSession(s.w, 'second', 1);
+  railSession(s.w, 'guest', 1);
+  const before = worksThanks(s.w);
+  const load = act(s, 'a', 'rail.depotRailTake', { leg: 0 });
+  assert.equal(load, 16);
+  assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), load);
+  assert.equal(act(s, 'second', 'rail.depotRailTake', { leg: 0 }), 4);
+  assert.equal(act(s, 'second', 'rail.haltPut', { yard: 0, kind: 2 }), 4);
+  assert.deepEqual(worksThanks(s.w), ['a', ...before, 'second']);
+  assert.equal(act(s, 'guest', 'rail.haltTake', { yard: 0, kind: 2 }), load);
+  assert.deepEqual(worksThanks(s.w), ['a', ...before]);
+  assert.equal(haltYardStock(s.w, 0, 2), 4);
+  railwayCheck(s.w);
+});
 
 test('each bin labels and sends only its selected material with a mixed back', () => {
   for (const [yard] of HALT_YARDS.entries()) {
     for (const kind of [0, 1, 2] as const) {
       const calls: number[][] = [];
       const adapter = { haltPut: (y: number, k: number) => !!calls.push([y, k]) };
-      const prompt = binPut(adapter, yard, kind, [8, 2, 4], (yard === QUARRY_YARD || HALT_YARDS[yard]!.id === 'camp') && kind === 0);
+      const prompt = binPut(
+        adapter,
+        yard,
+        kind,
+        [8, 2, 4],
+        (yard === QUARRY_YARD || HALT_YARDS[yard]!.id === 'camp') && kind === 0,
+      );
       assert.equal(prompt.note, ['8 logs', '2 stone', '4 rails'][kind]);
       prompt.run();
       assert.deepEqual(calls, [[yard, kind]]);

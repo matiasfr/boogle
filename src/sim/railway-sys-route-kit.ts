@@ -270,7 +270,10 @@ function loadPour(w: World, slot: number, line: number) {
     const marked = direct + cast;
     if (marked) {
       const added = Math.min(marked, Math.max(0, cap.rails - r.rails));
-      if (direct) w.mut(HaltYard, yard)!.rails -= direct;
+      if (direct) {
+        w.mut(HaltYard, yard)!.rails -= direct;
+        takeGivers(w, direct, (aid) => thank(w, aid), 'queuedRails');
+      }
       if (cast) {
         const rail = w.mut(Rail, w.single(Rail))!;
         rail.rack -= cast * 2;

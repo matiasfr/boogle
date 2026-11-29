@@ -27,6 +27,8 @@ import {
   campThanks,
   quarryQueued,
   giftInTransit,
+  giftAtRelay,
+  giftAboard,
   giftRides,
   worksThanks,
   workSite,
@@ -112,6 +114,8 @@ export async function createRailwayWorksLive(
       const aboard =
         camp && c.giftJob === job ? c.giftGivers.length / 2 : stop > 0 ? workAboard(world, stop, false) : 0;
       const rails = giftInTransit(world, 'giftRails');
+      const relay = routeSection ? giftAtRelay(world) : 0;
+      const trainLogs = routeSection ? giftAboard(world) : 0;
       updateBoard(
         current,
         names,
@@ -119,8 +123,8 @@ export async function createRailwayWorksLive(
           ? queued || aboard || rails
             ? [queued, aboard, rails]
             : undefined
-          : rails || (routeSection && (giftRides(world) || giftInTransit(world)))
-            ? [giftQueued(world), giftInTransit(world), rails]
+          : rails || relay || trainLogs || (routeSection && giftRides(world))
+            ? [giftQueued(world) + relay, trainLogs, rails]
             : undefined,
       );
       publication = world;
