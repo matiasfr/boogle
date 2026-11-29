@@ -239,8 +239,7 @@ for (const gift of [true, false])
     },
   );
 
-// Main's away credit lands the trip under way and then counts whole trips from the full absence.
-test('one cycle with a full minted cart leaves the next Camp gift on its second trip', { todo: true }, () => {
+test('one cycle with a full minted cart leaves the next Camp gift on its second trip', () => {
   const s = unaudited(buildSeedWorld('q1-done'));
   until(s, () => cart(s.w).logs === 24);
   offer(s, 'b', 8);

@@ -121,16 +121,16 @@ function awayCredit(w: World, ticks: number, tick: number, timing: () => LineTim
     k < 0 && c.phase !== CART_PHASE.REST ? LINE2_STATIONS.findIndex((_, i) => CART_ROAD.rackCm(i) === c.to) : k;
   const trips = route >= 0 ? Math.floor(ticks / cartCycleTicks(route)) : 0;
   if (trips > 0) {
-    // The cart's trips while away, each transfer as the tick would make it: the load under way lands, then whole trips
-    // mint logs at the camp and move rails off the (credited) forge rack, and land them. It is home again after.
+    // An outbound cart uses the first credited delivery. A returning cart has already unloaded.
+    const freshTrips = trips - (c.phase >= CART_PHASE.LOAD && c.phase <= CART_PHASE.RUN ? 1 : 0);
     cartUnload(w, tick, timing);
     cartArriveHome(w, tick, tick);
-    if (k >= 0 && cartServing(w) === k) {
+    if (freshTrips > 0 && k >= 0 && cartServing(w) === k) {
       const { logs, rails } = depotNeed(w, k, w.get(QJob, qjobId(w, k))!);
       const gift = cartLoadGifts(w, k);
-      const n = Math.max(0, Math.min(logs, trips * CART.load) - gift);
+      const n = Math.max(0, Math.min(logs, freshTrips * CART.load) - gift);
       cartMint(w, k, n);
-      cartTakeRails(w, Math.min(rails, trips * CART.rails, w.get(Forge, fid)!.rack));
+      cartTakeRails(w, Math.min(rails, freshTrips * CART.rails, w.get(Forge, fid)!.rack));
       cartUnload(w, tick, timing);
       cartArriveHome(w, tick, tick);
       made += n;
