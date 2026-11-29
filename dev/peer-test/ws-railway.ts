@@ -1395,7 +1395,7 @@ export async function railwayCarrierLeaves(c: Ctx) {
 // while away, straight after the rejoin, a round trip later) the server's counts are checked against exact values from
 // the catalog and the pickup: the leg's row (laid, fed, start, loaded and held, logs and rails), the rack, any yard,
 // the kit aboard the line's trains and the carrier's back. Each tab's own mirror of the back and of every train's kit is
-// checked against the same values; the tabs' leg rows and rack are not in their probes, only in the hash they share.
+// checked against the same values, and every tab's leg row, including its rack, must match the host.
 // "A round trip" is cycleTicks over the line's stops to head 1. Today's rule (read, not decided here;
 // server/src/host/host-maintenance.ts): a leaver's lifted leg units stay on their back and counted held for the leg
 // through `railBeamGraceS` (180 s); past it legKitRelease takes them off the held count only. The grace clock lives in
@@ -1454,8 +1454,8 @@ async function forkRejoin(c: Ctx) {
   });
   const open = (pid: string) => c.web.open(pid, `room=${id}&server=http://127.0.0.1:${c.port()}&pid=${pid}&adapter=1`);
   type Branch = (typeof branches)[number];
-  const holds = (back: { rails?: number; legRails?: number } | undefined, take: number) =>
-    back?.rails === take && back.legRails === take;
+  const holds = (back: ReturnType<typeof account>, take: number, k: number) =>
+    back?.rails === take && back.legRails === take && back.liftLeg === (take ? k : -1);
   const rackMatches = (row: ReturnType<typeof legRow>, branch: Branch, take: number) =>
     row.laid === 0 &&
     row.rackLogs === branch.bill.logs &&
@@ -1474,14 +1474,12 @@ async function forkRejoin(c: Ctx) {
         return (
           legOpen(w, branch.k) &&
           rackMatches(legRow(w, branch.k), branch, take) &&
-          holds(account(w, branch.pid), take) &&
+          holds(account(w, branch.pid), take, branch.k) &&
           mirrors.every((m) => {
-            const back: { rails?: number; legRails?: number } | undefined = m.accounts.find(
-              (a) => a.pid === branch.pid,
-            );
-            return rackMatches(m.legs[branch.k]!, branch, take) && holds(back, take);
+            const back = m.accounts.find((a) => a.pid === branch.pid);
+            return rackMatches(m.legs[branch.k]!, branch, take) && holds(back, take, branch.k);
           }) &&
-          adapters.every((view, i) => mirrors[i]!.pid !== branch.pid || holds(view.rows.account, take))
+          adapters.every((view, i) => mirrors[i]!.pid !== branch.pid || holds(view.rows.account, take, branch.k))
         );
       });
       detail = JSON.stringify(
@@ -1714,6 +1712,7 @@ async function legRejoin(c: Ctx, seed: RejoinSeed) {
     const row = legRow(w, k);
     const yard = yardLeg >= 0 ? legYard(w, yardLeg) : undefined;
     return {
+      leg: { ...row },
       row: {
         laid: row.laid,
         logs: row.logs,
@@ -1741,26 +1740,18 @@ async function legRejoin(c: Ctx, seed: RejoinSeed) {
     same(s.back, want.back);
   /** Every tab in `group` is ready on one hash, and its own mirror of the carrier's back (the room's account row and
    * its adapter's) and of every train's row is exactly `want`'s. */
-  const mirrorsAt = async (group: Page[], want: Expected) =>
+  const mirrorsAt = async (group: Page[], want: State) =>
     (await waitFor(async () => {
       const probes = await Promise.all(group.map(rail));
       const views = await Promise.all(group.map(adapter));
       return probes.every((s, i) => {
-        // The mirror copies the whole account row (ws-page.ts), its leg counts included; RailAccount does not name them.
-        const a: { rails?: number; legRails?: number } | undefined = s.accounts.find((x) => x.pid === 'leg0');
+        const a = s.accounts.find((x) => x.pid === 'leg0');
         const own = views[i]!.rows;
-        const theirs = own.account as { rails?: number; legRails?: number } | undefined;
-        const leg = s.legs?.[k];
-        const mirrorsLeg =
-          seed !== 'wall-deep' ||
-          (!!leg &&
-            Object.entries(want.row).every(([key, value]) => leg[key as keyof typeof leg] === value) &&
-            leg.rackLogs === want.rack.logs &&
-            leg.rackRails === want.rack.rails);
+        const theirs = own.account;
         return (
           s.ready &&
           s.hash === probes[0]!.hash &&
-          mirrorsLeg &&
+          Object.entries(want.leg).every(([key, value]) => s.legs[k]?.[key as keyof typeof want.leg] === value) &&
           same({ rails: a?.rails, legRails: a?.legRails }, want.back) &&
           (group[i] !== A || same({ rails: theirs?.rails, legRails: theirs?.legRails }, want.back)) &&
           same(
@@ -1787,7 +1778,7 @@ async function legRejoin(c: Ctx, seed: RejoinSeed) {
       }, 10000)) >= 0,
       JSON.stringify({ server: s, want }),
     );
-    legCheck(`${name}: every tab mirrors the carrier's back and the trains' kit exactly`, await mirrorsAt(group, want));
+    legCheck(`${name}: every tab mirrors the host leg, rack, back and train kit`, await mirrorsAt(group, s));
     return s;
   };
   const cycle = async () => {

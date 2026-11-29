@@ -147,6 +147,7 @@ async function host(name: string, fixture: Seed, players: Record<string, string>
       h = make();
       await h.whenReady();
     },
+    open: (sid: string) => h.deliver({ t: 'r:open' }, sid),
     depart: (sid: string) => h.depart(sid),
     grace: () => h.rules.railTune.get('railBeamGraceS') * 1000,
     /** Several r:edits delivered back to back on one rule tick (no step between), each with its own session. */
@@ -395,10 +396,22 @@ test("route host: a leaver's leg rack rails stay counted through the grace, then
     r.depart('t');
     await r.ticks(5);
     assert.equal(legRow(r.w, 0).heldRails, held, 'an absent carrier keeps them counted through the grace');
+    await r.restart();
+    await r.ticks(3);
+    assert.equal(r.grace(), 180_000);
+    assert.equal(legRow(r.w, 0).heldRails, held, 'the loaded host still counts the absent carrier');
+    const needed = legKitNeed(r.w, 0).rails;
     r.later(r.grace());
     await r.ticks(3);
-    assert.equal(legRow(r.w, 0).heldRails, 0, 'past the grace: owed again');
-    assert.ok(legKitNeed(r.w, 0).rails >= held, 'the leg loads them again');
+    assert.equal(legKitNeed(r.w, 0).rails, needed + held);
+    r.open('t');
+    const returning = r.connect('t');
+    await r.ticks(3);
+    for (const w of [r.w, returning()!]) {
+      const b = account(w, 'b')!;
+      assert.deepEqual([b.rails, b.legRails, b.liftLeg, legRow(w, 0).heldRails], [held, 0, -1, 0]);
+    }
+    assert.equal(invariant(r.w), null);
   } finally {
     await r.done();
   }
