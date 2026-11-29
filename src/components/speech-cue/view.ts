@@ -4,7 +4,7 @@ import type { OwnedView } from '../../render/owned-view.ts';
 import { camera, toScreen, view } from '../../render/scene.ts';
 
 /** One bubble, two contents. Forward `show` from the Talk target, then `update` after prompts and the camera. */
-export function createSpeechCue(owner: OwnedView, at: Vector3, line?: string) {
+export function createSpeechCue(owner: OwnedView, at: Vector3, line?: string, distance = line ? 9 : 24) {
   const el = document.createElement('div');
   el.className = 'speech-cue';
   el.hidden = true;
@@ -52,7 +52,7 @@ export function createSpeechCue(owner: OwnedView, at: Vector3, line?: string) {
         screen.x < view.w &&
         screen.y > 0 &&
         screen.y < view.h &&
-        (prompt || camera.position.distanceToSquared(at) < (line ? 9 * 9 : 24 * 24))
+        (prompt || camera.position.distanceToSquared(at) < distance * distance)
       );
       if (!el.hidden) el.style.transform = `translate(${screen.x.toFixed(1)}px, ${screen.y.toFixed(1)}px)`;
     },

@@ -332,7 +332,7 @@ export function buildStation(spec0: Station, place: FrameAt, owner: OwnedView) {
     byaw = yaw;
   // Put the first bill beside the approach, close enough to read from the landing pad.
   if (campBill) {
-    bx = THREE.MathUtils.lerp(CAMP_PAD.x, x - Math.sin(yaw) * billEnd, 0.25) - 2.25;
+    bx = THREE.MathUtils.lerp(CAMP_PAD.x, x - Math.sin(yaw) * billEnd, 0.25);
     bz = THREE.MathUtils.lerp(CAMP_PAD.z, z - Math.cos(yaw) * billEnd, 0.25);
     byaw = Math.atan2(CAMP_PAD.x - bx, CAMP_PAD.z - bz);
   }

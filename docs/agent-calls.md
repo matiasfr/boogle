@@ -596,6 +596,9 @@ C5 ruling, 15 November: **counts everywhere; squares gone** — an [owner call](
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | Default: centre the first bill on the approach, open the portrait lens over the last 18 m and leave a 6 m gap on each side of the letters. | Camp touchdown | Builder | Read the count between the timbers. | open |
+| 2026-11-28 | Default: set the arrival act title at 7% from the top. | Act card | Builder | Keep the machine visible through the entire title. | open |
+| 2026-11-28 | Default: use the intake’s orange pennant at the axe offer and then at the nearest available ordinary tree until the first log is carried or delivered. Show the existing resident bubble from 19 m and offer the action within 4.2 m inside wake reach. | Camp hand-off | Builder | Connect each next action to a visible object. | open |
 | 2026-11-28 | Default: Camera distance (placeholder), 70–130% in 10-point steps | [Camera distance](plans/camera-distance.md) | Builder | Keeps Buddy readable and puts the original framing at the middle stop. | open |
 | 2026-11-28 | Default: name the gate prerequisite beside its action and count a pending single interaction as 0/1. | [A4](plans/lane-a-grammar.md) | Builder | A full key count still leaves an action for a joining player. Phone proof adjustment: reserve the rightmost 11% of the face where the hall upright obscured the kiln count. | open |
 | 2026-11-28 | Default: expose the first frame’s bill before wake and leave 3 m to the side when a guest occupies the landing | [start-landing](plans/start-landing.md) | Builder | Phone framing and two arrivals on one pad | open |

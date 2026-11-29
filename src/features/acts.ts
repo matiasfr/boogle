@@ -97,7 +97,7 @@ function craneMove() {
 
 function show(act: StoryAct, how: 'arrival' | 'live', waitedMs = 0) {
   seen = act; // written only now that the card has started showing (and what the visit memory saves)
-  showActCard({ ...parts(act), seconds: how === 'arrival' ? ARRIVAL_CARD_S : CARD_S });
+  showActCard({ ...parts(act), arrival: how === 'arrival', seconds: how === 'arrival' ? ARRIVAL_CARD_S : CARD_S });
   background(
     import('../render/fanfare.ts').then((m) => m.actSting()),
     'act sting',

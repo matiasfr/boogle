@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { angleLerp } from '../../math.ts';
 import { makeAxeModel } from '../../render/axe-models.ts';
 import { remotes } from '../../netplay/net.ts';
+import { createPennant } from './works-signal.ts';
 import { campHome, stepCampOffer } from './camp-approach.ts';
 import { conversation } from '../../player/conversation.ts';
 import { me } from '../../player/player.ts';
@@ -114,10 +115,14 @@ export async function createTownGreeter(owner: OwnedView, read: GreeterRead) {
   const camp = folk.addGreeter(campHome.x, 0, campHome.z);
   camp.fy = land.H(camp.x, camp.z);
   const campAt = new THREE.Vector3(camp.x, camp.fy + 1.5, camp.z);
+  const offerFlag = createPennant(owner, '#e95126');
+  offerFlag.visible = false;
+  offerFlag.scale.setScalar(0.8);
   const campCue = createSpeechCue(
     owner,
     campAt,
     'Take this axe. Fill the first frame with logs and we can get the engine going.',
+    19,
   );
   const axe = makeAxeModel('multi');
   owner.add(axe);
@@ -176,6 +181,9 @@ export async function createTownGreeter(owner: OwnedView, read: GreeterRead) {
         }
         camp.yaw = angleLerp(camp.yaw, Math.atan2(p.x - camp.x, p.z - camp.z), Math.min(1, dt * 5));
       }
+      offerFlag.visible = camp.on && needsAxe;
+      offerFlag.position.set(camp.x + 0.8, camp.fy!, camp.z);
+      offerFlag.rotation.y = camp.yaw;
       const nextOpacity = needsAxe ? 1 : handing > 0 ? 0 : Math.max(0, opacity - dt / 0.25);
       if (nextOpacity !== opacity) {
         opacity = nextOpacity;
@@ -201,7 +209,7 @@ export async function createTownGreeter(owner: OwnedView, read: GreeterRead) {
       const targets: Interactable[] = [...sleeves.targets()];
       if (
         rail(read.world()).awake < 0 &&
-        Math.hypot(p.x - camp.x, p.z - camp.z) < 3.3 &&
+        Math.hypot(p.x - camp.x, p.z - camp.z) < 4.2 &&
         Math.abs(p.y - camp.fy!) < 3 &&
         Math.hypot(p.x - T1.wake.x / 100, p.z - T1.wake.z / 100) <= T1.wake.reach / 100
       )
