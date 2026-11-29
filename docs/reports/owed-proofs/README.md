@@ -234,3 +234,44 @@ cannot resolve their closest approach or display cadence.
 The case opened at load 11.75 under the same exclusive slot. Both pages and the server achieved 1.00×. The
 world-clock deficits peaked at 0.040 and 0.116 game s. Both pages ended at tick 19004, with completed frames advancing
 and no graphics or page errors.
+
+## High Gorge empty-platform doorway clearance · 2026-11-29
+
+**Unproven.** The Music Man job used origin/main `cd8477c4b` and the `gorge-reached` seed. The harness advanced the seed with ordinary host rules at one tick per step and looked for an outward High Gorge arrival with four riders and zero waiters. It first looked for a save 300 ticks ahead of arrival and then checked the approach and final running tick across three train cycles. Rider and queue state came from the host’s normal queries.
+
+| Attempt | Host result one tick before arrival |
+| --- | --- |
+| Cycle 1 | Arrival 18961 had four riders, one waiter 300 ticks out and two waiters one tick out. Arrival 17388 had an empty platform and two riders. |
+| Cycle 2 | Arrival 25240 had an empty platform and two riders. The largest outward load was three, at arrivals 23205 and 24599. |
+| Cycle 3 | Arrival 28879 had an empty platform and two riders. The largest outward load was three, at arrivals 27409 and 30161. |
+
+Both pages remained unopened because seed preparation found no eligible arrival. There are no new exit counts or stills from either page. Figure overlap, wall penetration, footing and agreement across pages remain unverified. The earlier **P3** still stands for the occupied-platform case: the two immediate boardings cancel two exits in the view’s count delta. This replay adds no new player-visible finding.
+
+Ran the following command twice in sequence, first with the 300-tick filter and then with the final-tick scan. The exclusive slot opened at loads 14.72 and 28.12. No capture or live clock check ran.
+
+`caffeinate -dimsu timeout 700 node --import ./test/helpers/rail-no-audit.ts dev/look/owed-proofs/run.ts shuffle empty`
+
+## Crossing’s rare visitor · 2026-11-29
+
+Two independent Chromium WebGPU pages shared one room on Music Man. Friend is left and Guest is right. The `gorge-reached` seed advanced through ordinary host rules to tick 19000. Both players were staged on line two’s crossing and the cameras looked down from outside the deck edge. The ray’s schedule began its first surface window at 19200 and its second at 21600. [First-pass pairs](crossing-visitor-first-pass.png)
+
+The table records the ray mesh’s centre in world metres (x, y, z) and yaw in radians. Each position and heading comes from that page’s rendered-frame probe at the listed world tick. The paired screenshots were requested together and the tick ranges bracket both requests. The mover clock is fractional within a world tick.
+
+| World tick (still range) | Friend position / yaw | Guest position / yaw | Distance |
+| --- | --- | --- | ---: |
+| 19250 (19250–19251) | (1388.190, 0.180, −570.924) / 0.176012 | (1388.199, 0.180, −570.874) / 0.175545 | 0.05161 m |
+| 19330 (19330–19331) | (1389.764, 0.180, −557.647) / 0.061890 | (1389.764, 0.180, −557.645) / 0.061877 | 0.00159 m |
+| 19420 (19420–19421) | (1389.765, 0.180, −542.374) / −0.061721 | (1389.766, 0.180, −542.392) / −0.061570 | 0.01848 m |
+| 21804, Guest’s first sample after restaging (21804–21806) | (1389.903, 0.180, −545.105) / −0.039486 | (1389.903, 0.180, −545.094) / −0.039570 | 0.01035 m |
+
+Both pages visibly showed the ray at all three first-pass checkpoints. The largest separation in those paired readings was **0.052 m**. Both showed the next pass at ticks 21747–21748, then Guest alone reloaded. Guest’s natural spawn was (1355.91, 25.47, −170.64) m. After the cover lifted, the harness put Guest back on the crossing. Its first uncovered ray sample there agreed with Friend to **0.010 m**. The fixed comparison camera missed the ray in both immediate reload stills because it was aimed behind the ray’s new position. The later water-level pair shows it on both pages at ticks 21810–21813, with “Welcome back, Guest” on the returning page. Across all logged same-integer-tick screenshot bounds, the largest difference was **0.207 m** immediately before that water-level capture, when the pages’ estimated mover clocks differed by about 1.22 ticks. The following bound was 0.008 m apart. [Water-level pair](crossing-visitor-water-level.png)
+
+**P3 · Deck-edge visibility.** From water level the ray is visibly below the planks and in front of the pile line. Neither page shows a clear wing emerging through a pile in this sample. The side-on projection overlaps the piles behind it, so clearance over the full pass remains open. The documented deck-view occlusion is plausible from this geometry. No P1 or P2 reproduced at the sampled crossing positions. The unassisted first uncovered frame at the natural spawn, continuity through an in-place transport drop, reduced motion, audio, display cadence and performance remain unverified.
+
+`caffeinate -dimsu timeout 900 node --import ./test/helpers/rail-no-audit.ts dev/look/owed-proofs/run.ts visitor final`
+
+The retained run took the exclusive slot at load 9.51. First-pass capture loads were 12.05, 10.66 and 10.12. Before reload load was 2.79 and both later pairs were at 2.73. The final harness clock check passed, with the server and both pages’ world ticks advancing at 1.00× over the run. Guest’s page performance counter restarted at reload, causing a transient drift warning when its world tick was unavailable. Both pages ended at tick 21824. Both rendered WebGPU frames and reported zero graphics errors. These observations establish the sampled positions and views.
+
+Three preliminary runs used the same command, the first two without `final` and the third with `return`. The first was interrupted before its clock verdict. The second passed its final clock check but its reload probe timed out. The third passed its clock check but the probe failed while reading the spawn vector. The stills above are from the completed run.
+
+Not tested on a device.
