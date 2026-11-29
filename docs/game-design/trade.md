@@ -175,6 +175,12 @@ Completing the cave line in either branch order stakes slot 64 on the Roundhouse
 
 Friends bowl on one lane. Kicking the ball, bumping a standing pin or pulling the porch lever takes control. Everyone sees the same fallen pins and the same reset. Arriving during a roll shows the pins where they fell and plays sounds only for new hits.
 
+### Port Quay?s second plot
+
+Outward trains carry up to eight salt from Saltpan per trip. They keep delivering after the White Wall joins the line. Thirteen metres along the apron from the first boards, pale crates and the growing board show how much has arrived. The board names the Saltpan and Quay calls while Wall kit is owed, then names automatic Saltpan trains once the final rack is stocked. After 16 salt and the first purchase, two boards offer the building the room passed over and the [Placeholder: Quay Bell-Crane]. Either costs 300 Boogles at the default tune and adds one far rider per minute when built.
+
+At the crane, run into the striped fender or use [Placeholder: Shove buoy]. Its chain swings across three hanging bells. Strike all three within three seconds to hear their chord. Each player sees a local swing that responds to nearby runners. The spare alley uses the same shared ball and pins as the first plot.
+
 ### Canopy Town's first choice
 
 Completing the Bell Rock–Canopy leg stakes slot 48 on the meadow off the homeward ramp. The room can hold either board for one second to spend 150 Boogles at default prices. The placeholder choices are Canopy Bounce Net, with a porch launch and three cloth hoops over a flat landing, and Treetop Wind Chime, with a four-note cascade and a chord when a friend honks within three seconds. Completion adds one rider per minute to line 2’s far queue at High Gorge. Each other built signal hangout answers a pull after 0.8 seconds and can answer once every four seconds.

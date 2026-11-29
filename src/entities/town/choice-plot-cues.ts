@@ -135,6 +135,7 @@ const subtitles = [
   'Bowl buoy pins',
   'Toss rope-rings',
   'Spring-dive splash rings',
+  'Swing buoy into bells',
 ];
 
 export function offerLines(name: string, kind: number, money: number, price: number) {

@@ -2,10 +2,19 @@ import { growingPromptX } from '../src/ui/prompt-position.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { paintBoard, growingLines } from '../src/entities/town/plot-board.ts';
+test('the Quay board explains both platform calls while the Wall kit is owed', () => {
+  const lines = growingLines(0, 0, 8, 16, '', 'Salt', true);
+  assert.deepEqual(lines.slice(1), [
+    '[Placeholder: Salt 8 / 16]',
+    '[Placeholder: Wall kit first · Call at Saltpan & Quay]',
+  ]);
+  assert.match(growingLines(0, 0, 8, 16, '', 'Salt').at(-1)!, /Saltpan trains/);
+});
 for (const [name, timber, stone] of [
   ['plot1', 40, 16],
   ['plot4', 56, 24],
   ['Ring', 0, 16],
+  ['Quay', 0, 16],
   ['Ring donor 10 / 1', 0, 16],
 ] as const) {
   for (const fraction of name === 'Ring donor 10 / 1' ? [0.5] : [0, 0.5, 1, 2])
@@ -17,6 +26,7 @@ for (const [name, timber, stone] of [
         have(stone),
         stone,
         name === 'Ring donor 10 / 1' ? '[Placeholder: Thanks 10 / 1]' : '',
+        name === 'Quay' ? 'Salt' : 'Stone',
       );
       const bars: number[] = [];
       const text: string[] = [];
@@ -35,7 +45,12 @@ for (const [name, timber, stone] of [
       assert.deepEqual(bars, [...(timber ? [(80 * have(timber)) / timber] : []), (80 * have(stone)) / stone]);
       assert.deepEqual(text, lines);
       if (timber) assert.ok(lines.includes('[Placeholder: Timber ' + have(timber) + ' / ' + timber + ']'));
-      assert.ok(lines.includes('[Placeholder: Stone ' + have(stone) + ' / ' + stone + ']'));
+      assert.ok(
+        lines.includes(
+          '[Placeholder: ' + (name === 'Quay' ? 'Salt' : 'Stone') + ' ' + have(stone) + ' / ' + stone + ']',
+        ),
+      );
+      if (name === 'Quay' && have(stone) < 16) assert.match(lines.join(' '), /Saltpan trains/);
     });
 }
 import { plotsStakedOf } from '../src/sim/railway-queries-trade.ts';

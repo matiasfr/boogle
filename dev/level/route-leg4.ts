@@ -1,5 +1,7 @@
 // Verify the cave row and flood the compiled island colliders.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { QUAY_CRANE, fenderAt } from '../../src/place/quay-crane.ts';
+import { QUAY_HANGOUT, QUAY_BOARD_2, QUAY_HANGOUT_2, quayHangoutAt } from '../../src/sim/railway-route.ts';
 import { ORIGIN } from '../../src/place/layout.ts';
 import { inside, layout, parseMapPage, type XZ } from '../../src/sickle/map-data.ts';
 import { consistOf } from '../../src/entities/railway/cars.ts';
@@ -184,6 +186,15 @@ function coastalReach(check: (message: string, passed: boolean) => void, id: 'sa
       h[node(p)]! < 0 && !!reach(p, true)[node(home)] && !!reach(p, true)[node(outside)],
     );
   }
+  if (salt) {
+    for (const cm of [73900, 74080]) {
+      const p = at(cm, 1080);
+      check(
+        'Saltpan outward freight on reachable island floor at ' + cm,
+        !!seen[node(p)] && Math.abs(h[node(p)]! - 3.02) < 0.1,
+      );
+    }
+  }
   if (!salt) {
     const front = level.placements.find((p) => p.id === 'quay.yard-front')!;
     const ring = level.placements.find((p) => p.id === 'quay.yard-ring')!;
@@ -251,6 +262,73 @@ function coastalReach(check: (message: string, passed: boolean) => void, id: 'sa
       const clearance = gap(r);
       check(`Port Quay ${r.id} reserve clears Wall formation by ${clearance.toFixed(2)} m`, clearance > 0);
     }
+    const centre = yardAt(42, -55),
+      board = yardAt(38, -55),
+      rampFoot = yardAt(25, -37);
+    check(
+      'Quay second shed and its boards match the shared anchors',
+      Math.hypot(centre.x - QUAY_HANGOUT_2.x, centre.z - QUAY_HANGOUT_2.z) < 0.05 &&
+        Math.hypot(board.x - QUAY_BOARD_2.x, board.z - QUAY_BOARD_2.z) < 0.05,
+    );
+    check(
+      'Quay second shed and both board approaches on reachable level apron',
+      rectangle(39.8, 44.2, -57.7, -52.3) && rectangle(37.5, 38.5, -57.2, -52.8),
+    );
+    check(
+      'Port Quay sheds clear by 7.6m and Plot 2 is 22.2m from the ramp foot',
+      Math.hypot(centre.x - QUAY_HANGOUT.x, centre.z - QUAY_HANGOUT.z) - 5.4 >= 7.59 &&
+        Math.abs(Math.hypot(board.x - rampFoot.x, board.z - rampFoot.z) - 22.2) < 0.1,
+    );
+    const arc = Math.abs(fenderAt(QUAY_CRANE.limit).x) + QUAY_CRANE.radius;
+    check(
+      'Quay complete fender sweep, three hanging bells and jib fit the eight-metre court',
+      arc < 4 && QUAY_CRANE.bellAngles.every((a) => Math.abs(fenderAt(a).x) + 0.45 < 4) && rectangle(45, 53, -59, -51),
+    );
+    check('Quay spare lane, both curbs and four-metre runout on the compiled apron', rectangle(45, 63, -60, -55));
+    const townReserve = (level.analysis as unknown as { reserves: Reserve[] }).reserves.find((r) => r.id === 'town')!;
+    const margin = (a: number, b: number) => {
+      const p = yardAt(a, b),
+        dx = p.x - townReserve.x,
+        dz = p.z - townReserve.z;
+      return Math.min(
+        townReserve.w / 2 - Math.abs(dx * Math.cos(townReserve.yaw) - dz * Math.sin(townReserve.yaw)),
+        townReserve.d / 2 - Math.abs(dx * Math.sin(townReserve.yaw) + dz * Math.cos(townReserve.yaw)),
+      );
+    };
+    check(
+      'Quay crane and playable spare lane stay four metres inside the town reserve',
+      [
+        [45, -59.99],
+        [59, -59.99],
+        [59, -51],
+        [45, -51],
+      ].every(([a, b]) => margin(a!, b!) >= 3.98),
+    );
+    // Cinders end before a=34.4, b=-43.5, including chip width and scatter.
+    const growingBoard = quayHangoutAt(13 - 2.6, 5.4, 0);
+    const cinders = yardAt(34.4, -43.5);
+    const laneEdge = quayHangoutAt(2.5 + 2.45 + 0.07, -3, 0);
+    const shedCorner = quayHangoutAt(13 - 2.7, -2.2, 0);
+    check(
+      'Second plot growing board and shed clear cinders and Offer 1 curb',
+      rectangle(36.5, 38, -56.5, -51.3) &&
+        Math.hypot(growingBoard.x - cinders.x, growingBoard.z - cinders.z) - 1 > 4.2 &&
+        Math.hypot(shedCorner.x - laneEdge.x, shedCorner.z - laneEdge.z) > 5.3,
+    );
+    const shore: XZ[] = bake().portIsle.ring.map((p) => [p.x, p.z]);
+    const corners = [
+      [45, -60],
+      [45, -51],
+      [63, -60],
+      [63, -51],
+    ];
+    const beachGap = Math.min(
+      ...corners.map(([a, b]) => {
+        const p = yardAt(a!, b!);
+        return shoreDistance([p.x, p.z], shore);
+      }),
+    );
+    check('Spare lane runout and full crane sweep stay inland of the beach', beachGap > 0);
     const boxGap = (p: typeof front) =>
       gap({
         x: p.pos[0],

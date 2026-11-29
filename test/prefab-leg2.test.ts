@@ -99,6 +99,7 @@ for (const area of ['bell', 'west'] as const)
     builders.set('town.ball-court', () => new THREE.Group());
     builders.set('town.ball-lever', () => new THREE.Group());
     builders.set('town.choice-board', () => new THREE.Group());
+    builders.set('town.quay-crane', () => new THREE.Group());
     builders.set('town.horn-pad', () => new THREE.Group());
     builders.set('town.golf-cup', () => new THREE.Group());
     builders.set('town.golf-tee', () => new THREE.Group());

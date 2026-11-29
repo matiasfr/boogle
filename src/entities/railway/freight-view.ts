@@ -10,6 +10,7 @@ import { ringJoined } from '../../sim/railway-queries.ts';
 import { toWorld } from '../../place/layout.ts';
 import { ringAt, RING_STEEL_YARD } from '../../sim/railway-ring-layout.ts';
 import { legDone } from '../../sim/railway-queries-route.ts';
+import { rowSide } from '../../sim/railway-route.ts';
 import { H } from '../../place/terrain.ts';
 
 // Designer ruling, 16 November: Place-local pile and board anchors, clear of the halt decks and rear ramps.
@@ -19,7 +20,9 @@ const CENTRES = [
   { x: 74.98, z: 28.57, board: { x: 76.58, z: 28.48, yaw: 0.054 } },
   { x: 75.14, z: 31.57, board: { x: 76.74, z: 31.48, yaw: 0.054 } },
 ] as const;
-const TINT = { wood: '#a8703a', stone: '#8f959c', steel: '#849bae' };
+const TINT = { wood: '#a8703a', stone: '#8f959c', steel: '#849bae', salt: '#f2eddd' };
+const saltPile = rowSide('cave', 73900, 1080, 0, 0),
+  saltBoard = rowSide('cave', 74080, 1080, 0, 0);
 const ringPile = ringAt(44550, 1100),
   ringBoard = ringAt(44700, 1080);
 
@@ -57,14 +60,16 @@ function paintCount({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: re
 }
 
 export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
-  const yards = TRADE.yards.flatMap((yard, slot) => {
-    if (yard.goods === 'salt') return []; // Saltpan's pile is mounted with the Port Quay view.
+  const yards = TRADE.yards.map((yard, slot) => {
+    const salt = yard.goods === 'salt';
+    const pile = salt ? saltPile : ringPile,
+      sign = salt ? saltBoard : ringBoard;
     const centre = CENTRES[slot];
-    const x = centre ? toWorld(centre.x) : ringPile.x / 100;
-    const z = centre ? centre.z : ringPile.z / 100;
-    const bx = centre ? toWorld(centre.board.x) : ringBoard.x / 100;
-    const bz = centre ? centre.board.z : ringBoard.z / 100;
-    const floor = centre ? H : () => RING_STEEL_YARD.y / 100;
+    const x = centre ? toWorld(centre.x) : pile.x / 100;
+    const z = centre ? centre.z : pile.z / 100;
+    const bx = centre ? toWorld(centre.board.x) : sign.x / 100;
+    const bz = centre ? centre.board.z : sign.z / 100;
+    const floor = centre ? H : () => (salt ? 3.02 : RING_STEEL_YARD.y / 100);
     const batch = createPrefabBatch('town.plot-crate', 8, owner);
     batch.mesh.name = `freight:yard${slot}`;
     batch.mesh.castShadow = batch.mesh.receiveShadow = true;
@@ -98,7 +103,7 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
       { owner, texts: { count: ['0'] }, paintLabel: (sign, lines) => paintCount(sign, lines, yard.goods !== 'wood') },
     );
     board.root.name = `freight:yard${slot}:board`;
-    return [{ slot, crates, board, count: -1, shown: false }];
+    return { slot, crates, board, count: -1, shown: false };
   });
   return {
     update() {
@@ -106,7 +111,10 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
       for (const yard of yards) {
         const id = w.lookup(Yard, yard.slot),
           row =
-            id === undefined || (yard.slot === 2 && !ringJoined(w)) || (yard.slot === 3 && !legDone(w, 0))
+            id === undefined ||
+            (yard.slot === 2 && !ringJoined(w)) ||
+            (yard.slot === 3 && !legDone(w, 0)) ||
+            (yard.slot === 4 && !legDone(w, 4))
               ? undefined
               : w.get(Yard, id);
         const count = row && Number.isFinite(row.stock) ? Math.max(0, Math.floor(row.stock)) : 0;

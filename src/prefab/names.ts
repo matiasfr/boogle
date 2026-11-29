@@ -50,6 +50,7 @@ export const names: NameRegistry = {
     'town.golf-tee',
     'town.dunk',
     'town.choice-board',
+    'town.quay-crane',
     'town.horn-pad',
     'town.ball-court',
     'railway.coach-parts',
