@@ -65,7 +65,7 @@ test('Smoke handles supersession before and during room checks', { timeout: 60_0
         break;
       default:
         roomRequests++;
-        if (roomRace === 'server') liveServer = newer;
+        if (roomRace) liveServer = roomRace === 'server' ? newer : feature;
         response.writeHead(roomRequests === 1 ? 502 : 503).end();
     }
   });
@@ -97,17 +97,76 @@ test('Smoke handles supersession before and during room checks', { timeout: 60_0
   }
   assert.equal(serverProbes, 2);
   assert.equal(roomRequests, 0);
+  const docs = commit('release notes.md');
+  git('switch', '-qc', 'feature', expected);
+  const feature = commit('feature.ts');
+  git('switch', '-q', 'main');
+  // Replay the 100-minute polling budget against the fixture's fixed first-parent history.
+  const main = git('rev-list', '--first-parent', 'origin/main').split(/\r?\n/);
+  for (const wrong of [expected, feature]) {
+    const endpoint = fakeEndpoint(() => wrong);
+    const checked: string[] = [];
+    await assert.rejects(
+      waitForServerBuild(newer, {
+        ...endpoint,
+        ...long,
+        isLaterOnMain: (ancestor, candidate) => {
+          checked.push(candidate);
+          const index = main.indexOf(candidate);
+          return index >= 0 && index < main.indexOf(ancestor);
+        },
+      }),
+      /did not converge within 6000s/,
+    );
+    assert.equal(endpoint.polls.length, 400);
+    assert.deepEqual(checked, Array<string>(100).fill(wrong));
+  }
+  for (const [wanted, live] of [
+    [newer, expected],
+    [expected, docs],
+    [expected, feature],
+    [expected, unknownPages],
+  ] as const) {
+    livePages = live;
+    writeFileSync(output, '');
+    await assert.rejects(
+      run(process.execPath, [smoke, '--url', url, '--build', wanted], {
+        cwd,
+        env: { ...process.env, GITHUB_OUTPUT: 'github-output' },
+      }),
+      {
+        code: 1,
+        stderr: new RegExp(`expected ${wanted}, found ${live}; could not prove a newer client build on origin/main`),
+      },
+    );
+    assert.equal(readFileSync(output, 'utf8'), '');
+  }
+  // Skip only the room retry's restart pause in the child. Keep both HTTP attempts and their deadlines.
+  const skipRestartPause =
+    'const timer = setTimeout; globalThis.setTimeout = (fn, ms, ...args) => timer(fn, ms === 8000 ? 0 : ms, ...args);';
   for (const scenario of ['server', 'unproven'] as const) {
     roomRace = scenario;
     roomRequests = 0;
     livePages = expected;
     liveServer = expected;
     writeFileSync(output, '');
-    const probe = run(process.execPath, [smoke, '--url', url, '--build', expected], {
-      cwd,
-      env: { ...process.env, GITHUB_ACTIONS: 'false', GITHUB_OUTPUT: 'github-output' },
-      timeout: 20_000,
-    });
+    const probe = run(
+      process.execPath,
+      [
+        '--import',
+        'data:text/javascript,' + encodeURIComponent(skipRestartPause),
+        smoke,
+        '--url',
+        url,
+        '--build',
+        expected,
+      ],
+      {
+        cwd,
+        env: { ...process.env, GITHUB_ACTIONS: 'false', GITHUB_OUTPUT: 'github-output' },
+        timeout: 20_000,
+      },
+    );
     if (scenario === 'server') {
       assert.ok(
         (await probe).stdout.includes(
@@ -129,7 +188,6 @@ test('Smoke handles supersession before and during room checks', { timeout: 60_0
 const olderPages = 'a'.repeat(40);
 const expectedPages = 'b'.repeat(40);
 const newerPages = 'c'.repeat(40);
-const divergedPages = 'd'.repeat(40);
 const unknownPages = 'e'.repeat(40);
 const serverNotice = `Smoke superseded: expected server build ${expectedPages}; live server build ${newerPages} is a strict descendant.`;
 
@@ -149,17 +207,6 @@ test('a proven strict descendant gives Smoke a superseded notice', () => {
     }),
     `Smoke superseded: expected Pages build ${expectedPages}; live Pages build ${newerPages} is a strict descendant.`,
   );
-});
-
-test('older, diverged and unverifiable Pages builds fail closed', () => {
-  for (const live of [olderPages, divergedPages, unknownPages]) {
-    assert.throws(
-      () => supersededPagesNotice(expectedPages, live, () => false),
-      new Error(
-        `Pages deployed commit: expected ${expectedPages}, found ${live}; could not prove a newer client build on origin/main`,
-      ),
-    );
-  }
 });
 
 test('missing and malformed Pages build IDs fail before checking git', () => {
@@ -291,16 +338,12 @@ test('the long wait reaches the exact build after two queued deploys', async () 
 });
 
 test('failed or superseded deploy remaining on the wrong commit fails after 100 minutes', async () => {
-  for (const wrong of [olderPages, divergedPages, 'HEAD', newerPages.slice(0, 8), '']) {
+  for (const wrong of ['HEAD', newerPages.slice(0, 8), '']) {
     const endpoint = fakeEndpoint(() => wrong);
-    const checked: string[] = [];
     const waiting = waitForServerBuild(expectedPages, {
       ...endpoint,
       ...long,
-      isLaterOnMain: (_ancestor, candidate) => {
-        checked.push(candidate);
-        return false;
-      },
+      isLaterOnMain: () => assert.fail('malformed SHA reached ancestry check'),
     });
     await assert.rejects(waiting, (error: Error) => {
       assert.ok(error.message.includes(`did not converge within 6000s: expected source commit ${expectedPages}`));
@@ -311,7 +354,6 @@ test('failed or superseded deploy remaining on the wrong commit fails after 100 
     });
     assert.equal(endpoint.now(), 100 * 60_000);
     assert.equal(endpoint.polls.length, 400);
-    assert.deepEqual(checked, wrong === olderPages || wrong === divergedPages ? Array<string>(100).fill(wrong) : []);
   }
 });
 

@@ -277,10 +277,14 @@ export function addDevice(
 
   // Checks the id and scene before the body is read, so a malformed one writes nothing and costs no upload. With no
   // REPORT_TOKEN nobody could read a still back (or register a run), so none is taken: 404, as the other routes answer.
-  const validStill = (req: Request<{ id: string; scene: string }>, res: Response, next: NextFunction) => {
+  const missingRun = 'no such run, or it no longer takes stills (npm run device -- new)';
+  const validStill = async (req: Request<{ id: string; scene: string }>, res: Response, next: NextFunction) => {
     if (!cfg.reportToken) return refuse(req, res, 404, 'not found');
     if (!RUN_ID_RE.test(req.params.id) || !SCENE_RE.test(req.params.scene))
       return refuse(req, res, 400, 'invalid run id or scene');
+    const run = await readRun(hashOf(req.params.id));
+    if (req.destroyed) return;
+    if (!run) return refuse(req, res, 404, missingRun);
     next();
   };
 
@@ -310,8 +314,7 @@ export function addDevice(
           await replaceFile(runFile(hash), JSON.stringify(run));
           return 204;
         });
-        if (status === 404)
-          return res.status(404).json({ error: 'no such run, or it no longer takes stills (npm run device -- new)' });
+        if (status === 404) return res.status(404).json({ error: missingRun });
         if (status === 507) return res.status(507).json({ error: 'device storage full, or the run has 12 stills' });
         res.status(204).end();
       } catch (e) {
