@@ -1,5 +1,26 @@
 # First contribution check
 
+## 2026-11-29 · Axe hand-off and first unload at Camp
+
+On Music Man the bounded opening playthrough passed through **T1 production completed** on game commit `620b55896`. The bot took the axe, filled the bill, stood on the new track and claimed its reward. The ordinary real-speed desktop route also completed T1. Its first server-accepted log reached the intake **16.1 s after touchdown**. The 390 × 844 run measured **16.2 s**, beside the earlier **16.1–16.2 s**. These are scripted fresh-room readings. The one-minute load at browser acquisition was 2.48 on desktop and 15.31 on portrait. Neither the timings nor the scripted route establishes a fresh guest’s ability to find the work.
+
+The ordinary bot walks close to the resident. A separate real-speed run changed only its approach waypoint and waited 1.2 s for the body to settle. The normal interact key took the axe at **3.72 m** from the resident, inside the 4.2 m offer and beyond the previous 3.3 m. The server accepted the wake. The resident pennant cleared, the ordinary tree pennant appeared, and it cleared on the first carried log. At a full back the intake pennant appeared. This run deposited its first log at **17.4 s** including the deliberate wait and completed T1. An earlier probe pressing immediately after walking to its waypoint missed the hand-off. The production bot and the settled press both passed.
+
+The before panels come from the previous first-fall proof at `20e2a01d9`. The after panels are fresh `intro=1` rooms on `620b55896`. Each unload was sampled on the first accepted receipt. The previous pictures caught the next log as well. Desktop comparisons run top to bottom, portrait comparisons left to right.
+
+| Moment | What reads in the guest camera |
+| --- | --- |
+| [Desktop, touchdown +5 s](first-contribution-check/desktop-five-comparison.png) | The offer used to cover the track layer. Its words now sit to the resident’s right. The machine, its arm, the full title and the works-side “Station 1 / logs 0/24” are visible together. |
+| [Portrait, touchdown +5 s](first-contribution-check/portrait-five-comparison.png) | The offer sits above the works. The button reads “Take axe”. The works-side bill is visible below the bubble but small at this crane distance. |
+| [Desktop, first deposit](first-contribution-check/desktop-deposit-comparison.png) | The flying log and rack are clear. Both faces of the station bill are in frame and read 1/24 in the after panel. |
+| [Portrait, first deposit](first-contribution-check/portrait-deposit-comparison.png) | The before panel cuts off the start of the name. The entire painted face now fits between the left edge and the mast. Both “Station 1” and “logs 1/24” read during unloading. |
+
+Each browser run was bounded and wrapped in `caffeinate -dimsu`. An initial warped run timed out before the wake. A browser trace caught the Vite development client reloading its page when the hot-reload socket disconnected. The successful final runs used a temporary Vite configuration that kept the proof page alive after that reconnect. The game room socket and its server receipts remained active. The final capture health samples reported WebGPU and zero errors. Real-guest comprehension, co-op framing and physical-device readability remain unverified.
+
+Not tested on a device.
+
+## Earlier first-fall sessions
+
 `npm run loop -- trace --since 2026-11-26` read 26 human sessions. Three recorded a first-fall start, and trace printed a row for each. The other 23 predate the fall-start metadata. Five of those show the opening trolley at y≈154 followed by a descent. The remaining 18 cannot be classified by the fall-start flag.
 
 | Session | First contribution | Evidence |
