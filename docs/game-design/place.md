@@ -1572,7 +1572,7 @@ device.
 
 A temporary White Wall head closes to trains on schedule. Its platform, posts and sea ramp stay until the last player steps clear. The deep-span barrier appears with the fifth head.
 
-The White Wall line arrives at two 40 m platforms in the west half of the split. Both lead to line 2's concourse, and a swimmer can climb the ramp to the south platform. Four sheer chalk islets along the line have 120 m tops and no beach.
+The White Wall line arrives at two 40 m platforms in the west half of the split. Both lead to line 2's concourse, and a swimmer can climb the ramp to the south platform. Four chalk headlands along the line reach 120 m at their centres, with rolled crowns sloping toward their ends, recessed sea toes beneath the lips, and no beach.
 
 High Gorge's static massing is authored in `src/content/levels/gorge.ts` and loaded from compiled JSON through
 the prefab runtime (prefab-data step 6). Its 86 placements retain 84 visible boxes, two hidden stack colliders,
