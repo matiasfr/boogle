@@ -200,10 +200,11 @@ export function createShop(owner: OwnedView, rooms: Rooms, env: ShopEnv, wardrob
   // ---------------------------------------------------------------- what you take: the "You got" card
   const gotMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.08 });
   /** It's yours now: the card, with the thing itself turning in it. */
-  const youGotWearable = withWearHint(env.youGot, () => createSeen(WEAR_HINT_SEEN));
   function got(id: string) {
     const g = cosmetic(id);
-    if (g) youGotWearable({ name: g.name, line: g.line, model: new THREE.Mesh(merged(g.parts), gotMat) });
+    if (!g) return;
+    const youGotWearable = withWearHint(env.youGot, () => createSeen(WEAR_HINT_SEEN));
+    youGotWearable({ name: g.name, line: g.line, model: new THREE.Mesh(merged(g.parts), gotMat) });
   }
 
   // ---------------------------------------------------------------- the button
