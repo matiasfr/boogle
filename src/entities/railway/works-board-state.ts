@@ -12,6 +12,10 @@ let giftRows: string[] = [];
 const faces = new Set<() => void>();
 const posts = new Map<string, Set<Place>>();
 
+export function hasWorksGiftRows() {
+  return giftRows.length > 0;
+}
+
 export function boardToward(line: number, stop: number, from: Place) {
   return [...(posts.get(line + '/' + stop) ?? [])].sort(
     (a, b) => Math.hypot(a.x - from.x, a.z - from.z) - Math.hypot(b.x - from.x, b.z - from.z),
