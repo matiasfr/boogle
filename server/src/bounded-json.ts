@@ -12,7 +12,6 @@ export function boundedJson(limit: number, type: string | string[] = 'applicatio
       req.off('data', count);
       req.pause();
       res.set('Connection', 'close');
-      res.once('finish', () => req.socket.destroy());
       next(Object.assign(new Error('payload too large'), { type: 'entity.too.large' }));
     }
     function count(chunk: Buffer) {
