@@ -203,6 +203,17 @@ registerBuilder('town.horn-pad', () => {
 registerBuilder('town.ball-lever', () => {
   const root = new THREE.Group();
   piece(root, new THREE.BoxGeometry(0.44, 0.4, 0.44), 0x71553b, 0, 0.2, 0);
+  piece(root, new THREE.CylinderGeometry(0.042, 0.055, 0.55, 8), 0x92633f, 0, 0.895, -0.16);
+  piece(root, new THREE.BoxGeometry(0.1, 0.25, 0.1), 0x92633f, 0, 0.51, -0.16);
+  for (let i = 0; i < 6; i++)
+    piece(
+      root,
+      new THREE.SphereGeometry(0.18, 4, 12, (i * Math.PI) / 3, Math.PI / 3),
+      [0xe15b53, 0xfff0d0, 0x369f91, 0xfff0d0, 0x447bc5, 0xfff0d0][i]!,
+      0,
+      1.17,
+      -0.16,
+    );
   const arm = new THREE.Group();
   arm.name = 'lever-arm';
   arm.position.set(-0.06, 0.36, 0);
@@ -215,6 +226,24 @@ registerBuilder('town.ball-court', (_params, _batch, placement) => {
   const root = new THREE.Group();
   const { width, height } = TOWN_COURT;
   const side = placement?.id === 'town.goal-a' ? 1 : -1;
+  const postX = (side * width) / 2;
+  piece(root, new THREE.CylinderGeometry(0.045, 0.05, 3.4 - height, 8), 0x92633f, postX, (3.4 + height) / 2, 0);
+  const flags = new THREE.Group();
+  flags.name = 'goal-pennants';
+  flags.position.set(postX, 3.4, 0);
+  // Both pairs fly south across the hall sightline despite the goals facing different bearings.
+  flags.rotation.y =
+    (side === 1 ? -Math.PI / 2 : Math.PI / 2) - (side === 1 ? TOWN_COURT.goals[0].yaw : TOWN_COURT.goals[1].yaw);
+  root.add(flags);
+  for (const [i, color] of [0xe15b53, 0x369f91].entries()) {
+    const pennant = piece(flags, new THREE.ConeGeometry(0.23, 0.95, 3), color, side * 0.475, -0.18 - i * 0.48, 0);
+    pennant.rotation.z = (-side * Math.PI) / 2;
+  }
+  if (side === 1) {
+    const ring = piece(root, new THREE.TorusGeometry(0.22, 0.055, 8, 24), 0xffffff, postX, 3.55, 0);
+    ring.name = 'friend-ring';
+    ring.visible = false;
+  }
   const angle = (side * -Math.PI) / 9;
   for (const x of [-width / 2, width / 2]) {
     const length = (courtLength * (1 + (side * x) / 8.5)) / 2;
