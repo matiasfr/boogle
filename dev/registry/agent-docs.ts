@@ -1,6 +1,7 @@
 // Launch context is a byte budget, not a line-count budget. Keep detailed rules on demand.
 import fs from 'node:fs';
 import path from 'node:path';
+import { BACKLOG, parseBacklog } from '../development/backlog.ts';
 
 const BUDGETS = { 'AGENTS.md': 3000, 'CLAUDE.md': 1000 };
 const remedy = 'Budgets: AGENTS.md 3,000 bytes; CLAUDE.md 1,000 bytes. Move detail into docs/agents/.';
@@ -71,6 +72,16 @@ export function checkAgentDocs(root: string): { errors: string[]; elapsedMs: num
     if (fs.lstatSync(rules).isSymbolicLink())
       fail('.claude/rules is a symlink; keep path scope auditable in this tree.');
     else visit(rules);
+  }
+  try {
+    const { rows } = parseBacklog(fs.readFileSync(path.join(root, BACKLOG), 'utf8'));
+    for (const { effort, nextStep } of rows) {
+      if (nextStep.length > 1500) {
+        errors.push(`${BACKLOG}: ${effort}: Next step is ${nextStep.length} characters (limit 1,500).`);
+      }
+    }
+  } catch (error) {
+    errors.push(String(error));
   }
   return { errors, elapsedMs: Number((performance.now() - started).toFixed(2)) };
 }
