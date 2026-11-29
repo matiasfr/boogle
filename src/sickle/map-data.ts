@@ -324,14 +324,6 @@ export type Layout = {
   landmarks: Landmark[];
   ambient: Ambient[];
 };
-// Map coordinates of the east rim where the Quay ramp meets the 55 m top.
-export const QUAY_RAMP_MOUTH: XZ[] = [
-  [-989.12, 993.05],
-  [-990.3, 993.92],
-  [-989.62, 998.77],
-  [-986.56, 998.34],
-];
-
 /** The option's outlines (smoothed, clipped), with the common places and lines it builds on. */
 export function layout(data: MapData, optionId: string, pick: Pick = 'A'): Layout {
   const option = data.options.find((o) => o.id === optionId);
@@ -349,15 +341,6 @@ export function layout(data: MapData, optionId: string, pick: Pick = 'A'): Layou
       const sideOf = (p: XZ) => (p[0] - a[0]) * nx + (p[1] - a[1]) * nz;
       const sign = Math.sign(sideOf(g.c)) || 1;
       outline = clipHalf(outline, (p) => sign * sideOf(p) - g.clip!.gap / 2);
-    }
-    if (g.id === 'port-top') {
-      // Cut only the east rim over the last three metres of the Quay ramp. The
-      // tapered cheek keeps the top triangles visible from the prism centre.
-      const lip = outline.findIndex(([x, z]) => Math.abs(x + 987.59) < 0.1 && Math.abs(z - 994.77) < 0.1);
-      if (lip >= 0) {
-        outline = outline.slice();
-        outline.splice(lip, 1, ...QUAY_RAMP_MOUTH);
-      }
     }
     return { ...g, outline };
   });
