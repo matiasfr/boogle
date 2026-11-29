@@ -151,6 +151,11 @@ that writes the plan carries it out, so it can change the plan when a step turns
    11: outward stone first made the Causeway kit wait 61.7 s longer, then its fix gave a room with the Gorge gate
    shut 0 of 16 stone in 12,000 ticks: two reviews and two fix rounds on one rule, with the next part's build
    waiting behind them).
+20. **Respect the test diet (`docs/agents/tests.md`).** Before writing a new unit test, check whether the code is on a
+   lockstep/sync path (`src/sim/`, `src/world/rules/`, `server/`, `src/net/`, or the two named entity-core files).
+   Cosmetic views, UI widgets, particle callers, Three.js mesh/colour checks and dev/CLI tooling get no new standalone
+   unit tests — verify them with stills, `npm run level-check`, or existing suites instead (29 November: 5 of 6
+   reviews in one hour flagged test-diet violations, including one P2 fix round on cosmetic critter tests).
 
 Report: the plan as built and where it changed, files changed, check results, the paths of the stills you looked at
 with your one-line gut check, what is unverified, and "not tested on a device" where it applies.
