@@ -129,13 +129,14 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
               ? undefined
               : w.get(Yard, id);
         const count = row && Number.isFinite(row.stock) ? Math.max(0, Math.floor(row.stock)) : 0;
-        if (count === yard.count && !!row === yard.shown) continue;
+        const shown = !!row;
+        if (count === yard.count && shown === yard.shown) continue;
         yard.count = count;
-        yard.shown = !!row;
-        yard.board.setEnabled(!!row);
+        yard.shown = shown;
+        yard.board.setEnabled(shown);
         yard.board.relabel('sign', [String(count)]);
         // The true count stays on the board even above eight; no crate goes outside the fixed 2 x 2 x 2 layout.
-        yard.crates.forEach((crate, i) => crate.setEnabled(!!row && i < Math.min(8, count)));
+        yard.crates.forEach((crate, i) => crate.setEnabled(i < count));
       }
     },
   };
