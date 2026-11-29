@@ -714,7 +714,13 @@ test("endMoved at Far Head is v26's Q6 hunk, row for row, on the world", () => {
     );
     // A train's yard freight and riders (slice 5) are the tick's, not endMoved's: C stands at the Quarry heading home and
     // loads, and riders board and step off where trains stand.
-    const moved = (k: number) => ({ ...train(w, k), freight: out[k - A]!.freight, riders: out[k - A]!.riders });
+    if (train(w, C).freight > pre[2]!.freight) assert.equal(train(w, C).freightOrigin, 2);
+    const moved = (k: number) => ({
+      ...train(w, k),
+      freight: out[k - A]!.freight,
+      freightOrigin: out[k - A]!.freightOrigin,
+      riders: out[k - A]!.riders,
+    });
     assert.deepEqual(moved(A), out[0], `A from ${from}`);
     assert.deepEqual(moved(B), out[1], `B, A from ${from}`);
     assert.deepEqual(moved(C), out[2], `C, A from ${from}`);

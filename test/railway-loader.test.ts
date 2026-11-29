@@ -248,7 +248,7 @@ test('L1: same-tick quarry arrivals load in slot order, cap total owed; homeward
   assert.equal(train(s.w, 2).foot, 2, 'two aboard counts leave only two owed');
   const home = copy(YARD),
     slot = trains(home.w).find((r) => r.slot > 0 && r.phase !== TRAIN_PHASE.SHED && !r.wagon)!.slot;
-  home.w.mut(Train, home.w.lookup(Train, slot)!)!.freight = 4;
+  Object.assign(home.w.mut(Train, home.w.lookup(Train, slot)!)!, { freight: 4, freightOrigin: 2 });
   arriving(home, slot, 1, 1);
   advance(home, 1);
   assert.equal(train(home.w, slot).foot, 0);
