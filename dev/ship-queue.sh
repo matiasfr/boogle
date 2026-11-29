@@ -21,7 +21,7 @@
 # nightly, 7 held by a red main, 8 with --wait: the ship conflicts with main, seen while its CI runs or on its pull
 # request (rerun to reship). An append-only calls-log conflict is retried once through the same gates. 9 held
 # by the world wipe (players are on), 10 another ship-queue is already shipping this worktree, 11 conflicts with a
-# pending ship before the check, otherwise ship-branch's status.
+# pending ship before the check, 12 Auto-merge failed or was cancelled before opening a PR, otherwise ship-branch's status.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 raw="${1:?worktree path}"
@@ -304,6 +304,22 @@ for i in $(seq 1 90); do
     close_stale
     pr=''
     branch=$(git -C "$wt" branch -r --contains "$sha" | sed -n 's|^ *origin/\(ship/.*\)$|\1|p' | head -1)
+    if [ -n "$pushed" ]; then
+      # Auto-merge runs are on main. Match the title from the triggering push or manual CI dispatch.
+      failed_merge=$(gh run list --workflow automerge.yml --event workflow_run --limit 100 \
+        --json displayTitle,status,conclusion,databaseId \
+        --jq "[.[] | select(.displayTitle == \"Auto-merge $pushed @$sha (push)\" or
+          .displayTitle == \"Auto-merge $pushed @$sha (workflow_dispatch)\")] | .[0] |
+          select(.status == \"completed\" and (.conclusion == \"failure\" or .conclusion == \"cancelled\")) |
+          \"\(.databaseId) (\(.conclusion))\"" 2>/dev/null) || failed_merge=''
+      if [ -n "$failed_merge" ] &&
+        existing_pr=$(gh pr list --head "$pushed" --base main --state all --json number,headRefOid,isCrossRepository \
+          --jq ".[] | select(.headRefOid == \"$sha\" and (.isCrossRepository | not)) | .number" 2>/dev/null) &&
+        [ -z "$existing_pr" ]; then
+        echo "ship-queue: Auto-merge run $failed_merge finished before opening a pull request for $pushed ($sha)."
+        exit 12
+      fi
+    fi
     if [ -n "${pushed:-$branch}" ]; then
       pr=$(gh pr list --head "${pushed:-$branch}" --state open --json number,mergeStateStatus \
         -q '.[0] | select(.mergeStateStatus == "DIRTY") | .number' 2>/dev/null) || pr=''

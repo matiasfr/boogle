@@ -35,7 +35,7 @@ function scratch(t: TestContext, mode: string) {
     pending + ':refs/heads/ship/pending',
   );
   git('switch', '-qc', 'job', base);
-  const head = commit(mode === 'clean' ? 'other' : 'shared file', 'job');
+  const head = commit(mode === 'clean' || mode.startsWith('pre-pr-') ? 'other' : 'shared file', 'job');
   const pushed = 'ship/job-' + head.slice(0, 7);
   const trusted = join(cwd, 'trusted');
   git('clone', '-q', 'remote', trusted);
@@ -44,9 +44,12 @@ function scratch(t: TestContext, mode: string) {
     join(trusted, 'dev/codex/ship-branch.sh'),
     `set -e
 echo check
-if [[ "$MODE" = cleanup* ]]; then
-  git -C "$1" push -q origin "$JOB:refs/heads/$PUSHED" "$PENDING:refs/heads/main"
+if [[ "$MODE" = cleanup* || "$MODE" = pre-pr-* ]]; then
+  git -C "$1" push -q origin "$JOB:refs/heads/$PUSHED"
   echo "ship: pushed 1 commit(s) to $PUSHED."
+fi
+if [[ "$MODE" = cleanup* ]]; then
+  git -C "$1" push -q origin "$PENDING:refs/heads/main"
 fi
 `,
   );
@@ -60,7 +63,12 @@ fi
     `echo "$1 $2 $3" >>"$TRACE"
 case "$1 $2" in
   'run list')
-    if [[ "$3" = --branch ]]; then
+    if [[ "$3 $4" = '--workflow automerge.yml' && "$MODE" = pre-pr-* ]]; then
+      [[ "$*" = *"Auto-merge $PUSHED @$JOB"* && "$*" = *'.conclusion == "failure"'* && "$*" = *'.conclusion == "cancelled"'* ]] || exit 97
+      if [[ "$MODE" = pre-pr-cancelled ]]; then printf '430 (cancelled)\\n'; else printf '429 (failure)\\n'; fi
+    elif [[ "$3" = --commit && "$MODE" = pre-pr-* ]]; then
+      git push -q origin "$JOB:refs/heads/main"
+    elif [[ "$3" = --branch ]]; then
       [[ "$4" = "$PUSHED" ]] || exit 97
       printf '%s\\n' 101 102
     elif [[ "$MODE" = outage ]]; then
@@ -70,6 +78,7 @@ case "$1 $2" in
     fi ;;
   'pr list')
     if [[ "$4" = ship/pending ]]; then echo 'OPEN https://example.invalid/pull/42'
+    elif [[ "$4" = "$PUSHED" && "$MODE" = pre-pr-existing && "$*" = *'--state all'* && "$*" = *"$JOB"* ]]; then echo 73
     elif [[ "$4" = "$PUSHED" && " $* " = *' number,headRefOid,isCrossRepository '* && "$MODE" = cleanup ]]; then echo 73
     fi ;;
   'run cancel'|'pr close') ;;
@@ -92,7 +101,8 @@ esac
       : mode === 'missing'
         ? 'exec bash "$QUEUE" "$PWD/no-such-dir" --dry-run'
         : 'export PATH="$(cd "$STUB_BIN" && pwd):$PATH"; exec bash "$QUEUE" "$PWD" "$@"';
-  const result = spawnSync(bash, ['-c', script, 'queue', ...(mode.startsWith('cleanup') ? ['--wait'] : [])], {
+  const wait = mode.startsWith('cleanup') || mode.startsWith('pre-pr-');
+  const result = spawnSync(bash, ['-c', script, 'queue', ...(wait ? ['--wait'] : [])], {
     cwd,
     env: {
       ...env,
@@ -121,6 +131,26 @@ esac
     original: head,
   };
 }
+
+for (const [conclusion, id] of [
+  ['failure', 429],
+  ['cancelled', 430],
+] as const) {
+  test(`wait stops when Auto-merge finishes with ${conclusion} before opening a PR`, (t) => {
+    const repo = scratch(t, `pre-pr-${conclusion}`);
+    assert.equal(repo.result.status, 12, repo.output);
+    assert.ok(repo.output.includes(`Auto-merge run ${id} (${conclusion})`));
+    assert.ok(repo.output.includes(repo.pushed));
+    assert.ok(!repo.trace().some((line) => line.startsWith('run list --commit')));
+  });
+}
+
+test('wait continues when the failed Auto-merge run already has a PR for the pushed SHA', (t) => {
+  const repo = scratch(t, 'pre-pr-existing');
+  assert.equal(repo.result.status, 0, repo.output);
+  assert.match(repo.output, /ship: on main/);
+  assert.ok(repo.trace().includes('run list --workflow'));
+});
 
 test('pending ship conflict exits before check and names the ship, tip, PR and file', (t) => {
   const repo = scratch(t, 'conflict');

@@ -163,14 +163,17 @@ test('the deploy selector rejects partial contradictions and falls back on every
     PUBLICATION: 'success',
   };
   const choose = (overrides: Record<string, string>) => deployImagePath({ ...inputs, ...overrides }, 'event');
-  assert.equal(choose({}).path, 'promote');
+    assert.deepEqual(choose({}), {
+      path: 'promote',
+      notice: `Selected the promoted CI image for build source (${inputs.IMAGE_DIGEST}).`,
+    });
   for (const outcome of ['', 'skipped', 'cancelled']) assert.equal(choose({ PUBLICATION: outcome }).path, 'remote');
   for (const key of ['IMAGE_APP', 'IMAGE_CHECKOUT', 'IMAGE_BUILD', 'IMAGE_DIGEST']) {
     assert.equal(choose({ [key]: '' }).path, 'remote');
   }
   const absent = { IMAGE_APP: '', IMAGE_CHECKOUT: '', IMAGE_BUILD: '', IMAGE_DIGEST: '' };
-  assert.match(choose({ ...absent, GREEN_TREE: 'true' }).notice!, /green CI tree/);
-  assert.match(choose({ ...absent, PUBLICATION: 'failure' }).notice!, /publication failure/);
+    assert.match(choose({ ...absent, GREEN_TREE: 'true' }).notice!, /remote Fly build .*green CI tree/);
+    assert.match(choose({ ...absent, PUBLICATION: 'failure' }).notice!, /remote Fly build .*publication failure/);
   for (const key of ['IMAGE_APP', 'IMAGE_CHECKOUT', 'IMAGE_BUILD']) {
     assert.throws(() => choose({ [key]: 'stale', IMAGE_DIGEST: '' }), /mismatch/);
   }

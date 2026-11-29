@@ -16,19 +16,25 @@ export function deployImagePath(env: NodeJS.ProcessEnv, checkout: string | undef
   const missing = Object.entries({ app: IMAGE_APP, checkout: IMAGE_CHECKOUT, build: IMAGE_BUILD, digest: IMAGE_DIGEST })
     .filter(([, value]) => !value)
     .map(([field]) => field);
-  if (env.DISABLE_IMAGE_PROMOTION?.toLowerCase() === 'true') return { path: 'remote', notice: 'Building remotely (promotion disabled).' };
+  if (env.DISABLE_IMAGE_PROMOTION?.toLowerCase() === 'true')
+    return { path: 'remote', notice: 'Selected the remote Fly build (promotion disabled).' };
   if (!missing.length) {
-    if (env.PUBLICATION === 'success') return { path: 'promote' };
-    return { path: 'remote', notice: `Building remotely (publication ${env.PUBLICATION || 'unavailable'}).` };
+    if (env.PUBLICATION === 'success')
+      return { path: 'promote', notice: `Selected the promoted CI image for build ${BUILD} (${IMAGE_DIGEST}).` };
+    return {
+      path: 'remote',
+      notice: `Selected the remote Fly build (publication ${env.PUBLICATION || 'unavailable'}).`,
+    };
   }
-  const reason = env.GREEN_TREE === 'true' ? 'green CI tree, no local image' : `publication ${env.PUBLICATION || 'unavailable'}`;
-  return { path: 'remote', notice: `Building remotely (${reason}, missing ${missing.join(', ')}).` };
+  const reason =
+    env.GREEN_TREE === 'true' ? 'green CI tree, no local image' : `publication ${env.PUBLICATION || 'unavailable'}`;
+  return { path: 'remote', notice: `Selected the remote Fly build (${reason}, missing ${missing.join(', ')}).` };
 }
 
 if (import.meta.main) {
   const { GITHUB_SHA, BUILD, IMAGE_DIGEST, GITHUB_OUTPUT } = process.env;
   console.log(`Event SHA=${GITHUB_SHA} serverBuild()=${BUILD} pushed digest=${IMAGE_DIGEST || '(none)'}`);
   const { path, notice } = deployImagePath(process.env, process.argv[2]);
-  if (notice) console.log(`::notice::${notice}`);
+  console.log(`::notice::${notice}`);
   appendFileSync(GITHUB_OUTPUT!, `path=${path}\n`);
 }
