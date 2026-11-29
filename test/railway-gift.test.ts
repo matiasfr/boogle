@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { observeWorks } from './helpers/works-board.ts';
 import { createWorksBoard, worksBoardRows } from '../src/entities/railway/works-board-state.ts';
 import golden from './fixtures/railway-golden.json' with { type: 'json' };
+import { railInt } from '../src/sim/railway.ts';
 import { queuedRails, queuedLogs } from '../src/sim/railway-queries-gift.ts';
 import { act, advance, buildSeedWorld, chopTo, railSession, unaudited } from './helpers/rail.ts';
 import { account, boiler, cart, qjob, rail, rocks, steel, trains, works, worksClock } from '../src/sim/railway-rows.ts';
@@ -757,7 +758,7 @@ test('surplus steel gifts stay available for pickup after returning Home', () =>
   railwayCheck(s.w);
 });
 
-test('withdrawing all queued Village rails removes the donor from frame Thanks', () => {
+test('withdrawing all queued Village rails removes the donor from frame Thanks', async (t) => {
   const s = unaudited(buildSeedWorld('stack-rails'));
   const before = worksThanks(s.w);
   assert.ok(!before.includes('a'));
@@ -765,6 +766,10 @@ test('withdrawing all queued Village rails removes the donor from frame Thanks',
   assert.ok(n > 0);
   assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), n);
   assert.ok(worksThanks(s.w).includes('a'));
+  await t.test('a v97 rail deposit stays inside its checkpoint integer domain', () => {
+    const balance = account(s.w, 'a')!.queuedGift;
+    assert.ok(railInt(balance), `v97 cannot load queuedGift=${balance}`);
+  });
   assert.equal(act(s, 'a', 'rail.haltTake', { yard: 0, kind: 2 }), n);
   assert.equal(haltYardStock(s.w, 0, 2), 0);
   assert.deepEqual(worksThanks(s.w), before);
