@@ -82,5 +82,8 @@ if (productionRailway && railwayMirror) {
       },
     });
   });
+  // A failed renderer never starts warm-up. Observe the eager load immediately and let
+  // a running warm-up propagate the original mount failure through main's startup handler.
+  void loaded.catch(() => {});
   warmUp(() => loaded, { beforeScene: true });
 }
