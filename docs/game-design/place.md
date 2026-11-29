@@ -1533,7 +1533,9 @@ gap 12 m wide at the bridge; they are under 0.85 m high, solid, and easy to step
 stands on the fill 1.3 m off the west platform's edge (it stood on the platform), so from the foot crossing and the
 platform the footbridge shows clear to its right, under the ring and the shard. Its buffers stand at
 the line's end with a board, "LINE TO HIGH GORGE / UNDER CONSTRUCTION" once the rivet is struck. **A section laid**
-grows the deck out over its 30 s lay clock: a grey slab with two tracks on bents over the sea, 510 m a section. At
+grows the deck out over its 30 s lay clock. Over the sea, a dark crossboard marks each 20 m bent from the car. Two
+timber beams carry the tracks over the open bays. At a railhead the boarding panels sit on stringers and a crosshead
+over each pile. The lighter slip beside the platform leads back up from the water. Each section runs 510 m. At
 each railhead stand a 23 m flat platform on the right going out with a lever home, a ramp down into the sea, the rack and
 plate, the frame and its bill (now "SECTION 2 OF 4" and "KIT 2"), and the buffers and board at the deck's end. A
 railhead passed gains a west platform for homeward trains. At the home end of each platform a ramp meets the planks
