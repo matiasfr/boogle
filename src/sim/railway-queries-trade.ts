@@ -130,7 +130,7 @@ export function outwardAvailable(w: World, slot: number) {
       !legKitWaiting(w, line, car) ||
       LINE_SLOTS[line]!.some((k) => {
         const other = w.get(Train, w.lookup(Train, k)!)!;
-        return other.phase !== TRAIN_PHASE.SHED && emptyOutwardCar(other);
+        return other.phase !== TRAIN_PHASE.SHED && !legKitWaiting(w, line, other);
       })
     )
       return false;
