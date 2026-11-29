@@ -14,7 +14,9 @@ import { HALT_YARDS } from '../sim/railway-yard-layout.ts';
 import { Pile } from '../sim/railway-components.ts';
 import { railBeamChoppable } from '../sim/railway-queries-line1.ts';
 import type { World } from '../ecs/index.ts';
-import { TRADE } from '../sim/railway-trade-layout.ts';
+import { PLOT_KIND, TRADE } from '../sim/railway-trade-layout.ts';
+
+const maxPlotKind = Math.max(...Object.values(PLOT_KIND));
 
 const pricedPlot = (id: unknown): id is number => railInt(id) && !!TRADE.plots[Math.floor(id / 16)]?.[id % 16];
 
@@ -68,7 +70,7 @@ export const CARRY_MAX = MAX_KIND_CAPACITY;
 export function intentOf(e: Record<string, unknown>): RailwayIntent | null {
   if (e.op === 'rail.buy' && pricedPlot(e.id)) {
     if (e.kind === undefined) return { op: e.op, id: e.id };
-    return railInt(e.kind, 15) ? { op: e.op, id: e.id, kind: e.kind } : null;
+    return railInt(e.kind, maxPlotKind) ? { op: e.op, id: e.id, kind: e.kind } : null;
   }
   if (e.op === 'rail.wake') return { op: e.op };
   if (e.op === 'rail.sack') return { op: e.op };
@@ -256,7 +258,7 @@ export const railwayActs = (submit: (intent: RailwayIntent) => boolean, view: ()
     wake: () => submit({ op: 'rail.wake' }),
     buy: (slot: number, kind?: number) =>
       pricedPlot(slot) &&
-      (kind === undefined || railInt(kind, 15)) &&
+      (kind === undefined || railInt(kind, maxPlotKind)) &&
       submit({ op: 'rail.buy', id: slot, ...(kind === undefined ? {} : { kind }) }),
     sack: () => submit({ op: 'rail.sack' }),
     openAxe: () => submit({ op: 'rail.axe' }),
