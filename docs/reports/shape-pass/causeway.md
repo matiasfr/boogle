@@ -16,3 +16,9 @@ The fixed camera is 6.75 m above sea level, looking toward Original Island from 
 The desktop target was (−22, 3.2, −160). Portrait aims farther toward the landing at (−18, 3.2, −151) so both piles in the nearest bent fit the narrow frame. The thicker pair and the water beyond it are visible in portrait.
 
 These counts include the whole WebGPU frame and shadow pass. Train positions and the visible station pieces can differ between samples. Timing under load was excluded. The portrait uses Chromium touch emulation. Not tested on a device.
+
+## Reveal and return
+
+From the same desktop eye, the unlaid crossing on `wall-closed` shows open water all the way to the island platforms. The platforms' own piles remain visible. The frame measured 319 draws and 990,414 triangles. [Unlaid crossing](../../plans/shape-pass/causeway/unlaid.png)
+
+On `island-reached` a solo player started at the beach marker, used the meeting prompt, walked up the landward ramp to the lever and jumped onto the returning train. Car inspection confirmed the player stayed aboard slot 7 for 0.9 s after releasing forward input. The still shows the occupied flatbed over the new bents. An earlier direct navigation attempt from the platform to the marker stopped at its starting position. The level check independently passed its routes from both platforms to the marker and swimmer recovery to the island halt ramp. [Return train](../../plans/shape-pass/causeway/return.png)
