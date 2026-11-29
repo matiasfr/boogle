@@ -547,6 +547,7 @@ export function createRailwayBoiler(
     update,
     restore() {
       // Rebuild silently; the continuous pedestal invitation resumes on a later frame.
+      wakeCard.cancel();
       wasAwake = line2Trains(read.world());
       claim.cue();
       mote = 0.8;
@@ -555,6 +556,7 @@ export function createRailwayBoiler(
     },
     /** A resync (a soft rebuild): trains already running play no show. */
     resync() {
+      wakeCard.cancel();
       wasAwake = line2Trains(read.world());
     },
     drop,

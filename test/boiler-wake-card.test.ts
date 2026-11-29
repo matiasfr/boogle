@@ -1,6 +1,38 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { sourceModule } from '../dev/level/source.ts';
 import { createWakeCard } from '../src/entities/railway/boiler-shot.ts';
+
+test('hard restore and soft resync discard Steam before the next camera handoff', () => {
+  // Exercise the two view hooks without building the railway scene.
+  const view = readFileSync(new URL('../src/entities/railway/boiler-view.ts', import.meta.url), 'utf8');
+  const hooks = view.slice(view.indexOf('    restore() {'), view.indexOf('    drop,'));
+  for (const reset of ['restore', 'resync'] as const) {
+    for (const shot of ['queued', 'playing'] as const) {
+      const events: string[] = [];
+      const wakeCard = createWakeCard((state) => events.push(state));
+      wakeCard.queue(0);
+      wakeCard.update(0, shot);
+      const update = () => wakeCard.update(1, 'none');
+      const { lifecycle } = sourceModule<{ lifecycle: Record<typeof reset, () => void> }>(
+        `let wasAwake = true, mote = 0; export const lifecycle = { ${hooks} };`,
+        {
+          wakeCard,
+          update,
+          line2Trains: () => false,
+          read: { world: () => ({}) },
+          claim: { cue() {} },
+          boilerRow: () => ({ state: 'none' }),
+          call: { restore() {} },
+        },
+      );
+      lifecycle[reset]();
+      update();
+      assert.ok(events.includes('dropped') && !events.includes('owed'), `${reset} during ${shot}: ${events}`);
+    }
+  }
+});
 
 test('a cancelled wake releases the moment, and a later fit owes exactly one card at its deadline', () => {
   const events: string[] = [];
