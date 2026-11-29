@@ -70,6 +70,15 @@ Matched default-FOV WebGPU views at the Gorge checkpoint. Desktop is 1000 by 650
 | Looking into the Gorge | [174 / 468,741](shape-pass/incline-bore/before-inbound.png) | [238 / 478,102](shape-pass/incline-bore/after-inbound.png) |
 | Gorge approach, touch | [288 / 942,877](shape-pass/incline-bore/before-phone.png) | [318 / 955,177](shape-pass/incline-bore/after-phone.png) |
 
+On the laid route a rider stayed seated in coach 8-1 outbound from station 36.9 m through 215.8 m, and inbound from 426.4 m through 83.4 m. These pairs hold the camera at the sampled rider eye and switch between the original four patches and the new stone while trains continue moving. The outbound view keeps the horizon above the engine. On return the engine briefly fills the left side and the Gorge platforms remain visible through the opening.
+
+| Seated approach | Before draws / triangles | After draws / triangles |
+| --- | ---: | ---: |
+| Outbound | [1,340 / 1,975,218](shape-pass/incline-bore/before-coach-out.png) | [1,343 / 1,975,410](shape-pass/incline-bore/after-coach-out.png) |
+| Inbound | [223 / 506,723](shape-pass/incline-bore/before-coach-in.png) | [230 / 507,039](shape-pass/incline-bore/after-coach-in.png) |
+
+With a single staging teleport per end, forward input took the player from station 58 to 78 m on the +2.9 m walk line and from 243 to 222 m on the opposite line. Minimum body heights were 3.61 and 4.45 m respectively.
+
 ## Footing, proof and release
 
 The [route](greybox-route.md) and legs [2](greybox-leg2.md), [3](greybox-leg3.md), [4](greybox-leg4.md), [5](greybox-leg5.md) and [6](greybox-leg6.md) own rails, stops, sides, heights, approach directions, frames, pickup positions, reach radii, bills, gates, service and return. Keep their walk lines, widths, gradients and walk times. Any proposed change to these is a **New owner call** with old and proposed coordinates, times and effect on joining, carrying and return. This plan proposes none.
