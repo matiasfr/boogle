@@ -1,6 +1,6 @@
 # Two-player proofs on Music Man
 
-The game source was origin/main at `db4b30888`. The runs use two independent Chromium profiles, WebGPU via Metal, and the local room host. Each capture logs the world tick immediately before and after the screenshot RPC. Both pages run at 1×. No device was tested.
+The original runs used origin/main at `db4b30888`. The occupied first-fall retakes used `31802cc5d`. The runs use two independent Chromium profiles, WebGPU via Metal, and the local room host. Each capture logs the world tick immediately before and after the screenshot RPC. Both pages run at 1×. No device was tested.
 
 ## Camp guest gift
 
@@ -32,21 +32,18 @@ The 1× harness clock passed with world-clock deficits of 0.061 and 0.117 game s
 
 | Route | Command | Clock check |
 | --- | --- | --- |
-| First fall onto an occupied footprint | `BOOGLE_BOT_MAX_LOAD=6 timeout 400 node dev/look/owed-proofs/run.ts stacked fall-on` | Pass. Both pages held 1× and ended on tick 247. |
+| First fall onto an occupied footprint | `BOOGLE_BOT_MAX_LOAD=6 timeout 400 node dev/look/owed-proofs/run.ts stacked fall-on` | Three passes. Both pages held 1× and ended on tick 246 in each run. |
 | Camp reload onto an occupied save | `BOOGLE_BOT_MAX_LOAD=6 timeout 400 node dev/look/owed-proofs/run.ts stacked reload` | Pass at the final sample. The reload reset page 2's performance clock. The world-tick guard warned at a 15.665 game s deficit during the transition. Both pages finished on tick 264. |
 | Fall-through respawn beside an occupied spawn | `BOOGLE_BOT_MAX_LOAD=6 timeout 400 node dev/look/owed-proofs/run.ts stacked respawn` | Pass. Peak world-clock deficits were 0.010 and 0.029 game s. Both pages ended on tick 226. |
 
-**First fall.** The control command `BOOGLE_BOT_MAX_LOAD=6 timeout 600 node dev/look/owed-proofs/run.ts stacked fall` passed the clock and landed Guest 3.04 m away from Friend. In the occupied attempt, the harness placed Friend at that footprint after Guest's opening cart committed to the original trajectory. Guest's fall and touchdown used the normal opening. Both bodies had the same x/z at touchdown.
+**First fall.** Friend waited at the footprint after Guest's opening cart committed. Guest landed through the normal first fall. Before the fix, the original run threw Friend 29.27 m horizontally at peak and 9.59 m up. In the instrumented repeat, the friend's proxy for Guest chased the falling pose at about 20 m/s downward. Neither body teleported near impact. The proxy remained solid below the 30 m/s relocation threshold. Step 547 gave Friend its first horizontal velocity, and step 548 raised it to (+27.77, −36.27) m/s in x/z. Replaying the earlier no-shove trial's archived poses on a flat floor reproduced the difference: the proxy chased larger increments at 39.4 and 45.0 m/s, tripping the relocation mask as it entered the body. The archived run had frame samples; its original contact masks were not recorded.
 
-- **185–186, arrival.** Page 1 still draws the falling Guest over the resident. Page 2 is already down behind the local falling title letters. Both local physics poses are at the same footprint.
-- **190–191, 0.5 s.** Page 1 still shows Guest on the path but Friend has left the frame. Friend had moved 17.72 m horizontally without input or a new placement. Page 2 shows Guest through landing dust and title pieces.
-- **200–201, 1.5 s.** Guest stays down on page 1, with title debris partly obscuring page 2. Friend is 29.23 m horizontally from touchdown. Peak recorded horizontal displacement was 29.27 m, with a 9.59 m peak vertical rise.
-- **235–236, 5 s.** Guest is back up at the same footprint. Page 2 has the act title overlay, and Friend remains outside both frames, 28.42 m horizontally away. Guest's horizontal movement after touchdown was 0.00 m, with 0.006 m of vertical settling.
+The fixed build checks how far the proxy descends across eight physics steps. A descent of one body height (1.70 m) within that interval renews the occupied-landing protection. Three consecutive runs placed both local bodies at the same x/z. In each run, Friend's peak displacement from touchdown through 5 s was 0.000 m in all axes. Guest moved 0.000 m horizontally and settled 0.006 m vertically. Both players had zero movement input. All three clock checks passed.
 
-The shove did not recur in an equally occupied follow-up, `BOOGLE_BOT_MAX_LOAD=6 timeout 400 node dev/look/owed-proofs/run.ts stacked fall-on-track`. Both pages passed the clock check and held their horizontal positions through 5 s. Frequency and cause remain unverified.
+The sheet uses run 2. At ticks **184–185**, Guest is still descending above Friend on page 1 while the local landing is already visible between the title pieces on page 2. At **189–190**, the two overlap and landing dust partly covers page 2. At **199–200**, both pages show Guest down beside Friend's feet. At **234–235**, Guest is upright on the shared footprint and the act title appears on page 2.
 
 **Reload.** Guest reloaded the same browser profile after Friend took the saved spot. Pose samples briefly showed the same x/z under the loading cover, Guest 0.40 m above Friend. Guest then chose an offset 1.40 m away. In the four rows (ticks **202–205**, **207–209**, **216–221**, **252–254**), the players remain side by side from the first visible arrival. Friend moved **0.00 m** after placement. Guest moved **0.00 m** horizontally and settled **0.001 m** vertically after the visible arrival. The first row is the settled landing. No still shows the covered candidate.
 
 **Respawn.** The first staging attempt was intercepted by the terrain net and stayed on its original footprint. For the retained run, the harness staged Guest at y = −26 m just after the terrain net. The game's ordinary fall-through handler then chose a free placement 1.40 m from Friend. At **164–167** page 1 still shows the arriving player on the approach side of Friend while page 2 shows the new position. At **168–171**, **178–182** and **213–215** both show the same clear landing. Friend moved **0.00 m**. Guest moved **0.028 m** horizontally and dropped **0.750 m** by 5 s, with **0.785 m** maximum vertical excursion from the raised spawn. A naturally reached below-world trigger remains unseen.
 
-The exclusive start loads were 5.79, 4.88 and 4.07 for the three retained strips. Slot logs showed no overlapping harness. Load rose during the first-fall capture, with macOS indexing active. The offsets identify screenshot requests and local pose samples. Display cadence and game performance were unmeasured.
+The first-fall retakes acquired the exclusive slot at loads 2.65, 5.06 and 5.83. The retained reload and respawn runs started at 4.88 and 4.07. The offsets identify screenshot requests and local pose samples. Display cadence and game performance were unmeasured.
