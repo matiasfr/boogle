@@ -299,7 +299,7 @@ export const Account = defineComponent(
     pid: 'str',
     carry: 'int',
     stone: 'int',
-    rails: 'u8',
+    rails: 'int',
     foot: 'int',
     epoch: 'int',
     request: 'int',
@@ -308,18 +308,18 @@ export const Account = defineComponent(
     // Last thanked lay count plus one. Zero until the account contributes.
     thanks: 'u8',
     workThanks: 'u8',
+    // Village timber and reserved rails, read with queuedLogs and queuedRails in railway-queries-gift.
     queuedGift: 'int',
     quarryGift: 'int',
     quarryStoneGift: 'u8',
-    campGift: 'u8',
+    campGift: 'int',
     campJob: 'u8',
     campThanks: 'u8',
     queuedStone: 'int',
     legLogs: 'u8',
     legRails: 'u8',
-    queuedRails: 'int',
   },
-  { key: 'pid', defaults: { liftLeg: -1 }, optionalColumn: 'queuedRails' },
+  { key: 'pid', defaults: { liftLeg: -1 } },
 );
 /** The bounded request history (RAILWAY_OUTCOMES, oldest despawned): the server's idempotency record. */
 export const Outcome = defineComponent(

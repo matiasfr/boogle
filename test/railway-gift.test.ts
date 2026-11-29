@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { observeWorks } from './helpers/works-board.ts';
 import { createWorksBoard, worksBoardRows } from '../src/entities/railway/works-board-state.ts';
 import golden from './fixtures/railway-golden.json' with { type: 'json' };
+import { queuedRails, queuedLogs } from '../src/sim/railway-queries-gift.ts';
 import { act, advance, buildSeedWorld, chopTo, railSession, unaudited } from './helpers/rail.ts';
 import { account, boiler, cart, qjob, rail, rocks, steel, trains, works, worksClock } from '../src/sim/railway-rows.ts';
 import { CART_PHASE } from '../src/sim/railway-cart.ts';
@@ -772,21 +773,26 @@ test('withdrawing all queued Village rails removes the donor from frame Thanks',
 test('a Village rail donor defaults to zero on an older save and survives a new checkpoint', () => {
   const s = unaudited(buildSeedWorld('stack-rails'));
   const legacy = s.w.snapshot();
-  legacy.c.account!.pop();
   s.w.load(legacy, railwayCheck);
   assert.equal(s.w.hash(), golden.stages['stack-rails'].stage);
-  assert.equal(account(s.w, 'a')!.queuedRails, 0);
+  assert.equal(queuedRails(account(s.w, 'a')!.queuedGift), 0);
+  give(s);
+  assert.equal(account(s.w, 'a')!.queuedGift, 8, 'timber-only balances retain the legacy encoding');
   const n = act(s, 'a', 'rail.depotRailTake', { leg: 0 });
   assert.ok(n > 0);
   assert.equal(act(s, 'a', 'rail.haltPut', { yard: 0, kind: 2 }), n);
   const copy = unaudited(s);
-  assert.equal(account(copy.w, 'a')!.queuedRails, n);
+  assert.equal(queuedRails(account(copy.w, 'a')!.queuedGift), n);
+  assert.equal(queuedLogs(account(copy.w, 'a')!.queuedGift), 8);
+  assert.equal(act(copy, 'a', 'rail.rackTake', { kind: 0 }), 8);
+  assert.equal(queuedLogs(account(copy.w, 'a')!.queuedGift), 0);
+  assert.equal(queuedRails(account(copy.w, 'a')!.queuedGift), n);
   for (let ticks = 0; !giftAboard(copy.w, LINE2, 'giftRails'); ticks++) {
     assert.ok(ticks < 6000);
     advance(copy, 1);
   }
   const loaded = giftAboard(copy.w, LINE2, 'giftRails');
-  assert.equal(account(copy.w, 'a')!.queuedRails, n - loaded);
+  assert.equal(queuedRails(account(copy.w, 'a')!.queuedGift), n - loaded);
   assert.equal(haltYardStock(copy.w, 0, 2), n - loaded);
   assert.ok(worksThanks(copy.w).includes('a'));
   railwayCheck(copy.w);

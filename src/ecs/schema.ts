@@ -22,8 +22,6 @@ export type Component<S extends Spec = Spec> = Readonly<{
   /** Components every entity with this one also has (checked at spawn and load). */
   requires: readonly Component[];
   defaults: Readonly<Row<S>>;
-  /** A trailing save column that older snapshots omit. Its default contributes nothing to their hash. */
-  optionalColumn?: keyof S & string;
 }>;
 export type AnyComponent = Component<any>; // oxlint-disable-line typescript/no-explicit-any
 
@@ -42,14 +40,11 @@ export function defineComponent<const S extends Spec>(
     track?: boolean;
     requires?: readonly Component[];
     defaults?: Partial<Row<S>>;
-    optionalColumn?: keyof S & string;
   } = {},
 ): Component<S> {
   if (!NAME.test(kind)) throw new Error(`component name ${kind}`);
   const names = Object.keys(fields) as (keyof S & string)[];
   if (!names.length) throw new Error(`component ${kind} has no fields`);
-  if (opts.optionalColumn && opts.optionalColumn !== names.at(-1))
-    throw new Error(`component ${kind}: optional column must be last`);
   for (const f of names) if (!NAME.test(f) || !TYPES.has(fields[f]!)) throw new Error(`component field ${kind}.${f}`);
   if (opts.key !== undefined && !names.includes(opts.key)) throw new Error(`component ${kind} key ${opts.key}`);
   if (opts.replicate !== false && opts.track === false) throw new Error(`component ${kind}: replicated means tracked`);
@@ -67,7 +62,6 @@ export function defineComponent<const S extends Spec>(
     track: opts.track ?? opts.replicate ?? true,
     requires: Object.freeze([...(opts.requires ?? [])]),
     defaults: Object.freeze(defaults),
-    optionalColumn: opts.optionalColumn,
   });
 }
 

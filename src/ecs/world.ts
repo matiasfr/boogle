@@ -492,9 +492,7 @@ export function createWorld(components: readonly AnyComponent[], opts: { audit?:
         for (let i = 0; i < t.ids.length; i++) {
           h = foldValue(h, t.ids[i]!);
           const r = t.list[i]!;
-          for (const f of c.names) {
-            if (f !== c.optionalColumn || r[f] !== c.defaults[f]) h = foldValue(h, r[f]!);
-          }
+          for (const f of c.names) h = foldValue(h, r[f]!);
         }
       }
       return h >>> 0;
@@ -550,8 +548,7 @@ export function createWorld(components: readonly AnyComponent[], opts: { audit?:
     next.next = j.next;
     for (const c of components) {
       const cols = j.c[c.kind];
-      const missing = c.optionalColumn && Array.isArray(cols) && cols.length === c.names.length;
-      if (!Array.isArray(cols) || (!missing && cols.length !== c.names.length + 1) || !cols.every(Array.isArray))
+      if (!Array.isArray(cols) || cols.length !== c.names.length + 1 || !cols.every(Array.isArray))
         throw new Error(`load: ${c.kind} columns`);
       const n = cols[0]!.length;
       if (cols.some((col) => col.length !== n)) throw new Error(`load: ${c.kind} column lengths`);
@@ -566,7 +563,7 @@ export function createWorld(components: readonly AnyComponent[], opts: { audit?:
         for (let i = 0; i < c.names.length; i++) {
           const f = c.names[i]!,
             type = c.fields[f];
-          let v = missing && f === c.optionalColumn ? c.defaults[f] : cols[i + 1]![k];
+          let v = cols[i + 1]![k];
           if (type === 'bool') v = v === 1 ? true : v === 0 ? false : v;
           if (!validValue(type, v)) throw new Error(`load: ${c.kind} ${id} ${f}`);
           row[f] = v;
