@@ -74,6 +74,11 @@ that writes the plan carries it out, so it can change the plan when a step turns
 10. **Owed proofs are yours.** A rebase, bot run, still or tick mark your branch still owes comes back to this same
    thread; you have the context a fresh agent would lack.
     Use `npm run rule-rebase -- <worktree>` for a railway pin or world-version collision.
+    Rebase onto `origin/main` once, when the work is done, and run your final checks on that tip. Main moves several
+    times an hour: if it moves again while those checks run, rebase and rerun only when the new commits touch your
+    files or what they import (`git diff --name-only HEAD...origin/main`); otherwise report the tip you verified and
+    the commit it stands on. The ship queue rebases and CI checks the exact head (29 November: a finished High Gorge
+    step rebased again and reran its bot run and ship check for two unrelated merges).
 11. **A test must be able to fail.** See a regression or proof test fail once on the code without your change (or with
    its subject broken) before you trust its pass. Assert exact values and compare with the source of truth (the server,
    the sim), not "more than zero" or "same as before", and run the real step in between. In a fix round, make the least
