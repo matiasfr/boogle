@@ -57,10 +57,47 @@
           "frame": {
             "operand": 0
           },
-          "h": 0.4,
+          "h": 0.2,
           "id": "platform--1",
           "tone": "light",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            -20,
+            18.8,
+            -7.8,
+            -3.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "deck-soffit--1",
+          "tone": "light",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            18.8,
+            19.97,
+            -7.78,
+            -3.82
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "nose-bevel--1",
+          "rise": {
+            "a": 4.88,
+            "b": 4.7,
+            "compute": "sub"
+          },
+          "tone": "light",
+          "top": 4.7
         },
         {
           "bounds": [
@@ -174,10 +211,47 @@
           "frame": {
             "operand": 0
           },
-          "h": 0.4,
+          "h": 0.2,
           "id": "platform-1",
           "tone": "light",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            -20,
+            18.8,
+            3.8,
+            7.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "deck-soffit-1",
+          "tone": "light",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            18.8,
+            19.97,
+            3.82,
+            7.78
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "nose-bevel-1",
+          "rise": {
+            "a": 4.88,
+            "b": 4.7,
+            "compute": "sub"
+          },
+          "tone": "light",
+          "top": 4.7
         },
         {
           "bounds": [

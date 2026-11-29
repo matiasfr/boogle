@@ -103,7 +103,16 @@ export const levels = (['notch', 'original'] as const).map((place) => {
       outer = side > 0 ? 7.8 : -3.8;
     const platform = halt.box('platform-' + side, -20, 20, inner, outer, deck, 0.4, 'light');
     return [
-      platform,
+      ...(notch
+        ? [platform]
+        : [
+            halt.box('platform-' + side, -20, 20, inner, outer, deck, 0.2, 'light'),
+            halt.box('deck-soffit-' + side, -20, 18.8, inner, outer, deck - 0.2, 0.2, 'light'),
+            {
+              ...halt.ramp('nose-bevel-' + side, 18.8, 4.7, 19.97, 4.88, inner + 0.02, outer - 0.02, 'light'),
+              h: 0.2,
+            },
+          ]),
       halt.ramp('landward-steps-' + side, 20, deck, notch ? 24 : 24.8, notch ? 6 : 2.3, inner, outer, 'grey'),
       ...(notch
         ? [across.ramp('side-steps-' + side, side * 7.8, deck, side * 11.8, 6, -2, 2, 'grey')]
