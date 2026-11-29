@@ -240,7 +240,7 @@ Each step leaves `node dev/ship-check.ts` green. The checkpoints carry the suite
   stills show the Quick boiler installed at Quay, the steel at Home dropping from 12 to 11, and Home staying on
   Line 2 when Quay brings Bay line. The widened buffer beam is clean in both retakes, with 92/92 targeted tests
   passing after the fix. Real-time feel, audio and device behaviour not claimed; not tested on a device.
-- [ ] **3. A hub town's plots: staked by its own deliveries, bought from the one box** (built inside the first hub
+- [x] **3. A hub town's plots: staked by its own deliveries, bought from the one box** (built inside the first hub
   town's build, greybox-route's stand-in towns or slice 5's R4 generalised, which owns `TRADE_TOWNS > 1` and its
   bump).
   - No rule change expected: `plotsStaked(w, town)` already reads that town's row (`railway-queries-trade.ts:55`), and
@@ -249,7 +249,16 @@ Each step leaves `node dev/ship-check.ts` green. The checkpoints carry the suite
   - Test: in `server/test/railway-buy-host.test.ts`, add "buy host: a hub town's plot buys from the one strongbox at
     its own board; its stakes read only its own deliveries". A real `r:edit` at town 1's board: accepted, `Till`
     down by the price. Then the Village's deliveries raised alone: town 1's next plot stays unstaked.
-  - Look: town 1's board and Home's counter column, before and after.
+  - As built: the existing “Ring plot: racing r:edits persist kind 6 and debit the shared till once” and kind 7
+    cases in [railway-buy-host.test.ts](../../server/test/railway-buy-host.test.ts) already buy at Ring Island's own
+    board and debit the shared till by 150. The outer-town `r:edit` cases also cover High Gorge, Canopy and Port
+    Quay. The new “buy host: a hub town's plot buys from the one strongbox at its own board; its stakes read only
+    its own deliveries” subtest shares the kind 6 fixture. Raising the Village's delivered stone by 16 leaves
+    Ring's spare plot unbought and the balance unchanged. The existing continuation accepts the same buy after
+    Ring reaches 16 stone. No rule or seed changes.
+  - Look: in the same `ring-joined` room, the [Ring Island boards](shared-pool/ring-choice-boards.png) show
+    469 / 150 for either offer and [Home's counter](shared-pool/home-counter.png) shows 469 Boogles above the coin
+    column, with Sack 3 listed separately. The host test covers the debit.
 - [ ] **4. Only if question 2 is answered "yes": Ring Island's cast steel joins the pool** (sim, saved field, world
   bump).
   - `railway-components.ts`: `Steel` gains `spent: 'int'`. `spendUpgrade` takes from Home's bay first (the paying
