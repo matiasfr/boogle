@@ -27,6 +27,24 @@ import { intentOf, railwayActs } from '../../src/adapters/railway-intents.ts';
 import { fixture as adapterFixture } from './helpers/rail-tune.ts';
 
 type Obj = Record<string, unknown>;
+test('the Quay crane purchase survives client intent validation', () => {
+  const buy = { op: 'rail.buy', id: 65, kind: 16 };
+  assert.deepEqual(intentOf(buy), buy);
+});
+
+test('the Quay crane board submits its purchase', () => {
+  const queued: Obj[] = [];
+  const acts = railwayActs(
+    (intent) => {
+      queued.push(intent);
+      return true;
+    },
+    () => buildSeedWorld('port-reached').w,
+  );
+  assert.equal(acts.buy(65, 16), true);
+  assert.deepEqual(queued, [{ op: 'rail.buy', id: 65, kind: 16 }]);
+});
+
 async function fixture(stage: SeedStage) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'boogle-buy-'));
   const store = createStore({ dataDir: dir, maxRooms: 2 });

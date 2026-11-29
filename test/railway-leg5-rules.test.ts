@@ -16,6 +16,17 @@ import { act, advance, buildSeedWorld, invariant, unaudited } from './helpers/ra
 import { routeRulesShard } from './helpers/railway-route-rules.ts';
 
 routeRulesShard(4);
+test('Saltpan service preserves the second Wall kit deadline after a pause at Port Quay', () => {
+  const room = unaudited(buildSeedWorld('port-reached'));
+  advance(room, 900);
+  const resumed = room.t;
+  laySection(room, 5);
+  // The same v95 service lands the next 20 logs and rails at resumed + 1,288.
+  advance(room, resumed + 1288 - room.t);
+  const rack = legRow(room.w, 5);
+  assert.deepEqual([rack.rackLogs, rack.rackRails], [20, 20]);
+});
+
 test('cave trains relay six Wall kits through the prefix of open halts', () => {
   const k = 5,
     wall = RAIL_LEGS[k]!,
