@@ -1,5 +1,6 @@
 // Stack-west-platforms: the planks fit between the last crossover timber and the standing train's tail.
 import { LINE2, RAIL_LINES } from '../../sim/railway-lines.ts';
+import { RAIL_LEGS } from '../../sim/railway-route.ts';
 import { line2World, line2Y } from '../railway/line2-path.ts';
 import type { GreyBox } from './boxes.ts';
 
@@ -8,8 +9,10 @@ export const STACK_WEST = { ...STACK_EAST, lat: -8.05 };
 export const STACK_CROSSING = { from: 28.5, to: 26.9, top: 0.29, rampTop: STACK_EAST.len };
 export const STACK_WEST_LEVER = { back: 22, lat: -6.3 };
 
+const stack = RAIL_LEGS.find((leg) => leg.id === 'stack')!;
+
 export function westStands(head: number, laid: number) {
-  const closes = RAIL_LINES[LINE2]!.halts[5 + head]!.closesAt;
+  const closes = RAIL_LINES[LINE2]!.halts[stack.railheadHalt + head - 1]!.closesAt;
   return laid > head && (closes === undefined || laid < head + 2);
 }
 

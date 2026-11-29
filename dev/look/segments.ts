@@ -156,7 +156,8 @@ export function railSegmentOptions(args: string[]) {
   if (order !== 'canopy' && order !== 'cave') throw new Error('--order: canopy or cave');
   if (args.includes('--order') && seed?.bot !== 'railway-legs-bot.ts')
     throw new Error('--order requires a seed for the legs bot');
-  if (order === 'cave' && from === 'canopy-reached') throw new Error('--from canopy-reached has already built Canopy');
+  if (order === 'cave' && (from === 'canopy-reached' || seed?.after === 'port' || seed?.after === 'wall'))
+    throw new Error(`--from ${from} has already built Canopy`);
   if (from === 'cave-first-reached' && order !== 'cave') throw new Error(`--from ${from} has already built the cave`);
   if (from === 'cave-first-reached' && to === 'port')
     throw new Error('--from cave-first-reached has already reached Port Quay');
@@ -174,27 +175,25 @@ export function railSegmentOptions(args: string[]) {
   if (to === 'wagon' && from !== 'works-arrive') throw new Error('--to wagon requires --from works-arrive');
   if (to === 'crossing' && from && from !== 'works-arrive' && from !== 'wagon-on')
     throw new Error('--to crossing from a seed requires --from works-arrive or wagon-on');
-  // With no seed the wake bot runs (railway-job.ts), and it never plays the greybox legs.
-  if (!seed && to && LEG_STOPS.includes(to))
-    throw new Error(
-      `--to ${to}: the wake bot never plays the legs; --from ${(Object.keys(RAIL_FROM) as (keyof typeof RAIL_FROM)[])
-        .filter(
-          (k) =>
-            RAIL_FROM[k].bot === RAIL_FROM['gorge-open'].bot && names.indexOf(to) > names.indexOf(RAIL_FROM[k].after),
-        )
-        .join(', ')}`,
-    );
-  if (seed && to) {
+  if (to) {
     const legStop = LEG_STOPS.includes(to);
-    const playsTo = (s: { bot: string }) => (s.bot === RAIL_FROM['gorge-open'].bot) === legStop;
-    if (!playsTo(seed)) {
-      const can = legStop
-        ? `--from ${(Object.keys(RAIL_FROM) as (keyof typeof RAIL_FROM)[])
-            .filter((k) => playsTo(RAIL_FROM[k]) && names.indexOf(to) > names.indexOf(RAIL_FROM[k].after))
-            .join(', ')}`
-        : `the legs bot plays only to ${LEG_STOPS.join(', ')}`;
-      throw new Error(`--to ${to}: the ${from} seed's bot (${seed.bot}) never reaches it; ${can}`);
+    if (legStop && seed?.railFrom !== 'legs') {
+      const candidates = (Object.keys(RAIL_FROM) as (keyof typeof RAIL_FROM)[]).filter(
+        (k) =>
+          (k === 'ring-joined' || RAIL_FROM[k].railFrom === 'legs') &&
+          k !== 'wall-deep' &&
+          !(k === 'cave-first-reached' && to === 'port') &&
+          names.indexOf(to) > names.indexOf(RAIL_FROM[k].after),
+      );
+      const reason = seed
+        ? `the ${from} seed's bot (${seed.bot}) never reaches it`
+        : 'the wake bot never plays the legs';
+      throw new Error(`--to ${to}: ${reason}; --from ${candidates.join(', ')}`);
     }
+    if (!legStop && seed?.railFrom === 'legs')
+      throw new Error(
+        `--to ${to}: the ${from} seed's bot (${seed.bot}) never reaches it; the legs bot plays only to ${LEG_STOPS.join(', ')}`,
+      );
   }
   return { from, to, seed, order };
 }
