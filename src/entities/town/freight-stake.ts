@@ -52,7 +52,7 @@ export function freightStake(
       prefab: 'railway.waiting-board',
       pos: [p.x, ground.islandH(p.x, p.z), p.z],
       rot: [hub === 3 ? yaw - 1.14 : hub === 4 ? yaw : yaw + Math.PI / 2, 0, 0],
-      scale: hub === 3 ? [2.2, 1.7, 1] : undefined,
+      ...(hub === 3 ? { scale: [2.2, 1.7, 1] as [number, number, number] } : {}),
       labels: { sign: 'progress' },
     },
     { owner, texts: { progress: [''] }, paintLabel: (face, lines) => paintBoard(face, lines, 'stone') },
