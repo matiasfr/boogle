@@ -2,22 +2,37 @@ import { BoxGeometry, ConeGeometry, Group, Mesh, MeshStandardMaterial, TorusGeom
 import { COLORS, reducedMotion } from '../../constants.ts';
 import { remotes } from '../../netplay/net.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
-import { signBoard } from '../../render/sign-board.ts';
+import { instantiate } from '../../prefab/instantiate.ts';
 import { readyBoards, browsingFriend } from './ready-boards.ts';
 
 type Point = { x: number; y: number; z: number };
 export function townReadyCue(owner: OwnedView, at: Point, faceYaw: number) {
   const root = new Group();
-  const sign = signBoard(undefined, { w: 1.8, h: 0.38, px: 512, foot: 1.5, posts: 'one' });
-  sign.mesh.rotation.y = faceYaw;
-  sign.g.fillStyle = '#369f91';
-  sign.g.fillRect(0, 0, sign.cw, sign.ch);
-  sign.g.font = 'bold 44px system-ui';
-  sign.g.fillStyle = '#ffffff';
-  sign.g.textAlign = 'center';
-  sign.g.textBaseline = 'middle';
-  sign.g.fillText('[Placeholder: Plot ready!]', sign.cw / 2, sign.ch / 2, sign.cw * 0.94);
-  sign.painted();
+  const sign = instantiate(
+    'railway.waiting-board',
+    {
+      id: 'town.ready.' + at.x,
+      prefab: 'railway.waiting-board',
+      pos: [0, 0, 0],
+      rot: [faceYaw, 0, 0],
+      scale: [1.5, 1, 1],
+      labels: { sign: 'ready' },
+    },
+    {
+      owner,
+      texts: { ready: ['[Placeholder: Plot ready!]'] },
+      paintLabel: ({ g, cw, ch }, lines) => {
+        g.fillStyle = '#369f91';
+        g.fillRect(0, 0, cw, ch);
+        g.font = `bold ${ch * 0.49}px system-ui`;
+        g.fillStyle = '#fff';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(lines[0]!, cw / 2, ch / 2, cw * 0.94);
+      },
+    },
+  );
+  sign.setEnabled(true);
   const coral = new MeshStandardMaterial({ color: '#e15b53' });
   const finial = new MeshStandardMaterial();
   const arm = new Group();
@@ -30,14 +45,14 @@ export function townReadyCue(owner: OwnedView, at: Point, faceYaw: number) {
   const ring = new Mesh(new TorusGeometry(0.16, 0.055, 8, 20), finial);
   ring.position.y = 2.24;
   ring.rotation.y = faceYaw;
-  root.add(sign.mesh, arm, ring);
+  root.add(arm, ring);
   root.position.set(at.x, at.y, at.z);
   root.visible = false;
-  const geometries = [spar.geometry, flag.geometry, ring.geometry, sign.mesh.geometry];
+  const geometries = [spar.geometry, flag.geometry, ring.geometry];
   owner.add(root);
+  root.add(sign.root);
   for (const geometry of geometries) geometry.dispose();
   owner.cleanup(() => {
-    sign.dispose();
     coral.dispose();
     finial.dispose();
   });
