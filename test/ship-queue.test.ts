@@ -86,32 +86,29 @@ esac
   }
   const trace = join(cwd, 'trace');
   writeFileSync(trace, '');
-  const result = spawnSync(
-    bash,
-    [
-      '-c',
-      'export PATH="$(cd "$STUB_BIN" && pwd):$PATH"; exec bash "$QUEUE" "$PWD" "$@"',
-      'queue',
-      ...(mode.startsWith('cleanup') ? ['--wait'] : []),
-    ],
-    {
-      cwd,
-      env: {
-        ...env,
-        BOOGLE_TRUSTED: trusted,
-        BOOGLE_SHIP_LOCK: join(cwd, 'lock'),
-        MODE: mode,
-        PENDING: pending,
-        PUSHED: pushed,
-        JOB: head,
-        TRACE: trace,
-        STUB_BIN: bin,
-        QUEUE: resolve('dev/ship-queue.sh'),
-      },
-      encoding: 'utf8',
-      timeout: 60_000,
+  const script =
+    mode === 'spaces'
+      ? 'mkdir -p "$PWD/Claude work"; cp -a "$PWD/.git" "$PWD/Claude work/"; git -C "$PWD/Claude work" remote set-url origin "$PWD/remote"; exec bash "$QUEUE" "$PWD/Claude" "work" --dry-run'
+      : mode === 'missing'
+        ? 'exec bash "$QUEUE" "$PWD/no-such-dir" --dry-run'
+        : 'export PATH="$(cd "$STUB_BIN" && pwd):$PATH"; exec bash "$QUEUE" "$PWD" "$@"';
+  const result = spawnSync(bash, ['-c', script, 'queue', ...(mode.startsWith('cleanup') ? ['--wait'] : [])], {
+    cwd,
+    env: {
+      ...env,
+      BOOGLE_TRUSTED: trusted,
+      BOOGLE_SHIP_LOCK: join(cwd, 'lock'),
+      MODE: mode,
+      PENDING: pending,
+      PUSHED: pushed,
+      JOB: head,
+      TRACE: trace,
+      STUB_BIN: bin,
+      QUEUE: resolve('dev/ship-queue.sh'),
     },
-  );
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
   return {
     result,
     pending,
@@ -170,4 +167,13 @@ test('exit 8 keeps manual instructions when branch deletion fails', (t) => {
     ['run cancel 101', 'run cancel 102'],
   );
   assert.match(repo.output, /Rerun ship-queue to rebase and reship, and close its pull request if one opens\./);
+});
+
+test('reassembles a worktree path split on spaces and errors clearly on missing directories', (t) => {
+  const spaced = scratch(t, 'spaces');
+  assert.equal(spaced.result.status, 0, spaced.output + spaced.result.stderr);
+  assert.match(spaced.output, /dry run, checks passed/);
+  const missing = scratch(t, 'missing');
+  assert.equal(missing.result.status, 1);
+  assert.match(missing.result.stderr ?? '', /worktree directory not found/);
 });
