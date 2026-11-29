@@ -10,7 +10,7 @@ import { advanceHold } from '../src/components/hold/view.ts';
 import { FAR, ORIGIN } from '../src/place/layout.ts';
 import { RING_CONES } from '../src/proto/greybox/ring-cones.ts';
 import { createIslandGround } from '../src/entities/ring-island/ground.ts';
-import { paintBoard } from '../src/entities/town/plot-board.ts';
+import { growingLines, paintBoard } from '../src/entities/town/plot-board.ts';
 
 function boardView(money: number) {
   let ready = true;
@@ -36,7 +36,13 @@ function boardView(money: number) {
     get: (_: unknown, id: number) => (id === 16 ? plot : { boogles: money }),
   };
   const create = sourceFunction<
-    (owner: unknown, terrain: unknown, slot: number, targets: Interactable[]) => { update(ctx: { dt: number }): void }
+    (
+      owner: unknown,
+      terrain: unknown,
+      slot: number,
+      targets: Interactable[],
+      cue: { board(): void },
+    ) => { update(ctx: { dt: number }): void }
   >('src/entities/ring-island/town-plots.ts', 'createPlot', {
     THREE,
     PLOT_KIND,
@@ -79,7 +85,7 @@ function boardView(money: number) {
       targets: () => opts.handlers['town.plot-buy']!(),
     }),
   });
-  const plotView = create({ add() {}, cleanup() {} }, ground, 16, targets);
+  const plotView = create({ add() {}, cleanup() {} }, ground, 16, targets, { board() {} });
   const view = {
     update(ctx: { dt: number }) {
       targets.length = 0;
@@ -159,6 +165,7 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
     {
       THREE,
       paintBoard,
+      growingLines,
       town: () => ({ stone: 8, giftStone: 0 }),
       accounts: () => [],
       createPrefabBatch: () => ({ mesh: { setColorAt() {} } }),

@@ -1,6 +1,7 @@
 // Independent review of town-economy-visible B2 (docs/plans/town-economy-visible.md): what a buy that never reaches the
 // server leaves on the board. The plot view runs from its source with its render dependencies stubbed.
 import test from 'node:test';
+import { growingLines } from '../src/entities/town/plot-board.ts';
 import { continuous } from '../src/entities/town/play.ts';
 import assert from 'node:assert/strict';
 import { Vector3, Matrix4, Line3, Object3D } from 'three/webgpu';
@@ -61,6 +62,9 @@ function plotsView(adapter: RailwayAdapter) {
     STONE: {},
     interactTarget: () => pickInteract(view.targets(), me.body.position.x, me.body.position.z, 0, 1),
     paintBoard() {},
+    growingLines,
+    heldId: () => null,
+    townReadyCue: () => ({ reset() {}, board() {} }),
     offerLines: () => [],
     createChoiceCues: () => (_offered: boolean, _ready: boolean, focus: number) => focus,
     splash() {},
