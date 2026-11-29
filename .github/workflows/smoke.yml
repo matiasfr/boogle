@@ -39,11 +39,16 @@ jobs:
       URL: ${{ inputs.url || 'https://boogle.club/' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Prove ancestry between the configured and live Pages commits, which can fall on either side of HEAD.
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - run: npm --prefix server ci --omit=dev --no-audit --no-fund
       - name: Assets, deployment identity and live room round-trip
+        id: probe
         shell: bash # -o pipefail, so tee keeps the scenario's exit code
         env:
           BUILD: ${{ inputs.build }}
@@ -55,24 +60,24 @@ jobs:
       # The game's own boot, in one headless page (dev/live-boot.ts): fails on a startup throw such as v27's railway
       # mount, which showed the no-WebGPU lobby and passed the checks above. If SwiftShader's WebGPU does not start on
       # the runner it warns "unproven" and passes.
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && steps.probe.outputs.superseded != 'true' }}
         run: npm ci --no-audit --no-fund
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - id: pw
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.probe.outputs.superseded != 'true' }}
         run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && steps.probe.outputs.superseded != 'true' }}
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
       # No --with-deps (its apt step stalls; the runner image carries Chromium's libraries): ci.yml's net job says why.
       - name: Install Chromium
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.probe.outputs.superseded != 'true' }}
         run: npx playwright install chromium
       - name: The deployed game boots
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.probe.outputs.superseded != 'true' }}
         shell: bash
         run: node dev/live-boot.ts --url "$URL" 2>&1 | tee -a smoke.log
       - if: failure() || cancelled()
