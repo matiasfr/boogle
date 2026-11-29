@@ -642,9 +642,9 @@ screen. Stages, from accepted state: **boiler** (on the pedestal); **held** (the
 second Talk); **seam** (the breaker taken, neither the Roundhouse slab's seam nor the cut's throat struck). He goes
 when the first seam is struck. In held and seam the other two have gone in and he stays at his spot, facing the next
 place with his arm out (a new `point` pose in the folk kit) while you are within 30 m: the old train's saddle, then
-the Roundhouse slab's seam, the nearer one (34 m off). Every line is a
-marked placeholder, `owner's line: <what it must tell>` ([`FOREMAN_LINES`](../../src/entities/railway/forge-guide.ts)),
-and his card's name is his role, "Foreman", until the owner names him. Local presentation over the railway rows: no
+the Roundhouse slab's seam, the nearer one (34 m off). His lines are drafted
+words for the owner's edit ([`FOREMAN_LINES`](../../src/entities/railway/forge-guide.ts),
+[drafts](../brainstorms/guide-lines-drafts.md)), and his card's name stays his role, "Foreman", until the owner names him. Local presentation over the railway rows: no
 state, command, wire or save change; a reload, a late join or a `?from=` jump finds him in the current stage, and his
 once-a-stage bubble is once per page. No collider. Serves DESIGN.md 7 (Telegraph everything).
 
@@ -656,9 +656,9 @@ Wave 1 station guides ([brief](../brainstorms/phase-guides.md)): the **kiln hand
 road path, 7.96 m off the rack, approach bark on stall stages, pointing up the cut/kiln/rack), the **roundhouse hand**
 at Home's Roundhouse (NNE apron, 4.98 m off the garage post and clear of road 2 and the stall sockets, approach bark on
 stall/cradle/turn/steel stages), and **Hooter** upgraded on Ring Island (`…` + Talk over his existing whistle rota, no
-approach bark, keeping his existing `HOOTER` lines alongside placeholder stage lines for the Meet, steel works, steel
-home and High Gorge). Every new character is unnamed (role label only) with marked `[placeholder — owner's line: ...]`
-copy, uses `addLooker` with no collider, and settles into one relaxed idle remark with no `…` or wave once its phase
+approach bark, keeping his existing `HOOTER` lines alongside drafted stage lines for the Meet, steel works, steel
+home and High Gorge). Every new character is unnamed (role label only) with drafted copy for the owner's edit
+([drafts](../brainstorms/guide-lines-drafts.md)), uses `addLooker` with no collider, and settles into one relaxed idle remark with no `…` or wave once its phase
 is done. Local presentation over accepted `ReadWorld` rows; no sim, wire or save changes.
 
 At the five Wave 2 hubs, look for the gorge watch on the approach to the stair, the junction signalman on Bell Rock’s

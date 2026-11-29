@@ -1,7 +1,7 @@
-// Pure stage queries and marked placeholder lines for Wave 1 station guides (docs/brainstorms/phase-guides.md).
-// Reads accepted server rows (`ReadWorld`) only; no three.js, DOM or sim writes. Every new character line is a marked
-// placeholder for the owner (decision d-2026-11-11-the-story-and-characters-are-the-owner-s); Hooter keeps his existing
-// lines from src/entities/ring-folk/lines.ts alongside placeholder stage lines.
+// Pure stage queries and drafted guide lines for Wave 1 station guides (docs/brainstorms/phase-guides.md).
+// Reads accepted server rows (`ReadWorld`) only; no three.js, DOM or sim writes. Every new character line below is a
+// draft for the owner's edit (docs/brainstorms/guide-lines-drafts.md; decision d-2026-11-26-placeholder-words-taken);
+// Hooter keeps his existing lines from src/entities/ring-folk/lines.ts alongside drafted stage lines.
 import { LINE2, RAIL_LINES } from '../../sim/railway-lines.ts';
 import { legDone, tradeOpen } from '../../sim/railway-queries-route.ts';
 import { RAIL_LEGS } from '../../sim/railway-route.ts';
@@ -35,37 +35,38 @@ export function kilnHandStage(w: ReadWorld): KilnHandStage {
   return 'idle';
 }
 
+// Draft lines for the owner's edit (docs/brainstorms/guide-lines-drafts.md).
 export const KILN_HAND_LINES: Record<KilnHandStage, GuideLines> = {
   throat: {
-    bark: "[placeholder — owner's line: the throat seam up the cut needs the breaker]",
+    bark: 'That throat seam up the cut wants the breaker!',
     talk: [
-      "[placeholder — owner's line: follow the roller road up the cut and strike the throat seam with the breaker]",
-      "[placeholder — owner's line: local kiln-hand quirk about the quarry rock]",
+      'Follow the roller road up the cut and give that throat seam a whack with the breaker.',
+      "Quarry rock's stubborn stuff. I knocked on it all morning and it never answered.",
     ],
   },
   kiln: {
-    bark: "[placeholder — owner's line: the kiln needs logs from Home and stone from the bowl]",
+    bark: "Kiln's cold! Bring Home logs and stone from the bowl.",
     talk: [
-      "[placeholder — owner's line: the kiln wants Home logs and stone mined from the bowl up the cut]",
-      "[placeholder — owner's line: co-op tip — one can haul logs from Home while another mines the bowl]",
+      'The kiln wants logs from Home and stone mined from the bowl up the cut. Feed it and watch it roar.',
+      'Got a friend? One can haul logs from Home while the other mines the bowl.',
     ],
   },
   footings: {
-    bark: "[placeholder — owner's line: shoulder footings off the rack back to Home's Roundhouse]",
+    bark: "Grab a footing off the rack — Home's Roundhouse needs them!",
     talk: [
-      "[placeholder — owner's line: footings roll down to the rack — shoulder two home to build the Roundhouse stall]",
-      "[placeholder — owner's line: local kiln-hand quirk about the heavy concrete footings]",
+      'Fresh footings roll right down to the rack. Shoulder two back to Home to build the Roundhouse stall.',
+      "Heavy, aren't they? Good concrete should feel like it's arguing with your shoes.",
     ],
   },
   pier: {
     talk: [
-      "[placeholder — owner's line: once the Roundhouse wagon is rolling, it hauls footings out to the pier]",
-      "[placeholder — owner's line: local kiln-hand remark about keeping the kiln firing]",
+      "Get the Roundhouse wagon rolling and it'll haul these footings out to the pier for you.",
+      "I'll keep the kiln humming. A warm kiln is a happy kiln, and my lunch stays toasty.",
     ],
   },
   idle: {
     idle: true,
-    talk: ["[placeholder — owner's line: relaxed idle remark from the kiln hand at Quarry halt]"],
+    talk: ["Good day at the quarry. Dusty boots, warm bricks, nothing on fire that shouldn't be."],
   },
 };
 
@@ -93,44 +94,45 @@ export function roundhouseHandStage(w: ReadWorld): RoundhouseHandStage {
   return 'idle';
 }
 
+// Draft lines for the owner's edit (docs/brainstorms/guide-lines-drafts.md).
 export const ROUNDHOUSE_HAND_LINES: Record<RoundhouseHandStage, GuideLines> = {
   stall: {
-    bark: "[placeholder — owner's line: bring two footings from the Quarry halt for the stall]",
+    bark: 'Bring two footings from Quarry halt for the stall!',
     talk: [
-      "[placeholder — owner's line: shoulder two footings from the Quarry halt rack into the Roundhouse stall sockets]",
-      "[placeholder — owner's line: local roundhouse-hand quirk about waking the old stall]",
+      'Shoulder two footings off the Quarry halt rack and set them in the Roundhouse stall sockets.',
+      "That old stall's been napping for years. A couple of footings should wake it right up.",
     ],
   },
   cradle: {
-    bark: "[placeholder — owner's line: the wagon cradle needs rails from the forge rack]",
+    bark: 'The wagon cradle needs rails from the forge rack!',
     talk: [
-      "[placeholder — owner's line: bring rails from the forge rack to fit the wagon's cradle in the stall]",
-      "[placeholder — owner's line: co-op tip — two pairs of hands fill the eight cradle rails fast]",
+      "Fetch rails from the forge rack and fit them into the wagon's cradle in the stall.",
+      'Eight rails go in the cradle — two pairs of hands fill it in no time.',
     ],
   },
   turn: {
-    bark: "[placeholder — owner's line: turn the turntable and use the garage post to send the wagon out]",
+    bark: 'Turn the table and hit the garage post to roll the wagon out!',
     talk: [
-      "[placeholder — owner's line: turn the turntable bridge and install the upgrade at the garage post to roll the wagon onto line 2]",
-      "[placeholder — owner's line: local roundhouse-hand remark about the turntable]",
+      'Turn the turntable bridge, then install the upgrade at the garage post to roll the wagon onto line 2.',
+      "Best toy in the yard, that turntable. Don't tell the engines — they think it's serious business.",
     ],
   },
   steel: {
-    bark: "[placeholder — owner's line: steel is in the bay — install the longer boiler at the garage post]",
+    bark: "Steel's in the bay! Fit the longer boiler at the garage post.",
     talk: [
-      "[placeholder — owner's line: Ring Island's steel is in the bay — open the garage post and install the longer boiler on line 2]",
-      "[placeholder — owner's line: local roundhouse-hand remark about the longer boiler's speed]",
+      "Ring Island's steel is in the bay! Open the garage post and install the longer boiler on line 2.",
+      'Longer boiler gives her proper legs. Hang onto your hat when line 2 gets going.',
     ],
   },
   trade: {
     talk: [
-      "[placeholder — owner's line: bring a trade line onto the table at the garage post to pick Quick or Strong]",
-      "[placeholder — owner's line: local roundhouse-hand quirk about tuning the trade engines]",
+      'Bring a trade line onto the table at the garage post — you can fit it Quick or Strong.',
+      'Quick likes to race, Strong likes to haul. I mostly just like polishing the brass.',
     ],
   },
   idle: {
     idle: true,
-    talk: ["[placeholder — owner's line: relaxed idle remark from the roundhouse hand at Home's Roundhouse]"],
+    talk: ['Roundhouse is humming along nicely. Give the turntable a pat if you pass it.'],
   },
 };
 
@@ -147,30 +149,19 @@ export function hooterStage(w: ReadWorld): HooterStage {
   return 'idle';
 }
 
+// Draft stage lines for the owner's edit (docs/brainstorms/guide-lines-drafts.md); HOOTER lines stay untouched.
 export const HOOTER_STAGE_LINES: Record<HooterStage, GuideLines> = {
   meet: {
-    talk: [
-      "[placeholder — owner's line: Hooter on the Meet — finish the crossing and strike the rivet to join the ring]",
-      HOOTER[0],
-    ],
+    talk: ['Eyes up! Finish the crossing and strike the rivet to join the ring!', HOOTER[0]],
   },
   'steel-feed': {
-    talk: [
-      "[placeholder — owner's line: Hooter on the steel works — carry the kit from the yard into the shed to light it]",
-      HOOTER[1],
-    ],
+    talk: ['Steel works is dark! Carry the kit from the yard into the shed to light it!', HOOTER[1]],
   },
   'steel-home': {
-    talk: [
-      "[placeholder — owner's line: Hooter on the steel ride — line 2 carries the steel Home to the Roundhouse for the longer boiler]",
-      HOOTER[2],
-    ],
+    talk: ["Steel's rolling! Line 2 carries it Home to the Roundhouse for the longer boiler!", HOOTER[2]],
   },
   'high-gorge': {
-    talk: [
-      "[placeholder — owner's line: Hooter on High Gorge — start the High Gorge line from the frame on the west platform]",
-      HOOTER[0],
-    ],
+    talk: ['West platform, eyes up! Start the High Gorge line from the frame over there!', HOOTER[0]],
   },
   idle: {
     idle: true,
