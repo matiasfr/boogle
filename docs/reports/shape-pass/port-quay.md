@@ -12,7 +12,7 @@ All new pieces share the existing resident instanced mesh. The terminal batch fe
 
 ## Walk and clearance
 
-A solo guest in a `port-reached` room took 16 logs from the first Wall rack. It walked to the first buffer, via the crossing ramp to the second buffer, back to the crossing and across the apron, then up the six-metre-wide yard ramp. The account still held all 16 logs at each mark and in the yard. The final body centre was (96.73, 4.35, 930.39). The initial stand at the quay used a staging teleport.
+A solo guest in a `port-reached` room took 16 logs from the first Wall rack. It walked to the first buffer, via the crossing ramp to the second buffer, back to the crossing and across the apron, then up the six-metre-wide yard ramp. The account still held all 16 logs at each mark and in the yard. The final body centre was (96.57, 4.35, 930.56). The initial stand at the quay used a staging teleport.
 
 The crib cheeks begin at least 0.16 m and 0.33 m behind the respective stop-face planes, measured along the smoothed rail tangents. The last timber ends at local x = 25.24 m, leaving 2.76 m before the crossing at x = 28 m. The level checker measured 3.94 m between yard and Wall formation, 5.73 m between ramp landing and formation, and 11.21 m between town reserve and formation. Its flood reached the apron from the outward platform, the yard from the apron and the 55 m top via the High Port ramp.
 
@@ -40,3 +40,5 @@ The five existing leg and quay suites passed all 32 tests. Level-check completed
 With zero Cave sections laid, the camera saw open ground between the platforms. With two Wall sections laid, both tracks ran through the former stop positions. The edge mesh held 402 boxes in both cases and left the scene after moving the body and camera away. The terminal seed drew all 410. [Before laying and after through service](../../plans/shape-pass/port-quay/line-states.jpg)
 
 Live swim recovery, a guest reconnect and physical phone performance were outside this capture. The compiled collision records have a zero diff. Portrait was emulated, not tested on a device.
+
+The full `canopy-reached` to `port` playthrough passed on `0ae502f4d`. The bot laid all three Cave sections, stepped off at Port Quay and returned to the West landing with no recovery or graphics errors. The run recorded 2,566.13 game seconds in 702.50 wall seconds. The first run hit the 600-game-second inactivity limit waiting for a train. Two retries lost their browser session to navigation. The completed run allowed a longer train wait, preloaded the development server’s dependencies and waited for browser entry to settle. These shared-machine timings do not establish performance or feel.
