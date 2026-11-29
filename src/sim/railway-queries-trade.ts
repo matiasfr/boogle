@@ -4,7 +4,7 @@
 // stop freight adds.
 //
 //   yardId, townId                 the rows' entity ids by slot
-//   lineYard(line)                 the yard slot a line loads at and delivers for (-1 none)
+//   yardAtStop(line, stop, dir)    the yard serving this stop and heading (-1 for no yard)
 //   freightAboard(w, yard)         a yard's crates aboard its line's trains
 //   plotsStakedOf(town, wood, stone, bought)   the plots staked for those deliveries (R2), lowest first
 //   plotsStaked(w, town)           the same on the world, excluding bought plots
@@ -20,7 +20,14 @@
 //   ridersAboard(w, route)         riders on the route's line's trains
 import type { World } from '../ecs/index.ts';
 import { LINE_SLOTS } from './railway-trains.ts';
-import { TRADE, TRADE_PCT, deliveredForPlot, type TradePct, type TradeRoute, type TradeYard } from './railway-trade-layout.ts';
+import {
+  TRADE,
+  TRADE_PCT,
+  deliveredForPlot,
+  type TradePct,
+  type TradeRoute,
+  type TradeYard,
+} from './railway-trade-layout.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
 import { TRAIN_PHASE, type RailTrain } from './railway-train.ts';
@@ -138,7 +145,9 @@ export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: n
   const yard: TradeYard = TRADE.yards[y]!;
   if (k !== yard.stop || k === 0 || k >= stopsOf(w, runLine(slot, legDone(w, WALL_LEG))).length - 1) return false;
   if (yard.dir === 1 && !outwardAvailable(w, slot)) return false;
-  if (yard.after === 'gorge' && !legDone(w, 0)) return false;
+  // Ring is already the outward stone train's delivery stop. Pick up the next load
+  // on that stand (or a requested stand), keeping build feeders on their timetable.
+  if (yard.after === 'gorge') return false;
   if (yard.after === 'pier' && w.get(Works, worksId(w))!.pierSet < WORKS.pier) return false;
   // Ruling D (greybox route, 12 November; amends call 4's kit exemption): no stop while a kit is owed or aboard and able
   // to unload at a halt open now; a leg kit waiting for its railhead (legKitWaiting) is no errand.

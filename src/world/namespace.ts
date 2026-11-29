@@ -170,7 +170,8 @@
 // v92 (2026-11-28): Port Quay adds town 4, its rider clock and plot 64.
 // v93 (2026-11-28): Camp donations and the depot cart's saved Q2–Q5 gift manifest.
 // v94 (2026-11-28): outward Quarry freight and Ring Island’s freight-staked plot.
-export const WORLD_NS = 'v94';
+// v95 (2026-11-28): yard-origin freight manifests, Ringworks deliveries and High Gorge's second plot.
+export const WORLD_NS = 'v95';
 
 // The id a room's world lives under. The server takes [a-z0-9-]{1,32}: a room name too long to fit keeps
 // its start plus a short hash of the whole name, so two long names practically never share a world.

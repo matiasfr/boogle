@@ -489,7 +489,12 @@ export const SIGNAL_HOUSES = [
     at: { x: spareRope.x / 100, y: RING_HANGOUT_2.floor / 100 + 1, z: spareRope.z / 100 },
   },
   { slot: 32, event: 'echo', kind: PLOT_KIND.echo, at: GORGE_HORN },
-  { slot: 33, event: 'echo', kind: PLOT_KIND.echo, at: gorgeAt(GORGE_HANGOUT_2.a, GORGE_HANGOUT_2.c, GORGE_HANGOUT_2.floor + 1) },
+  {
+    slot: 33,
+    event: 'echo',
+    kind: PLOT_KIND.echo,
+    at: gorgeAt(GORGE_HANGOUT_2.a, GORGE_HANGOUT_2.c, GORGE_HANGOUT_2.floor + 1),
+  },
   { slot: 48, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME },
   { slot: 64, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN },
 ] as const;

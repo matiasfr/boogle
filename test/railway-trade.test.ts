@@ -60,7 +60,7 @@ import { RAILWAY_MAX_INT } from '../src/sim/railway.ts';
 import { railResume } from '../src/sim/railway-sys-away.ts';
 import { steelHomeOn } from '../src/sim/railway-seed-steel.ts';
 import { steelArrives } from '../src/sim/railway-sys-steel.ts';
-import { shed, steel, line } from '../src/sim/railway-rows.ts';
+import { shed, steel, line, towns } from '../src/sim/railway-rows.ts';
 import { RAIL_AWAY, railAwayCredit } from '../src/sim/railway-away.ts';
 import { TOWN_PLOTS, townPlotBoard } from '../src/place/town-plan.ts';
 import { TRADE, TRADE_PCT } from '../src/sim/railway-trade-layout.ts';
@@ -105,7 +105,7 @@ const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 const tillRow = (w: World) => w.get(Till, w.single(Till))!;
 
 /** Cross the six stock paths on copies of one progressed room, including the cast and install operations. */
-function awaitSteelAudit(seed: { w: World; t: number }) {
+function auditSteelPairs(seed: { w: World; t: number }) {
   const base = steelHomeOn({ w: copy(seed.w), t: seed.t });
   while (shed(base.w).steel < 12 && base.t < seed.t + 12000) advance(base, 1);
   assert.equal(shed(base.w).steel, 12);
@@ -130,7 +130,12 @@ function awaitSteelAudit(seed: { w: World; t: number }) {
       const bay = w.mut(Shed, w.single(Shed))!;
       // One previously cast unit is returning, in the cast test only.
       for (const action of [first, second]) {
-        const before = { steel: town(w, 2).steel, spent: bay.spent, home: town(w, 0).stone, bin: w.get(HaltYard, w.lookup(HaltYard, 2)!)!.stone };
+        const before = {
+          steel: town(w, 2).steel,
+          spent: bay.spent,
+          home: town(w, 0).stone,
+          bin: w.get(HaltYard, w.lookup(HaltYard, 2)!)!.stone,
+        };
         let load = 0;
         if (action === 'stake' || action === 'freight') {
           const out = action === 'stake';
@@ -164,7 +169,10 @@ function awaitSteelAudit(seed: { w: World; t: number }) {
         assert.equal(town(w, 2).steel, before.steel + (action === 'stake' ? load : 0));
         assert.equal(town(w, 0).stone, before.home + (action === 'freight' ? load : 0));
         assert.equal(bay.spent, before.spent + (action === 'install' ? 6 : 0));
-        assert.equal(w.get(HaltYard, w.lookup(HaltYard, 2)!)!.stone, before.bin + (action === 'gift' || action === 'recovery' ? 2 : 0));
+        assert.equal(
+          w.get(HaltYard, w.lookup(HaltYard, 2)!)!.stone,
+          before.bin + (action === 'gift' || action === 'recovery' ? 2 : 0),
+        );
         railwayCheck(w, s.t);
       }
     }
@@ -204,8 +212,11 @@ for (const [town, slot, first, beforeStage, stage] of [
           assert.equal(act(s, 'a', 'rail.buy', { id: 32, kind: first }), 1);
           assert.equal(act(s, 'a', 'rail.buy', { id: 33, kind: first }), 0);
           const received = s.w.mut(Town, s.w.lookup(Town, 2)!)!;
+          const worksYard = s.w.mut(Yard, yardId(s.w, 3))!;
+          worksYard.made -= received.steel - 15;
           received.steel = 15;
           assert.equal(act(s, 'a', 'rail.buy', { id: 33, kind: 15 }), 0);
+          worksYard.made += delivered() - received.steel;
           received.steel = delivered();
           for (const kind of [17 - first, 15]) {
             const room = { ...s, w: copy(s.w) };
@@ -225,7 +236,42 @@ for (const [town, slot, first, beforeStage, stage] of [
           const actor = { reach: () => true, height: () => false, cadence: () => true };
           assert.equal(railValid(s.w, { op: 'rail.buy', id: 33, kind: 15, epoch: 1, request: 1 }, actor), false);
         }
-        awaitSteelAudit(idleSteel);
+        auditSteelPairs(idleSteel);
+        const running = { w: copy(early.w), t: early.t };
+        const worksStock = (w: World) => w.get(Yard, yardId(w, 3))!;
+        while (worksStock(running.w).stock < 8 && running.t < early.t + 12000) advance(running, 1);
+        assert.equal(worksStock(running.w).stock, 8);
+        const wake = (state: typeof running) => {
+          const resumed = { w: copy(state.w), t: state.t };
+          railResume(resumed.w, 36000, 999, resumed.t, railAwayCredit(36000));
+          const once = resumed.w.hash();
+          railResume(resumed.w, 36000, 999, resumed.t, railAwayCredit(36000));
+          assert.equal(resumed.w.hash(), once);
+          assert.deepEqual(trains(resumed.w), trains(state.w));
+          assert.equal(towns(resumed.w)[2]!.steel, towns(state.w)[2]!.steel);
+          assert.equal(worksStock(resumed.w).stock, TRADE.yards[3]!.cap);
+          return resumed;
+        };
+        const fromQueue = wake(running);
+        while (!trains(running.w).some((r) => r.freightOrigin === 4) && running.t < early.t + 12000)
+          railTick(running.w, ++running.t);
+        assert.ok(trains(running.w).some((r) => r.freightOrigin === 4));
+        const fromTrip = wake(running);
+        const replay = { w: createRailwayWorld(), t: running.t };
+        replay.w.load(JSON.parse(JSON.stringify(running.w.snapshot())), railwayCheck);
+        assert.equal(replay.w.hash(), running.w.hash());
+        for (const state of [running, replay, fromTrip, fromQueue]) {
+          const g = () => state.w.get(Town, state.w.lookup(Town, 2)!)!;
+          while (g().steel < 16 && state.t < early.t + 12000) railTick(state.w, ++state.t);
+          assert.equal(g().steel, 16);
+          railwayCheck(state.w, state.t);
+        }
+        assert.equal(replay.w.hash(), running.w.hash());
+        for (const { w } of [fromTrip, fromQueue]) {
+          assert.deepEqual(worksStock(w), worksStock(running.w));
+          assert.equal(towns(w)[1]!.giftStone, towns(running.w)[1]!.giftStone);
+          assert.equal(shed(w).steel, shed(running.w).steel);
+        }
       });
     assert.deepEqual(plotsStaked(early.w, town), []);
     assert.equal(act(early, 'a', 'rail.buy', { id: slot, kind: first }), 0);
@@ -706,7 +752,7 @@ test('a train standing at a yard heading home loads whatever it stopped for, up 
   // A crate made while it stands is taken the tick it is made.
   const w = copy(ON.w),
     id = yardId(w, CAMP);
-  w.mut(Train, w.lookup(Train, LINE1_SLOT)!)!.freight = 0;
+  Object.assign(w.mut(Train, w.lookup(Train, LINE1_SLOT)!)!, { freight: 0, freightOrigin: 0 });
   w.mut(Yard, id)!.stock = TRADE.yards[CAMP]!.cap;
   checkTrade(w);
   railTick(w, ON.t + 1);

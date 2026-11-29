@@ -127,7 +127,8 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
           bad('plot before arrival');
       }
       const received = ts[town]!;
-      if (p.at >= 0 && !deliveredForPlot(threshold, received.wood, received.stone, received.steel)) bad('plot thresholds');
+      if (p.at >= 0 && !deliveredForPlot(threshold, received.wood, received.stone, received.steel))
+        bad('plot thresholds');
       paid += p.paid;
     }),
   );
