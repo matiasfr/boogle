@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { NodeIO } from '@gltf-transform/core';
+import { NodeIO, type Mesh, type Primitive } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dequantize } from '@gltf-transform/functions';
 import { MeshoptDecoder } from 'meshoptimizer';
@@ -23,11 +23,21 @@ const bytes = fs.readFileSync(input);
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 const doc = await io.readBinary(new Uint8Array(bytes));
+const meshes = doc.getRoot().listMeshes();
+function requirePositions(mesh: Mesh, primitive: Primitive, part: number) {
+  const positions = primitive.getAttribute('POSITION');
+  if (!positions)
+    throw new Error(
+      `Mesh ${meshes.indexOf(mesh)} (${JSON.stringify(mesh.getName())}), primitive ${part}: missing POSITION accessor`,
+    );
+  return positions;
+}
 let triangles = 0;
-for (const mesh of doc.getRoot().listMeshes())
-  for (const primitive of mesh.listPrimitives()) {
+for (const mesh of meshes)
+  for (const [part, primitive] of mesh.listPrimitives().entries()) {
+    const positions = requirePositions(mesh, primitive, part);
     if (primitive.getMode() !== 4) throw new Error('Only triangle props/attachments are supported');
-    triangles += (primitive.getIndices()?.getCount() ?? primitive.getAttribute('POSITION')!.getCount()) / 3;
+    triangles += (primitive.getIndices()?.getCount() ?? positions.getCount()) / 3;
   }
 await doc.transform(dequantize());
 // Inspect each scene independently in its authored pose. A triangle ID also catches
@@ -38,9 +48,11 @@ const coplanar = doc
   .flatMap((scene, sceneIndex) => {
     const faces: Face[] = [];
     scene.traverse((node) => {
+      const mesh = node.getMesh();
+      if (!mesh) return;
       const matrix = new Matrix4().fromArray(node.getWorldMatrix());
-      for (const [part, primitive] of (node.getMesh()?.listPrimitives() ?? []).entries()) {
-        const positions = primitive.getAttribute('POSITION')!;
+      for (const [part, primitive] of mesh.listPrimitives().entries()) {
+        const positions = requirePositions(mesh, primitive, part);
         const indices = primitive.getIndices();
         const solid = `${node.getName()}[${doc.getRoot().listNodes().indexOf(node)}]/${part}`;
         const vertices = Array.from({ length: positions.getCount() }, (_, i) =>

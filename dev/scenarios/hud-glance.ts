@@ -21,7 +21,7 @@ const shown = (sel: string) =>
 const PROMPT = `(document.querySelector('.prompt:not([hidden]) .prompt-chip')?.textContent ?? '')`;
 // The carry tag's filled log slots, its label, and the confirmed logs on your back (no action of yours pending).
 const CARRY = `(async () => { ${READ}
-  return { slots: document.querySelectorAll('.carry-slot[data-material="logs"]').length,
+  return { slots: document.querySelectorAll('.carry-tag .carry-row[data-kind="logs"] .carry-sq[data-filled="true"]').length,
     label: document.querySelector('.carry-tag')?.getAttribute('aria-label') ?? '',
     seen: Number(document.querySelector('.carry-tag')?.style.opacity || 0),
     carry: carry(), pending: r?.pending ?? -1 }; })()`;
