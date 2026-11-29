@@ -39,6 +39,7 @@ departing player's 1.5 s grace and cleared on room pause; reconnect/restart recl
 The body and `placeSeatPose` stay Owner. A server row keeps a friend drawn seated when presence goes quiet; a fresh
 Owner seated pose can bridge a predicted re-sit only while no competing claim holds the chair. Standing clears the
 Owner pose at once, and clearing the row ends the confirmed seated pose.
+The seated draw runs after the feel spring, so anchored riders keep the seat's position and lean in both dev and production.
 
 Effective prototype pages keep Local unarbitrated seats and a Boogler per tab. The retired `?proto=place` alias
 still opens the production game with Server authority. Prototypes do not gain a production command session

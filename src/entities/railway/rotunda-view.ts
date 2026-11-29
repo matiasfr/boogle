@@ -17,8 +17,8 @@ import {
   rotundaPieces,
   rotundaPose,
   rotundaShows,
-  boxGap2,
 } from '../../place/rotunda.ts';
+import { CONTACT, sphereInBox } from '../../place/site-clearance.ts';
 import { HEAD_OFFSET, PLAYER_R } from '../../constants.ts';
 import { me } from '../../player/state.ts';
 import { remotes } from '../../netplay/net.ts';
@@ -168,8 +168,6 @@ export function createRotundaView(
   if (!site.grows) {
     for (const p of pieces) if (!guarded(p.piece)) sets.push([p]);
   }
-  /** m: a resting contact is not an overlap (src/place/site-clearance.ts's CONTACT). */
-  const resting = 0.02;
   /** Some guarded piece stands with its solid still off: settle runs each frame until none does. */
   let pending = false;
   /** Whether a set may switch on now, lifting this tab's player onto it when their feet are within a step of a top. */
@@ -183,7 +181,7 @@ export function createRotundaView(
         box.shape === 'box' &&
         [0, HEAD_OFFSET].some((up) => {
           root.worldToLocal(point.set(p.x, p.y + up, p.z));
-          return boxGap2(point.x, point.y, point.z, box.at, box.half) < (PLAYER_R - resting) ** 2;
+          return sphereInBox(point.x, point.y, point.z, box.at, box.half);
         }),
     );
   }
@@ -212,7 +210,7 @@ export function createRotundaView(
       lift = Math.max(lift, point.y);
     }
     if (lift === -Infinity) return true;
-    const to = { x: body.position.x, y: lift + PLAYER_R + resting, z: body.position.z };
+    const to = { x: body.position.x, y: lift + PLAYER_R + CONTACT, z: body.position.z };
     if (pieces.some((e) => (e.enabled || coming.includes(e)) && inside(e, to))) return false;
     body.position.y = to.y;
     body.interpolatedPosition.set(to.x, to.y, to.z);

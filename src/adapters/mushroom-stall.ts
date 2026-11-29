@@ -19,8 +19,7 @@ import level from '../../content/built/levels/mushrooms.json' with { type: 'json
 let stall: ReturnType<typeof instantiate> | null = null;
 
 // What interacting at the stand can do (see interactTarget in src/player/hands.ts): take a bag, unless you carry one.
-function takeSeeds(instance: ReturnType<typeof instantiate>): Interactable[] {
-  const w = instance.attach('pickup').at;
+function takeSeeds(w: Interactable['at']): Interactable[] {
   if (!me.entered || !me.body || heldId() === 'seeds') return NO_TARGETS;
   const p = me.body.interpolatedPosition;
   const dx = w.x - p.x,
@@ -32,8 +31,9 @@ function takeSeeds(instance: ReturnType<typeof instantiate>): Interactable[] {
 export function placeSeedStall(owner: OwnedView, placed: Placement) {
   const instance = instantiate('mushrooms.stall', placed, {
     owner,
-    handlers: { 'mushrooms.take-seeds': (): Interactable[] => takeSeeds(instance) },
+    handlers: { 'mushrooms.take-seeds': (): Interactable[] => takeSeeds(pickup) },
   });
+  const pickup = instance.attach('pickup').at;
   return instance;
 }
 

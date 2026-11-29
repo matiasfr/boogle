@@ -7,6 +7,7 @@ import '../dev/sim/hooks.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIXED, PLAYER_R } from '../src/constants.ts';
+import { CONTACT, sphereInBox } from '../src/place/site-clearance.ts';
 const { createOwnedView } = await import('../src/render/owned-view.ts');
 const { createRailheadDeck, createTableRide, deckU, placeDeck } =
   await import('../src/entities/railway/railhead-state.ts');
@@ -59,6 +60,8 @@ async function rotundaFixture(quay = false) {
     'createRotundaView',
     {
       ...geometry,
+      CONTACT,
+      sphereInBox,
       ROTUNDA_HOME,
       ORIGIN,
       ENGINE_WHEELS,
