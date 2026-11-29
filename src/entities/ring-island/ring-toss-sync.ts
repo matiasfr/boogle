@@ -29,7 +29,7 @@ const owner = createOwnerSync<Sample>(state, {
   loadBody() {},
   onRelease() {},
   onOwner() {},
-  needsSimulation: () => true, // Preserve handoffs in every ring mode, including a landed ring.
+  needsSimulation: (c) => c.m !== 1, // A connected holder keeps the ring through a packet stall.
   adoptOrphan() {
     if (body.m === 1) body.m = 2;
     owner.claim('sim');

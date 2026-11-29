@@ -21,7 +21,7 @@ export const disc = {
 };
 type DiscClaim = OwnerClaim & { h: number };
 const owner = createOwnerSync<DiscClaim>(disc, {
-  needsSimulation: (c) => c.h === 1 || c.v.some((speed) => speed !== 0),
+  needsSimulation: (c) => c.h === 0 && c.v.some((speed) => speed !== 0),
   setMode() {}, // Kinematic flight uses p and v directly.
   loadBody() {},
   writePose(p, _a, b) {

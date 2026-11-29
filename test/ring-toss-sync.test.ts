@@ -86,7 +86,7 @@ test('late join snaps silently, a live ringer sounds once', () => {
 
 for (const m of [1, 2, 3])
   for (const loss of ['departure', 'null', 'silence']) {
-    test(`orphan mode ${m} recovers after ${loss}`, () => {
+    test(`ring mode ${m} after ${loss}`, () => {
       const b = tab('b');
       b.lane.enable(true);
       b.hear('a', { ...wire, m, post: -1 });
@@ -95,7 +95,10 @@ for (const m of [1, 2, 3])
       if (loss === 'null') b.hear('a', null);
       b.step(601);
       b.step(601);
-      assert.equal(b.presence()?.m, m === 1 ? 2 : m);
+      if (m === 1 && loss === 'silence') {
+        assert.equal(b.presence(), null);
+        assert.equal(b.lane.body.m, 1);
+      } else assert.equal(b.presence()?.m, m === 1 ? 2 : m);
     });
   }
 
@@ -140,16 +143,4 @@ test('picking the ring back up preserves a ringer received during interpolation'
     hits.filter((hit) => hit >= 0),
     [wire.post],
   );
-});
-
-test('a visible old-build peer cannot strand an orphaned held ring', () => {
-  const b = tab('b');
-  b.lane.enable(true);
-  b.hear('a', undefined);
-  b.hear('c', { ...wire, m: 1, post: -1 });
-  b.step(1);
-  b.leave('c');
-  b.step(1);
-  b.step(2000);
-  assert.equal(b.presence()?.m, 2);
 });

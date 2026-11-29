@@ -115,7 +115,8 @@ export function createOwnerSync<C extends OwnerClaim>(state: OwnerState, object:
     for (const r of remotes.values()) {
       if (!r.visible || r.peer >= lowest) continue;
       const peer = peers.get(r.peer);
-      if (object.needsSimulation && (!peer || peer === lastOwner || now - peer.heardAt > ORPHAN_WAIT_MS)) continue;
+      // A spectator publishes no claim. Count it even if it has never owned this toy.
+      if (object.needsSimulation && peer && (peer === lastOwner || peer.claim)) continue;
       lowest = r.peer;
     }
     if (lowest === net.myPeer) object.adoptOrphan();
