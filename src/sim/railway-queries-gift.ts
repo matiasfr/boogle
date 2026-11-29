@@ -95,12 +95,15 @@ export function castRoom(w: World) {
   const k = w.get(Works, w.single(Works))!;
   return k.lit < 0 ? 0 : 4 * Math.max(0, Math.min(WORKS.rackCap - k.rack, WORKS.total - k.poured));
 }
-export function donated(w: World, stone = false) {
+function accountTotal(w: World, field: 'queuedGift' | 'queuedStone' | 'quarryGift' | 'quarryStoneGift') {
   let n = 0;
   w.each([Account], (_id, a) => {
-    n += stone ? a.queuedStone : a.queuedGift;
+    n += a[field];
   });
   return n;
+}
+export function donated(w: World, stone = false) {
+  return accountTotal(w, stone ? 'queuedStone' : 'queuedGift');
 }
 export function castBatch(w: World) {
   const capacity = castRoom(w);
@@ -135,11 +138,7 @@ export function workNeed(w: World, stop: number) {
   return room ? Math.max(0, room - workAboard(w, stop, false)) : 0;
 }
 export function quarryStoneMarked(w: World) {
-  let n = 0;
-  w.each([Account], (_id, a) => {
-    n += a.quarryStoneGift;
-  });
-  return n;
+  return accountTotal(w, 'quarryStoneGift');
 }
 export function quarryStoneOffer(w: World) {
   if (!ringJoined(w)) return 0;
@@ -149,11 +148,7 @@ export function quarryStoneOffer(w: World) {
 }
 /** The Quarry's marked timber belongs to Q7 alone. Unmarked recovery and kiln timber stay in the bin. */
 export function quarryMarked(w: World) {
-  let qty = 0;
-  w.each([Account], (_id, a) => {
-    qty += a.quarryGift;
-  });
-  return qty;
+  return accountTotal(w, 'quarryGift');
 }
 export function quarryQueued(w: World) {
   const need = workNeed(w, 3);
