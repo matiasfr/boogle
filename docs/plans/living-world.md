@@ -54,6 +54,8 @@ The four matched views replay the production birth recipes at the Camp and forge
 
 With the Dev sun below the horizon (`sky.time = 0.75`) and sky fill reduced to 0.45, the dust is dim ochre against the grass and the nearby teal reward motes stay bright. The game normally holds its summer lighting. [Night lighting check](living-world/particles-night.jpg).
 
+The kit-change puff now takes its light from the sun and sky. Replaying its birth recipe over a fitted engine shows soft white steam crossing the red barrel, with the brass bands still visible. Granting the teacup at the curio shelf shows ivory paper and slightly warmer gold glints against the dark board. Only the paper takes daylight; the glints retain their exposure compensation. [Kit-change steam](living-world/kit-change-steam.png) · [Curio shelf](living-world/curio-teacup.png).
+
 <details>
 <summary>Pool callers and their authored sRGB colours</summary>
 
@@ -70,7 +72,9 @@ With the Dev sun below the horizon (`sky.time = 0.75`) and sky fill reduced to 0
 | Authored glow | Workshop fire, Works flame and embers, forge reward sparks, garage sparks, folk and dino sparks | Workshop `#ffe9a8 → #ff8a1c → #a8260a`; Works `#ff7a1c #ffb14a`; forge `#ffb347 #fff1c2`; garage `#ffd27a`; folk `#ffd98a`; dino `#fff4b8` |
 | Authored glow | Crossing, pier and Far Head fireworks and trails | `#ffcc63 #39e6c6 #ff7272 #b9a0ff`, trail `#ffe9b0` |
 | Authored celebration | Reward/chest sparkles and opening dust ring, ability motes and plinth, fanfare and box confetti | Gold `#ffd76a`, teal `#39e6c6`, ability tints `#428bff #ac72ff #ff9466` and ivory `#fff4dc`; ring uses the contact dust keys; confetti `#ff4f4f #ffcf33 #2f8cff #4fdc7a #ff7ad9 #ffffff` |
-| Protected, original path | Train kit steam and running smoke, curio paper and glints, workshop flue smoke | `#e9eef2 #ece8e0`, `#ded5c2 #ffe9a8`, `#5d5a55` |
+| Daylight | Train kit-change steam and curio-shelf paper | `#e9eef2`, `#ded5c2` |
+| Authored glow | Curio-shelf gold glints | `#ffe9a8`, scaled by `readableIntensity()` |
+| Protected, original path | Train running smoke and workshop flue smoke | `#ece8e0`, `#5d5a55` |
 
 Only fresh and ordinary timber, landing dust and rail-conversion smoke were replayed for this comparison. The ambient stacks have step 3's looks. Rail-lay contacts, stone, leaves, the other dust and smoke callers, spray, air wisps, protected effects and glows beyond the teal reward motes were audited in source only in this pass.
 

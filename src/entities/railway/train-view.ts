@@ -21,7 +21,6 @@ import { createWakePresentation } from '../../render/wake-presentation.ts';
 import { emit } from '../../render/particles.ts';
 import { whistle, thump, bell, cordPull, clank } from '../../render/machine-sfx.ts';
 import { dustRing } from '../../render/particle-effects.ts';
-import { readableIntensity } from '../../render/readable-unlit.ts';
 import { GOLD_ROPE } from '../../render/gold-rope.ts';
 import {
   LINE_HALTS,
@@ -1370,8 +1369,7 @@ export async function createRailwayTrains(
               life: 1.4,
               size: 0.7,
               color: BEAT_STEAM,
-              // Bright enough to read as white steam over the red barrel (plain particles draw dim in daylight).
-              intensity: readableIntensity() * 1.3,
+              daylight: true,
               alpha: 0.9,
               grow: [1, 2.6],
               fade: 0.6,
