@@ -10,7 +10,7 @@ import { onStart } from '../loop.ts';
 import { me } from '../player/player.ts';
 import { glyph } from '../player/glyphs.ts';
 import { reducedMotion } from '../constants.ts';
-import { onMenuKey, padGrab, setPadGrab, touchHold, wrapAction } from '../player/controls.ts';
+import { onMenuKey, pushPadGrab, touchHold, wrapAction } from '../player/controls.ts';
 import { uiSound } from '../ui/ui-sound.ts';
 import { garage, type GarageSnap } from '../entities/railway/garage-state.ts';
 import {
@@ -50,7 +50,7 @@ let els: {
 let shownKey = '';
 let railKey = '';
 let wasOpen = false;
-let grab: ReturnType<typeof setPadGrab> = null;
+let releasePad: (() => void) | undefined;
 /** Garage step 4: the pad and keys stand on the chip row (up from the first category) or on the parts; `chip` is the
  * chip they stand on there. Local to this tab. */
 let onChips = false,
@@ -236,14 +236,18 @@ function refresh() {
     root.hidden = !open;
     document.body.classList.toggle('garage-open', open);
     if (open) {
-      grab = setPadGrab((slot) => (slot === 'b' ? leave() : NAV[slot]?.()), ['b', 'up', 'down', 'left', 'right'], {
-        stick: true,
-      });
+      releasePad = pushPadGrab(
+        (slot) => (slot === 'b' ? leave() : NAV[slot]?.()),
+        ['b', 'up', 'down', 'left', 'right'],
+        {
+          stick: true,
+        },
+      );
       shownKey = railKey = '';
       onChips = false;
     } else {
-      if (grab && padGrab() === grab) setPadGrab(null);
-      grab = null;
+      releasePad?.();
+      releasePad = undefined;
     }
   }
   if (!snap?.open || !api) return;

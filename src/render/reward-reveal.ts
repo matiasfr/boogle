@@ -6,7 +6,7 @@ import { camConstraints, me } from '../player/player.ts';
 import { faceCamera, frameBuddy, holdCamera } from './buddy-frame.ts';
 import { reducedMotion } from '../constants.ts';
 import { inputState, releaseInput } from '../player/input-state.ts';
-import { padGrab, setPadGrab } from '../player/controls.ts';
+import { pushPadGrab } from '../player/controls.ts';
 import { glyph } from '../player/glyphs.ts';
 import type { Avatar } from '../player/avatars.ts';
 import { acquisitionMotes, acquisitionTint, rewardSparkles } from './reward-particles.ts';
@@ -73,6 +73,7 @@ export function createRewardReveal({
   /** A missed shared reset starts new unlock history without cancelling an in-progress personal prize. */
   const resetGotHistory = () => shown.clear();
   let cur: (Got & { t: number; start: THREE.Vector3; tint?: THREE.Color }) | null = null;
+  let releasePad: (() => void) | undefined;
   const gettingItem = () => !!cur || queue.length > 0;
   const padPress = (slot: string) => {
     if (slot === 'x') press();
@@ -144,7 +145,7 @@ export function createRewardReveal({
     me.charging = false;
     faceCamera(); // turned to face you
     setAloft(false);
-    setPadGrab(padPress, ['a', 'b', 'x', 'rt'], { stick: true });
+    releasePad = pushPadGrab(padPress, ['a', 'b', 'x', 'rt'], { stick: true });
     title.textContent = `You got ${g.name.charAt(0).toLowerCase()}${g.name.slice(1)}!`;
     title.style.color = g.color ?? '';
     sub.textContent = g.line ?? '';
@@ -171,11 +172,12 @@ export function createRewardReveal({
     document.body.classList.remove('place-getting');
     setAloft(false);
     releaseInput('reward');
-    if (padGrab()?.fn === padPress) setPadGrab(null);
+    releasePad?.();
+    releasePad = undefined;
     if (!reducedMotion && !g.tint) sparkles(holder.position, 24, 3.4);
     pop(7, 0.7);
     g.done?.();
-    next();
+    if (!cur) next();
   }
 
   /** Start over: whatever's up or waiting goes, with nothing handed over. */

@@ -563,7 +563,20 @@ export const setPadGrab = (
   slots: string[] = [],
   { stick = false }: { stick?: boolean } = {},
 ) => (grab = fn ? { fn, slots, stick } : null);
-export const padGrab = () => grab;
+const stackedGrabs: Grab[] = [];
+
+// Panels with independent lifetimes release their own grab, even when another panel is on top.
+export function pushPadGrab(fn: Grab['fn'], slots: string[], { stick = false }: { stick?: boolean } = {}) {
+  grab = null; // A panel supersedes a transient talk or skip grab.
+  const entry = { fn, slots, stick };
+  stackedGrabs.push(entry);
+  return () => {
+    const index = stackedGrabs.indexOf(entry);
+    if (index >= 0) stackedGrabs.splice(index, 1);
+  };
+}
+
+export const padGrab = () => grab ?? stackedGrabs.at(-1) ?? null;
 // The face buttons that confirm and go back in menus and talk boxes: A and B by position, swapped on a Switch pad
 // (its A is on the right; src/features/gamepad.ts calls setMenuSwap). Interact is X / □ / Y wherever you are.
 let swap = false;
