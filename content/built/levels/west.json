@@ -581,98 +581,274 @@
         {
           "bounds": [
             45,
-            66.9,
-            6.5,
-            7.5
+            67.59,
+            9,
+            11
           ],
           "compute": "rect",
           "frame": {
             "operand": 1
           },
-          "h": 14,
+          "h": 12,
+          "hidden": true,
           "id": "hood-in-cliff",
           "tone": "sandstone",
-          "top": 11
+          "top": 9
         },
         {
           "bounds": [
             45,
-            65.3,
-            -7.5,
+            63.92,
+            -8.5,
             -6.5
           ],
           "compute": "rect",
           "frame": {
             "operand": 1
           },
-          "h": 14,
+          "h": 12,
+          "hidden": true,
           "id": "hood-in-sea",
           "tone": "sandstone",
-          "top": 11
+          "top": 9
         },
         {
           "bounds": [
-            45,
-            66.9,
-            -7.5,
-            7.5
+            44.65,
+            64.09,
+            -8.5,
+            -5.7
           ],
           "compute": "rect",
           "frame": {
             "operand": 1
           },
-          "h": 1,
-          "id": "hood-in-roof",
+          "h": 2.6,
+          "hidden": true,
+          "id": "hood-in-sea-spring",
           "tone": "sandstone",
-          "top": 12
+          "top": 11.6
         },
         {
           "bounds": [
-            -1.6,
+            44.15,
+            64.36,
+            -5.7,
+            -4.4
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 1.5,
+          "hidden": true,
+          "id": "hood-in-sea-haunch",
+          "tone": "sandstone",
+          "top": 12.6
+        },
+        {
+          "bounds": [
+            43.8,
+            66.42,
+            -4.4,
+            5.4
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 1.4,
+          "hidden": true,
+          "id": "hood-in-crown",
+          "tone": "sandstone",
+          "top": 13.4
+        },
+        {
+          "bounds": [
+            43.7,
+            45.2,
+            -4.42,
+            5.42
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.91,
+          "hidden": true,
+          "id": "hood-in-lip",
+          "tone": "sandstone",
+          "top": 12.02
+        },
+        {
+          "bounds": [
+            44.35,
+            66.84,
+            5.4,
+            7.4
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 2,
+          "hidden": true,
+          "id": "hood-in-cliff-haunch",
+          "tone": "sandstone",
+          "top": 13.1
+        },
+        {
+          "bounds": [
+            44.8,
+            67.59,
+            7.4,
+            11
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 3.1,
+          "hidden": true,
+          "id": "hood-in-cliff-spring",
+          "tone": "sandstone",
+          "top": 12.1
+        },
+        {
+          "bounds": [
+            -2.31,
             14.7,
-            6.5,
-            7.5
+            9,
+            11
           ],
           "compute": "rect",
           "frame": {
             "operand": 2
           },
-          "h": 14,
+          "h": 12,
+          "hidden": true,
           "id": "hood-out-cliff",
           "tone": "sandstone",
-          "top": 11
+          "top": 8.97
         },
         {
           "bounds": [
-            0,
+            1.36,
             14.7,
-            -7.5,
+            -8.5,
             -6.5
           ],
           "compute": "rect",
           "frame": {
             "operand": 2
           },
-          "h": 14,
+          "h": 12,
+          "hidden": true,
           "id": "hood-out-sea",
           "tone": "sandstone",
-          "top": 11
+          "top": 8.97
         },
         {
           "bounds": [
-            -1.6,
-            14.7,
-            -7.5,
-            7.5
+            1.19,
+            15.05,
+            -8.5,
+            -5.7
           ],
           "compute": "rect",
           "frame": {
             "operand": 2
           },
-          "h": 1,
-          "id": "hood-out-roof",
+          "h": 2.6,
+          "hidden": true,
+          "id": "hood-out-sea-spring",
           "tone": "sandstone",
-          "top": 11.97
+          "top": 11.57
+        },
+        {
+          "bounds": [
+            0.92,
+            15.55,
+            -5.7,
+            -4.4
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 2
+          },
+          "h": 1.5,
+          "hidden": true,
+          "id": "hood-out-sea-haunch",
+          "tone": "sandstone",
+          "top": 12.57
+        },
+        {
+          "bounds": [
+            -1.14,
+            15.9,
+            -4.4,
+            5.4
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 2
+          },
+          "h": 1.4,
+          "hidden": true,
+          "id": "hood-out-crown",
+          "tone": "sandstone",
+          "top": 13.37
+        },
+        {
+          "bounds": [
+            14.7,
+            16,
+            -4.42,
+            5.42
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 2
+          },
+          "h": 0.91,
+          "hidden": true,
+          "id": "hood-out-lip",
+          "tone": "sandstone",
+          "top": 11.99
+        },
+        {
+          "bounds": [
+            -1.56,
+            15.35,
+            5.4,
+            7.4
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 2
+          },
+          "h": 2,
+          "hidden": true,
+          "id": "hood-out-cliff-haunch",
+          "tone": "sandstone",
+          "top": 13.07
+        },
+        {
+          "bounds": [
+            -2.31,
+            14.9,
+            7.4,
+            11
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 2
+          },
+          "h": 3.1,
+          "hidden": true,
+          "id": "hood-out-cliff-spring",
+          "tone": "sandstone",
+          "top": 12.07
         },
         {
           "bounds": [

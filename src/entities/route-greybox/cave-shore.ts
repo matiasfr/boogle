@@ -5,74 +5,100 @@ import { kitMaterial } from '../../prefab/builders/terrain-kit.ts';
 import { material } from '../../render/materials.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { terrainKitGeometry } from '../terrain-kit/geometry.ts';
+import { westMassing } from './massing-west.ts';
 
+// Each bed follows its own solid, including the two overlapping chord ends.
+// Shallow fractures run along the beds, with darker stone on the underside.
 export async function hoodRock(owner: OwnedView) {
   const pieces = await terrainKitGeometry();
   if (!owner.alive) return;
-  const face = pieces.get('face_6')!;
-  const mesh = new THREE.InstancedMesh(face, kitMaterial(), 4);
-  mesh.name = 'West hood shoulders';
-  // Work back from the exit chord's daylight end. The faces flank the 13 m opening.
-  const yaw = Math.atan2(-125, 225);
-  const at = (along: number, across: number, foot: number) =>
-    new THREE.Vector3(
-      795 + Math.sin(yaw) * along + Math.cos(yaw) * across,
-      foot,
-      75 + Math.cos(yaw) * along - Math.sin(yaw) * across,
-    );
-  const shoulder = new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3(5.6 / 6, 0.84, 0.78));
-  mesh.setMatrixAt(0, shoulder.setPosition(at(14.9, -9.5, -2)));
-  mesh.setMatrixAt(1, shoulder.setPosition(at(14.9, 9.5, -1.7)));
-  const pier = new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3(0.4, 0.98, 0.55));
-  for (const [i, x] of [-7.8, 7.8].entries()) mesh.setMatrixAt(2 + i, pier.setPosition(at(15.8, x, -2)));
-  owner.add(mesh);
-  const exitLip = new THREE.InstancedMesh(pieces.get('rim_cap')!, kitMaterial(), 4);
-  exitLip.name = 'West sea cave seaward rim';
-  const rim = new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3(1, 1.3, 0.65));
-  for (const [i, x] of [-6, -2, 2, 6].entries())
-    exitLip.setMatrixAt(i, rim.setPosition(at(15.4, x, i === 1 ? 11.65 : 11.8)));
-  owner.add(exitLip);
-  // Print the courses onto the inner wall planes, keeping the 13 m opening clear.
-  const lining = kitMaterial().clone();
-  lining.polygonOffset = true;
-  lining.polygonOffsetFactor = lining.polygonOffsetUnits = -2;
-  owner.cleanup(() => lining.dispose());
-  const returns = new THREE.InstancedMesh(face, lining, 4);
-  returns.name = 'West hood return';
-  for (const [side, sign] of [-1, 1].entries()) {
-    const course = new THREE.Matrix4()
-      .makeRotationY(yaw - (sign * Math.PI) / 2)
-      .scale(new THREE.Vector3(7.35 / 6, 0.96, 0.00001));
-    for (let bay = 0; bay < 2; bay++)
-      returns.setMatrixAt(2 * side + bay, course.setPosition(at((bay + 0.5) * 7.35, sign * 6.5, -2)));
+  const positions: number[] = [];
+  const colours: number[] = [];
+  const faces: THREE.Matrix4[] = [];
+  function face(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, tone: string, light: number) {
+    const colour = new THREE.Color(tone).multiplyScalar(light);
+    for (const v of [a, b, c]) {
+      positions.push(v.x, v.y, v.z);
+      colours.push(colour.r, colour.g, colour.b);
+    }
   }
-  owner.add(returns);
-  // Face the incoming chord at its mouth, with jambs outside the opening
-  // and three broad, broken blocks following the roof edge above it.
-  const entryYaw = Math.atan2(-6, 65);
-  const front = new THREE.Group();
-  front.rotation.y = entryYaw;
-  front.position.set(801 + 45 * Math.sin(entryYaw), 0, 10 + 45 * Math.cos(entryYaw));
-  const jambs = new THREE.InstancedMesh(face, kitMaterial(), 2);
-  const jamb = new THREE.Matrix4().makeRotationY(Math.PI).scale(new THREE.Vector3(0.7, 0.96, 0.58));
-  for (const [i, x] of [-8.7, 8.7].entries()) jambs.setMatrixAt(i, jamb.setPosition(x, -2, -1.2));
-  front.add(jambs);
-  // Use the exit return's flush treatment down the two inner walls.
-  const walls = new THREE.InstancedMesh(face, lining, 6);
-  for (const [side, sign] of [-1, 1].entries()) {
-    const course = new THREE.Matrix4()
-      .makeRotationY((-sign * Math.PI) / 2)
-      .scale(new THREE.Vector3(1.14, 0.96, 0.00001));
-    for (let bay = 0; bay < 3; bay++)
-      walls.setMatrixAt(3 * side + bay, course.setPosition(sign * 6.5, -2, (bay + 0.5) * 6.76));
+  for (const p of westMassing().filter((piece) => piece.id.startsWith('west.hood-'))) {
+    if (!p.scale) continue;
+    const [width, height, length] = p.scale;
+    const wall = p.id.endsWith('-sea') || p.id.endsWith('-cliff');
+    const yaw = p.rot![0];
+    const transform = new THREE.Matrix4().makeRotationY(yaw).setPosition(...p.pos);
+    const half = width / 2;
+    const top = height / 2;
+    const bevel = Math.min(0.34, half * 0.24, top * 0.3);
+    const bays = Math.ceil(length / 4.5);
+    const rings: THREE.Vector3[][] = [];
+    for (let bay = 0; bay <= bays; bay++) {
+      const z = (bay / bays - 0.5) * length;
+      const chip = bevel * (0.65 + 0.35 * Math.cos(bay * 2.7 + half));
+      const section: [number, number][] = [
+        [-half + chip, -top],
+        [half - chip, -top],
+        [half, -top + chip],
+        [half, -top + height * 0.34],
+        [half - chip * 0.24, -top + height * 0.37],
+        [half, top - chip],
+        [half - chip, top],
+        [-half + chip, top],
+        [-half, top - chip],
+        [-half + chip * 0.24, -top + height * 0.37],
+        [-half, -top + height * 0.34],
+        [-half, -top + chip],
+      ];
+      const end = bay === 0 ? 1 : bay === bays ? -1 : 0;
+      rings.push(
+        section.map(([x, y]) => {
+          const breakBack = bevel * (0.55 + 0.45 * Math.sin(x * 0.83 + y * 0.47));
+          return new THREE.Vector3(x, y, z + end * breakBack).applyMatrix4(transform);
+        }),
+      );
+    }
+    for (const [bay, ring] of rings.entries()) {
+      const next = rings[bay + 1];
+      const centre = new THREE.Vector3(0, 0, (bay / bays - 0.5) * length).applyMatrix4(transform);
+      for (const [i, a] of ring.entries()) {
+        const j = (i + 1) % ring.length;
+        const b = ring[j]!;
+        if (next) {
+          const tone = i === 0 ? '#846752' : wall && (i < 4 || i >= 10) ? '#90735c' : '#bf9977';
+          const light = 0.95 + 0.05 * Math.sin(i * 3.1 + bay * 2.4);
+          face(a, b, next[j]!, tone, light);
+          face(a, next[j]!, next[i]!, tone, light);
+        }
+        if (bay === 0 || bay === bays) {
+          if (bay === 0) face(centre, b, a, '#b49779', 1);
+          else face(centre, a, b, '#b49779', 1);
+        }
+      }
+    }
+    if (wall) {
+      const side = p.id.endsWith('-sea') ? -1 : 1;
+      const count = Math.ceil(length / 6);
+      for (let i = 0; i < count; i++) {
+        const relief = new THREE.Matrix4()
+          .makeTranslation(-side * (half + 0.12), -top, ((i + 0.5) / count - 0.5) * length)
+          .multiply(new THREE.Matrix4().makeRotationY((-side * Math.PI) / 2))
+          .scale(new THREE.Vector3(length / count / 6, 0.78, 0.08));
+        faces.push(transform.clone().multiply(relief));
+      }
+    }
   }
-  front.add(walls);
-  const lintel = new THREE.InstancedMesh(pieces.get('rim_cap')!, kitMaterial(), 3);
-  const cap = new THREE.Matrix4().makeRotationY(Math.PI).scale(new THREE.Vector3(1.32, 0.85, 0.62));
-  for (const [i, x] of [-5.1, 0, 5.1].entries()) lintel.setMatrixAt(i, cap.setPosition(x, 11.8, -0.7));
-  front.add(lintel);
-  front.name = 'West sea cave entrance';
-  owner.add(front);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+  geometry.computeVertexNormals();
+  const vault = new THREE.Mesh(geometry, material('stone', { colour: '#ffffff', vertexColours: true }));
+  vault.name = 'West sea cave bedded vault';
+  const lining = new THREE.InstancedMesh(pieces.get('face_6')!, kitMaterial(), faces.length);
+  faces.forEach((matrix, i) => lining.setMatrixAt(i, matrix));
+  lining.name = 'West sea cave wet feet';
+  owner.add(vault, lining);
+  geometry.dispose();
   return { update() {} };
 }
 
