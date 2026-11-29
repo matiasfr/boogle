@@ -64,8 +64,12 @@ export function printZfights(report: Awaited<ReturnType<typeof checkZfights>>, l
   if (report.staleBaselinePairs.length)
     console.log(`  Baseline: remove ${report.staleBaselinePairs.length} fixed/stale member pairs.`);
 }
-if (process.argv[1]?.endsWith('/zfight.ts')) {
+if (import.meta.main) {
   const args = process.argv.slice(2);
+  if (args.includes('--help')) {
+    console.log('npm run zfight -- [--json] [--all] [--strict] [--write-baseline]');
+    process.exit(0);
+  }
   if (args.some((a) => !['--json', '--strict', '--all', '--write-baseline'].includes(a)))
     throw new Error('Use --json, --all, --strict, --write-baseline');
   const report = await checkZfights();
