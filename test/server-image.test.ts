@@ -103,9 +103,7 @@ test('every file the server image runs is copied, in the build identity and in t
   const missing: string[] = [];
   for (const file of [...files].sort()) {
     for (const [name, entries] of Object.entries(lists)) {
-      if (name === 'server/Dockerfile COPY' || !file.startsWith('server/')) {
-        if (!entries.some((e) => covers(e, file))) missing.push(`${file}: not in ${name}`);
-      }
+      if (!entries.some((e) => covers(e, file))) missing.push(`${file}: not in ${name}`);
     }
     const hidden = ignored.find((e) => covers(e, file));
     if (hidden) missing.push(`${file}: excluded by .dockerignore (${hidden})`);
@@ -113,9 +111,22 @@ test('every file the server image runs is copied, in the build identity and in t
   assert.deepEqual(missing, [], 'add these to all three lists (server/README.md, "Continuous deploy")');
 });
 
+test('the build identity and deploy filter track the production inputs', () => {
+  const inputs = [...dockerCopies(), 'server/Dockerfile', 'server/fly.toml', '.dockerignore',
+    '.github/workflows/deploy-server.yml', 'dev/server-build.ts', 'dev/ci/docs-path.ts'];
+  assert.deepEqual([...SERVER_IMAGE_PATHS].sort(), inputs.sort());
+  const patterns = inputs.map((file) => fs.statSync(path.join(ROOT, file)).isDirectory() ? file + '/**' : file);
+  const paths = deployPaths();
+  assert.match(paths.pop() ?? '', /^!\*\*\/\*\.md$/);
+  assert.deepEqual(paths.sort(), patterns.sort());
+});
+
 test('deploy boots the release image and publishes only from a successful, credentialed main run', () => {
   const [buildJob, deployJob] = read('.github/workflows/deploy-server.yml').split(/\r?\n {2}deploy:\r?\n/);
   assert.ok(buildJob && deployJob);
+  const greenGatedSteps = buildJob.split('\n      - ').filter((step) => /\n {8}if: .*steps\.green/.test(step));
+  assert.deepEqual(greenGatedSteps.map((step) => step.split('\n')[0]), ['run: npm ci', 'run: npm test']);
+  for (const step of greenGatedSteps) assert.match(step, /^ {8}if: steps\.green\.outputs\.found != 'true'$/m);
   assert.match(buildJob, /fetch-depth: 0[\s\S]+console\.log\(serverBuild\(\)\)[\s\S]+empty serverBuild[\s\S]+docker build --platform linux\/amd64[^\n]+BOOGLE_BUILD=\$BUILD/);
   assert.doesNotMatch(buildJob, /ci-boot/);
   assert.match(buildJob, /scripts\/server-boot-check\.sh "\$image_id" "\$BUILD"/);
@@ -172,7 +183,6 @@ test('the deploy selector rejects partial contradictions and falls back on every
     assert.equal(choose({ [key]: '' }).path, 'remote');
   }
   const absent = { IMAGE_APP: '', IMAGE_CHECKOUT: '', IMAGE_BUILD: '', IMAGE_DIGEST: '' };
-    assert.match(choose({ ...absent, GREEN_TREE: 'true' }).notice!, /remote Fly build .*green CI tree/);
     assert.match(choose({ ...absent, PUBLICATION: 'failure' }).notice!, /remote Fly build .*publication failure/);
   for (const key of ['IMAGE_APP', 'IMAGE_CHECKOUT', 'IMAGE_BUILD']) {
     assert.throws(() => choose({ [key]: 'stale', IMAGE_DIGEST: '' }), /mismatch/);
@@ -186,7 +196,7 @@ test('a failed publication cannot promote even when its outputs were already wri
   const selection = deployImagePath({
     APP: 'game', IMAGE_APP: 'game', GITHUB_SHA: 'event', IMAGE_CHECKOUT: 'event',
     BUILD: 'source', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + 'a'.repeat(64),
-    PUBLICATION: 'failure', GREEN_TREE: 'false',
+    PUBLICATION: 'failure',
   }, 'event');
   assert.equal(selection.path, 'remote');
 });
@@ -198,7 +208,7 @@ test('the disable switch selects a remote build when only the deploy job is retr
   const selection = deployImagePath({
     APP: 'game', IMAGE_APP: 'game', GITHUB_SHA: 'event', IMAGE_CHECKOUT: 'event',
     BUILD: 'source', IMAGE_BUILD: 'source', IMAGE_DIGEST: 'sha256:' + 'a'.repeat(64),
-    PUBLICATION: 'success', GREEN_TREE: 'false', ...(switchName ? { [switchName]: 'true' } : {}),
+    PUBLICATION: 'success', ...(switchName ? { [switchName]: 'true' } : {}),
   }, 'event');
   assert.equal(selection.path, 'remote');
 });
@@ -368,7 +378,12 @@ test('automerge decides a server deploy from SERVER_IMAGE_PATHS, not a copy', ()
   assert.equal(touches('server/src/server.ts\n'), true);
   assert.equal(touches('src/features/x.ts\nsrc/network.ts\n'), false);
   assert.equal(touches('server/README.md\nsrc/world/AGENTS.md\n'), false);
-  assert.equal(touches('server/test/fixtures/source.md\n'), true);
+  for (const file of ['server/Dockerfile', 'server/fly.toml', 'server/package.json', 'server/package-lock.json']) {
+    assert.equal(touches(file), true, file);
+  }
+  for (const file of ['server/test/foo.ts', 'server/test/fixtures/source.md', 'server/fly.staging.toml']) {
+    assert.equal(touches(file), false, file);
+  }
 });
 
 test('the server image resolves every package the server imports', () => {

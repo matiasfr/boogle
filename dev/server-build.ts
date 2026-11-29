@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 /** The server image's sources (server/Dockerfile's COPY lines; test/server-image.test.ts keeps them in step). */
 export const SERVER_IMAGE_PATHS = [
-  'server',
+  'server/src',
+  'server/package.json',
+  'server/package-lock.json',
+  'server/Dockerfile',
+  'server/fly.toml',
   'src/world',
   'src/sim',
   'src/ecs',

@@ -101,7 +101,7 @@ const JOB_CASES: [string, string[], { server: boolean; image: boolean; net: bool
   ['client-only feature', ['src/features/fireworks/fireworks.ts'], { server: false, image: false, net: false }],
   ['lockstep code', ['src/sim/railway.ts'], { server: true, image: true, net: true }],
   ['server source', ['server/src/server.ts'], { server: true, image: true, net: true }],
-  ['a server test', ['server/test/room-close.test.ts'], { server: true, image: true, net: false }],
+  ['a server test', ['server/test/room-close.test.ts'], { server: true, image: false, net: false }],
   ['the net harness', ['dev/peer-test/harness.ts'], { server: false, image: false, net: true }],
   ['a net helper the harness imports', ['dev/look/lib.ts'], { server: false, image: false, net: true }],
   ['a shared wire module', ['src/net/ws-wire.ts'], { server: true, image: true, net: true }],
