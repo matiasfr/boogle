@@ -11,9 +11,7 @@ import type { OwnedView } from '../../render/owned-view.ts';
 import { compiled as records, definitions } from '../../prefab/catalogue.ts';
 import { leg2Massing, leg2Extras, leg2Placements } from './leg2-draw.ts';
 import { AREA_CENTRES, coverNear } from './leg2-layout.ts';
-const placements = leg2Massing(level).map((p) =>
-  p.id.startsWith('canopy.freight-edge-') ? { ...p, params: { ...p.params, colour: '#795238' } } : p,
-);
+const placements = leg2Massing(level);
 export const canopyMassing = () => placements;
 export function canopyExtras(owner: OwnedView) {
   void terrainKitGeometry()

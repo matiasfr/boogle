@@ -268,7 +268,17 @@ function canopy() {
     cf.box('platform-out', -33, 12, BED, PLAT, DECK, h, 'light'),
     cf.box('platform-home', -33, 23, -PLAT, -BED, DECK, h, 'light'),
     // The deck on the homeward side, beside the cloth post and the Notch board.
-    cf.box('deck', -33, 30, -13.8, -PLAT, DECK, h, 'grey'),
+    cf.box('deck', -33, 30, -13.8, -PLAT, DECK, 0.24, 'weathered'),
+    ...[-1332, -828].map((e, j) =>
+      cf.box(`freight-stringer-${j}`, -33, 30, (e - 16) / 100, (e + 16) / 100, 13.66, 0.22, 'timber'),
+    ),
+    // Six short bents share the old deck footprint. Their caps carry both longitudinal stringers.
+    ...[-32, -20, -8, 4, 17.5, 29].flatMap((n, i) => [
+      cf.box(`freight-cap-${i}`, n - 0.45, n + 0.45, -13.8, -PLAT, 13.44, 0.34, 'timber'),
+      ...[-1332, -828].map((e, j) =>
+        cf.box(`freight-pile-${i}-${j}`, n - 0.32, n + 0.32, (e - 32) / 100, (e + 32) / 100, 13.1, 1.6, 'timber'),
+      ),
+    ]),
     // Down to the isle: each platform's home end, and one off the deck's side.
     ramp('platform-out-ramp', -33, -36.5, BED, PLAT),
     ramp('platform-home-ramp', -33, -36.5, -13.8, -BED),
@@ -280,15 +290,16 @@ function canopy() {
     extras: [{ id: 'lands', prefab: 'greybox.canopy-lands', pos: [0, 0, 0] }],
     pieces: [
       ...pieces,
-      // Rubbing timbers wrap the vertical faces and cap the existing deck lip.
+      // The platform rubbing strips keep their old cap. The freight fascia stops at the side ramp.
       ...(
         [
-          [-4.24, -3.78, 23],
-          [3.78, 4.24, 12],
-          [-13.84, -13.28, 30],
+          [-33, 23, -4.24, -3.78],
+          [-33, 12, 3.78, 4.24],
+          [-33, 10, -13.84, -13.48],
+          [16, 30, -13.84, -13.48],
         ] as const
-      ).map(([b0, b1, end], i) => ({
-        ...cf.box(`freight-edge-${i}`, -33, end, b0, b1, 13.925, 0.65, 'sandstone'),
+      ).map(([start, end, b0, b1], i) => ({
+        ...cf.box(`freight-edge-${i}`, start, end, b0, b1, 13.925, i < 2 ? 0.65 : 0.24, 'timber'),
         solid: false,
       })),
     ],

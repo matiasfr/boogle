@@ -158,6 +158,16 @@ export function createBackdrop() {
       triangle(b, y1, a, y0, b, y0);
     };
     const at = (a: XZ, b: XZ, u: number): XZ => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+    if (land.id === 'wall-cn' || land.id === 'wall-cs') {
+      const wall = definitions['greybox.canopy-lands']!.colliders[land.id === 'wall-cn' ? 1 : 2]!;
+      if (wall.shape !== 'trimesh') throw new Error('Canopy cleft needs its authored rock faces');
+      for (const index of wall.indices) {
+        const offset = 3 * index;
+        vertices.push(wall.vertices[offset]!, wall.vertices[offset + 1]!, wall.vertices[offset + 2]!);
+      }
+      add(geometry(), '#c9c5bb');
+      continue;
+    }
     if (chalk) {
       // Cut shoulders at opposite ends along the islet's long axis. Shared cut edges close each riser.
       const angle = THREE.MathUtils.degToRad(land.rot ?? 0);
