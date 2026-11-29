@@ -1,6 +1,24 @@
-// Deployment identity only: Pages supplies the server source commit, which can predate the Pages commit.
+// Deployment identity only: Pages supplies both its client commit and the server source commit.
 const MINUTE_MS = 60_000;
 const POLL_MS = 15000;
+const FULL_SHA = /^[\da-f]{40}$/i;
+
+export function supersededPagesNotice(
+  expected: string,
+  live: unknown,
+  isAncestor: (ancestor: string, descendant: string) => boolean,
+) {
+  if (!FULL_SHA.test(expected) || typeof live !== 'string' || !FULL_SHA.test(live)) {
+    throw new Error('Pages deployed commit: expected a full commit SHA for both builds');
+  }
+  const ancestor = expected.toLowerCase();
+  const descendant = live.toLowerCase();
+  if (ancestor === descendant) return;
+  if (!isAncestor(ancestor, descendant)) {
+    throw new Error(`Pages deployed commit: expected ${expected}, found ${live}; could not prove a strict descendant`);
+  }
+  return `Smoke superseded: expected Pages build ${expected}; live Pages build ${live} is a strict descendant.`;
+}
 
 export function smokeBudget(mode = 'short') {
   if (mode !== 'short' && mode !== 'long') throw new Error(`Unknown Smoke wait mode ${mode}`);

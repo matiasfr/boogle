@@ -2,11 +2,53 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { smokeBudget, waitForServerBuild } from '../dev/deploy-wait.ts';
+import { smokeBudget, supersededPagesNotice, waitForServerBuild } from '../dev/deploy-wait.ts';
 
 const short = smokeBudget('short');
 const long = smokeBudget('long');
 const SERVER_WAIT_MS = 24 * 60_000;
+
+const olderPages = 'a'.repeat(40);
+const expectedPages = 'b'.repeat(40);
+const newerPages = 'c'.repeat(40);
+const divergedPages = 'd'.repeat(40);
+const unknownPages = 'e'.repeat(40);
+
+test('matching Pages build continues without checking git ancestry', () => {
+  assert.equal(
+    supersededPagesNotice(expectedPages, expectedPages, () => assert.fail('unexpected git lookup')),
+    undefined,
+  );
+});
+
+test('a proven strict descendant gives Smoke a superseded notice', () => {
+  assert.equal(
+    supersededPagesNotice(expectedPages, newerPages, (ancestor, descendant) => {
+      assert.equal(ancestor, expectedPages);
+      assert.equal(descendant, newerPages);
+      return true;
+    }),
+    `Smoke superseded: expected Pages build ${expectedPages}; live Pages build ${newerPages} is a strict descendant.`,
+  );
+});
+
+test('older, diverged and unverifiable Pages builds fail closed', () => {
+  for (const live of [olderPages, divergedPages, unknownPages]) {
+    assert.throws(
+      () => supersededPagesNotice(expectedPages, live, () => false),
+      new Error(`Pages deployed commit: expected ${expectedPages}, found ${live}; could not prove a strict descendant`),
+    );
+  }
+});
+
+test('missing and malformed Pages build IDs fail before checking git', () => {
+  for (const live of [undefined, '', 'HEAD', newerPages.slice(0, 8)]) {
+    assert.throws(
+      () => supersededPagesNotice(expectedPages, live, () => assert.fail('unexpected git lookup')),
+      /Pages deployed commit: expected a full commit SHA for both builds/,
+    );
+  }
+});
 
 function fakeEndpoint(reply: (elapsed: number, timeout: number) => string) {
   let elapsed = 0;

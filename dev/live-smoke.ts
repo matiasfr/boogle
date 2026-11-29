@@ -1,9 +1,11 @@
 // Browserless live deployment probe. Only its smoke room is writable; no world edits or real rooms.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { WS_PROTOCOL, roomUrl, decode, encode, type WireMsg } from '../src/net/ws-wire.ts';
-import { smokeBudget, waitForServerBuild } from './deploy-wait.ts';
+import { smokeBudget, supersededPagesNotice, waitForServerBuild } from './deploy-wait.ts';
 
 const args = process.argv.slice(2);
 // Reuse the server's pinned ws dependency; its Origin option matches a real site's upgrade.
@@ -16,6 +18,7 @@ const option = (name: string) => {
 };
 const site = new URL(option('--url') || 'https://boogle.club/');
 const expected = option('--build');
+const inActions = process.env.GITHUB_ACTIONS === 'true';
 const start = performance.now();
 const sockets: import('ws').WebSocket[] = [];
 const { waitMinutes, scriptMinutes } = smokeBudget(process.env.SMOKE_WAIT_MODE);
@@ -33,6 +36,19 @@ async function get(url: URL, contentType: RegExp, timeoutMs = 5000) {
 type Version = { build: string; serverBuild: string; server: string; world: string };
 async function readVersion() {
   return (await (await get(new URL('version.json', site), /application\/json/)).json()) as Version;
+}
+function isAncestor(ancestor: string, descendant: string) {
+  const git = (...args: string[]) => spawnSync('git', args, { encoding: 'utf8', timeout: 30_000 });
+  const hasCommit = (sha: string) => {
+    const result = git('cat-file', '-t', sha);
+    return result.status === 0 && result.stdout.trim() === 'commit';
+  };
+  if (!hasCommit(ancestor) || !hasCommit(descendant)) {
+    // Pages can advance between checkout and the probe. Refresh main once for a missing commit.
+    if (!inActions || git('fetch', 'origin', 'refs/heads/main').status !== 0) return false;
+    if (!hasCommit(ancestor) || !hasCommit(descendant)) return false;
+  }
+  return git('merge-base', '--is-ancestor', ancestor, descendant).status === 0;
 }
 async function connect(server: string, room: string, version: Version) {
   const id = randomBytes(8).toString('hex');
@@ -79,11 +95,18 @@ async function connect(server: string, room: string, version: Version) {
   await wait((m) => m.t === 'list' && m.last === true);
   return { id, ws, wait };
 }
-try {
-  const html = await (await get(site, /text\/html/)).text();
+async function smoke() {
   const version = await readVersion();
+  if (args.includes('--build')) {
+    const notice = supersededPagesNotice(expected ?? '', version.build, isAncestor);
+    if (notice) {
+      console.log(inActions ? `::notice::${notice}` : notice);
+      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'superseded=true\n');
+      return;
+    }
+  }
   assert.equal(typeof version.build, 'string');
-  if (expected) assert.equal(version.build, expected, 'Pages deployed commit');
+  const html = await (await get(site, /text\/html/)).text();
   assert.ok(html.includes(`name="boogle-build" content="${version.build}"`), 'HTML and version.json build agree');
   const assets = [...html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"]+)"[^>]*>/g)]
     .map((m) => new URL(m[1]!, site))
@@ -145,6 +168,10 @@ try {
   console.log(
     `PASS live smoke: Pages ${version.build}; server ${actual}; ${assets.length} entry assets; ${room} action round-trip; ${((performance.now() - start) / 1000).toFixed(2)}s`,
   );
+}
+
+try {
+  await smoke();
 } catch (error) {
   console.error('FAIL live smoke:', error);
   process.exitCode = 1;
