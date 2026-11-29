@@ -134,7 +134,7 @@ test('a choice board offers no buy hold outside the server purchase radius', () 
   assert.ok(!view.targets().some((target) => target.id === 'town.plot.0.1' && target.run));
 });
 
-test('lifting a thumb before one second cancels an affordable Boathouse purchase', () => {
+test('Grab release cancels a Boathouse hold early and buys once on a full hold', () => {
   const seed = buildSeedWorld('house-built');
   const town = seed.w.mut(Town, seed.w.lookup(Town, 0)!)!;
   for (const [index, material, minimum] of [
@@ -151,7 +151,14 @@ test('lifting a thumb before one second cancels an affordable Boathouse purchase
   const room = railRoom(seed);
   const c = room.join('alice', 'alice', 2);
   room.ready();
-  const { view, read, position } = plotsView(c.adapter);
+  let buys = 0;
+  const { view, read, position } = plotsView({
+    ...c.adapter,
+    buy(...args) {
+      buys++;
+      return c.adapter.buy(...args);
+    },
+  });
   const board = plan.townChoice(2).boards[1]!;
   position.x = board.x + 1000;
   position.z = board.z;
@@ -159,18 +166,20 @@ test('lifting a thumb before one second cancels an affordable Boathouse purchase
   const target = view.targets().find((t) => t.id === 'town.plot.2.3');
   assert.ok(target?.run);
   const input = holdInput(() => target);
-  controls.wrapAction('interact', { up: (next) => (view.release(), next()) });
-  input.grab('pointerdown');
-  view.update(read(), 0.08);
-  input.grab('pointerup');
-  for (let i = 0; i < 70; i++) view.update(read(), 1 / 60);
-  room.run(3);
-  assert.equal(plot(room.serverWorld(), 2).at, -1, 'an 80 ms tap queued a purchase');
+  for (const release of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    input.grab('pointerdown');
+    view.update(read(), 0.08);
+    input.grab(release);
+    for (let i = 0; i < 70; i++) view.update(read(), 1 / 60);
+    assert.equal(buys, 0, `${release} after 80 ms queued a purchase`);
+    assert.equal(input.throws(), 0, `${release} threw the held item`);
+  }
   input.grab('pointerdown');
   view.update(read(), 1.1);
   view.update(read(), 1.1);
   input.grab('pointerup');
   room.run(3);
+  assert.equal(buys, 1);
   assert.equal(plot(room.serverWorld(), 2).kind, 3);
   assert.equal(input.throws(), 0);
 });
@@ -229,41 +238,6 @@ function holdInput(pick: () => Interactable | null) {
     grab: (type: string) => grabBtn.dispatchEvent(Object.assign(new Event(type), { pointerId: 1 })),
     throws: () => thrown,
   };
-}
-
-for (const release of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-  test(`Grab Install hold ends on ${release} and completes once if held`, () => {
-    const input = holdInput(() => null);
-    let holding = false;
-    let installed = 0;
-    const tick = (seconds: number) => {
-      if (!holding || seconds < 1) return;
-      installed++;
-      holding = false;
-    };
-    // The open garage consumes both edges of Interact, before the held-item fallback.
-    controls.wrapAction('interact', {
-      down: () => {
-        holding = true;
-      },
-      up: () => {
-        holding = false;
-      },
-    });
-    input.grab('pointerdown');
-    assert.equal(holding, true);
-    tick(0.08);
-    input.grab(release);
-    tick(1);
-    assert.equal(installed, 0);
-    input.grab('pointerdown');
-    tick(1);
-    tick(1);
-    input.grab(release);
-    input.grab('lostpointercapture');
-    assert.equal(installed, 1);
-    assert.equal(input.throws(), 0);
-  });
 }
 
 test('Grab with no interact target still throws on pointerup', () => {
