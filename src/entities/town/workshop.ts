@@ -12,8 +12,7 @@ import { staticBody } from '../../place/land.ts';
 import { outOf } from '../../place/sites.ts';
 import { H } from '../../place/terrain.ts';
 import { siteExit } from '../../place/site-clearance.ts';
-import { TOWN_PROPS } from '../../place/town-plan.ts';
-import { FORGE } from '../../place/layout.ts';
+import { WORKSHOP_DOOR } from '../../place/opening-plans.ts';
 import { ROOM_CAM } from './rooms.ts';
 import { kitMaterial } from '../../prefab/builders/seat-chair.ts';
 import { createOwnedView } from '../../render/owned-view.ts';
@@ -25,7 +24,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Plan } from '../../place/building-plans.ts';
 import type { DropSet } from '../../place/pieces.ts';
 
-export const WORKSHOP_DOOR = { z: TOWN_PROPS.forgeDoor.z - FORGE.z, w: TOWN_PROPS.forgeDoor.w, rows: 3 };
 export function makeWorkshop(plan: Plan, set: DropSet, ready: () => boolean) {
   const { x, y, z } = plan;
   // Plan footprints include 0.8 m of foundation apron; walls sit on the authored building dimensions.

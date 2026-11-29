@@ -25,9 +25,9 @@ import '../../src/prefab/builders/room-shell.ts';
 import '../../src/prefab/builders/boogler-statue.ts';
 import '../../src/prefab/builders/statue-scaffold.ts';
 import '../../src/prefab/builders/town-green-kerb.ts';
-import { TOWN_CENTRE, TOWN_PROPS } from '../../src/place/town-plan.ts';
+import { TOWN_CENTRE } from '../../src/place/town-plan.ts';
 import { haltFrame } from '../../src/prefab/halt-deck.ts';
-import { forgePlan, openingBuildings } from '../../src/place/opening-plans.ts';
+import { forgePlan, openingBuildings, WORKSHOP_DOOR } from '../../src/place/opening-plans.ts';
 import { openingStops } from '../../src/place/opening-stops.ts';
 import { standBlockout } from '../../src/place/town-blockout.ts';
 import type { LevelArtifact, Placement, Transform } from '../../src/prefab/types.ts';
@@ -132,10 +132,7 @@ export async function collectDrawnGeometry() {
     scene,
     flat,
     merged,
-    WORKSHOP_DOOR: sourceFunction('src/entities/town/workshop.ts', 'WORKSHOP_DOOR', {
-      TOWN_PROPS,
-      FORGE: layout.FORGE,
-    }),
+    WORKSHOP_DOOR,
     fireboxParts: () => {
       throw stopped;
     },
