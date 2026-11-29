@@ -177,7 +177,7 @@ Friends bowl on one lane. Kicking the ball, bumping a standing pin or pulling th
 
 ### Port Quay?s second plot
 
-Outward trains carry up to eight salt from Saltpan per trip. They keep delivering after the White Wall joins the line. Thirteen metres along the apron from the first boards, pale crates and the growing board show how much has arrived. After 16 salt and the first purchase, two boards offer the building the room passed over and the [Placeholder: Quay Bell-Crane]. Either costs 300 Boogles at the default tune and adds one far rider per minute when built.
+Outward trains carry up to eight salt from Saltpan per trip. They keep delivering after the White Wall joins the line. Thirteen metres along the apron from the first boards, pale crates and the growing board show how much has arrived. The board names the Saltpan and Quay calls while Wall kit is owed, then names automatic Saltpan trains once the final rack is stocked. After 16 salt and the first purchase, two boards offer the building the room passed over and the [Placeholder: Quay Bell-Crane]. Either costs 300 Boogles at the default tune and adds one far rider per minute when built.
 
 At the crane, run into the striped fender or use [Placeholder: Shove buoy]. Its chain swings across three hanging bells. Strike all three within three seconds to hear their chord. Each player sees a local swing that responds to nearby runners. The spare alley uses the same shared ball and pins as the first plot.
 
