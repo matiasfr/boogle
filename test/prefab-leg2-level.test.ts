@@ -1315,6 +1315,7 @@ test('the completed Gorge plank launches only its rider and distinct ring entrie
     return new THREE.Vector3(at.x, y, at.z);
   };
   const position = p(7, -25.5, 4.8);
+  let glideOpen = false;
   const velocity = new THREE.Vector3(6, 0, 3.6);
   const friend = { entered: true, avatar: { position: p(16, -19, 1.3) } };
   const notes: number[] = [];
@@ -1326,6 +1327,7 @@ test('the completed Gorge plank launches only its rider and distinct ring entrie
       THREE,
       ...gorgeLayout,
       me: { body: { position, velocity } },
+      railwayGlideOpen: () => glideOpen,
       inputState: {},
       remotes: new Map([['friend', friend]]),
       instantiate: () => ({
@@ -1362,6 +1364,12 @@ test('the completed Gorge plank launches only its rider and distinct ring entrie
   position.y = 0.65;
   update(true, 0.02);
   assert.equal(hits, 2);
+  // The open glider passes above the tip with its feet clear of the timber.
+  glideOpen = true;
+  position.copy(p(7, -25.5, 5.1));
+  velocity.set(6, -1, 3.6);
+  update(true, 0.02);
+  assert.equal(velocity.y, -1, 'flying over the plank must not launch the glider');
 });
 
 function canopyNetStep(porchOffset: number, mode: 'walking' | 'seated' | 'held' | 'gliding') {
