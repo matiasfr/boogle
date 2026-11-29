@@ -154,16 +154,17 @@ export function lapServiceShard() {
   });
 }
 
-// The case counter partitions registration only. Bodies, options, loop bounds and fixture setup below are unchanged.
+// Partition registration only. Keep the cases' bodies and options independent of the file that runs them.
 export function routeRulesShard(shard: number) {
   let caseIndex = 0;
   function test(name: string, optionsOrFn: TestOptions | TestFn, fn?: TestFn) {
-    // The opt-in schedule cases populate one shared distribution: keep its producers and consumer together.
-    if (/^(notch-tunnel|causeway) service health/.test(name)) {
+    // The ending partition also builds trade-fitted for its re-pick case.
+    if (/^(two-line|notch-tunnel|causeway) service health/.test(name)) {
       if (shard !== 5) return;
-    } else if (name.startsWith('two-line service health') || name.startsWith('wall service health')) {
+    } else if (name.startsWith('wall service health')) {
       if (shard !== 4) return;
     } else if (name.startsWith('lost ask fuzz ')) {
+      // The opt-in schedule cases share one distribution between producers and consumer.
       if (shard !== 0) return;
     } else if (caseIndex++ % 4 !== shard) return;
     if (typeof optionsOrFn === 'function') void nodeTest(name, optionsOrFn);
