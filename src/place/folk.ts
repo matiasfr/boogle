@@ -294,7 +294,8 @@ const riderCars = new Map<number, RiderCar>();
 const walks = new Map<Guy, RiderWalk>();
 const leavingQueue = new Map<Guy, Guy>();
 const riderHistory = new Map<number, { count: number; tick: number }>();
-type QueuePoint = (k: number) => { x: number; y: number; z: number; yaw: number };
+type PlatformCentre = { x: number; y: number; z: number };
+type QueuePoint = (k: number, platform?: PlatformCentre) => { x: number; y: number; z: number; yaw: number };
 const queues = new Map<number, { end: number; stop: number; remaining: () => number; at: QueuePoint }>();
 // One driver a train (`camp` its line, `seat` which of the line's trains), on whenever there's an engine's stool to sit
 // on (FolkEnv.driver).
@@ -1244,6 +1245,7 @@ function updateRiderShuffle(
   count: number,
   car: RiderCar,
   stop: number,
+  platform: PlatformCentre | undefined,
   steps: THREE.Object3D[],
   side: number,
   continuous: boolean,
@@ -1269,7 +1271,7 @@ function updateRiderShuffle(
       if (g.camp !== slot || g.seat < first || g.seat >= last) continue;
       const order = g.seat - first;
       const index = boards ? (queue.remaining() + order) % WAITING : order;
-      const { x, y, z, yaw } = queue.at(index);
+      const { x, y, z, yaw } = queue.at(index, platform);
       const target = new THREE.Vector3(x, y, z);
       if (!boards) {
         target.x += Math.cos(yaw) * 1.3;
