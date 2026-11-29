@@ -397,7 +397,8 @@ function generatedCounts(): [string, number][] {
   rows.push(['track/bed/', lengths], ['track/rail/', 2 * lengths], ['track/', 3 * lengths]);
   // The halt's two platforms (a deck, a landing and a ramp each), the foot crossing's planks, bed and slab, the west
   // platform's ramp, and the crossover's bed and rails a metre at a time.
-  rows.push(['platform/', 3 * [RING_HALT.offsetLat, RING_HALT.downLat].length]);
+  // Each side has eight records per seated end (solid, body, seat, sill and four boards), plus its ramp.
+  rows.push(['platform/', 17 * [RING_HALT.offsetLat, RING_HALT.downLat].length]);
   rows.push(['crossing/plank/', ringCrossingPlanks().length], ['crossing/', ringCrossingPlanks().length + 2]);
   rows.push(['west-ramp', 1]);
   rows.push(['crossover/bed/', count(RING_END.cross.u0 / 100, RING_END.cross.u1 / 100, 1)]);

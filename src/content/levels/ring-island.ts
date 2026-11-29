@@ -290,18 +290,53 @@ const track: Placement[] = Array.from({ length: TRACK.tracks }, (_, t) =>
  * in the flangeways and one solid slab, not drawn, its top the rail tops), and the west platform's ramp off its north
  * end down onto the slope where the path starts (`path-x`, `path-z`). */
 const CROSSING = { planks: 5 } as const;
+/** A full-width contact with a seated timber nose at the exposed end. The ramp still meets the original top. */
+function platformEnd(side: 'up' | 'down', landing: boolean): Placement[] {
+  const id = `platform/${side}/${landing ? 'landing' : 'deck'}`;
+  const start = landing ? 'x-landing0' : 'ramp-top',
+    end = landing ? 'ramp-top' : 'end';
+  const edge = landing ? start : end,
+    top = landing ? 'x-top' : 'deck';
+  const width: [A, A] = [[`${side}-l0`], [`${side}-l1`]];
+  const back = (distance: number): A => [edge, landing ? distance : -distance];
+  const nose = (outer: number, inner: number): [A, A] =>
+    landing ? [back(outer), back(inner)] : [back(inner), back(outer)];
+  const run: [A, A] = [[start], [end]],
+    bottom: A = ['rail', -0.8];
+  return [
+    { id, prefab: 'ring.box-solid', pos: [0, 0, 0], params: { place: block(run, width, [bottom, [top]]) } },
+    box(id + '/body', CONCRETE, block(landing ? [back(2), [end]] : [[start], back(2)], width, [bottom, [top]]), true),
+    box(
+      id + '/seat',
+      '#a48b67',
+      block(
+        nose(0.05, 2),
+        [
+          [`${side}-l0`, 0.04],
+          [`${side}-l1`, -0.04],
+        ],
+        [bottom, [top, -0.32]],
+      ),
+      true,
+    ),
+    box(
+      id + '/sill',
+      TIMBER_DARK,
+      block(nose(0.04, 2), width, [
+        [top, -0.32],
+        [top, -0.14],
+      ]),
+      true,
+    ),
+    ...[0, 1, 2, 3].map((k) =>
+      box(id + '/board-' + k, TIMBER, block(nose(k * 0.5, (k + 1) * 0.5 - 0.012), width, [[top, -0.14], [top]]), true),
+    ),
+  ];
+}
 const haltMassing: Placement[] = [
   ...(['up', 'down'] as const).flatMap((side) => [
-    box(
-      `platform/${side}/deck`,
-      CONCRETE,
-      block([['ramp-top'], ['end']], [[`${side}-l0`], [`${side}-l1`]], [['rail', -0.8], ['deck']]),
-    ),
-    box(
-      `platform/${side}/landing`,
-      CONCRETE,
-      block([['x-landing0'], ['ramp-top']], [[`${side}-l0`], [`${side}-l1`]], [['rail', -0.8], ['x-top']]),
-    ),
+    ...platformEnd(side, false),
+    ...platformEnd(side, true),
     box(
       `platform/${side}/ramp`,
       CONCRETE,

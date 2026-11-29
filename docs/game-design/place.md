@@ -1510,6 +1510,7 @@ unchanged: exact on the wagon's train, one more than the others pull. Not tested
 **The stack line to High Gorge, a greybox (12 November 2026; [greybox-route](../plans/greybox-route.md), leg 1 step
 4).** Every label below is a placeholder, grey and readable, with no sound or effect. **On Ring Island** the tracks
 divide two bills: the steel works east (its sign now headed "STEEL WORKS", the counts under it) and the line on west.
+At both platforms, four crossboards at each end sit on a dark timber sill over packed earth. The long boarding surface stays pale between the ends.
 On the west platform stand a rack with a "KIT 1" plate, an empty frame 7 m north of it and a bill sign: "LINE TO HIGH
 GORGE / SECTION 1 OF 4 / LOGS 0/20  RAILS 0/20 / KIT: ON A TRAIN" (then "ON THE RACK", then "LAYING THE SECTION"),
 with the section's number in a black square on the sign and the plate. A train sets the kit on the rack; **Take logs**
