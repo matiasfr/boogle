@@ -15,7 +15,8 @@ import {
   vertexStage,
 } from 'three/tsl';
 import html from '../../../docs/world/map-prototypes.html?raw';
-import { clipHalf, layout, parseMapPage, QUAY_RAMP_MOUTH, type XZ } from '../../sickle/map-data.ts';
+import { clipHalf, layout, parseMapPage, type XZ } from '../../sickle/map-data.ts';
+import { QUAY_RAMP_MOUTH, quayRampOutline } from '../../sickle/quay-ramp-mouth.ts';
 import { rockLayers } from '../../place/ground-material.ts';
 import { addPart, mergeParts } from '../../render/geometry-parts.ts';
 import { freezeInPlace } from '../../render/instances.ts';
@@ -80,7 +81,7 @@ export function createBackdrop() {
   for (const land of map.land) {
     if (land.existing || land.id === 'home-land' || land.id === 'ring-land') continue;
     const top = land.horizon ? 10 : (land.top ?? 10);
-    const outline = land.outline;
+    const outline = land.id === 'port-top' ? quayRampOutline(land.outline) : land.outline;
     const vertices: number[] = [];
     const chalk = land.module === 'chalk';
     const stack = land.id === 'stack-n' || land.id === 'stack-s';

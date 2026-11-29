@@ -4,6 +4,7 @@ import { QUAY_CRANE, fenderAt } from '../../src/place/quay-crane.ts';
 import { QUAY_HANGOUT, QUAY_BOARD_2, QUAY_HANGOUT_2, quayHangoutAt } from '../../src/sim/railway-route.ts';
 import { ORIGIN } from '../../src/place/layout.ts';
 import { inside, layout, parseMapPage, type XZ } from '../../src/sickle/map-data.ts';
+import { quayRampOutline } from '../../src/sickle/quay-ramp-mouth.ts';
 import { consistOf } from '../../src/entities/railway/cars.ts';
 import { ENGINE_BOILER, ENGINE_CAB } from '../../src/entities/railway/engine.ts';
 import { HEAD_BACK_CM, RAIL_LEGS, legFrame, legRack, rowPoint, rowSide } from '../../src/sim/railway-route.ts';
@@ -34,9 +35,11 @@ function bake() {
   );
   const round = (v: number) => Math.round(v * 100) / 100;
   const land = (id: string) => {
-    const ring = map.land
-      .find((l) => l.id === id)!
-      .outline.map(([x, z]) => ({ x: round(x + ORIGIN.x), z: round(z + ORIGIN.z) }));
+    const outline = map.land.find((l) => l.id === id)!.outline;
+    const ring = (id === 'port-top' ? quayRampOutline(outline) : outline).map(([x, z]) => ({
+      x: round(x + ORIGIN.x),
+      z: round(z + ORIGIN.z),
+    }));
     const centre = {
       x: round(ring.reduce((n, p) => n + p.x, 0) / ring.length),
       z: round(ring.reduce((n, p) => n + p.z, 0) / ring.length),
