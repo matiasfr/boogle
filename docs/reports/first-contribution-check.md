@@ -1,5 +1,54 @@
 # First contribution check
 
+## 2026-11-28 · First fall at Camp, real-speed bot
+
+Measured `5c7ce9090b327931614a25c2e3255d1a5a65d2ed` from `origin/main` on Music Man (macOS, 10 logical CPUs, Node 26.13.0). Each run started a fresh browser profile and local room with `intro=1&botTo=t1-done`. All landed dry at about (988, 30, −162). The server's playdata marked every session as a bot with `startedWithFall: true`.
+
+The existing solo `playthrough` forces warp even with `--real`. I used a temporary driver around the `look` harness's stack, Chromium and page setup with warp disabled and the unmodified production railway bot from `dev/look/evals/railway-job.ts`. Each attempt used `timeout 175`. The driver retained the server's playdata before stack cleanup, logged the first chop and unload requests and sampled the guest camera for the two strips in separate runs. The capture pass hid the harness's bot log overlay. The bot kept playing after the first deposit in the capture runs so the +30 s frame represents continued play. The timing runs ended at the first accepted log.
+
+The playdata's `first contribution.seconds` starts at the first dry ground contact. Standing and control return are later. I also report the interval from the bot's `T1 opening started` mark, its first move after the intro clears. Every first contribution was **one log accepted at the Station 1 intake**, confirmed by the matching local player's `deposit` event with `authority: server`. Carry ends at the first unload request. The final interval measures the request to its receipt on the local stack.
+
+### Timing and machine load
+
+The three instrumented sessions recorded **16.2 s, 16.2 s and 16.1 s** after touchdown. The numeric readings are below 60 s. Spotlight and media analysis were active during this set, so the elapsed times are diagnostic. A quieter pilot also reached its first accepted log in 16.3 s. That leaves the three-run quiet-machine check open. The bot uses known waypoints, so the “only what is in frame” part of [Done means 3](../brainstorms/start-flow.md#done-means) is unverified.
+
+| Run / playdata session | First receipt at session time | After touchdown | After standing | Touchdown → axe accepted | Axe → reveal dismissed | Walk to tree | Chop to eight logs | Carry to intake | First request → receipt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 · `mx1dz85k-h20ccbg8` | 31.2 s | 16.2 s | 14.4 s | 5.33 s | 4.68 s | 2.59 s | 2.91 s | 0.73 s | 0.01 s |
+| 2 · `mx1e0139-0j854guv` | 31.3 s | 16.2 s | 14.3 s | 5.30 s | 4.70 s | 2.58 s | 2.92 s | 0.73 s | 0.01 s |
+| 3 · `mx1e0u0f-ftfjt03e` | 31.3 s | 16.1 s | 14.4 s | 5.23 s | 4.77 s | 2.49 s | 2.91 s | 0.74 s | 0.01 s |
+
+The phase values combine millisecond request and receipt logs with playdata marks rounded to a tenth of a second. The reveal and full-back boundaries therefore carry about ±0.05 s of rounding uncertainty. The report uses the recorder's one-decimal contribution marks as printed by `npm run loop -- trace`.
+
+| Run | One-minute load before → at browser acquisition → after | CPU idle before → after |
+| --- | --- | --- |
+| 1 | 3.30 → 3.30 → 6.06 | 81.80% → 72.11% |
+| 2 | 6.06 → 7.01 → 6.68 | 68.76% → 72.51% |
+| 3 | 6.68 → 6.68 → 7.89 | 80.24% → 81.59% |
+| Pilot · `mx1dy5pn-842jtwyr` | 4.70 → 4.70 → 3.66 | 89.90% → 90.40% |
+
+The three trials were serial with about 60 completed frames per second in each final health sample. They show the route reaches an accepted deposit. I used 88% CPU idle in before/after samples as a conservative screen for retrying on this 10-core Mac. Six later preflight samples ranged from 59.14% to 79.82% idle with indexing still active, so I did not add further loaded runs. The pilot did not have outgoing-request timestamps, so its last 0.7 s combines carrying and receipt. The separate desktop and portrait capture runs started at one-minute loads of 25.92 and 15.58 respectively.
+
+### What a guest can see
+
+I opened both strips at native capture size. Each reads from top to bottom as **touchdown, +5 s, +15 s, +30 s, first deposit**. The last panel comes before +30 s in the run. Touchdown is the recorder's first dry contact and catches the impact pose. The bot starts moving after the intro releases. Browser screenshots were sampled just after each target, so the deposit panel shows the start of the unload.
+
+- [Desktop strip, 1180 × 820 per frame](first-contribution-check/desktop.png)
+- [Portrait strip, 390 × 844 per frame](first-contribution-check/phone.png)
+
+| Rank | Frame | What the guest has to infer | Likely owner |
+| --- | --- | --- | --- |
+| P1 | Desktop and portrait, +15 s to +30 s | The tree gives a clear **Chop** prompt once approached. With a full back, the +30 s frame still advertises Chop. The rack ahead has visible logs and workers, but the board is partly obscured and there is no clear cue to leave the tree and walk up to the rack to unload. | [Tree prompt](../../src/entities/railway/sources.ts), [automatic unload](../../src/entities/railway/view.ts), [station board](../../src/entities/railway/stations.ts) |
+| P2 | Desktop and portrait, touchdown | The Station 1 board is already close, but timber covers part of it and portrait clips the right edge. The frame gives a log count without a visible first action or a connection to the axe hand-off. Portrait teaches camera movement here. | [Fall camera](../../src/fall/index.ts), [station board](../../src/entities/railway/stations.ts) |
+| P2 | Desktop and portrait, +5 s | The act title spans the works. Portrait has a **Take axe** button once the bot has already walked up to the resident. The desktop sample has no visible hand-off prompt. The trees look alike and this panel gives no cue about which one to approach for the next action. | [Act title](../../src/features/acts.ts), [axe hand-off](../../src/entities/railway/greeter.ts), [tree prompt](../../src/entities/railway/sources.ts) |
+| P3 | Desktop and portrait, first deposit | The flying log and shrinking back confirm that something happened. Desktop can read the board increase to 1/24 behind the rack. The board is almost entirely off the left edge in portrait, so a guest would have to turn to see the count and connect it to the deposit. | [Deposit presentation](../../src/entities/railway/view.ts), [station board](../../src/entities/railway/stations.ts) |
+
+The portrait run began with touch controls. It displayed keyboard prompts after the bot took over. Those later panels support the framing observations only. The captures took place during background indexing and are visual evidence. Both reported WebGPU, about 60 completed frames per second in the final health sample and zero graphics or page errors. Scripted waypoints, canned waits and advance knowledge make bot times a lower bound. These runs do not establish that fresh guests can follow the cues or meet the 120 s median. The settled Home landing in an already-progressed room was outside this fresh-room test.
+
+Not tested on a device.
+
+## Earlier first-fall sessions
+
 `npm run loop -- trace --since 2026-11-26` read 26 human sessions. Three recorded a first-fall start, and trace printed a row for each. The other 23 predate the fall-start metadata. Five of those show the opening trolley at y≈154 followed by a descent. The remaining 18 cannot be classified by the fall-start flag.
 
 | Session | First contribution | Evidence |
