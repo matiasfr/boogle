@@ -67,6 +67,10 @@ export const UNFOLLOWED: Record<string, { reaches: readonly string[]; why: strin
     reaches: ['src/pois/'],
     why: 'the level loader imports discovered site files in folder order',
   },
+  'dev/prefab/content.ts: import': {
+    reaches: ['src/content/prefabs/', 'src/content/levels/'],
+    why: 'loads the authored catalogs found by the shared discovery glob',
+  },
   'test/railway-r4b-views.test.ts: import': {
     reaches: ['src/entities/railway/', 'src/sim/', 'src/render/', 'src/place/', 'src/physics/', 'src/constants.ts'],
     why: "builds railhead-view.ts from its source (the traveller's cue tests), importing each of its non-browser imports by the path the view names",
