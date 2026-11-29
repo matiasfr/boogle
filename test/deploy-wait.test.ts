@@ -101,6 +101,26 @@ test('Smoke handles supersession before and during room checks', { timeout: 60_0
   git('switch', '-qc', 'feature', expected);
   const feature = commit('feature.ts');
   git('switch', '-q', 'main');
+  // Replay the 100-minute polling budget against the fixture's fixed first-parent history.
+  const main = git('rev-list', '--first-parent', 'origin/main').split(/\r?\n/);
+  for (const wrong of [expected, feature]) {
+    const endpoint = fakeEndpoint(() => wrong);
+    const checked: string[] = [];
+    await assert.rejects(
+      waitForServerBuild(newer, {
+        ...endpoint,
+        ...long,
+        isLaterOnMain: (ancestor, candidate) => {
+          checked.push(candidate);
+          const index = main.indexOf(candidate);
+          return index >= 0 && index < main.indexOf(ancestor);
+        },
+      }),
+      /did not converge within 6000s/,
+    );
+    assert.equal(endpoint.polls.length, 400);
+    assert.deepEqual(checked, Array<string>(100).fill(wrong));
+  }
   for (const [wanted, live] of [
     [newer, expected],
     [expected, docs],
