@@ -33,7 +33,7 @@ export function riderWalk(
   landing.y = queue.y;
   const points = [
     world(...seat.position),
-    world(seat.position[0] * 0.25, 0.7, z),
+    world(boards ? seat.position[0] * 0.25 : x * 0.8, 0.7, boards ? z : seat.position[2]),
     world(x, 0.7, z),
     world(x + side * 0.14, y, z),
     landing,
@@ -41,10 +41,13 @@ export function riderWalk(
   ];
   // Give each seat at this door its own crossing time, independent of how far its queue slot is.
   const door = 0.55 + lane * 0.38;
-  let times = [0, door * 0.48, door, door + 0.18, door + 0.55, 3];
-  if (boards) {
+  let times: number[];
+  if (!boards) {
+    delay += lane * 0.65;
+    times = [0, 0.35, 0.55, 0.73, 1.1, 2.1];
+  } else {
     points.reverse();
-    times = times.reverse().map((t) => 3 - t);
+    times = [0, door * 0.48, door, door + 0.18, door + 0.55, 3].reverse().map((t) => 3 - t);
   }
   return { points, times, elapsed: -delay, boards };
 }
@@ -58,7 +61,7 @@ export function poseRiderWalk(walk: RiderWalk, dt: number, out: Vector3) {
         b = walk.points[i]!;
       const start = walk.times[i - 1]!;
       out.lerpVectors(a, b, Math.max(0, Math.min(1, (walk.elapsed - start) / (end - start))));
-      return { yaw: Math.atan2(b.x - a.x, b.z - a.z), done: walk.elapsed >= 3 };
+      return { yaw: Math.atan2(b.x - a.x, b.z - a.z), done: walk.elapsed >= walk.times.at(-1)! };
     }
   }
   throw new Error('Empty rider path');

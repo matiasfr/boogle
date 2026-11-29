@@ -65,8 +65,9 @@ for (const joined of [false, true])
               const start = previous.length ? previous[i]!.clone().sub(previous[j]!) : end.clone();
               const delta = end.sub(start);
               const nearest = delta.lengthSq() ? Math.max(0, Math.min(1, -start.dot(delta) / delta.lengthSq())) : 0;
+              const bothVisible = [walks[i]!, walks[j]!].every((w) => w.elapsed <= w.times.at(-1)! + 1e-9);
               assert.ok(
-                start.addScaledVector(delta, nearest).length() > 0.025,
+                start.addScaledVector(delta, nearest).length() > (!boards && i < 4 && bothVisible ? 0.45 : 0.025),
                 `seats ${i} and ${j} approaching ${time}s`,
               );
             }
