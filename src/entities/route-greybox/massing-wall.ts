@@ -75,15 +75,12 @@ function wallArea(id: 'wall-south' | 'wall-north', level: unknown) {
   const count = (bank.vertices.length / 3 - 1) / 7;
   const point = (i: number) => new THREE.Vector3().fromArray(bank.vertices, 3 * i);
   const centre = point(2 * count);
-  // The last two bed rings bracket the sea notch. Follow the actual diagonal
-  // between neighbouring stations as the height of each chalk spur changes.
-  const bays = Array.from({ length: Number(shore.params!.lastBed) - Number(shore.params!.firstBed) }, (_, k) => {
-    const i = Number(shore.params!.firstBed) + k;
-    const lip = 5 * count + 1 + i;
-    const a = point(lip),
-      b = point(lip + 1),
-      c = point(lip + count),
-      d = point(lip + count + 1);
+  // Sample either half of the exact diagonal shared by the two side triangles.
+  function bedSurface(top: number, bottom: number) {
+    const a = point(top),
+      b = point(top + 1),
+      c = point(bottom),
+      d = point(bottom + 1);
     const normal = new THREE.Vector3(b.z - a.z, 0, a.x - b.x).normalize();
     if (normal.dot(a.clone().sub(centre)) < 0) normal.negate();
     return (u: number, v: number, relief: number) => {
@@ -101,7 +98,9 @@ function wallArea(id: 'wall-south' | 'wall-north', level: unknown) {
               .addScaledVector(c, 1 - u);
       return p.addScaledVector(normal, relief);
     };
-  });
+  }
+  const first = Number(shore.params!.firstBed),
+    last = Number(shore.params!.lastBed);
   return {
     ...area,
     async extras(owner: OwnedView) {
@@ -109,19 +108,62 @@ function wallArea(id: 'wall-south' | 'wall-north', level: unknown) {
       if (!owner.alive) return;
       const piece = kit.get('face_10')!;
       const bounds = piece.boundingBox!;
-      const courses = bays.map((bed) => {
+      const courses: THREE.BufferGeometry[] = [];
+      const crestVertices: number[] = [],
+        crestColours: number[] = [];
+      const chalk = new THREE.Color('#c9c5bb');
+      const relativeTint = (hex: string) => {
+        const tint = new THREE.Color(hex);
+        return [tint.r / chalk.r, tint.g / chalk.g, tint.b / chalk.b];
+      };
+      const pale = relativeTint('#ded9c8'),
+        grass = relativeTint('#8c9379');
+      const triangle = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, tint: number[]) => {
+        for (const p of [a, b, c]) {
+          crestVertices.push(p.x, p.y, p.z);
+          crestColours.push(...tint);
+        }
+      };
+      for (let i = first; i < last; i++) {
+        const lip = 5 * count + 1 + i;
+        const bed = bedSurface(lip, lip + count);
         const geo = piece.clone();
         const pos = geo.getAttribute('position');
-        for (let i = 0; i < pos.count; i++) {
-          const u = (pos.getX(i) - bounds.min.x) / (bounds.max.x - bounds.min.x);
-          const v = (pos.getY(i) - bounds.min.y) / (bounds.max.y - bounds.min.y);
-          const depth = (pos.getZ(i) - bounds.min.z) / (bounds.max.z - bounds.min.z);
+        for (let j = 0; j < pos.count; j++) {
+          const u = (pos.getX(j) - bounds.min.x) / (bounds.max.x - bounds.min.x);
+          const v = (pos.getY(j) - bounds.min.y) / (bounds.max.y - bounds.min.y);
+          const depth = (pos.getZ(j) - bounds.min.z) / (bounds.max.z - bounds.min.z);
           const p = bed(u, 0.08 + 0.89 * v, -0.3 + 0.58 * depth);
-          pos.setXYZ(i, p.x, p.y, p.z);
+          pos.setXYZ(j, p.x, p.y, p.z);
         }
         geo.computeVertexNormals();
-        return geo;
-      });
+        courses.push(geo);
+        if ((i - first) % 4 === 0) continue;
+        const brow = bedSurface(i, 2 * count + 1 + i);
+        const a = brow(0.05, 0.99, 0.09),
+          b = brow(0.88, 0.99, 0.09),
+          c = brow(0.8, 0.94, 0.09),
+          d = brow(0.11, 0.9, 0.09);
+        triangle(a, b, c, pale);
+        triangle(a, c, d, pale);
+        if ((i - first) % 4 !== 2) continue;
+        // Barycentric roots stay on the rolled standing triangle behind the edge.
+        for (const t of [0.46, 0.49, 0.52]) {
+          const root = point(i)
+            .lerp(point(i + 1), t)
+            .lerp(centre, 0.04);
+          const foot = point(i)
+            .lerp(point(i + 1), t + 0.012)
+            .lerp(centre, 0.04);
+          triangle(root, foot, foot.clone().add(new THREE.Vector3(0.23, 0.8, 0.12)), grass);
+        }
+      }
+      const crest = new THREE.BufferGeometry();
+      crest.setAttribute('position', new THREE.Float32BufferAttribute(crestVertices, 3));
+      crest.setAttribute('color', new THREE.Float32BufferAttribute(crestColours, 3));
+      crest.setIndex(Array.from({ length: crestVertices.length / 3 }, (_, i) => i));
+      crest.computeVertexNormals();
+      courses.push(crest);
       const geometry = mergeGeometries(courses);
       const faces = new THREE.Mesh(
         geometry,
