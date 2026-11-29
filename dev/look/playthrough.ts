@@ -7,6 +7,7 @@
 //   --order canopy|cave                    which branch the legs bot builds first after the bay cut (default: canopy)
 //   --from q5-done                        start from an accepted --rail-seed server save (RAIL_FROM), with its seeded bot
 //   --players 2                           two peers in one room, on the shared warp clock (rail-coop.ts)
+//   --real                                run at 1x with the browser's native clock
 //   --wall 2700                           the wall-clock limit in seconds (default 300, or 3000 with --long: a full run takes about 1700)
 //   --query 'shot=play'                   the page and the bot's own settings (the default: the production entry)
 //   --eval dev/look/evals/railway-job.ts  the file with the bot (the default); it must set window.__placeDone
@@ -15,7 +16,7 @@
 // Everything lands in .look/playthrough/<name>/: report.txt (what's printed), bot.txt (all it said), summary.txt (the full session, as
 // `npm run playtest` reads one), session.jsonl, text.json, saves/ (a state per beat, for `npm run look -- --at <beat>`), a
 // still at the end. The bot plays at a person's speed but already knows the way: these are a floor for a first-timer's
-// times, not an estimate of them. Not for feel or frame rate: nothing here runs in real time.
+// times, not an estimate of them. The harness is not a feel or frame-rate test.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -42,6 +43,44 @@ const opt = (name: string, fallback: string) => {
 };
 const has = (name: string) => args.includes(name);
 export const OUT = path.resolve(opt('--out', path.join(root, '.look/playthrough')));
+
+async function waitReal(g: Game, wallLimit: number, stalled: (at: number) => Promise<boolean>) {
+  const read = () =>
+    g.eval<{ at: number; done: boolean }>('return { at: performance.now() / 1000, done: !!window.__placeDone };');
+  const wallStart = performance.now();
+  let sample = await read();
+  const start = sample.at;
+  let reason = 'complete';
+  while (!sample.done) {
+    if (g.healthErrors().length) {
+      reason = 'page-error';
+      break;
+    }
+    if ((performance.now() - wallStart) / 1000 >= wallLimit) {
+      reason = 'timeout';
+      break;
+    }
+    if (await stalled(sample.at)) {
+      reason = 'stall';
+      break;
+    }
+    await sleep(100);
+    sample = await read();
+  }
+  const wall = (performance.now() - wallStart) / 1000;
+  return {
+    game: sample.at - start,
+    wall,
+    done: sample.done,
+    reason,
+    timeoutAfterBeat: sample.done && wall >= wallLimit,
+  };
+}
+
+function clockLine(run: { game: number; wall: number }) {
+  const mode = has('--real') ? 'real (1x)' : 'warped';
+  return `Clock ${mode}: ${run.game.toFixed(2)} s game / ${run.wall.toFixed(2)} s wall during the bot wait.`;
+}
 
 /** A session's times on the game's clock: a warped run's wall clock says nothing. */
 function onGameClock(s: Session): Session {
@@ -70,9 +109,8 @@ function beats(s: Session) {
 function report(s: Session, text: Observed, wall: { game: number; wall: number; done: boolean }, botLog: string[]) {
   const out: string[] = [];
   const say = (line = '') => out.push(line);
-  say(
-    `${s.card}: ${span(s.end / 1000 - s.start / 1000)} of game in ${span(wall.wall)} (${(wall.game / wall.wall).toFixed(0)}x)`,
-  );
+  say(`${s.card}: ${span(s.end / 1000 - s.start / 1000)} of game in the session log.`);
+  say(clockLine(wall));
   const missed = botLog.filter((l) => /NEVER:/.test(l));
   say(
     wall.done
@@ -164,7 +202,7 @@ function brief(
 ) {
   const out: string[] = [];
   const missed = botLog.filter((l) => /NEVER:/.test(l));
-  out.push(`${s.card}: ${span(s.end / 1000 - s.start / 1000)} of game in ${span(wall.wall)}.`);
+  out.push(`${s.card}: ${span(s.end / 1000 - s.start / 1000)} of game in the session log.`, clockLine(wall));
   out.push(
     !wall.done
       ? 'THE BOT DID NOT FINISH.'
@@ -279,6 +317,7 @@ async function main() {
   }
 
   let stack: Stack | undefined, browser: Browser | undefined;
+  const real = has('--real');
   let room = 'playthrough';
   try {
     const url = opt('--url', '');
@@ -310,7 +349,7 @@ async function main() {
       hud: true,
       room,
       query,
-      warp: true,
+      warp: !real,
       init: `(${installObserver.toString()})(${JSON.stringify(IGNORE_TEXT)})`,
     });
     const botLog: string[] = [];
@@ -331,27 +370,28 @@ async function main() {
     });
     const watching = await g.eval(WATCH_MARKS);
     if (!watching) console.log('(This build has no watchPlayMarks: no save states from this run.)');
-    await g.page.evaluate(() => (window as unknown as { __warp: { go(n: number): void } }).__warp.go(Infinity));
+    if (!real)
+      await g.page.evaluate(() => (window as unknown as { __warp: { go(n: number): void } }).__warp.go(Infinity));
     const body = stripTypeScriptTypes(fs.readFileSync(evalFile, 'utf8')).replace(/^export \{\};.*$/m, '');
     await g.eval(body);
     let beatAt = await gameNow();
     let wallAt = Date.now();
-    const w = await g.warp({
-      until: 'window.__placeDone',
-      wallLimit: Number(opt('--wall', '')) || (has('--long') ? 3000 : 300),
-      stalled: async (at) => {
-        const last = await g.page.evaluate(
-          () => (window as unknown as { __observe: { lastBeat: number } }).__observe.lastBeat,
-        );
-        if (heardAt > wallAt) {
-          wallAt = heardAt;
-          beatAt = at;
-        }
-        if (last > beatAt) beatAt = last;
-        if (at - beatAt > stallS) console.log(`Stopped: nothing new for ${stallS} s of game (--stall).`);
-        return at - beatAt > stallS;
-      },
-    });
+    const wallLimit = Number(opt('--wall', '')) || (has('--long') ? 3000 : 300);
+    const stalled = async (at: number) => {
+      const last = await g.page.evaluate(
+        () => (window as unknown as { __observe: { lastBeat: number } }).__observe.lastBeat,
+      );
+      if (heardAt > wallAt) {
+        wallAt = heardAt;
+        beatAt = at;
+      }
+      if (last > beatAt) beatAt = last;
+      if (at - beatAt > stallS) console.log(`Stopped: nothing new for ${stallS} s of game (--stall).`);
+      return at - beatAt > stallS;
+    };
+    const w = real
+      ? await waitReal(g, wallLimit, stalled)
+      : await g.warp({ until: 'window.__placeDone', wallLimit, stalled });
     // An eval may leave `window.__shotList` ([{ name, camera, target, fov? }]): one still per entry, from the same state.
     const shotList = await g.page.evaluate(
       () =>
@@ -362,7 +402,8 @@ async function main() {
       await g.eval(
         `window.__debugCam.set(${JSON.stringify(shot.camera)}, ${JSON.stringify(shot.target)}, ${shot.fov ?? 65})`,
       );
-      await g.warp({ seconds: 1 });
+      if (real) await g.wait(1);
+      else await g.warp({ seconds: 1 });
       console.log(`Still ${shot.name}: ${await g.still(shot.name)}`);
     }
     const still = await g.still('end');
@@ -424,6 +465,7 @@ async function main() {
       verdict,
       from: rail.from,
       to: rail.to,
+      clock: real ? 'real' : 'warped',
       wall: w.wall,
       game: w.game,
       timeoutAfterBeat: w.timeoutAfterBeat,
