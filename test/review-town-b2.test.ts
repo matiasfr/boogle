@@ -189,7 +189,7 @@ test('Grab release cancels a Boathouse hold early and buys once on a full hold',
 });
 
 // Run the real input listeners and action registry with lightweight element and hands stand-ins.
-function holdInput(pick: () => Interactable | null) {
+function holdInput(pick: () => Interactable | null, emptyHands?: { down(): void; up(): void }) {
   const grabBtn = Object.assign(new EventTarget(), { setPointerCapture() {} });
   const me = { charging: false, suppressUp: false };
   let released: (() => void) | undefined;
@@ -204,8 +204,12 @@ function holdInput(pick: () => Interactable | null) {
     released = undefined;
     me.suppressUp = false;
   };
-  const useDown = () => (me.charging = true);
+  const useDown = () => {
+    if (emptyHands) emptyHands.down();
+    else me.charging = true;
+  };
   const useUp = () => {
+    emptyHands?.up();
     if (me.charging && !me.suppressUp) thrown++;
     me.charging = me.suppressUp = false;
   };
@@ -241,7 +245,7 @@ function holdInput(pick: () => Interactable | null) {
   })();
   return {
     charging: () => me.charging,
-    grab: (type: string) => grabBtn.dispatchEvent(Object.assign(new Event(type), { pointerId: 1 })),
+    grab: (type: string, pointerId = 1) => grabBtn.dispatchEvent(Object.assign(new Event(type), { pointerId })),
     throws: () => thrown,
   };
 }
@@ -261,6 +265,34 @@ test('losing Grab capture during a throw cancels the charge', () => {
   input.grab('lostpointercapture');
   assert.equal(input.charging(), false);
   assert.equal(input.throws(), 0);
+});
+
+test('losing the pickup finger capture preserves the second finger throw', () => {
+  let target: Interactable | null = {
+    id: 'ball',
+    verb: 'Grab',
+    at: new Vector3(),
+    run: () => {
+      target = null;
+    },
+  };
+  const input = holdInput(() => target);
+  input.grab('pointerdown', 1);
+  input.grab('pointerdown', 2);
+  assert.equal(input.charging(), true);
+  input.grab('lostpointercapture', 1);
+  input.grab('pointerup', 2);
+  assert.equal(input.throws(), 1);
+});
+
+test('cancelling an empty-handed Grab releases the guest punch button', () => {
+  let held = false;
+  const input = holdInput(() => null, { down: () => (held = true), up: () => (held = false) });
+  input.grab('pointerdown');
+  assert.equal(held, true);
+  input.grab('pointercancel');
+  input.grab('lostpointercapture');
+  assert.equal(held, false);
 });
 
 test('Grab interacts on the next press after losing capture during a throw', () => {
