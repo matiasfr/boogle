@@ -137,7 +137,7 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
   const ground = createIslandGround(RING_CONES, { x: FAR.x + ORIGIN.x, z: FAR.z + ORIGIN.z });
   const cw = 1024,
     ch = Math.round((cw * 0.65) / 1.2);
-  let countPainted = false;
+  let countPainted: boolean;
   let boardLines: string[] = [];
   const ink = {
     font: '',
