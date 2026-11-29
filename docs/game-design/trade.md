@@ -187,6 +187,6 @@ Completing the Bell Rock–Canopy leg stakes slot 48 on the meadow off the homew
 
 ### Canopy Town's copper plot
 
-After the Wall closes, High Gorge trains carry copper to Canopy automatically. The Gorge yard shows its current stock. Canopy's second plot shows delivered crates, stakes, string and a count toward sixteen. Its board says “[Placeholder: High Gorge trains bring copper]”. After the first purchase and sixteen copper, the room can spend 300 Boogles at default prices on the remaining first offer or “[Placeholder: Canopy Teeter-Log]”.
+After the Wall closes, High Gorge trains carry copper to Canopy automatically. The Gorge yard shows its current stock. Canopy's second plot shows delivered crates, stakes, string and a count toward sixteen. Its board says “[Placeholder: High Gorge trains bring copper]” while the count grows, and “[Placeholder: Build Plot 1 first]” at sixteen if the first plot is still unbought. After the first purchase and sixteen copper, the room can spend 300 Boogles at default prices on the remaining first offer or “[Placeholder: Canopy Teeter-Log]”.
 
 The log sits across the porch apron under a woven banner. Land on the raised end or use its stomp prompt to flip the seed pod into the wooden drum. A friend landing on the raised end can launch a player standing at the other end. Each page handles its own log and launch. Reduced Motion holds the toy still and keeps its sound.

@@ -18,10 +18,10 @@ export function growingLines(
       ? freightNeed
         ? '[Placeholder: Camp & Quarry · Pick 1 of 2]'
         : '[Placeholder: Camp trains · Pick 1 of 2]'
-      : goods === 'Copper'
-        ? '[Placeholder: High Gorge trains bring copper]'
-        : freight >= freightNeed
-          ? '[Placeholder: Build Plot 1 first]'
+      : freight >= freightNeed
+        ? '[Placeholder: Build Plot 1 first]'
+        : goods === 'Copper'
+          ? '[Placeholder: High Gorge trains bring copper]'
           : kitOwed
             ? '[Placeholder: Wall kit first · Call at Saltpan & Quay]'
             : `[Placeholder: ${goods === 'Salt' ? 'Saltpan' : goods === 'Stone' ? 'Quarry' : 'Ringworks'} trains · Pick 1 of 2 at 16]`,
