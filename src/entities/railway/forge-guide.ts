@@ -15,30 +15,30 @@ import type { Guy } from '../../place/folk.ts';
 import { FOREMAN, HOIST } from './part-hoist.ts';
 
 export type GuideStage = 'boiler' | 'held' | 'breaker' | 'seam';
-/** What he says, by stage. Every word is the owner's: each placeholder says what its line must tell. `bark` is said once
- * a stage in a bubble as you come near; `talk` turns over on each Talk. */
+/** What he says, by stage. Drafts for the owner's edit (docs/brainstorms/guide-lines-drafts.md). `bark` is said once a
+ * stage in a bubble as you come near; `talk` turns over on each Talk. */
 export const FOREMAN_LINES: Record<GuideStage, { bark: string; talk: readonly string[] }> = {
   boiler: {
-    bark: "owner's line: the boiler is for the old train",
+    bark: "Fresh boiler! That's for the old train.",
     talk: [
-      "owner's line: what the boiler is for, and that it goes to the old train",
-      "owner's line: it is slow to drag alone, and a friend can help carry it",
+      'Fresh off the forge — that boiler wakes the trains. Haul it over to the old train.',
+      'Heavy lump to drag alone. Grab a friend to help carry it — goes much faster.',
     ],
   },
   held: {
-    bark: "owner's line: the old train is that way",
-    talk: ["owner's line: which way the old train is, and that the boiler fits in its saddle"],
+    bark: "Old train's that way — follow my arm!",
+    talk: ["Old train's straight where I'm pointing. Haul the boiler over and fit it in the saddle."],
   },
   breaker: {
-    bark: "owner's line: the breaker opens the Works",
+    bark: 'Grab the breaker! It opens up the Works.',
     talk: [
-      "owner's line: what the breaker is for, and that the Works is next",
-      "owner's line: the trains now carry Q6's goods",
+      "That's the breaker — cracks rock seams wide open. Take it; the Works is next.",
+      "Heard the whistles? The trains haul Q6's goods to Far Head now — you just carry them into the frame.",
     ],
   },
   seam: {
-    bark: "owner's line: where the first seam is",
-    talk: ["owner's line: where the first seam is, and that the breaker strikes it"],
+    bark: "First seam's right over on the Roundhouse slab!",
+    talk: ["Right where I'm pointing — the first seam is on the Roundhouse slab. Give it a strike with the breaker."],
   },
 };
 /** Where he points in the stages after the take, in metres: the old train's saddle, then the nearer seam (the
