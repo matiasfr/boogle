@@ -8,7 +8,7 @@
 import type { World } from '../ecs/index.ts';
 import { legDone } from './railway-queries-route.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
-import { RIDER_UNIT, TRADE, validPlotKind, lineRoute } from './railway-trade-layout.ts';
+import { RIDER_UNIT, TRADE, deliveredForPlot, validPlotKind, lineRoute } from './railway-trade-layout.ts';
 import { LINE2, RAIL_TRAINS } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
 import { aperture, plot, till, townClock, towns, trains, yardClock, yards } from './railway-rows.ts';
@@ -126,7 +126,8 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
         )
           bad('plot before arrival');
       }
-      if (p.at >= 0 && (ts[town]!.wood < threshold.wood || ts[town]!.stone < threshold.stone)) bad('plot thresholds');
+      const received = ts[town]!;
+      if (p.at >= 0 && !deliveredForPlot(threshold, received.wood, received.stone, received.steel)) bad('plot thresholds');
       paid += p.paid;
     }),
   );

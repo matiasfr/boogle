@@ -469,6 +469,8 @@ export const CANOPY_BOARD = canopyHangoutAt(0, 4, 0);
 export const CANOPY_CHIME = canopyHangoutAt(0, 0, 1);
 
 export const GORGE_HANGOUT = { a: -11.5, c: -19.5, floor: 3.9 };
+export const GORGE_HANGOUT_2 = { ...GORGE_HANGOUT, c: -27.5 };
+export const GORGE_BOARD_2 = gorgeAt(GORGE_HANGOUT_2.a + 4, GORGE_HANGOUT_2.c, GORGE_HANGOUT_2.floor);
 export const GORGE_BOARD = gorgeAt(GORGE_HANGOUT.a + 4, GORGE_HANGOUT.c, GORGE_HANGOUT.floor);
 export const GORGE_HORN = gorgeAt(GORGE_HANGOUT.a, GORGE_HANGOUT.c, GORGE_HANGOUT.floor + 1);
 const rope = ringAt(RING_HANGOUT.u, RING_HANGOUT.lat);
@@ -487,6 +489,7 @@ export const SIGNAL_HOUSES = [
     at: { x: spareRope.x / 100, y: RING_HANGOUT_2.floor / 100 + 1, z: spareRope.z / 100 },
   },
   { slot: 32, event: 'echo', kind: PLOT_KIND.echo, at: GORGE_HORN },
+  { slot: 33, event: 'echo', kind: PLOT_KIND.echo, at: gorgeAt(GORGE_HANGOUT_2.a, GORGE_HANGOUT_2.c, GORGE_HANGOUT_2.floor + 1) },
   { slot: 48, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME },
   { slot: 64, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN },
 ] as const;

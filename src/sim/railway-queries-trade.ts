@@ -20,7 +20,7 @@
 //   ridersAboard(w, route)         riders on the route's line's trains
 import type { World } from '../ecs/index.ts';
 import { LINE_SLOTS } from './railway-trains.ts';
-import { TRADE, TRADE_PCT, type TradePct, type TradeRoute, type TradeYard } from './railway-trade-layout.ts';
+import { TRADE, TRADE_PCT, deliveredForPlot, type TradePct, type TradeRoute, type TradeYard } from './railway-trade-layout.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
 import { TRAIN_PHASE, type RailTrain } from './railway-train.ts';
@@ -93,6 +93,7 @@ export function plotsStakedOf(
   gorge = false,
   canopy = false,
   quay = false,
+  steel = 0,
 ): number[] {
   const arrivals = { ring: joined, gorge, canopy, quay };
   const out: number[] = [];
@@ -100,7 +101,7 @@ export function plotsStakedOf(
     if (out.length >= TRADE.stakedAtOnce) break;
     if ('after' in p && !arrivals[p.after]) continue;
     if ('spare' in p && !bought(0)) continue;
-    if (!bought(k) && wood >= p.wood && stone >= p.stone) out.push(k);
+    if (!bought(k) && deliveredForPlot(p, wood, stone, steel)) out.push(k);
   }
   return out;
 }
@@ -119,6 +120,7 @@ export function plotsStaked(w: World, town: number): number[] {
         legDone(w, 0),
         legDone(w, 3),
         legDone(w, 4),
+        t.steel,
       )
     : [];
 }

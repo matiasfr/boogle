@@ -198,6 +198,33 @@ for (const [town, slot, first, beforeStage, stage] of [
         while (idleSteel.t < early.t + 12000 && delivered() < 16) advance(idleSteel, 1);
         assert.ok(delivered() >= 16, 'two steel loads arrive while the room leaves the next gate shut');
         railwayCheck(idleSteel.w, idleSteel.t);
+        for (const first of [8, 9]) {
+          const s = { w: copy(idleSteel.w), t: idleSteel.t };
+          assert.equal(act(s, 'a', 'rail.buy', { id: 33, kind: 15 }), 0);
+          assert.equal(act(s, 'a', 'rail.buy', { id: 32, kind: first }), 1);
+          assert.equal(act(s, 'a', 'rail.buy', { id: 33, kind: first }), 0);
+          const received = s.w.mut(Town, s.w.lookup(Town, 2)!)!;
+          received.steel = 15;
+          assert.equal(act(s, 'a', 'rail.buy', { id: 33, kind: 15 }), 0);
+          received.steel = delivered();
+          for (const kind of [17 - first, 15]) {
+            const room = { ...s, w: copy(s.w) };
+            const cost = plotPrice(room.w, 2, 1, 50);
+            assert.equal(cost, 300);
+            const purse = room.w.mut(Till, room.w.single(Till))!;
+            purse.poured += cost;
+            purse.boogles += cost;
+            const before = purse.boogles;
+            assert.equal(act(room, 'a', 'rail.buy', { id: 33, kind }), 1);
+            assert.equal(act(room, 'b', 'rail.buy', { id: 33, kind: 15 }), 0);
+            assert.equal(purse.boogles, before - cost);
+            assert.equal(plot(copy(room.w), 33).kind, kind);
+            assert.equal(housesOf(room.w, 2, room.t + TRADE.buildTicks), 2);
+            railwayCheck(room.w, room.t);
+          }
+          const actor = { reach: () => true, height: () => false, cadence: () => true };
+          assert.equal(railValid(s.w, { op: 'rail.buy', id: 33, kind: 15, epoch: 1, request: 1 }, actor), false);
+        }
         awaitSteelAudit(idleSteel);
       });
     assert.deepEqual(plotsStaked(early.w, town), []);
