@@ -1,6 +1,5 @@
 // Compiled leg-2 placements share the massing batch; labels and rock are instantiated under the same owner.
 import type { Group } from 'three';
-import type { Placement } from '../../prefab/types.ts';
 import { compiled as records } from '../../prefab/catalogue.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { instantiate } from '../../prefab/instantiate.ts';
@@ -11,7 +10,7 @@ import { massingClearance } from './massing-clearance.ts';
 import { standWhenClear } from '../railway/frame-occupied.ts';
 
 /** A landform can draw its compiled solid under the placement's own clearance gate. */
-export const landformViews = new Map<string, (owner: OwnedView, root: Group, placement: Placement) => void>();
+export const landformViews = new Map<string, (owner: OwnedView, root: Group) => void>();
 
 function compiled(input: unknown) {
   const value = loadLevelArtifact(input, records.prefabs);
@@ -35,7 +34,7 @@ export function leg2Extras(owner: OwnedView, value: unknown) {
   let solids = 0;
   for (const p of compiled(value).placements.filter((p) => !batched(p.prefab))) {
     const made = instantiate(p.prefab, p, { owner, texts: LEG2_TEXT, still: true });
-    landformViews.get(p.prefab)?.(owner, made.root, p);
+    landformViews.get(p.prefab)?.(owner, made.root);
     clearance.add(made);
     solids += made.solids.length;
     // Each label can be repainted while this area stands (route-greybox/leg-view.ts: a stall pad that connects).

@@ -31,7 +31,9 @@ export function chalkGeometry(id: string) {
     const offset = 3 * index;
     vertices.push(cliff.vertices[offset]!, cliff.vertices[offset + 1]!, cliff.vertices[offset + 2]!);
     const inSection = i % perSection;
-    const tint = tints[Math.ceil((inSection - 2) / 6)]!;
+    // The cap triangle comes first, then two triangles per side course.
+    const bed = inSection < 3 ? 0 : 1 + Math.floor((inSection - 3) / 6);
+    const tint = tints[bed]!;
     colours.push(tint.r, tint.g, tint.b);
   }
   const geo = new THREE.BufferGeometry();
