@@ -28,6 +28,9 @@ const p = ROOM_PLOTS.museum;
 const c = Math.cos(p.yaw),
   s = Math.sin(p.yaw);
 const floor = H(toWorld(p.x), p.z) + 0.14;
+const tableView = (x: number, y: number, z: number): [number, number, number] =>
+  [toWorld(p.x) + x * c + z * s, floor + y, p.z - x * s + z * c];
+window.__debugCam!.set(tableView(0, 4.5, 4.7), tableView(0, 1, 1.05));
 const stand = (x: number, z: number) => {
   teleport(body, toWorld(p.x) + x * c + z * s, floor + 0.9, p.z - x * s + z * c);
   body.velocity.set(0, 0, 0);
@@ -36,6 +39,12 @@ await wait(400);
 require(inspectTown()!.rooms.museum.ready &&
   inspectTown()!.museumBits > 0, 'ready museum draws the shared-world table');
 const said: Record<string, string> = {};
+// Moss stands within talking distance of the left wall. Face her from immediately outside it.
+stand(-p.w / 2 - 0.7, 4.4);
+cam.yaw = me.yaw = p.yaw - Math.PI / 2;
+await wait(500);
+require(interactTarget()?.id !== 'place-talk-moss', 'left wall blocks Talk');
+require(inspectTown()!.residents.moss.on, 'Moss remains active during wall check');
 for (const who of ['moss', 'wren'] as const) {
   const resident = inspectTown()!.residents[who];
   require(resident.on, `${who} is present`);

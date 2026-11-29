@@ -244,6 +244,8 @@ function buildExhibit(p: JsonObject): THREE.Object3D {
   if (p.piece === 'bits') {
     if (typeof p.capacity !== 'number' || p.capacity !== 720) throw new Error('museum: unexpected table capacity');
     const bits = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), bitsMat, p.capacity);
+    // Warm-up compiles the material before the first miniature update.
+    bits.setColorAt(0, new THREE.Color(0xffffff));
     bits.frustumCulled = false;
     bits.count = 0;
     return bits;

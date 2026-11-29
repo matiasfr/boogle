@@ -1,0 +1,1 @@
+﻿The WebGPU capture shows the museum after entering from the street. The miniature has green trees, painted roofs, dark track and red train markers. The same run checked Talk from outside the left wall and spoke to Moss and Wren indoors.
