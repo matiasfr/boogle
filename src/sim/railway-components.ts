@@ -348,6 +348,7 @@ export const Town = defineComponent(
     wood: 'int',
     stone: 'int',
     giftStone: 'int',
+    salt: 'int',
     steel: 'int',
     wait0: 'int',
     wait1: 'int',

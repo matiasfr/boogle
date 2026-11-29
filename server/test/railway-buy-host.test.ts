@@ -10,7 +10,7 @@ import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
 import { townPlotBoard } from '../../src/place/town-plan.ts';
 import { RING_HANGOUT, RING_HANGOUT_2, RING_HANGOUT_2_BOARD, ringAt } from '../../src/sim/railway-ring-layout.ts';
 import { Till, Town, Yard } from '../../src/sim/railway-components.ts';
-import { CANOPY_BOARD, GORGE_BOARD, GORGE_BOARD_2, QUAY_BOARD } from '../../src/sim/railway-route.ts';
+import { CANOPY_BOARD, GORGE_BOARD, GORGE_BOARD_2, QUAY_BOARD, QUAY_BOARD_2 } from '../../src/sim/railway-route.ts';
 import { WebSocket, createService, loadConfig } from './helpers/accounts.ts';
 import { setTune } from '../../src/sim/tune.ts';
 import { railwayRoomId, RAILWAY_PLAY_NS } from '../../src/world/railway-namespace.ts';
@@ -261,6 +261,37 @@ for (const [slot, first, signal, stage, board] of [
         await f.restart();
         assert.equal(plot(f.w, slot).kind, kind);
         assert.equal(f.h.hasSignalHouse(slot), kind === signal);
+        if (slot === 64) {
+          const id = 65;
+          const q = f.w.mut(Town, f.w.lookup(Town, 4)!)!;
+          const stock = f.w.mut(Yard, f.w.lookup(Yard, 4)!)!;
+          const spare = [QUAY_BOARD_2.x, QUAY_BOARD_2.y, QUAY_BOARD_2.z].map((v) => Math.round(v * 100));
+          const purse = f.w.mut(Till, f.w.single(Till))!;
+          const offer = kind === 13 ? 12 : 16;
+          purse.poured = 0;
+          purse.landed = 299 + purse.spent;
+          purse.boogles = 299;
+          stock.made += 15 - q.salt;
+          q.salt = 15;
+          assert.equal(f.send({ id, kind: offer }, 'alice', spare).result?.status, 'rejected');
+          q.salt++;
+          stock.made++;
+          assert.equal(f.send({ id, kind: offer }, 'alice', spare).result?.status, 'rejected');
+          purse.boogles++;
+          purse.poured++;
+          assert.equal(f.send({ id, kind: offer }, 'alice', at).result?.status, 'rejected');
+          assert.equal(f.send({ id, kind }, 'alice', spare).result?.status, 'rejected');
+          assert.equal(f.send({ id, kind: offer }, 'alice', spare).result?.status, 'accepted');
+          assert.equal(f.send({ id, kind: offer }, 'bob', spare).result?.status, 'rejected');
+          assert.equal(till(f.w).boogles, 0);
+          assert.equal(plot(f.w, id).paid, 300);
+          const built = plot(f.w, id).at + TRADE.buildTicks;
+          assert.equal(tillRate(f.w, TRADE_PCT, built) - tillRate(f.w, TRADE_PCT, built - 1), 34);
+          await f.step(TRADE.buildTicks);
+          await f.restart();
+          assert.equal(plot(f.w, id).kind, offer);
+          assert.equal(f.h.hasSignalHouse(id), offer === 12);
+        }
         if (slot === 32 && kind === 9) {
           const p = GORGE_BOARD_2;
           const spare = [p.x, p.y, p.z].map((v) => Math.round(v * 100));

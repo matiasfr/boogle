@@ -607,6 +607,7 @@ for (const [event, slot] of [
   ['echo', 33],
   ['chime', 48],
   ['foghorn', 64],
+  ['foghorn', 65],
 ] as const)
   test(`${event} at slot ${slot} relays one nearby visible pull to the other client after construction`, async (t) => {
     const { svc, base } = await start({ SERVER_ROOMS: '*' });

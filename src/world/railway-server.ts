@@ -7,7 +7,9 @@
 // Validation reads the facts the action carried (the actor's own position and action clock) through `Actor`.
 import { townPlotBoard, TOWN_BOARD } from '../place/town-plan.ts';
 import { RING_HANGOUT, RING_HANGOUT_BOARD, RING_HANGOUT_2, RING_HANGOUT_2_BOARD } from '../sim/railway-ring-layout.ts';
-import { CANOPY_BOARD, GORGE_BOARD, GORGE_BOARD_2, QUAY_BOARD } from '../sim/railway-route.ts';
+import { CANOPY_BOARD, GORGE_BOARD, GORGE_BOARD_2, QUAY_BOARD, QUAY_BOARD_2 } from '../sim/railway-route.ts';
+
+const outerBoards = new Map([[32, GORGE_BOARD], [33, GORGE_BOARD_2], [48, CANOPY_BOARD], [64, QUAY_BOARD], [65, QUAY_BOARD_2]]);
 import { HALL, TILL } from '../place/home-station.ts';
 import { railInt, railYaw, railSource, RAILWAY_MAX_INT, type RailAction, type RailResult } from '../sim/railway.ts';
 import { RAILWAY_SOURCES, RAILWAY_T1 as T1 } from '../sim/railway-layout.ts';
@@ -303,11 +305,11 @@ export function railValid(w: World, e: RailAction, actor: Actor, tick = 0): bool
         const terrace = e.id === 16 ? RING_HANGOUT : RING_HANGOUT_2;
         return height(terrace.floor) && actor.reach(board.x, board.z, TOWN_BOARD.reach * 100);
       }
-      if (e.id === 32 || e.id === 33 || e.id === 48 || e.id === 64) {
-        const board = e.id === 32 ? GORGE_BOARD : e.id === 33 ? GORGE_BOARD_2 : e.id === 48 ? CANOPY_BOARD : QUAY_BOARD;
+      const outer = outerBoards.get(e.id);
+      if (outer) {
         return (
-          height(board.y * 100) &&
-          actor.reach(Math.round(board.x * 100), Math.round(board.z * 100), TOWN_BOARD.reach * 100)
+          height(outer.y * 100) &&
+          actor.reach(Math.round(outer.x * 100), Math.round(outer.z * 100), TOWN_BOARD.reach * 100)
         );
       }
       const board = townPlotBoard(e.id % 16);

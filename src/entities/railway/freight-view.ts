@@ -57,7 +57,8 @@ function paintCount({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: re
 }
 
 export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
-  const yards = TRADE.yards.map((yard, slot) => {
+  const yards = TRADE.yards.flatMap((yard, slot) => {
+    if (yard.goods === 'salt') return []; // Saltpan's pile is mounted with the Port Quay view.
     const centre = CENTRES[slot];
     const x = centre ? toWorld(centre.x) : ringPile.x / 100;
     const z = centre ? centre.z : ringPile.z / 100;
@@ -97,7 +98,7 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
       { owner, texts: { count: ['0'] }, paintLabel: (sign, lines) => paintCount(sign, lines, yard.goods !== 'wood') },
     );
     board.root.name = `freight:yard${slot}:board`;
-    return { slot, crates, board, count: -1, shown: false };
+    return [{ slot, crates, board, count: -1, shown: false }];
   });
   return {
     update() {

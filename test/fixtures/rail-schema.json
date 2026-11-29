@@ -1,5 +1,5 @@
 {
- "worldNs": "v95",
+ "worldNs": "v96",
  "components": [
   {
    "kind": "rail",
@@ -1254,6 +1254,10 @@
     ],
     [
      "giftStone",
+     "int"
+    ],
+    [
+     "salt",
      "int"
     ],
     [

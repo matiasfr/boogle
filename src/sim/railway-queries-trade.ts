@@ -56,6 +56,8 @@ export function yardOpen(w: World, yard: TradeYard) {
       return w.get(Works, worksId(w))!.pierSet >= WORKS.pier;
     case 'ring':
       return ringJoined(w);
+    case 'quay':
+      return legDone(w, 4);
     case 'gorge':
       return ringJoined(w) && legDone(w, 0);
     default:
@@ -118,7 +120,18 @@ function outwardBlocksBuild(w: World) {
   });
 }
 export function outwardAvailable(w: World, slot: number) {
-  return ringJoined(w) && emptyOutwardCar(w.get(Train, w.lookup(Train, slot)!)!) && !outwardBlocksBuild(w);
+  const car = w.get(Train, w.lookup(Train, slot)!)!;
+  if (!ringJoined(w) || car.wagon || car.workStop || car.foot || car.steel) return false;
+  if (!emptyOutwardCar(car)) {
+    // A fleet can have every kit car preloaded for a later frame. Its freight still runs
+    // once the current rack is full, provided no free running car can make the trip.
+    const line = RAIL_TRAINS[slot]!.line;
+    if (!legKitWaiting(w, line, car) || LINE_SLOTS[line]!.some(k => {
+      const other = w.get(Train, w.lookup(Train, k)!)!;
+      return other.phase !== TRAIN_PHASE.SHED && emptyOutwardCar(other);
+    })) return false;
+  }
+  return !outwardBlocksBuild(w);
 }
 /** A yard's crates aboard its line's trains. */
 export function freightAboard(w: World, yard: number) {
@@ -142,6 +155,7 @@ export function plotsStakedOf(
   canopy = false,
   quay = false,
   steel = 0,
+  salt = 0,
 ): number[] {
   const arrivals = { ring: joined, gorge, canopy, quay };
   const out: number[] = [];
@@ -149,7 +163,7 @@ export function plotsStakedOf(
     if (out.length >= TRADE.stakedAtOnce) break;
     if ('after' in p && !arrivals[p.after]) continue;
     if ('spare' in p && !bought(0)) continue;
-    if (!bought(k) && deliveredForPlot(p, wood, stone, steel)) out.push(k);
+    if (!bought(k) && deliveredForPlot(p, wood, stone, steel, salt)) out.push(k);
   }
   return out;
 }
@@ -169,6 +183,7 @@ export function plotsStaked(w: World, town: number): number[] {
         legDone(w, 3),
         legDone(w, 4),
         t.steel,
+        t.salt,
       )
     : [];
 }

@@ -462,6 +462,9 @@ export function quayHangoutAt(u: number, l: number, y: number) {
   const s = QUAY_HANGOUT;
   return { x: s.x + u * s.nz + l * s.nx, y: s.floor + y, z: s.z - u * s.nx + l * s.nz };
 }
+export const QUAY_HANGOUT_2 = quayHangoutAt(13, 0, 0);
+export const QUAY_BOARD_2 = quayHangoutAt(13, 4, 0);
+export const QUAY_FOGHORN_2 = quayHangoutAt(13, 2, 1);
 export const QUAY_BOARD = quayHangoutAt(0, 4, 0);
 export const QUAY_FOGHORN = quayHangoutAt(0, 2, 1);
 
@@ -497,6 +500,7 @@ export const SIGNAL_HOUSES = [
   },
   { slot: 48, event: 'chime', kind: PLOT_KIND.chime, at: CANOPY_CHIME },
   { slot: 64, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN },
+  { slot: 65, event: 'foghorn', kind: PLOT_KIND.foghorn, at: QUAY_FOGHORN_2 },
 ] as const;
 
 // ---------------------------------------------------------------- step 3: what the rules read (greybox-route.md)

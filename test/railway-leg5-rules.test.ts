@@ -6,7 +6,9 @@ import { stopsOf } from '../src/sim/railway-queries.ts';
 import { RAIL_HALTS, RAIL_LINES, trainPassesBy } from '../src/sim/railway-lines.ts';
 import { fleetOf, TRAIN_PHASE, reqHas, trainRequestable } from '../src/sim/railway-train.ts';
 import { LINE_SLOTS } from '../src/sim/railway-trains.ts';
-import { train } from '../src/sim/railway-rows.ts';
+import { town, train, trains, yard } from '../src/sim/railway-rows.ts';
+import { freightAboard } from '../src/sim/railway-queries-trade.ts';
+import { checkTrade } from '../src/sim/railway-check-trade.ts';
 import { Route } from '../src/sim/railway-components.ts';
 import { laySection } from '../src/sim/railway-seed-legs.ts';
 import { legRailheadHold } from '../src/sim/railway-sys-route-kit.ts';
@@ -74,10 +76,61 @@ test('cave trains relay six Wall kits through the prefix of open halts', () => {
         assert.ok(i < 8000);
         advance(port, 1);
       }
+      // A full rack at the shut Deep Span gate leaves the Saltpan trains free.
+      const initial = town(w, 4).salt;
+      for (let wait = 0; town(w, 4).salt < initial + 16; wait++) {
+        assert.ok(wait < 20000, 'two Saltpan loads reach the quay at the shut gate');
+        advance(port, 1);
+      }
+      assert.equal(town(w, 4).salt, initial + 16);
       assert.ok(act(port, 'a', 'rail.depotTake', { leg: k }) > 0);
       assert.ok(act(port, 'a', 'rail.legStock', { leg: k }) > 0);
       assert.equal(act(port, 'a', 'rail.gate', op), 1);
       assert.equal(legRow(w, k).start, -1);
+      // Choose when to feed the last bill so the real Wall lay finishes during a laden run.
+      const forecast = unaudited(port);
+      advance(forecast, LEG_TUNE.layTicks);
+      const crossing = () => slots.find(j => {
+        const r = train(forecast.w, j);
+        return r.freightOrigin === 5 && r.freight === 8 && r.phase === TRAIN_PHASE.RUN && r.to === 3;
+      });
+      for (let wait = 0; crossing() === undefined; wait++) {
+        assert.ok(wait < 20000, 'Saltpan car departs before the lap joins');
+        advance(forecast, 1);
+      }
+      const slot = crossing()!;
+      advance(port, forecast.t - port.t - LEG_TUNE.layTicks);
+      laySection(port, k, (s, ticks) => {
+        const joining = legRow(s.w, k).start + LEG_TUNE.layTicks === s.t + 1;
+        if (joining) {
+          assert.deepEqual([train(w, slot).track, train(w, slot).to, train(w, slot).freightOrigin], [0, 3, 5]);
+          assert.equal(freightAboard(w, 4), 8);
+        }
+        advance(s, ticks);
+        if (joining) {
+          const r = train(w, slot);
+          assert.deepEqual([r.track, r.to, r.freightOrigin, r.freight], [1, 12, 5, 8]);
+          checkTrade(w, s.t);
+        }
+      });
+      const before = town(w, 4).salt;
+      for (let wait = 0; train(w, slot).freightOrigin === 5; wait++) {
+        assert.ok(wait < 12000);
+        advance(port, 1);
+      }
+      assert.equal(town(w, 4).salt, before + 8);
+      // A second, new load must board at the remapped stop and land on the joined line.
+      const landed = town(w, 4).salt;
+      let pickup = false;
+      for (let wait = 0; town(w, 4).salt < landed + 16; wait++) {
+        assert.ok(wait < 24000, 'unattended salt delivery on the joined fleet');
+        pickup ||= trains(w).some(r => r.at === 13 && r.track === 1 && r.freightOrigin === 5);
+        advance(port, 1);
+      }
+      assert.ok(pickup);
+      assert.equal(town(w, 4).salt, landed + 16);
+      assert.equal(yard(w, 4).made, yard(w, 4).stock + freightAboard(w, 4) + town(w, 4).salt);
+      continue;
     }
     laySection(port, k);
   }

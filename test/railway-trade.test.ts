@@ -44,6 +44,7 @@ import {
   fareOf,
   freightAboard,
   freightStop,
+  yardOpen,
   outwardAvailable,
   plotsStaked,
   plotsStakedOf,
@@ -188,7 +189,7 @@ for (const [town, slot, first, beforeStage, stage] of [
   test(stage + ' stakes slot ' + slot + ' and each completed choice feeds only the far queue', async (t) => {
     const early = buildSeedWorld(beforeStage);
     if (beforeStage === 'gorge-reached') {
-      const outward = [...TRADE.yards.entries()].filter(([, row]) => 'dir' in row && row.dir === 1);
+      const outward = [...TRADE.yards.entries()].filter(([, row]) => 'dir' in row && row.dir === 1 && yardOpen(early.w, row));
       await t.test('every outward yard delivers unattended at the shut gate', () => {
         const s = { w: copy(early.w), t: early.t };
         const landed = outward.map(([slot, row]) => {
@@ -319,6 +320,37 @@ for (const [town, slot, first, beforeStage, stage] of [
     assert.equal(act(early, 'a', 'rail.buy', { id: slot, kind: first }), 0);
     for (const kind of [first, first + 1]) {
       const seed = buildSeedWorld(stage);
+      if (stage === 'port-reached' && kind === first) {
+        await t.test('two Saltpan loads at Port Quay, including a capped resume during the first trip', () => {
+          const live = { w: copy(seed.w), t: seed.t };
+          const salt = () => towns(live.w)[4]!.salt;
+          assert.equal(salt(), 0);
+          while (!freightAboard(live.w, 4) && live.t < seed.t + 16000) advance(live, 1);
+          assert.equal(freightAboard(live.w, 4), 8);
+          const frozen = trains(live.w).map(r => ({ ...r }));
+          const before = { ...yard(live.w, 4) };
+          assert.equal(before.stock, 0);
+          railResume(live.w, 36000, 999, live.t, railAwayCredit(36000));
+          assert.deepEqual(trains(live.w), frozen);
+          assert.equal(salt(), 0);
+          assert.deepEqual(yard(live.w, 4), { ...before, stock: 8, made: before.made + 8 });
+          const hash = live.w.hash();
+          railResume(live.w, 36000, 999, live.t, railAwayCredit(36000));
+          assert.equal(live.w.hash(), hash);
+          for (const target of [8, 16]) {
+            while (salt() < target && live.t < seed.t + 32000) advance(live, 1);
+            assert.equal(salt(), target);
+            checkTrade(live.w, live.t);
+          }
+          assert.equal(act(live, 'a', 'rail.buy', { id: 65, kind: 16 }), 0);
+          assert.equal(act(live, 'a', 'rail.buy', { id: 64, kind: 12 }), 1);
+          assert.deepEqual(plotsStaked(live.w, 4), [1]);
+          const received = live.w.mut(Town, live.w.lookup(Town, 4)!)!;
+          received.salt--;
+          assert.deepEqual(plotsStaked(live.w, 4), []);
+          assert.throws(() => checkTrade(live.w, live.t), /freight conservation/);
+        });
+      }
       const before = tillRow(seed.w).boogles;
       const actor: Actor = { reach: () => false, height: () => true, cadence: () => true };
       assert.equal(railValid(seed.w, { op: 'rail.buy', id: slot, kind, epoch: 1, request: 1 }, actor), false);
