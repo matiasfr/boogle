@@ -321,7 +321,7 @@ export function buildStation(spec0: Station, place: FrameAt, owner: OwnedView) {
   // frame as you walk up beside the track past the depot rack (owner, 9 November: signs in the world before hovering
   // text). Both faces carry it.
   const campBill = spec0.id === 'T1';
-  const width = campBill ? 4.4 : 2.2;
+  const width = campBill ? 3.4 : 2.2;
   const bill = signBoard(owner, { w: width, h: width / 2, px: 512, foot: campBill ? 0.25 : 1.5, posts: 'two' });
   const billEnd = FRAME_W / 2 + 0.8;
   // T3's full log pile hid the missing beam row. Keep the existing bill beside the pile,
@@ -332,7 +332,7 @@ export function buildStation(spec0: Station, place: FrameAt, owner: OwnedView) {
     byaw = yaw;
   // Put the first bill beside the approach, close enough to read from the landing pad.
   if (campBill) {
-    bx = THREE.MathUtils.lerp(CAMP_PAD.x, x - Math.sin(yaw) * billEnd, 0.25);
+    bx = THREE.MathUtils.lerp(CAMP_PAD.x, x - Math.sin(yaw) * billEnd, 0.25) + 1.6;
     bz = THREE.MathUtils.lerp(CAMP_PAD.z, z - Math.cos(yaw) * billEnd, 0.25);
     byaw = Math.atan2(CAMP_PAD.x - bx, CAMP_PAD.z - bz);
   }
@@ -344,7 +344,17 @@ export function buildStation(spec0: Station, place: FrameAt, owner: OwnedView) {
   }
   bill.mesh.position.set(bx, campBill ? H(bx, bz) : (place.y ?? H(bx, bz)), bz);
   bill.mesh.rotation.y = byaw;
-  if (campBill) mountCampPennants(owner, bill.mesh, width, 0.25 + width / 2 + 0.06);
+  if (campBill) {
+    // The arrival crane passes the landing board before the hand-off. Read the same
+    // painted bill across the works there, with the same updates and visibility.
+    const worksBill = bill.mesh.clone(false);
+    worksBill.position.set(x + 6.35, H(x + 6.35, z - 2), z - 2);
+    worksBill.scale.setScalar(0.85);
+    worksBill.rotation.y = 0;
+    owner.root.add(worksBill);
+    bill.mesh.attach(worksBill);
+    mountCampPennants(owner, bill.mesh, width, 0.25 + width / 2 + 0.06);
+  }
   let painted = '';
 
   const slot = new THREE.Vector3();

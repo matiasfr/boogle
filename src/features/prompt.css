@@ -55,6 +55,7 @@ body.touch .prompt-chip {
   pointer-events: none;
 }
 .speech-line {
+  translate: 0 -44px;
   width: min(230px, 60vw);
   padding: 8px 12px;
   color: var(--ink);
@@ -63,6 +64,16 @@ body.touch .prompt-chip {
   border-radius: 14px;
   font: 400 16px/1.2 var(--font-display);
   text-align: center;
+}
+/* Give the resident's offer room beside the works on a wide screen. The action chip
+   keeps pointing at the hand, even when the paper opens to its left. */
+@media (min-width: 700px) {
+  .speech-line {
+    translate: calc(50% + 24px) -56px;
+  }
+  .offer-left .speech-line {
+    translate: calc(-50% - 24px) -56px;
+  }
 }
 .speech-cue .prompt-chip[hidden] {
   display: none;
