@@ -244,7 +244,7 @@ export function goldenShard(shard: number) {
     test('outward Quarry calls preserve the v93 wait for the Causeway kit', () => {
       const priorWait = 1126;
       const wait = got['causeway-open']!.tick - got['notch-reached']!.tick;
-      assert.ok(wait <= priorWait, `Bell Rock to Causeway: ${wait} ticks, v93 took ${priorWait}`);
+      assert.equal(wait, priorWait, 'Ring and Gorge freight preserve the Bell Rock to Causeway kit timetable');
     });
 
   if (shard === 0)

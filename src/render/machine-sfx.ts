@@ -118,7 +118,7 @@ export function foghornNote(x: number, z: number, beat: number, soft = false) {
   }
 }
 
-export function bell(x: number, z: number, range = HEAR, volume = 0.16): void {
+export function bell(x: number, z: number, range = HEAR, volume = 0.16, hz = 1320): void {
   const a = at(x, z, volume, range);
   if (!a) return;
   const { ctx, out, g, t } = a;
@@ -130,7 +130,7 @@ export function bell(x: number, z: number, range = HEAR, volume = 0.16): void {
   ] as const) {
     const o = ctx.createOscillator();
     o.type = 'sine';
-    o.frequency.value = 1320 * mul;
+    o.frequency.value = hz * mul;
     o.connect(env(ctx, out, t, g * k, 0.003, decay));
     o.start(t);
     o.stop(t + decay + 0.1);

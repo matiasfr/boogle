@@ -4,7 +4,7 @@
 // stop freight adds.
 //
 //   yardId, townId                 the rows' entity ids by slot
-//   lineYard(line)                 the yard slot a line loads at and delivers for (-1 none)
+//   yardAtStop(line, stop, dir)    the yard serving this stop and heading (-1 for no yard)
 //   freightAboard(w, yard)         a yard's crates aboard its line's trains
 //   plotsStakedOf(town, wood, stone, bought)   the plots staked for those deliveries (R2), lowest first
 //   plotsStaked(w, town)           the same on the world, excluding bought plots
@@ -20,7 +20,14 @@
 //   ridersAboard(w, route)         riders on the route's line's trains
 import type { World } from '../ecs/index.ts';
 import { LINE_SLOTS } from './railway-trains.ts';
-import { TRADE, TRADE_PCT, type TradePct, type TradeRoute, type TradeYard } from './railway-trade-layout.ts';
+import {
+  TRADE,
+  TRADE_PCT,
+  deliveredForPlot,
+  type TradePct,
+  type TradeRoute,
+  type TradeYard,
+} from './railway-trade-layout.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
 import { TRAIN_PHASE, type RailTrain } from './railway-train.ts';
@@ -42,9 +49,9 @@ import { legDone, legKitSurplus, legKitWaiting, legRow } from './railway-queries
 
 export const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
-/** Each original freight car serves at most one yard per direction. */
-export const lineYard = (line: number, dir = -1): number =>
-  TRADE.yards.findIndex((y: TradeYard) => y.line === line && (y.dir ?? -1) === dir);
+/** Index the pickup by original line, departure direction and physical halt. */
+export const yardAtStop = (line: number, stop: number, dir: number): number =>
+  TRADE.yards.findIndex((y: TradeYard) => y.line === line && y.stop === stop && (y.dir ?? -1) === dir);
 
 const emptyOutwardCar = (r: Readonly<Row<typeof Train>>) =>
   !r.wagon && !r.legKit && !r.foot && !r.logs && !r.rails && !r.steel && !r.workStop;
@@ -80,8 +87,7 @@ export function outwardAvailable(w: World, slot: number) {
 export const freightAboard = (w: World, yard: number) =>
   LINE_SLOTS[TRADE.yards[yard]!.line]!.reduce((n, k) => {
     const r = w.get(Train, w.lookup(Train, k)!)!;
-    const outward = 'dir' in TRADE.yards[yard]!;
-    return n + (r.outward === outward ? r.freight - r.stoneGivers.length / 2 : 0);
+    return n + (r.freightOrigin === yard + 1 ? r.freight - r.stoneGivers.length / 2 : 0);
   }, 0);
 /** The plots on offer (staked) in `town` for its deliveries: the lowest unbought plots whose timber and stone
  * thresholds are met, at most TRADE.stakedAtOnce (call 1). A query, not state: a late joiner and a reload agree. */
@@ -94,6 +100,7 @@ export function plotsStakedOf(
   gorge = false,
   canopy = false,
   quay = false,
+  steel = 0,
 ): number[] {
   const arrivals = { ring: joined, gorge, canopy, quay };
   const out: number[] = [];
@@ -101,7 +108,7 @@ export function plotsStakedOf(
     if (out.length >= TRADE.stakedAtOnce) break;
     if ('after' in p && !arrivals[p.after]) continue;
     if ('spare' in p && !bought(0)) continue;
-    if (!bought(k) && wood >= p.wood && stone >= p.stone) out.push(k);
+    if (!bought(k) && deliveredForPlot(p, wood, stone, steel)) out.push(k);
   }
   return out;
 }
@@ -120,6 +127,7 @@ export function plotsStaked(w: World, town: number): number[] {
         legDone(w, 0),
         legDone(w, 3),
         legDone(w, 4),
+        t.steel,
       )
     : [];
 }
@@ -132,11 +140,14 @@ export function plotsStaked(w: World, town: number): number[] {
 export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: number, dir: number) {
   // The yard belongs to the original freight car. Its stop is on the running line.
   const line = RAIL_TRAINS[slot]!.line,
-    y = lineYard(line, dir);
+    y = yardAtStop(line, k, dir);
   if (y < 0) return false;
   const yard: TradeYard = TRADE.yards[y]!;
   if (k !== yard.stop || k === 0 || k >= stopsOf(w, runLine(slot, legDone(w, WALL_LEG))).length - 1) return false;
-  if (yard.after === 'ring' && !outwardAvailable(w, slot)) return false;
+  if (yard.dir === 1 && !outwardAvailable(w, slot)) return false;
+  // Ring is already the outward stone train's delivery stop. Pick up the next load
+  // on that stand (or a requested stand), keeping build feeders on their timetable.
+  if (yard.after === 'gorge') return false;
   if (yard.after === 'pier' && w.get(Works, worksId(w))!.pierSet < WORKS.pier) return false;
   // Ruling D (greybox route, 12 November; amends call 4's kit exemption): no stop while a kit is owed or aboard and able
   // to unload at a halt open now; a leg kit waiting for its railhead (legKitWaiting) is no errand.
@@ -144,7 +155,7 @@ export function freightStop(w: World, slot: number, r: Readonly<RailTrain>, k: n
   // The ruling of 12 November: while line 2's wagon is owed footings, the economy adds no stop on that line.
   if (footingsOwed(w, line)) return false;
   const freight = w.get(Train, w.lookup(Train, slot)!)!.freight;
-  if (dir > 0 && !freight && quarryStoneMarked(w) > 0) return true;
+  if (yard.after === 'ring' && !freight && quarryStoneMarked(w) > 0) return true;
   // The original Quarry trains make the automatic outward calls. The coaches added
   // for later railheads keep the homeward service spaced, and load on requested calls.
   if (

@@ -10,7 +10,7 @@ import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
 import { townPlotBoard } from '../../src/place/town-plan.ts';
 import { RING_HANGOUT, RING_HANGOUT_2, RING_HANGOUT_2_BOARD, ringAt } from '../../src/sim/railway-ring-layout.ts';
 import { Till, Town, Yard } from '../../src/sim/railway-components.ts';
-import { CANOPY_BOARD, GORGE_BOARD, QUAY_BOARD } from '../../src/sim/railway-route.ts';
+import { CANOPY_BOARD, GORGE_BOARD, GORGE_BOARD_2, QUAY_BOARD } from '../../src/sim/railway-route.ts';
 import { WebSocket, createService, loadConfig } from './helpers/accounts.ts';
 import { setTune } from '../../src/sim/tune.ts';
 import { railwayRoomId, RAILWAY_PLAY_NS } from '../../src/world/railway-namespace.ts';
@@ -261,6 +261,22 @@ for (const [slot, first, signal, stage, board] of [
         await f.restart();
         assert.equal(plot(f.w, slot).kind, kind);
         assert.equal(f.h.hasSignalHouse(slot), kind === signal);
+        if (slot === 32 && kind === 9) {
+          const p = GORGE_BOARD_2;
+          const spare = [p.x, p.y, p.z].map((v) => Math.round(v * 100));
+          const g = f.w.mut(Town, f.w.lookup(Town, 2)!)!;
+          f.w.mut(Yard, f.w.lookup(Yard, 3)!)!.made += 16 - g.steel;
+          g.steel = 16;
+          const purse = f.w.mut(Till, f.w.single(Till))!;
+          purse.poured += 300;
+          purse.boogles += 300;
+          assert.equal(f.send({ id: 33, kind: 8 }, 'alice', [spare[0]!, -50, spare[2]!]).result?.status, 'rejected');
+          assert.equal(f.send({ id: 33, kind: 8 }, 'alice', spare).result?.status, 'accepted');
+          assert.equal(f.h.hasSignalHouse(33), false);
+          await f.step(TRADE.buildTicks);
+          await f.restart();
+          assert.equal(f.h.hasSignalHouse(33), true);
+        }
       } finally {
         await f.close();
       }

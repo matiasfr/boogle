@@ -137,7 +137,8 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
   const ground = createIslandGround(RING_CONES, { x: FAR.x + ORIGIN.x, z: FAR.z + ORIGIN.z });
   const cw = 1024,
     ch = Math.round((cw * 0.65) / 1.2);
-  let countPainted = false;
+  let countPainted: boolean;
+  let boardLines: string[] = [];
   const ink = {
     font: '',
     measureText(line: string) {
@@ -160,25 +161,31 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
     PAINT: { ground: '', ink: '', rim: '' },
   });
   const create = sourceFunction<(...args: unknown[]) => { update(w: unknown, visible: boolean): void }>(
-    'src/entities/ring-island/second-plot.ts',
-    'ringStake',
+    'src/entities/town/freight-stake.ts',
+    'freightStake',
     {
       THREE,
       paintBoard,
       growingLines,
-      town: () => ({ stone: 8, giftStone: 0 }),
+      town: () => ({ stone: 8, steel: 8, giftStone: 0 }),
       accounts: () => [],
       createPrefabBatch: () => ({ mesh: { setColorAt() {} } }),
       instantiate: (_key: string, _placement: unknown, options: { paintLabel?: typeof paintBoard }) => ({
         setEnabled() {},
         relabel(_key: string, lines: string[]) {
+          boardLines = lines;
           (options.paintLabel ?? defaultPaint)({ cw, ch, g: ink as unknown as CanvasRenderingContext2D }, lines);
         },
       }),
     },
   );
-  create({}, ground, () => new THREE.Vector3(), 0).update({}, true);
-  assert.ok(countPainted);
+  for (const hub of [1, 2]) {
+    countPainted = false;
+    create({}, ground, () => new THREE.Vector3(), 0, hub).update({}, true);
+    assert.ok(countPainted);
+    assert.ok(boardLines.includes(`[Placeholder: ${hub === 1 ? 'Stone' : 'Steel'} 8 / 16]`));
+    assert.match(boardLines.at(-1)!, hub === 1 ? /Quarry trains/ : /Ringworks trains/);
+  }
 });
 
 test('every Ring stone count and three long donor names fit inside the rim', () => {

@@ -365,7 +365,7 @@ export async function createRailwayTrains(
        * crates), from the row's logs and rails past one section's bill: the hold's cue at the railhead. */
       tailDeck: steel && line !== LINE2 ? crates.deck(steelRock, () => {}, owner.root) : null,
       tailCount: -1,
-      goods: TRADE.yards.find((yard) => yard.line === line)?.goods,
+
       solid: solidLoad,
       // A kit car says whose kit it carries (./kit-board.ts; the greybox route's step 4 review, answer j): line 2's and
       // the greybox route's own lines' (greybox-leg2.md, step 4: "the kit board's number").
@@ -697,10 +697,10 @@ export async function createRailwayTrains(
     teleport(b, b.position.x, top + PLAYER_R + 0.02, b.position.z);
     b.velocity.set(b.velocity.x, Math.max(0, b.velocity.y), b.velocity.z);
   }
-  function drawLoad(tr: typeof first, kit: number, freight: number) {
+  function drawLoad(tr: typeof first, kit: number, freight: number, origin: number) {
     const capacity = tr.deck.held.length;
     const count = Number.isFinite(kit) ? Math.max(0, Math.min(capacity, Math.floor(kit))) : 0;
-    const goods = tr.goods;
+    const goods = TRADE.yards[origin - 1]?.goods;
     const loaded = goods && Number.isFinite(freight) ? Math.max(0, Math.min(capacity - count, Math.floor(freight))) : 0;
     let changed = tr.count !== count;
     if (changed) {
@@ -1003,7 +1003,7 @@ export async function createRailwayTrains(
       }
       tr.carOn = on && wearsTail(tr, last.boiler ?? 0);
       tr.meshByRole('engine').scale.set(1, 1, 1);
-      drawLoad(tr, kitShown(tr, last), last.freight);
+      drawLoad(tr, kitShown(tr, last), last.freight, last.freightOrigin);
       tr.tailCount = -1;
       drawTail(tr, last);
     });
@@ -1555,7 +1555,7 @@ export async function createRailwayTrains(
             if (tr.tailDeck) tr.tailCount = tailKeep;
           }
         }
-        drawLoad(tr, unloading && tr.line === LINE2 ? tr.count : kitShown(tr, row), row.freight);
+        drawLoad(tr, unloading && tr.line === LINE2 ? tr.count : kitShown(tr, row), row.freight, row.freightOrigin);
         drawTail(tr, row);
         if (tr.line === LINE2 && tr.last) footArrivals(tr, row, tr.last);
         tr.last = { ...row };

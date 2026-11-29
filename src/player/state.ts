@@ -13,6 +13,7 @@ export const me = {
   avatar: null as Avatar | null,
   yaw: 0,
   coyote: 0,
+  springAirTime: 0, // remaining seconds of steerable momentum after the Gorge plank
   jumpQueued: 0,
   jumpPresses: 0, // ever, for the playtest data's summary (src/proto/playdata/record.ts)
   jumpHeld: false,

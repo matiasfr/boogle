@@ -12,6 +12,12 @@ export const gorgeAt = (a: number, c: number, y = 0) => ({
 });
 /** The halt's deck: the platforms' top, 0.9 m over the 3.0 m rails. */
 export const GORGE_DECK = 3.9;
+export const SPLASH_PLANK = { root: 3, tip: 7.5, c: -25.5, width: 1.2, rise: 0.5 };
+export const SPLASH_RINGS = [
+  [11, -21],
+  [16, -19],
+  [22, -17],
+] as const;
 /** The rim (the stacks' top in the map). */
 export const GORGE_RIM = 85;
 const WALL = 45;

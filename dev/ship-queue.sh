@@ -20,8 +20,8 @@
 # review, the stamp is stale or the orchestrator's read is missing, 5 not on main after the wait, 6 held by a red
 # nightly, 7 held by a red main, 8 with --wait: the ship conflicts with main, seen while its CI runs or on its pull
 # request (rerun to reship). An append-only calls-log conflict is retried once through the same gates. 9 held
-# by the world wipe (players are on), 10 another ship-queue is already shipping this worktree, otherwise ship-branch's
-# status.
+# by the world wipe (players are on), 10 another ship-queue is already shipping this worktree, 11 conflicts with a
+# pending ship before the check, otherwise ship-branch's status.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 wt=$(cd "${1:?worktree path}" && pwd) || exit 1
@@ -138,6 +138,79 @@ done
 echo $$ >"$wtlock/pid"
 trap wtunlock EXIT
 retry_base='' stale_branch='' stale_sha='' conflict_message=''
+probe_pending() (
+  cd "$wt" || return 1
+  git fetch -q --prune origin '+refs/heads/main:refs/remotes/origin/main' \
+    '+refs/heads/ship/*:refs/remotes/origin/ship/*' || return 1
+  local base status runs batch branch tip candidate pending clash prs pr
+  base=$(git rev-parse origin/main) || return 1
+  # Live means push/dispatch CI queued or running for the exact remote tip, with an open PR or none yet.
+  # Two bulk queries avoid a request per old ship ref. A push with no visible run yet falls outside this probe.
+  runs=''
+  for status in queued in_progress; do
+    batch=$(gh run list --workflow ci.yml --status "$status" --limit 100 \
+      --json headBranch,headSha,event --jq '.[] | select((.headBranch | startswith("ship/")) and
+        (.event == "push" or .event == "workflow_dispatch")) | [.headBranch, .headSha] | @tsv') || return 1
+    runs+="$batch"$'\n'
+  done
+  # Project both tips onto main while retaining shared branch history for stacked ships.
+  # These temporary commits are unreachable. The merge does not change the index, worktree, or refs.
+  on_main() {
+    local tree
+    tree=$(git merge-tree --write-tree --no-messages "$base" "$1") || return $?
+    git -c user.name=ship-queue -c user.email=ship-queue@localhost commit-tree "$tree" -p "$base" -p "$1" \
+      -m 'ship conflict probe' ||
+      return 2
+  }
+  candidate=''
+  while IFS=$'\t' read -r branch tip; do
+    [[ "$branch" == ship/* && "$tip" =~ ^[0-9a-f]{40,64}$ ]] || continue
+    [ "$(git rev-parse -q --verify "refs/remotes/origin/$branch")" = "$tip" ] || continue
+    git merge-base --is-ancestor "$tip" "$base"
+    status=$?
+    [ "$status" = 0 ] && continue
+    [ "$status" = 1 ] || return 1
+    if [ -z "$candidate" ]; then candidate=$(on_main HEAD) || return 1; fi
+    pending=$(on_main "$tip")
+    status=$?
+    [ "$status" = 1 ] && continue # This ship already conflicts with main.
+    [ "$status" = 0 ] || return 1
+    clash=$(git merge-tree --write-tree --name-only --no-messages "$pending" "$candidate")
+    status=$?
+    [ "$status" = 0 ] && continue
+    [ "$status" = 1 ] && [ -n "$clash" ] || return 1
+    prs=$(gh pr list --head "$branch" --base main --state all --json url,state,headRefOid,isCrossRepository \
+      --jq ".[] | select(.headRefOid == \"$tip\" and (.isCrossRepository | not)) | \"\(.state) \(.url)\"") || return 1
+    pr=$(sed -n 's/^OPEN //p' <<<"$prs" | head -1)
+    [ -z "$prs" ] || [ -n "$pr" ] || continue
+    clash=${clash#*$'\n'}
+    echo "ship-queue: pending ship $branch ($tip${pr:+, $pr}) conflicts in ${clash//$'\n'/, }. Rebase this branch over $tip now, resolve the conflicts, then rerun ship-queue once $tip is on main."
+    return 11
+  done <<<"$runs"
+  return 0
+)
+
+clean_dead_push() (
+  # Only retire the ref this invocation pushed, and only while it still points at the checked commit.
+  [[ "$pushed" == ship/* && "$sha" == "${pushed##*-}"* && "${pushed##*-}" =~ ^[0-9a-f]{7,64}$ ]] || return 1
+  cd "$wt" || return 1
+  local runs id cancelled='' numbers number closed='' failed=0
+  runs=$(gh run list --branch "$pushed" --commit "$sha" --workflow ci.yml --limit 100 --json status,databaseId \
+    --jq '.[] | select(.status == "queued" or .status == "in_progress") | .databaseId') || return 1
+  for id in $runs; do
+    if gh run cancel "$id" >/dev/null; then cancelled+=" $id"; else failed=1; fi
+  done
+  # The lease only guards this deletion against a concurrent ref change.
+  git push --force-with-lease="refs/heads/$pushed:$sha" origin --delete "$pushed" >/dev/null || return 1
+  numbers=$(gh pr list --head "$pushed" --base main --state open --json number,headRefOid,isCrossRepository \
+    --jq ".[] | select(.headRefOid == \"$sha\" and (.isCrossRepository | not)) | .number") || return 1
+  for number in $numbers; do
+    if gh pr close "$number" >/dev/null; then closed+=" #$number"; else failed=1; fi
+  done
+  [ "$failed" = 0 ] || return 1
+  echo "${cancelled:+cancelled CI runs${cancelled}; }deleted $pushed${closed:+; closed${closed}}"
+)
+
 close_stale() {
   [ -n "$stale_branch" ] || return 0
   local number
@@ -177,6 +250,13 @@ if [ -n "$retry_base" ]; then
     retry_base=$latest
   fi
   preflight "$retry_base" || exit $?
+else
+  pending_conflict=$(probe_pending 2>/dev/null)
+  case $? in
+    11) echo "$pending_conflict"; exit 11 ;;
+    0) ;;
+    *) echo "ship-queue: could not probe pending ships; continuing." ;;
+  esac
 fi
 first_line=$(($(wc -l <"$log") + 1))
 BOOGLE_CALLS_RESHIP_BASE="$retry_base" BOOGLE_CALLS_RESHIP_HEAD="$stale_sha" \
@@ -233,7 +313,11 @@ for i in $(seq 1 90); do
       break
     fi
     if [ -n "$pr" ] || [ -n "$clash" ]; then
-      echo "$conflict_message"
+      if cleanup=$(clean_dead_push 2>/dev/null); then
+        echo "${conflict_message%% Rerun*} Cleanup: $cleanup. Rerun ship-queue to rebase and reship."
+      else
+        echo "$conflict_message"
+      fi
       exit 8
     fi
   fi

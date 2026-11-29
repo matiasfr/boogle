@@ -168,7 +168,7 @@ export function checkRoute(w: World) {
   w.each([Train], (_id, t) => {
     if (
       t.stoneGivers &&
-      (!t.outward ||
+      (t.freightOrigin !== 3 ||
         t.stoneGivers.length > 2 * t.freight ||
         !/^(?:[0-9a-f]{2})+$/.test(t.stoneGivers) ||
         giverList(t.stoneGivers).some((i) => i >= accounts))
