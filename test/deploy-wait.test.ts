@@ -97,7 +97,7 @@ test('Smoke handles supersession before and during room checks', { timeout: 60_0
   }
   assert.equal(serverProbes, 2);
   assert.equal(roomRequests, 0);
-  const docs = commit('fixture-notes.md');
+  const docs = commit('release notes.md');
   git('switch', '-qc', 'feature', expected);
   const feature = commit('feature.ts');
   git('switch', '-q', 'main');
