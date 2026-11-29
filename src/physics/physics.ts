@@ -35,6 +35,9 @@ const RELOCATION_SPEED = 30;
 // A placement can precede the matching remote pose by a send interval and the interpolation delay.
 const PLACEMENT_STEPS = Math.ceil((INTERP_MS + SEND_MS) / (1000 * FIXED));
 
+const FALL_SAMPLE_STEPS = Math.ceil(INTERP_MS / (1000 * FIXED));
+const PLAYER_HEIGHT = HEAD_OFFSET + 2 * PLAYER_R;
+
 function playerSpheresOverlap(dx: number, dy: number, dz: number) {
   const height = Math.abs(dy);
   return Math.hypot(dx, Math.min(height, Math.abs(height - HEAD_OFFSET)), dz) < 2 * PLAYER_R;
@@ -43,6 +46,8 @@ function playerSpheresOverlap(dx: number, dy: number, dz: number) {
 // A kinematic Buddy can appear inside ours when either page places a player. Only arm
 // contact once the two bodies are clear. Already-solid players keep their ordinary nudge.
 export function remotePlayerContact(proxy: Body) {
+  const recentHeights = new Float64Array(FALL_SAMPLE_STEPS);
+  let heightIndex = 0;
   let waiting = true;
   let placementSteps = 0;
   let lastLocal: Body | null = null;
@@ -54,7 +59,14 @@ export function remotePlayerContact(proxy: Body) {
     const placedProxy = teleportCount(proxy);
     const v = proxy.velocity;
     const relocating = Math.hypot(v.x, v.y, v.z) > RELOCATION_SPEED;
-    if (local !== lastLocal || placedLocal !== localTeleports || placedProxy !== proxyTeleports)
+    // A long fall moves the proxy down a whole Buddy within the interpolation buffer.
+    // Compare poses across that interval: a single chase step can stand still or catch up several frames at once.
+    const nextY = proxy.position.y + v.y * FIXED;
+    if (placedProxy !== proxyTeleports) recentHeights.fill(proxy.position.y);
+    const fallingIn = recentHeights[heightIndex]! - nextY >= PLAYER_HEIGHT;
+    recentHeights[heightIndex] = nextY;
+    heightIndex = (heightIndex + 1) % FALL_SAMPLE_STEPS;
+    if (fallingIn || local !== lastLocal || placedLocal !== localTeleports || placedProxy !== proxyTeleports)
       placementSteps = PLACEMENT_STEPS;
     if (relocating || disabled) waiting = true;
     lastLocal = local;
