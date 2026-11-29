@@ -16,6 +16,94 @@
             0
           ],
           "prefab": "greybox.notch-reef"
+        },
+        {
+          "id": "foot-near-face",
+          "params": {
+            "colour": "#aca48e"
+          },
+          "pos": [
+            -1609,
+            14,
+            -971
+          ],
+          "prefab": "greybox.box",
+          "rot": [
+            1.53,
+            -0.21,
+            0
+          ],
+          "scale": [
+            18,
+            21,
+            5
+          ]
+        },
+        {
+          "id": "foot-near-return",
+          "params": {
+            "colour": "#aca48e"
+          },
+          "pos": [
+            -1620,
+            11.5,
+            -981
+          ],
+          "prefab": "greybox.box",
+          "rot": [
+            3.14,
+            -0.18,
+            0
+          ],
+          "scale": [
+            24,
+            16,
+            3.5
+          ]
+        },
+        {
+          "id": "foot-far-face",
+          "params": {
+            "colour": "#aca48e"
+          },
+          "pos": [
+            -1609,
+            19.5,
+            -1029
+          ],
+          "prefab": "greybox.box",
+          "rot": [
+            1.63,
+            -0.23,
+            0
+          ],
+          "scale": [
+            19,
+            32,
+            8
+          ]
+        },
+        {
+          "id": "foot-far-return",
+          "params": {
+            "colour": "#aca48e"
+          },
+          "pos": [
+            -1620,
+            16.5,
+            -1019
+          ],
+          "prefab": "greybox.box",
+          "rot": [
+            0,
+            -0.25,
+            0
+          ],
+          "scale": [
+            25,
+            26,
+            7
+          ]
         }
       ],
       "marks": {
