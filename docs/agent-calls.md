@@ -108,6 +108,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | New, Keep Saltpan freight running across the Wall join | [Part 15](plans/lane-c-part15.md), call 9 | Design review | The same salt must reach Port Quay when cave stops and direction reverse. | open |
 | 2026-11-28 | Default, queued and aboard Ring stone wait for an awake train trip | [Part 11](plans/lane-c-part11.md) | Builder | Applies RC-393 and R2 to Quarry freight. | open |
 | 2026-11-28 | Default, use the original Quarry trains for automatic outward calls and let the later coaches collect on requested stops or for a gift | [Part 11](plans/lane-c-part11.md) | Builder | Keeps the Village freight wait within its existing limit as the Stack fleet expands. Build deliveries have priority across the line. | open |
 | 2026-11-28 | Default, give build kits, footings and steel priority over automatic and gift outward Quarry calls, including bills a feeder has yet to load | [Part 11](plans/lane-c-part11.md) and the 12 November freight rulings | Builder, fix round 2 | A running feeder has priority when it can load kit, unload it, return surplus, or serve the next unpaid rack opening automatically during a timed lay. A full rack at a shut gate leaves the outward service open. The Quarry keeps the stone and donor until an eligible trip. | open |
@@ -316,6 +317,11 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | New, Stake Port Quay slot 65 with 16 automatic Saltpan salt after v95 | [Part 15](plans/lane-c-part15.md), call 7 | Design review | Two full outward loads open the plot. The refactor first preserves kit priority and shut-gate service. | open |
+| 2026-11-28 | New, Offer the other first building or [Placeholder: Quay Bell-Crane] for 300 Boogles | [Part 15](plans/lane-c-part15.md), call 8 | Design review | One atomic purchase from the shared box gives the room another activity. | open |
+| 2026-11-28 | Default, Centre Plot 2 at (42, −55) with boards at (38, −55) | [Part 15](plans/lane-c-part15.md), call 10 | Design review | The two plots share a flat walking route from the yard ramp. | open |
+| 2026-11-28 | Default, Show the salt pile and growing board before the twin boards | [Part 15](plans/lane-c-part15.md), call 11 | Design review | Returning guests can read progress before the choice opens. | open |
+| 2026-11-28 | Default, Hang three bells around a locally swinging fender-buoy | [Part 15](plans/lane-c-part15.md), call 12 | Design review | A shove or bump gives immediate pitched feedback with no score. | open |
 | 2026-11-28 | New, 7. Separate growing plots and shared Ring-Toss; defer Port Quay freight to Part 15 | Lane C Part 14 | Codex | Serve early arrivals alongside Part 12 | open |
 | 2026-11-28 | New, 8. Use Owner sync for Ring-Toss in Build 2 | Lane C Part 14 | Codex | A later build shares the existing toy | open |
 | 2026-11-28 | Default, 9. Put the 2.4 m entrance pennants at the green edge and west ramp; friend radius 2.2 m | Lane C Part 14 | Codex | Point arriving guests at an affordable choice | open |
