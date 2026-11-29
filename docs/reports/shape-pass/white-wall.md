@@ -1,33 +1,41 @@
 # White Wall shape pass
 
-## Baseline on Music Man
+The first south headland now shows three harder chalk spurs above a recessed wet foot. Lower beds turn with the shoreline and a pale band dips across the high face. On the way back from the joined Gorge, the north headland slopes down toward the water on both sides of its crest. Its blunt rectangular end has gone. The Gorge rim hides the toe from this angle, particularly in portrait.
 
-Captured on `dd5dad00ea1d9bf712222e6cca2d7319b802df27` before any geometry changes. The room started from `wall-closed` and advanced 562 ordinary sim ticks to place the next south-wall run within reach. Each viewport loaded the same host save. The player rode the moving passenger car of train 15. The route inspection reported `riding: true` on both approaches. Moving to the Gorge for the return views used a staging teleport.
+## Shape and footing
 
-| View | Desktop 1000 × 650, draws / triangles | Touch 390 × 844, draws / triangles |
-| --- | ---: | ---: |
-| Under the first south headland | [247 / 575,738](../../plans/shape-pass/white-wall/before-ride-desktop.png) | [177 / 566,219](../../plans/shape-pass/white-wall/before-ride-phone.png) |
-| Back toward the north headland from the joined Gorge rim | [537 / 1,016,853](../../plans/shape-pass/white-wall/before-headland-desktop.png) | [224 / 551,073](../../plans/shape-pass/white-wall/before-headland-phone.png) |
+The four outer headlands keep their surveyed roof footprints and reach 120 m at the crest. Their outer rims now dip to 65–86 m. The two Canopy headlands keep every original 120 m standing triangle and their existing cleft contacts. Below those rims their open-water backs draw in by different amounts. The cut tapers away where the Canopy chalk kit meets the island.
 
-All four captures used WebGPU at the game's default 62° vertical FOV. Counts include the whole rendered frame. The desktop rider's eye was (−632.404, 6.35, 694.792) and the portrait eye was (−631.141, 6.35, 696.629), both looking at (−747, 43, 580). At the joined Gorge the eye was (−283, 86.8, −1804), looking at (−425, 63, −1500). The current train-facing bank has a block course at the waterline and narrow projecting bands above it. The Gorge view shows the tall square end of the northern headland. Portrait crops the toe and most of the open water. The console emitted a Three.js warning about a missing position attribute during the original scene's residency change. All four captures had advancing rendered frames. The phone viewport used Chromium touch emulation on Music Man. Not tested on a device.
+The horizon and resident mesh read the same oriented triangles from each compiled collider. The horizon carries them in its shared, shadowless draw until the resident area is ready. The near mesh then follows the same placement visibility and occupied-body check as its solid. The optional wet-face kit follows the two actual triangles of each bay. No part of the solid's visible shell depends on a kit fetch.
 
-## Original clearances
+| From Port Quay | Sea-level clearance before → after | Maximum toe setback | Lowest crown | Maximum absolute side normal Y |
+| --- | ---: | ---: | ---: | ---: |
+| South 2 | 40.30 → 42.42 m | 12.58 m | 86 m | 0.4618 |
+| South 1 | 61.50 → 63.49 m | 10.07 m | 76 m | 0.3845 |
+| Canopy south | 115.02 → 117.41 m | 17.66 m | 120 m | 0.5173 |
+| Canopy north | 189.10 → 191.11 m | 12.48 m | 120 m | 0.5101 |
+| North 2 | 62.99 → 65.14 m | 12.58 m | 80 m | 0.4617 |
+| North 1 | 21.83 → 25.20 m | 15.10 m | 65 m | 0.5298 |
 
-The horizontal clearance is the minimum from the sampled Leg 5 railway centreline (every 0.5 m) to the compiled collider triangles intersected with the sea-level plane. The last column is the largest absolute vertical normal component over every side triangle, excluding the standing caps. The controller's standing threshold is 0.55. All six original caps have 54 standing triangles at 120 m.
+Sea-level clearance measures the horizontal distance from the centreline, sampled every 0.5 m, to the triangles cut by the water plane. Toe setback measures the full lip-to-foot horizontal displacement at surveyed stations. All side triangles stay below the controller's 0.55 standing threshold. Rapier rays at swimmer height hit all 648 wet-face samples within 0.1 mm of the authored contact. From 0.30 m outside those contacts, 582 upward rays met the underside of the lip. The remaining samples lie on or beside the deliberately uncut Canopy cleft faces.
 
-| Headland, moving out from Port Quay | Clearance at sea level | Largest absolute side normal Y |
-| --- | ---: | ---: |
-| South 2 | 40.30 m | 0 |
-| South 1 | 61.50 m | 0 |
-| Canopy south | 115.02 m | 0.4453 |
-| Canopy north | 189.10 m | 0.5101 |
-| North 2 | 62.99 m | 0 |
-| North 1 | 21.83 m | 0 |
+A 1 m grid over the original caps found the same 315,926 standing locations in both builds. The two Canopy caps returned the same heights. On the four outer crowns an old high pose can settle as much as 54.85 m lower. In six separate Rapier drops from the old 120.45 m body height, one per headland, the player-sized body came to rest on its crown. Across 324 sampled toe stations, a 60 Hz vertical jump sweep reached 1.09 m from a 0.5 m start before the air jump and 2.37 m with a charged second jump. The glider only sustains descent. The nearest hook was at least 387.84 m away horizontally, beyond its 24 m range. These are geometry and trajectory checks. The full controller did not drive those 16,524 trajectories.
 
-The baseline level check passed all 29 reports. It measured 7.97 m vertically over the bay line, a 0.005 m lateral mismatch on each joined track and a 10.00 m Quay rack-to-frame carry. Its collider flood reached all eight named Gorge targets from the water. All 15 tests in the existing Leg 5 and Leg 6 rule suites passed. The baseline Port Quay–to–Wall bot ended after five minutes when a page navigation destroyed its execution context. The harness recorded a failure before confirming the final beat.
+Across 49,242 Rapier samples per build, the closest solid to the two track centres at rail, +1.8 m and +3.6 m heights went from 19.83 to 20.97 m and from 23.83 to 24.87 m. The rail-to-rail bay clearance stayed 7.97 m, both Gorge track joins stayed within 0.005 m laterally and the Quay rack-to-frame carry stayed 10.00 m. The level checker retained all six section lengths, platforms and trunk reserves, reached all eight named Gorge targets from the water and reached both Canopy Wall platforms from all four swim starts.
 
-## Implementation scope
+## Matched looks on Music Man
 
-The implementation plan starts with these camera and contact baselines. The next step is to shape the six physical profiles and draw their triangles at both distances, then refit the chalk courses to those beds and repeat the captures, route and footing checks.
+The sequence was to record the original contact and cameras, reshape the compiled solids, fit both draws and the kit to them, then repeat the route and contact checks. The baseline used commit `dd5dad00ea1d9bf712222e6cca2d7319b802df27`. Both builds loaded the same pre-change `wall-closed` server save, advanced 562 ordinary ticks. Train 15's passenger car reported `riding: true` in both riding views. The return used a staging teleport to the joined Gorge rim.
 
-The four outer cliffs are fixed trimeshes in [wall-lands.ts](../../../src/content/prefabs/wall-lands.ts). [Leg 5](../../../src/content/levels/leg5.ts) places each at the identity transform. The other two cliffs are separate colliders in the same prefab as Canopy island, owned by [canopy-lands.ts](../../../src/content/prefabs/canopy-lands.ts). The runtime reads their coordinates from the [compiled catalogue](../../../content/built/prefabs.json). The [Leg 5 checker](../../../dev/level/route-leg5.ts) requires the original outer prism vertex count and full-height rim. Changing the six physical profiles requires these additional files. The geometry changes, after counts, undercut contacts, and comparisons of return and swim recovery remain pending.
+| View | Before, draws / triangles | After, draws / triangles | Difference |
+| --- | ---: | ---: | ---: |
+| Riding beneath South 2, desktop | [247 / 575,738](../../plans/shape-pass/white-wall/before-ride-desktop.png) | [240 / 573,365](../../plans/shape-pass/white-wall/after-ride-desktop.png) | -7 / -2,373 |
+| Riding beneath South 2, phone | [177 / 566,219](../../plans/shape-pass/white-wall/before-ride-phone.png) | [172 / 564,038](../../plans/shape-pass/white-wall/after-ride-phone.png) | -5 / -2,181 |
+| North 1 from the joined Gorge, desktop | [537 / 1,016,853](../../plans/shape-pass/white-wall/before-headland-desktop.png) | [527 / 1,014,545](../../plans/shape-pass/white-wall/after-headland-desktop.png) | -10 / -2,308 |
+| North 1 from the joined Gorge, phone | [224 / 551,073](../../plans/shape-pass/white-wall/before-headland-phone.png) | [224 / 551,929](../../plans/shape-pass/white-wall/after-headland-phone.png) | +0 / +856 |
+
+Desktop was 1000 × 650 and portrait was 390 × 844 in Chromium touch emulation. Both used WebGPU and the default 62° vertical FOV. The desktop rider's eye was (−632.404, 6.35, 694.792), the portrait eye was (−631.141, 6.35, 696.629) and both looked toward (−747, 43, 580). The Gorge eye was (−283, 86.8, −1804), looking at (−425, 63, −1500). Counts cover the whole frame, including the train, water and other resident scenery. The train and clouds continued moving. A Three.js warning about a missing position attribute also appeared on the original changing-residency scene. No frame timing was used. Not tested on a device.
+
+## Verification
+
+The baseline and reshaped levels both passed all 29 level reports. The physical geometry passed the Leg 5/6, wet-face, occupancy and wildlife checks. The first baseline route attempt lost its Vite development connection while the train was moving. The final two-guest residency and Port Quay–to–Wall route runs are being checked separately. No device or three-person freight playtest has been run.
