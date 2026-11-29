@@ -345,8 +345,18 @@ test('device (review): self-minted stills cannot lock a registered run out of th
     // Adapted to the fix (self-registration dropped for this version): an unseen id's still is 404 and writes nothing,
     // so a flood of self-minted ids fills nothing.
     const big = jpeg(400 * 1024 - 6);
-    for (let i = 0; i < 4; i++)
-      assert.equal((await s.still(runId(String.fromCharCode(97 + i)), 'spawn', big)).status, 404);
+    for (let i = 0; i < 4; i++) {
+      // Closing with unread bytes can reset a client still writing its JPEG.
+      const id = runId(String.fromCharCode(97 + i));
+      const status = await rawRequest(
+        s.port,
+        `POST /device/runs/${id}/still/spawn HTTP/1.1\r\nHost: x\r\nContent-Type: image/jpeg\r\nContent-Length: ${big.length}\r\n\r\n`,
+        (sock) => {
+          sock.write(big);
+        },
+      );
+      assert.ok(status === '' || /^HTTP\/1\.1 404/.test(status), status);
+    }
     for (let i = 4; i < 10; i++) assert.equal((await s.still(runId(String.fromCharCode(97 + i)), 'spawn')).status, 404);
     assert.deepEqual(await s.files(), []);
     const owner = runId('z');
