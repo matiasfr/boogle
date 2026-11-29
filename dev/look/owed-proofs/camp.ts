@@ -26,7 +26,7 @@ export async function run({ pages, onBoth, until, pair }: Proof) {
       teleport(me.body, x, y, z);
       me.body.velocity.set(0, 0, 0);
     };
-    const findBin = async () => {
+    const findBin = async (gift = false) => {
       for (const radius of [2.7, 1.9, 3.6]) {
         for (let i = 0; i < 12; i++) {
           const a = i * Math.PI / 6;
@@ -36,7 +36,7 @@ export async function run({ pages, onBoth, until, pair }: Proof) {
           me.yaw = cam.yaw;
           await new Promise((resolve) => setTimeout(resolve, 100));
           const target = interactTarget();
-          if (target?.id === 'halt-yard-1-0' && target.run) return target;
+          if (target?.id === 'halt-yard-1-0' && target.run && (!gift || target.note === '8 logs')) return target;
         }
       }
       throw new Error('Camp log bin prompt was never in reach');
@@ -64,7 +64,7 @@ export async function run({ pages, onBoth, until, pair }: Proof) {
       const {node,p} = boards.sort((a,b) => a.dist-b.dist)[0];
       const n = node.position.clone().set(0,0,1).applyQuaternion(node.getWorldQuaternion(node.quaternion.clone()));
       p.y += 0.65;
-      const eye = p.clone().addScaledVector(n, 2.2);
+      const eye = p.clone().addScaledVector(n, 2.85);
       window.__debugCam.set(eye.toArray(), p.toArray(), 43);
     };
     const sign = scene.children.flatMap(function walk(node) {
@@ -74,7 +74,13 @@ export async function run({ pages, onBoth, until, pair }: Proof) {
     if (!sign) throw new Error('Could not locate Camp rack sign');
     window.__camp = {
       take: async () => { (await findBin()).run(); },
-      give: () => { const t = interactTarget(); if (t?.id !== 'halt-yard-1-0' || t.note !== '8 logs') throw new Error('Wrong Camp gift prompt: ' + JSON.stringify(t)); t.run(); },
+      give: async () => {
+        const target = await findBin(true);
+        const before = window.__camp.state();
+        if (before.phase !== 'HOME' && before.phase !== 'BACK') throw new Error('Missed stocking cart return: ' + JSON.stringify(before));
+        target.run();
+        return before;
+      },
       rack, board, state: () => {
         const w = rw(), c = cart(w), bill = qjob(w, 1);
         return { tick: window.boogle.sync.world.tick, carry: railBack().carry, bin: haltYardStock(w, 1, 0),
@@ -88,9 +94,11 @@ export async function run({ pages, onBoth, until, pair }: Proof) {
   await guest.eval('await window.__camp.take()');
   await until(state + '.phase === "HOME" || ' + state + '.phase === "BACK"', 30000);
   console.log('GIVE BEFORE', JSON.stringify(await onBoth('return ' + state)));
-  await guest.eval('window.__camp.give()');
+  console.log('GIVE AT', JSON.stringify(await guest.eval('return await window.__camp.give()')));
   await onBoth('window.__camp.rack()');
   await until(state + '.queued === 8', 5000);
+  await pair('Camp rack · first eight queued read', 'queued-first', state);
+  await until(state + '.signVisible', 3000);
   await pair('Camp rack · eight queued', 'queued', state);
   await guest.page.setViewportSize({ width: 390, height: 844 });
   await sleep(350);
@@ -101,6 +109,10 @@ export async function run({ pages, onBoth, until, pair }: Proof) {
   await until(state + '.aboard === 8', 240000);
   await sleep(250);
   await pair('Camp rack · after pickup', 'rack-cleared', state);
+  await guest.page.setViewportSize({ width: 390, height: 844 });
+  await sleep(250);
+  await guest.still('cleared-390');
+  await guest.page.setViewportSize({ width: 600, height: 390 });
   await onBoth('window.__camp.board()');
   await sleep(250);
   await pair('Home hall · eight aboard', 'aboard', state);
