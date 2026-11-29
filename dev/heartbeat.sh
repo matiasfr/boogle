@@ -41,14 +41,33 @@ tip=$(gh run list --workflow ci.yml --branch main -L 1 --json status,conclusion,
 # The slowest unit shard of main's last green full run, against the job's 10 min limit. New test files weigh 1 s until
 # measured and the rail files grow with every rule branch, so the balance drifts within a day of merges (28 November:
 # shard 4 reached 9 min 47 s and a ship lost its CI run to the limit). Refresh: docs/research/ci-unit-shard-time.md.
-for run in $(gh run list --workflow ci.yml --branch main --status success -L 4 --json databaseId -q '.[].databaseId' 2>/dev/null); do
-  shard=$(gh run view "$run" --json jobs -q '[.jobs[] | select(.name | startswith("unit (")) | select(.conclusion == "success")
-      | {name, s: ((.completedAt | fromdate) - (.startedAt | fromdate))}] | max_by(.s) // empty
-      | "slowest unit shard: \(.name) \(.s / 60 | floor) min \(.s % 60) s of 10 min" + (if .s > 450
-        then ". OVER 7.5 MIN: refresh the weights from this run'\''s shard logs (node dev/ci/unit-weights.ts) before a ship times out."
-        else "" end)' 2>/dev/null)
-  [ -n "$shard" ] && echo "$shard" && break
+# The refresh hint needs the same shard over 7.5 min on the last two green full runs: one slow run is runner speed
+# (28 November: with the same files in each shard, shard 7 took 508 s then 277 s), and the hint sent each heartbeat
+# to compare runs by hand.
+slowest='' slow_name='' slow_s=0
+for run in $(gh run list --workflow ci.yml --branch main --status success -L 6 --json databaseId -q '.[].databaseId' 2>/dev/null); do
+  shards=$(gh run view "$run" --json jobs -q '.jobs[] | select(.name | startswith("unit (")) | select(.conclusion == "success")
+      | "\((.completedAt | fromdate) - (.startedAt | fromdate))\t\(.name)"' 2>/dev/null)
+  [ -n "$shards" ] || continue
+  if [ -z "$slowest" ]; then
+    slowest=$(printf '%s\n' "$shards" | sort -rn | head -1)
+    slow_s=${slowest%%$'\t'*} slow_name=${slowest#*$'\t'}
+    [ "$slow_s" -gt 450 ] || break
+    continue
+  fi
+  before=$(printf '%s\n' "$shards" | awk -F'\t' -v n="$slow_name" '$2 == n { print $1 }')
+  before=${before:-0}
+  break
 done
+if [ -n "$slowest" ]; then
+  line="slowest unit shard: $slow_name $((slow_s / 60)) min $((slow_s % 60)) s of 10 min"
+  if [ "$slow_s" -gt 450 ] && [ "${before:-0}" -gt 450 ]; then
+    line="$line. OVER 7.5 MIN on two green runs running ($((before / 60)) min $((before % 60)) s before): refresh the weights from this run's shard logs (node dev/ci/unit-weights.ts) before a ship times out."
+  elif [ "$slow_s" -gt 450 ]; then
+    line="$line (over 7.5 min on this run only; the green run before took $((${before:-0} / 60)) min $((${before:-0} % 60)) s there: runner speed, no refresh)"
+  fi
+  echo "$line"
+fi
 say "Main"
 git log origin/main -3 --format='%h %s (%cr)'
 echo "main checkout: $(git -C "$main" rev-parse --abbrev-ref HEAD), $(git -C "$main" rev-list --count HEAD..origin/main) behind, $(git -C "$main" status --short | wc -l | tr -d ' ') uncommitted"
