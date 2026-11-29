@@ -6,6 +6,48 @@ import { createSnaps } from '../src/netplay/snaps.ts';
 import assert from 'node:assert/strict';
 import { createHoopPass } from '../src/entities/route-greybox/canopy-hoops.ts';
 
+test('a friend landing on the high end launches the low-end rider once, including with reduced motion', () => {
+  for (const fps of [30, 60, 120]) {
+    for (const reducedMotion of [false, true]) {
+      const body = { position: new THREE.Vector3(-2.8, 0.8, 0), velocity: new THREE.Vector3() };
+      const scene = new THREE.Group();
+      let knocks = 0;
+      const leaves: number[] = [];
+      type Update = ReturnType<typeof import('../src/entities/route-greybox/canopy-teeter-log.ts').canopyTeeterLog>;
+      const { canopyTeeterLog } = sourceModule<{
+        canopyTeeterLog(owner: unknown, centre: THREE.Vector3, yaw: number): Update;
+      }>(readFileSync('src/entities/route-greybox/canopy-teeter-log.ts', 'utf8'), {
+        THREE,
+        me: { body },
+        inputState: {},
+        reducedMotion,
+        lowerParticleDetail: () => true,
+        sampleWildlifeFriends: () => [{ dive: true, point: new THREE.Vector3(2.8, 0.95, 0) }],
+        thump() {},
+        farGain: () => 1,
+        knock: () => knocks++,
+        chips: (_x: number, _y: number, _z: number, n: number) => leaves.push(n),
+        createGhostOutlines: () => ({ mesh: {}, box() {}, commit() {} }),
+      });
+      const owner = { add: scene.add.bind(scene), cleanup() {} };
+      const update = canopyTeeterLog(owner, new THREE.Vector3(), 0);
+      update(0, 17, 1 / fps, []);
+      assert.equal(body.velocity.y, 0);
+      update(17, 0, 1 / fps, []);
+      assert.equal(body.velocity.y, 9.5);
+      body.velocity.y = 0;
+      const pivot = scene.getObjectByName('teeter-pivot')!;
+      for (let frame = 1; frame < 2 * fps; frame++) {
+        update(17, 0, 1 / fps, []);
+        if (reducedMotion) assert.equal(pivot.rotation.z, 0.13);
+      }
+      assert.equal(body.velocity.y, 0);
+      assert.equal(knocks, 1);
+      assert.deepEqual(leaves, reducedMotion ? [] : [5]);
+    }
+  }
+});
+
 for (const fps of [30, 60, 120])
   test('Canopy glide at ' + fps + ' FPS', () => {
     const sample = createHoopPass(),

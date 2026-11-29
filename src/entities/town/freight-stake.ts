@@ -44,15 +44,16 @@ export function freightStake(
     batch.mesh.setColorAt(i, tint);
     return crate;
   });
-  const p = point(-2.6, 5.4, 0);
+  // Stand clear of the first Canopy house on the sightline from the outward ramp.
+  const p = hub === 3 ? point(-4, -4, 0) : point(-2.6, 5.4, 0);
   const board = instantiate(
     'railway.waiting-board',
     {
       id: place + '.' + goods.toLowerCase() + '.progress',
       prefab: 'railway.waiting-board',
       pos: [p.x, ground.islandH(p.x, p.z), p.z],
-      rot: [hub === 3 ? yaw - 1.14 : hub === 4 ? yaw : yaw + Math.PI / 2, 0, 0],
-      ...(hub === 3 ? { scale: [2.2, 1.7, 1] as [number, number, number] } : {}),
+      rot: [hub === 3 ? yaw - 0.96 : hub === 4 ? yaw : yaw + Math.PI / 2, 0, 0],
+      ...(hub === 3 ? { scale: [4.5, 2.7, 1] as [number, number, number] } : {}),
       labels: { sign: 'progress' },
     },
     { owner, texts: { progress: [''] }, paintLabel: (face, lines) => paintBoard(face, lines, 'stone') },

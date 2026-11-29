@@ -22,6 +22,8 @@ export function canopyTeeterLog(owner: OwnedView, centre: THREE.Vector3, yaw: nu
   pivot.position.y = 0.62;
   root.add(pivot);
   const palette = [0x8c5331, 0xe4b170, 0x327c70, 0xebaf3e].map((color) => new THREE.MeshStandardMaterial({ color }));
+  const drumWood = new THREE.MeshStandardMaterial({ color: 0xe4b170, side: THREE.DoubleSide });
+  palette.push(drumWood);
   function piece(parent: THREE.Group, shape: THREE.BufferGeometry, colour: number, x: number, y: number, z: number) {
     const mesh = new THREE.Mesh(shape, palette[colour]);
     mesh.position.set(x, y, z);
@@ -35,8 +37,7 @@ export function canopyTeeterLog(owner: OwnedView, centre: THREE.Vector3, yaw: nu
   piece(root, new THREE.BoxGeometry(0.35, 0.22, 3.1), 0, -2.8, 5.45, 0);
   for (const z of [-0.95, 0.95])
     piece(root, new THREE.ConeGeometry(0.45, 1.0, 3), 2, -2.8, 4.95, z).rotation.x = Math.PI;
-  piece(root, new THREE.CylinderGeometry(0.48, 0.42, 0.64, 12, 1, true), 1, -2.8, 4.98, 0).material!.side =
-    THREE.DoubleSide;
+  piece(root, new THREE.CylinderGeometry(0.48, 0.42, 0.64, 12, 1, true), 4, -2.8, 4.98, 0);
   const pod = piece(root, new THREE.SphereGeometry(0.28, 12, 8), 3, -2.8, 0.72, 0);
   pod.scale.y = 1.4;
   owner.add(root);

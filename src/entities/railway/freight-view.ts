@@ -21,12 +21,28 @@ const CENTRES = [
   { x: 75.14, z: 31.57, board: { x: 76.74, z: 31.48, yaw: 0.054 } },
 ] as const;
 const TINT = { wood: '#a8703a', stone: '#8f959c', steel: '#849bae', salt: '#f2eddd', copper: '#ba744f' };
-const copperPile = gorgeAt(-20, -19, 3.9),
-  copperBoard = gorgeAt(-20, -17.5, 3.9);
-const saltPile = rowSide('cave', 73900, 1080, 0, 0),
-  saltBoard = rowSide('cave', 74080, 1080, 0, 0);
-const ringPile = ringAt(44550, 1100),
-  ringBoard = ringAt(44700, 1080);
+const metres = ({ x, z }: { x: number; z: number }) => ({ x: x / 100, z: z / 100 });
+const sites = [
+  ...CENTRES.map((c) => ({
+    pile: { x: toWorld(c.x), z: c.z },
+    board: { x: toWorld(c.board.x), z: c.board.z },
+    yaw: c.board.yaw,
+    floor: H,
+  })),
+  {
+    pile: metres(ringAt(44550, 1100)),
+    board: metres(ringAt(44700, 1080)),
+    yaw: -Math.PI / 2,
+    floor: () => RING_STEEL_YARD.y / 100,
+  },
+  {
+    pile: metres(rowSide('cave', 73900, 1080, 0, 0)),
+    board: metres(rowSide('cave', 74080, 1080, 0, 0)),
+    yaw: -Math.PI / 2,
+    floor: () => 3.02,
+  },
+  { pile: gorgeAt(-20, -19), board: gorgeAt(-20, -17.5), yaw: -Math.PI / 2, floor: () => 3.9 },
+];
 
 function paintCount({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: readonly string[], stone: boolean) {
   g.fillStyle = '#493522';
@@ -63,23 +79,14 @@ function paintCount({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: re
 
 export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
   const yards = TRADE.yards.map((yard, slot) => {
-    const copper = yard.goods === 'copper';
-    const salt = yard.goods === 'salt';
-    const pile = salt ? saltPile : ringPile,
-      sign = salt ? saltBoard : ringBoard;
-    const centre = CENTRES[slot];
-    const x = copper ? copperPile.x : centre ? toWorld(centre.x) : pile.x / 100;
-    const z = copper ? copperPile.z : centre ? centre.z : pile.z / 100;
-    const bx = copper ? copperBoard.x : centre ? toWorld(centre.board.x) : sign.x / 100;
-    const bz = copper ? copperBoard.z : centre ? centre.board.z : sign.z / 100;
-    const floor = centre ? H : () => (copper ? copperPile.y : salt ? 3.02 : RING_STEEL_YARD.y / 100);
+    const { pile, board: sign, yaw, floor } = sites[slot]!;
     const batch = createPrefabBatch('town.plot-crate', 8, owner);
     batch.mesh.name = `freight:yard${slot}`;
     batch.mesh.castShadow = batch.mesh.receiveShadow = true;
     const tint = new Color(TINT[yard.goods]);
     const crates = Array.from({ length: 8 }, (_, i) => {
-      const cx = x + (i % 2 ? 0.42 : -0.42),
-        cz = z + (Math.floor(i / 2) % 2 ? 0.42 : -0.42);
+      const cx = pile.x + (i % 2 ? 0.42 : -0.42),
+        cz = pile.z + (Math.floor(i / 2) % 2 ? 0.42 : -0.42);
       const crate = instantiate(
         'town.plot-crate',
         {
@@ -99,8 +106,8 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
       {
         id: `freight:yard${slot}:board`,
         prefab: 'railway.waiting-board',
-        pos: [bx, floor(bx, bz), bz],
-        rot: [centre?.board.yaw ?? -Math.PI / 2, 0, 0],
+        pos: [sign.x, floor(sign.x, sign.z), sign.z],
+        rot: [yaw, 0, 0],
         labels: { sign: 'count' },
       },
       { owner, texts: { count: ['0'] }, paintLabel: (sign, lines) => paintCount(sign, lines, yard.goods !== 'wood') },

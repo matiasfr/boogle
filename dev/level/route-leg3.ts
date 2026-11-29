@@ -9,6 +9,7 @@ import { ORIGIN } from '../../src/place/layout.ts';
 import { inside, layout, parseMapPage } from '../../src/sickle/map-data.ts';
 import {
   canopyHangoutAt,
+  CANOPY_HANGOUT,
   CANOPY_CLOTH,
   legFrame,
   legRack,
@@ -283,20 +284,26 @@ function canopyEntries(map: ReturnType<typeof layout>) {
   // spare hoop course faces back across the meadow with four metres between rings.
   const footprints = [
     ['Canopy spare shell', 7.3, 12.7, -13.2, -8.8],
+    ['Canopy copper pile, stakes and string', 5.8, 14.2, -15.8, -7.4],
     ['Canopy spare boards', 7.7, 12.3, -7.4, -6.6],
+    ['Canopy copper progress board', 4, 8, -17.5, -12.5],
     ['Teeter-Log sweep and arch', 6.5, 13.5, -7.85, -4.75],
     ['Spare net hoops and runout', -3, 10, -10, -6],
   ] as const;
+  const { x: townX, z: townZ, nx, nz } = CANOPY_HANGOUT;
+  const motherL = (-1050 - townX) * nx + (-300 - townZ) * nz;
   for (const [name, u0, u1, l0, l1] of footprints) {
     const corners = [u0, u1].flatMap((u) => [l0, l1].map((l) => canopyHangoutAt(u, l, 0)));
     const flat = corners.every(
       (p) => Math.abs((heightAt(triangles, p) ?? SEA) - 12) < 0.1 && platformWalk[halt.node(p)],
     );
     const insideTown = u0 >= -6 && u1 <= 24 && l0 >= -23 && l1 <= 7;
-    const treeClear = corners.every((p) => Math.hypot(p.x + 1050, p.z + 300) > 12);
+    // Offer 1's rear eave is at -2.3; its toys and hoops are forward of it.
+    const firstPlotClear = l1 < -2.3;
+    const treeClear = l1 < motherL - 12;
     check(
       `${name} fits the clear town meadow and is reachable from the outward platform`,
-      flat && insideTown && treeClear,
+      flat && insideTown && firstPlotClear && treeClear,
     );
   }
   const fromOut = reached(platformWalk, halt.node, [
