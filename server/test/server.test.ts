@@ -2,6 +2,7 @@ import test from 'node:test';
 import { WebSocket } from './helpers/accounts.ts';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import http from 'node:http';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -74,6 +75,29 @@ test('save inventory is authed and fresh, reports cleanup, and honors the kill s
   } finally {
     await s.stop();
   }
+});
+
+test('report rejects a chunked body at the byte limit without waiting for EOF', async (t) => {
+  const s = await start();
+  t.after(s.stop);
+  assert.equal(s.svc.server.requestTimeout, 30000);
+  assert.equal(s.svc.server.headersTimeout, 15000);
+  const upload = http.request(s.base + '/report', { method: 'POST', headers: { 'Content-Type': 'text/plain' } });
+  t.after(() => upload.destroy());
+  const reply = new Promise<http.IncomingMessage>((resolve, reject) => {
+    upload.once('response', resolve);
+    upload.once('error', reject);
+    upload.setTimeout(3000, () => upload.destroy(new Error('expected response before EOF')));
+  });
+  upload.write(Buffer.alloc(8192));
+  upload.write(' ');
+  const res = await reply;
+  assert.equal(res.statusCode, 413);
+  assert.equal(res.headers.connection, 'close');
+  assert.equal(res.headers['access-control-allow-origin'], '*');
+  let body = '';
+  for await (const chunk of res) body += chunk;
+  assert.deepEqual(JSON.parse(body), { error: 'payload too large' });
 });
 
 const report = (base: string, body: unknown, type = 'text/plain') =>

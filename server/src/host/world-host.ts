@@ -145,6 +145,10 @@ export function createRailwayWorldHost({
     meter,
     checkpoint,
     maintain: maintenance.maintain,
+    onStepError: (error) => {
+      sync.failRecovery('railway step failed');
+      log(`world ${roomId}: railway step failed`, error);
+    },
     receive: requests.receive,
     failed: requests.failed,
     seats,

@@ -11,6 +11,7 @@ primary_region = "iad"
 
 [env]
   PORT = "9000"
+  REPLACE_FLY_PROXY = "1"
   DATA_DIR = "/data"
   SERVER_ROOMS = "*"
   NODE_OPTIONS = "--max-old-space-size=384"

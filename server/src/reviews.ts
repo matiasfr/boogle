@@ -5,7 +5,7 @@ import { createReadStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
-import express from 'express';
+import { boundedJson } from './bounded-json.ts';
 import type { Express, Request, Response, RequestHandler } from 'express';
 import type { Store } from './store.ts';
 import type {
@@ -187,7 +187,7 @@ export function addReviews(
         reading--;
       }
     };
-  const parser = express.json({ limit: '4.1mb' });
+  const parser = boundedJson(Math.floor(4.1 * 1024 * 1024));
   async function hasSpace(bytes: number) {
     const stat = await fs.statfs(cfg.dataDir);
     return stat.bavail * stat.bsize - bytes >= FREE_RESERVE && (await diskBytes(root)) + bytes <= TOTAL_BYTES;

@@ -16,7 +16,7 @@ import { createReadStream } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline';
-import express from 'express';
+import { boundedJson } from './bounded-json.ts';
 import type { Express, Request, RequestHandler, Response, NextFunction } from 'express';
 import { cleanText } from './clean-text.ts';
 import { clientAddress, rememberAddress } from './client-address.ts';
@@ -53,7 +53,7 @@ const SESSION_RE = /^[a-z0-9-]{8,40}$/;
 const CARD_RE = /^[a-z0-9-]{1,40}$/;
 const KIND_RE = /^[a-z0-9_.:-]{1,40}$/i;
 const FIELD_RE = /^[a-z0-9_]{1,24}$/i;
-const MAX_BODY = '64kb';
+const MAX_BODY = 64 * 1024;
 const MAX_EVENTS = 500;
 const MAX_FIELDS = 24;
 const MAX_STRING = 300;
@@ -193,7 +193,7 @@ export function addPlaydata(
   app.post(
     '/playdata',
     opts.limit,
-    express.json({ limit: MAX_BODY, type: ['application/json', 'text/plain'] }),
+    boundedJson(MAX_BODY, ['application/json', 'text/plain']),
     async (req: Request, res: Response, next: NextFunction) => {
       const b = cleanBatch(req.body);
       if (!b) return res.status(400).json({ error: 'body must be a batch { s, card, n, now, ev: [{ t, k, ... }] }' });
