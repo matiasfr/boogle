@@ -172,7 +172,8 @@
 // v94 (2026-11-28): outward Quarry freight and Ring Island’s freight-staked plot.
 // v95 (2026-11-28): yard-origin freight manifests, Ringworks deliveries and High Gorge's second plot.
 // v96 (2026-11-28): Saltpan salt deliveries and Port Quay's freight-staked second plot.
-export const WORLD_NS = 'v96';
+// v97 (2026-11-28): High Gorge copper deliveries and Canopy Town's second plot.
+export const WORLD_NS = 'v97';
 
 // The id a room's world lives under. The server takes [a-z0-9-]{1,32}: a room name too long to fit keeps
 // its start plus a short hash of the whole name, so two long names practically never share a world.

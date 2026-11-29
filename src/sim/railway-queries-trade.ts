@@ -52,6 +52,8 @@ export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
 /** Gates for requesting a freight stop. The homeward Quarry may still load on a rider's call before the pier. */
 export function yardOpen(w: World, yard: TradeYard) {
   switch (yard.after) {
+    case 'wall':
+      return legDone(w, WALL_LEG);
     case 'pier':
       return w.get(Works, worksId(w))!.pierSet >= WORKS.pier;
     case 'ring':
@@ -163,14 +165,16 @@ export function plotsStakedOf(
   quay = false,
   steel = 0,
   salt = 0,
+  copper = 0,
+  wall = false,
 ): number[] {
-  const arrivals = { ring: joined, gorge, canopy, quay };
+  const arrivals = { ring: joined, gorge, canopy, quay, wall };
   const out: number[] = [];
   for (const [k, p] of (TRADE.plots[town] ?? []).entries()) {
     if (out.length >= TRADE.stakedAtOnce) break;
     if ('after' in p && !arrivals[p.after]) continue;
     if ('spare' in p && !bought(0)) continue;
-    if (!bought(k) && deliveredForPlot(p, wood, stone, steel, salt)) out.push(k);
+    if (!bought(k) && deliveredForPlot(p, wood, stone, steel, salt, copper)) out.push(k);
   }
   return out;
 }
@@ -191,6 +195,8 @@ export function plotsStaked(w: World, town: number): number[] {
         legDone(w, 4),
         t.steel,
         t.salt,
+        t.copper,
+        legDone(w, WALL_LEG),
       )
     : [];
 }
