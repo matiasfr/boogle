@@ -6,7 +6,11 @@ export function growingLines(wood: number, woodNeed: number, stone: number, ston
     header,
     ...(woodNeed ? [`[Placeholder: Timber ${wood} / ${woodNeed}]`] : []),
     ...(stoneNeed ? [`[Placeholder: Stone ${stone} / ${stoneNeed}]`] : []),
-    woodNeed ? '[Placeholder: Camp & Quarry · Pick 1 of 2]' : '[Placeholder: Quarry trains · Pick 1 of 2 at 16]',
+    woodNeed
+      ? '[Placeholder: Camp & Quarry · Pick 1 of 2]'
+      : stone >= stoneNeed
+        ? '[Placeholder: Build Plot 1 first]'
+        : '[Placeholder: Quarry trains · Pick 1 of 2 at 16]',
     ...(thanks ? [thanks] : []),
   ];
 }
@@ -32,7 +36,7 @@ export function paintBoard(
       g.fillStyle = '#fff5dc';
       g.font = `900 ${step * 0.58}px Figtree, system-ui, sans-serif`;
       g.fillText(line, cw / 2, y, cw * 0.9);
-      const count = line.match(/(\d+) \/ (\d+)\]$/);
+      const count = lines[i]?.match(/^\[Placeholder: (?:Timber|Stone) (\d+) \/ (\d+)\]$/);
       if (!count) return;
       g.fillStyle = '#897968';
       g.fillRect(cw * 0.1, y + step * 0.34, cw * 0.8, step * 0.12);
