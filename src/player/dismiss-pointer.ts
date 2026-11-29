@@ -54,6 +54,7 @@ export function lockedButtonPointer(button: HTMLButtonElement, pointerClass: str
 }
 
 export function dismissPointer(active: () => boolean, ready: () => boolean, press: () => void, signal?: AbortSignal) {
+  const buttonPresses = new Set<number>();
   let touch: { id: number; x: number; y: number; moved: boolean } | null = null;
   const reset = () => {
     touch = null;
@@ -69,7 +70,13 @@ export function dismissPointer(active: () => boolean, ready: () => boolean, pres
       if (!active()) return;
       if (e.pointerType === 'touch' || e.pointerType === 'pen') {
         const target = e.target instanceof Element ? e.target : null;
-        if (target?.closest('.tbtn, #stick') || (target?.closest('#touch') && e.clientX < innerWidth * 0.45)) return;
+        const button = target?.closest('.tbtn');
+        if (button) {
+          buttonPresses.add(e.pointerId);
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (button.id !== 'btn-grab') return;
+        } else if (target?.closest('#stick') || (target?.closest('#touch') && e.clientX < innerWidth * 0.45)) return;
         if (!ready()) return;
         touch = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
       } else dismiss(e);
@@ -86,6 +93,7 @@ export function dismissPointer(active: () => boolean, ready: () => boolean, pres
   addEventListener(
     'pointerup',
     (e) => {
+      if (buttonPresses.delete(e.pointerId)) e.stopImmediatePropagation();
       if (touch?.id !== e.pointerId) return;
       const tap = !touch.moved;
       reset();
@@ -93,7 +101,14 @@ export function dismissPointer(active: () => boolean, ready: () => boolean, pres
     },
     { capture: true, signal },
   );
-  addEventListener('pointercancel', reset, { capture: true, signal });
+  addEventListener(
+    'pointercancel',
+    (e) => {
+      if (buttonPresses.delete(e.pointerId)) e.stopImmediatePropagation();
+      if (touch?.id === e.pointerId) reset();
+    },
+    { capture: true, signal },
+  );
   return reset;
 }
 

@@ -24,6 +24,7 @@ function garageModal(inputState: { held: boolean }, openModal: () => boolean) {
   const moment = source.slice(source.indexOf('    if (openT <= 0) lastOpen'), source.indexOf('    shake = Math.max'));
   const reveal = readFileSync('src/render/reward-reveal.ts', 'utf8');
   const putAway = reveal.slice(reveal.indexOf('  function putAway()'), reveal.indexOf('  function dropGot()'));
+  const releaseInput = sourceFunction('src/player/input-state.ts', 'releaseInput', { inputState });
   return sourceModule<{
     api: { open(): void; close(): void; dismissCard(): void; installFrame(): void; closedFrame(): void };
   }>(
@@ -60,6 +61,9 @@ function garageModal(inputState: { held: boolean }, openModal: () => boolean) {
       box: { classList: { remove() {} } },
       document: { body: { classList: { remove() {} } } },
       setAloft() {},
+      releaseInput,
+      padGrab: () => null,
+      padPress() {},
       setPadGrab() {},
       reducedMotion: true,
       pop() {},
