@@ -9,6 +9,24 @@ import { scratchRepo } from './helpers/scratch-git.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
+test('CI unit selection starts before npm ci', () => {
+  const cleanCheckout = `
+    import { registerHooks, isBuiltin } from 'node:module';
+    registerHooks({ resolve(specifier, context, nextResolve) {
+      if (!isBuiltin(specifier) && !specifier.startsWith('.') && !specifier.startsWith('file:')) {
+        throw new Error('package unavailable before npm ci: ' + specifier);
+      }
+      return nextResolve(specifier, context);
+    } });
+  `;
+  const output = execFileSync(
+    process.execPath,
+    ['--import', 'data:text/javascript,' + encodeURIComponent(cleanCheckout), 'dev/ci/unit-select.ts'],
+    { cwd: ROOT, input: '', encoding: 'utf8' },
+  );
+  assert.match(output, /unit_full=true/);
+});
+
 const patch = (file: string, minus: string[], plus: string[], opts: { added?: boolean; deleted?: boolean } = {}) =>
   [
     `--- ${opts.added ? '/dev/null' : `a/${file}`}`,
@@ -156,6 +174,18 @@ test('inline skip text in comments and strings is not a skip call', () => {
     edit.patch = edit.patch.replace('+1 @@', '+2 @@');
     const [v] = reviewVerdicts([edit]);
     assert.match(v!.rule, /assertion change/, text);
+  }
+});
+
+test('skip detection keeps nested template expressions executable and masks their literal text', () => {
+  const file = 'test/railway.test.ts';
+  for (const [line, rule] of [
+    ['const text = `outer ${t.skip()}`;', /adds a skip/],
+    ['const text = `outer ${ { value: `inner ${t.skip()}` } } tail`;', /adds a skip/],
+    ['const text = `outer \\${t.skip()} ${ { value: `inner t.skip()` } } tail t.skip()`;', /assertion change/],
+  ] as const) {
+    const [v] = reviewVerdicts([change(file, [], [line], `${line}\n${SIM_TEST}`)]);
+    assert.match(v!.rule, rule, line);
   }
 });
 

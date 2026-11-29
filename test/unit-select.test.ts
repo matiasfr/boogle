@@ -23,7 +23,7 @@ import {
 } from '../dev/ci/unit-select.ts';
 import { CI_UNIT_SHARDS, unitShards } from '../dev/ci/unit-shards.ts';
 import { isMetaUrl, literal, walk } from '../dev/scan/parse.ts';
-import { REVIEW_PATHS } from '../dev/review-stamp.ts';
+import { REVIEW_PATHS } from '../dev/review-paths.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const plan = (...files: string[]) => unitPlan(files, ROOT);
@@ -60,10 +60,10 @@ for (const [changed, want, how] of selectionCases) {
 
 test("the selector's import closure is computed into FULL_ON and takes the full suite", () => {
   const closure = [...importClosure(['dev/ci/unit-select.ts'], ROOT)];
-  assert.ok(closure.includes('dev/review-stamp.ts') && closure.includes('dev/server-build.ts'), closure.join(' '));
+  assert.ok(closure.includes('dev/review-paths.ts') && closure.includes('dev/server-build.ts'), closure.join(' '));
   for (const f of closure) assert.ok(FULL_ON.includes(f) || FULL_ON.some((e) => e.endsWith('/') && f.startsWith(e)), f);
   // A diff that trims REVIEW_PATHS and changes a client file must not pick its own run.
-  for (const files of [['dev/review-stamp.ts', 'src/features/ambience.ts'], ['dev/server-build.ts']]) {
+  for (const files of [['dev/review-paths.ts', 'src/features/ambience.ts'], ['dev/server-build.ts']]) {
     const p = plan(...files);
     assert.equal(p.full, true, files.join(', '));
   }
