@@ -4,8 +4,8 @@ What the architecture reviewer ([skill](../../.claude/skills/architecture-review
 [source](../research/engine-architecture.md)) has found and what became of it, so a rejected finding doesn't come back.
 Entries are never deleted.
 
-**Last reviewed:** `d20ccd0cc` (28 November 2026). No new findings. AR-2 remains open.
-Scenario 3 surfaced a sensitivity point: the asset manifest checks file sizes at build time, while the shader and draw-call budgets need a measured scene. Those budgets were not assessed. Next scenario is 4.
+**Last reviewed:** `df6caf0c9` (29 November 2026). No new findings. AR-2 remains open.
+Scenario 4: when Pages updates first, the current room continues while its host matches. A host build or world namespace mismatch pauses play. Reload waits for the published manifest, host and HTML shell to agree. Next scenario is 5.
 
 - **Fingerprint:** check, path and symbol, never a line number.
 - **Status:** `open`, `fixed`, `rejected`, `deferred` or `superseded`.
