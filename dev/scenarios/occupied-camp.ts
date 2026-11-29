@@ -32,9 +32,11 @@ export default {
     const b = (await friend.eval(pose)) as number[];
     const stoodStill = Math.hypot(b[0]! - saved[0], b[2]! - saved[2]) < 0.5;
     const clear = Math.hypot(b[0]! - a[0]!, b[2]! - a[2]!) >= 0.89;
+    // The saved-position search ends at 6 m. Allow a centimetre for the settled pose.
+    const nearSaved = Math.hypot(a[0]! - saved[0], a[2]! - saved[2]) <= 6.01;
     t.check(
       'return settles beside the stationary friend',
-      ready >= 0 && stoodStill && clear,
+      ready >= 0 && stoodStill && clear && nearSaved,
       JSON.stringify({ saved, returning: a, resident: b, ready }),
     );
   },

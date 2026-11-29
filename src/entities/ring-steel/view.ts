@@ -103,8 +103,9 @@ const STATIC: WorksBox[] = [
   span(JIB.u1 - 0.8, JIB.u1 - 0.4, JIB.lat - 0.2, JIB.lat + 0.2, 0, JIB.y + 0.4, GREY_DARK),
   span(JIB.u0, JIB.u0 + 0.3, JIB.lat - 0.15, JIB.lat + 0.15, 0, JIB.y, GREY_DARK),
   span(JIB.u0, JIB.u1, JIB.lat - 0.2, JIB.lat + 0.2, JIB.y, JIB.y + 0.4, GREY_DARK, false),
-  span(440.4, 440.8, 1.4, JIB.lat - 0.2, JIB.y, JIB.y + 0.3, GREY_DARK, false),
-  span(440.45, 440.75, 1.6, 1.9, JIB.y - 0.7, JIB.y, GREY_DARK, false),
+  // Hang the arm at the south post, over the deck and clear of the sightline to the bill.
+  span(JIB.u0, JIB.u0 + 0.4, 2.2, JIB.lat - 0.2, JIB.y, JIB.y + 0.3, GREY_DARK, false),
+  span(JIB.u0 + 0.05, JIB.u0 + 0.35, 2.4, 2.7, JIB.y - 0.7, JIB.y, GREY_DARK, false),
   // the rack's bed and the yard's two pallets
   span(RACK.u0, RACK.u0 + 4, RACK.lat - 0.5, RACK.lat + 0.5, 0, 0.25, GREY_DARK, false),
   span(LOGS_AT.u - 0.75, LOGS_AT.u + 0.75, LOGS_AT.lat - 0.9, LOGS_AT.lat + 0.9, 0, 0.12, GREY_DARK, false),
