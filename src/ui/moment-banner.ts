@@ -73,7 +73,7 @@ function pump() {
 export function showMomentBanner(title: string, line = '', seconds = 3.4) {
   if (actBusy()) return void queued.push({ title, line, seconds });
   const el = element();
-  el.classList.remove('act');
+  el.classList.remove('act', 'arrival');
   plainAt = performance.now();
   plainFor = seconds;
   present(el, '', title, line, seconds, seconds);
@@ -93,14 +93,16 @@ export function actRising() {
 }
 
 export type ActCard = {
+  arrival?: boolean;
   /** The small line above the title; empty when the title is the number. */
   above: string;
   title: string;
   seconds: number;
 };
-export function showActCard({ above, title, seconds }: ActCard) {
+export function showActCard({ above, title, seconds, arrival = false }: ActCard) {
   const el = element();
   el.classList.add('act');
+  el.classList.toggle('arrival', arrival);
   actWaiting = false;
   actUntil = performance.now() + seconds * 1000;
   present(el, above, title, '', seconds, Math.max(0, seconds - FADE_S));

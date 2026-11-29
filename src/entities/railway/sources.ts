@@ -30,11 +30,14 @@ import { createLineCargo } from './line-cargo.ts';
 import { loadIn, setDown, useGround } from './back-down.ts';
 import { createGreatTreeDress } from './great-tree-view.ts';
 import { LINE1_HARDWOODS } from '../../sim/railway-line-layout.ts';
+import { createPennant } from './works-signal.ts';
+import { campHome } from './camp-approach.ts';
 import { worksPreview } from './works-flag.ts';
 import {
   account as accountRow,
   beam as beamRow,
   hardwood as hardwoodRow,
+  job as jobRow,
   pile as pileRow,
   rail as railRow,
   tree as treeRow,
@@ -134,6 +137,13 @@ export async function createRailwaySources(adapter: RailwayAdapter, owner: Owned
   const treesById = new Map(trees.map((tree) => [tree.index, tree]));
   // The trees a stroke can be asked of (the line's sources, its hardwoods and the great tree), in tree order.
   const choppable = trees.filter((tree) => sourceIndex.has(tree.index) || hardwoodIndex.has(tree.index) || tree.great);
+  const campDistance = (tree: TreePose) => Math.hypot(tree.x - campHome.x, tree.z - campHome.z);
+  const campTrees = choppable
+    .filter((tree) => sourceIndex.has(tree.index))
+    .sort((a, b) => campDistance(a) - campDistance(b));
+  const treeFlag = createPennant(owner, '#e95126');
+  treeFlag.scale.set(0.8, 0.45, 0.8);
+  treeFlag.visible = false;
   const models = createTreeView(
     trees,
     root,
@@ -777,7 +787,17 @@ export async function createRailwaySources(adapter: RailwayAdapter, owner: Owned
     }
     cargo.update();
     dress?.update(activeStation(world()) === 2 && beamStanding());
-    axes.setTier(railRow(world()).axe, awakeNow());
+    const awake = awakeNow();
+    axes.setTier(railRow(world()).axe, awake);
+    const firstTree =
+      awake && jobRow(world(), 0).delivered === 0 && count() === 0
+        ? campTrees.find((tree) => !tree.cleared && tree.fall < 0)
+        : undefined;
+    treeFlag.visible = !!firstTree;
+    if (firstTree) {
+      treeFlag.position.set(firstTree.x - 1, firstTree.y, firstTree.z - 1);
+      treeFlag.rotation.y = Math.atan2(campHome.x - firstTree.x, campHome.z - firstTree.z);
+    }
     const frame = visualFrame(me.avatar);
     if (frame && axe.parent !== frame) frame.add(axe);
     swing.t += dt;

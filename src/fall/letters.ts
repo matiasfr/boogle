@@ -12,7 +12,7 @@ import { createBody, setMask, type Body, type Shape } from '../physics/engine.ts
 import { GROUP } from '../physics/physics.ts';
 import { emit } from '../render/particles.ts';
 import { addPart, mergeParts } from '../render/props.ts';
-import { FWD, RIGHT, TARGET, UP, onRailMove } from './stage.ts';
+import { FWD, RIGHT, TARGET, UP, frameWorks, onRailMove } from './stage.ts';
 
 /** How high it hangs: over 2 s of reading it clear of the cloud, and as long again falling with the letters. */
 export let TITLE_Y = TARGET.y + 55;
@@ -224,6 +224,8 @@ export function fallWithYou(at: { x: number; y: number; z: number }, dt: number)
   const pull = 1 - Math.exp(-dt * 1.7);
   for (const l of letters) {
     l.rel.lerp(l.ring, pull);
+    // Leave the Camp bill visible between the two halves of the broken word.
+    if (frameWorks) l.rel.addScaledVector(RIGHT, Math.sign(l.ring.dot(RIGHT)) * 6 * pull);
     l.mesh.position.set(at.x + l.rel.x, at.y + l.rel.y, at.z + l.rel.z);
     turn.identity().slerp(l.spin, dt);
     l.mesh.quaternion.premultiply(turn);
