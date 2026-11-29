@@ -222,14 +222,14 @@ test('cave trains relay six Wall kits through the prefix of open halts', (t) => 
       assert.ok(pickup);
       assert.equal(town(w, 4).salt, landed + 16);
       assert.equal(yard(w, 4).made, yard(w, 4).stock + freightAboard(w, 4) + town(w, 4).salt);
-      for (const gate of [4, 5]) {
+      for (const gate of [4, 5, null]) {
         const cw = joined.w;
         const initial = town(cw, 3).copper;
         if (gate === 4) assert.equal(initial, 0);
         const start = joined.t;
         let verifiedSleep = false;
         while (town(cw, 3).copper < initial + 16) {
-          assert.ok(joined.t < start + 24000, 'sixteen automatic copper with gate ' + gate + ' shut');
+          assert.ok(joined.t < start + 24000, 'sixteen automatic copper arrive');
           advance(joined, 1);
           if (gate === 4 && !verifiedSleep && yard(cw, 5).stock === 0 && yard(cw, 5).made === 8) {
             verifiedSleep = true;
@@ -246,14 +246,19 @@ test('cave trains relay six Wall kits through the prefix of open halts', (t) => 
             assert.equal(asleep.w.hash(), hash);
           }
         }
-        t.diagnostic(`gate ${gate} shut: ${initial} to ${town(cw, 3).copper} copper in ${joined.t - start} ticks`);
-        assert.equal(routeRow(cw).gates & (1 << gate), 0);
+        const route = gate === null ? 'open route' : `gate ${gate} shut`;
+        t.diagnostic(`${route}: ${initial} to ${town(cw, 3).copper} copper in ${joined.t - start} ticks`);
+        if (gate !== null) assert.equal(routeRow(cw).gates & (1 << gate), 0);
         assert.equal(yard(cw, 5).made, yard(cw, 5).stock + freightAboard(cw, 5) + town(cw, 3).copper);
         checkTrade(cw, joined.t);
         if (gate === 4) {
           assert.ok(verifiedSleep);
           assert.equal(act(joined, 'a', 'rail.gate', { id: gate }), 1);
           laySection(joined, 6);
+        } else if (gate === 5) {
+          assert.equal(act(joined, 'a', 'rail.grant', { id: 3 }), 1);
+          assert.equal(act(joined, 'a', 'rail.gate', { id: gate }), 1);
+          laySection(joined, 7);
         }
       }
       continue;
