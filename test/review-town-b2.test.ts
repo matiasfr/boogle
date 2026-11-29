@@ -32,7 +32,7 @@ type Plots = {
 };
 
 /** createTownPlots over a real room client: its read facade, its commands and its refusals. */
-function plotsView(adapter: RailwayAdapter) {
+function plotsView(adapter: RailwayAdapter, heldId: () => string | null = () => null) {
   const board = plan.townPlotBoard(0);
   const me = { body: { position: { x: board.x + 1000, y: 18.5, z: board.z } } };
   let refusal: ((event: RailwayRefusal) => void) | undefined;
@@ -63,7 +63,7 @@ function plotsView(adapter: RailwayAdapter) {
     interactTarget: () => pickInteract(view.targets(), me.body.position.x, me.body.position.z, 0, 1),
     paintBoard() {},
     growingLines,
-    heldId: () => null,
+    heldId,
     townReadyCue: () => ({ reset() {}, board() {} }),
     offerLines: () => [],
     createChoiceCues: () => (_offered: boolean, _ready: boolean, focus: number) => focus,
@@ -250,6 +250,41 @@ test('Grab with no interact target still throws on pointerup', () => {
   input.grab('pointerup');
   input.grab('lostpointercapture');
   assert.equal(input.throws(), 1);
+});
+
+test('touch can throw a held ball beside a growing choice board', () => {
+  const room = railRoom(buildSeedWorld('yard-ready'));
+  const c = room.join('alice', 'alice', 2);
+  room.ready();
+  const heldId = () => 'ball';
+  const { view, read, position } = plotsView(c.adapter, heldId);
+  const board = plan.townChoice(2).boards[1]!;
+  position.x = board.x + 1000;
+  position.z = board.z;
+  const town = c.adapter.read.world().get(Town, c.adapter.read.world().lookup(Town, 0)!)!;
+  view.update({ ...read(), wood: town.wood, stone: town.stone });
+  const pressTarget = sourceFunction<() => Interactable | null>('src/player/hands.ts', 'pressTarget', {
+    heldId,
+    pickNow: (by: string) =>
+      pickInteract(
+        view.targets().filter((t) => !!t.click === (by === 'click')),
+        position.x,
+        position.z,
+        0,
+        1,
+      ),
+  });
+  let used = false;
+  const touch = sourceFunction<() => void>('src/player/hands.ts', 'touchDown', {
+    me: { charging: false },
+    pressTarget,
+    interact: () => false,
+    useDown: () => {
+      used = true;
+    },
+  });
+  touch();
+  assert.equal(used, true, 'the blocked preview consumed the touch action');
 });
 
 test('the toy shown during a hold matches the selected board', () => {

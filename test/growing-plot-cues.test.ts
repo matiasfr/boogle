@@ -6,11 +6,18 @@ for (const [name, timber, stone] of [
   ['plot1', 40, 16],
   ['plot4', 56, 24],
   ['Ring', 0, 16],
+  ['Ring donor 10 / 1', 0, 16],
 ] as const) {
-  for (const fraction of [0, 0.5, 1, 2])
+  for (const fraction of name === 'Ring donor 10 / 1' ? [0.5] : [0, 0.5, 1, 2])
     test(name + ' progress ' + fraction, () => {
       const have = (need: number) => (fraction === 2 ? need : Math.max(0, Math.min(need - 1, need * fraction)));
-      const lines = growingLines(have(timber), timber, have(stone), stone);
+      const lines = growingLines(
+        have(timber),
+        timber,
+        have(stone),
+        stone,
+        name === 'Ring donor 10 / 1' ? '[Placeholder: Thanks 10 / 1]' : '',
+      );
       const bars: number[] = [];
       const text: string[] = [];
       const g = {
@@ -31,6 +38,13 @@ for (const [name, timber, stone] of [
       assert.ok(lines.includes('[Placeholder: Stone ' + have(stone) + ' / ' + stone + ']'));
     });
 }
+import { plotsStakedOf } from '../src/sim/railway-queries-trade.ts';
+test('full Ring freight identifies the first purchase still needed', () => {
+  const offers = plotsStakedOf(1, 0, 16, () => false, true);
+  assert.deepEqual(offers, [0]);
+  assert.match(growingLines(0, 0, 16, 16).join(' '), /first|plot 1|offer 1/i);
+});
+
 import { readyBoards, browsingFriend } from '../src/entities/town/ready-boards.ts';
 import { pickInteract } from '../src/sim/interact-pick.ts';
 test('entry points at nearest affordable board and clears when none remain', () => {
