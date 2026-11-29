@@ -83,10 +83,11 @@ wildlifeZone('crossing-visitor-zone', crossing.x, crossing.z, 450, 450, () => {
       const tick = room ? read.tickNow() : elapsed * visitorHz;
       const p = visitorPose(tick, reducedMotion);
       const onset = (room ? roomOnset : localOnset)(tick);
-      if (onset && room === previousRoom && !reducedMotion) playWildlifeBurst('visitor', 'crossing-visitor', p, 35);
-      previousRoom = room;
       mesh.visible = !reducedMotion || p.surfaced;
       mesh.position.set(p.x, SEA + p.height, p.z);
+      if (onset && room === previousRoom && !reducedMotion)
+        playWildlifeBurst('visitor', 'crossing-visitor', mesh.position, 35);
+      previousRoom = room;
       mesh.rotation.y = p.yaw;
       beat.value = (p.seconds * Math.PI) / 2;
       const droplets = !reducedMotion && p.seconds < 2;

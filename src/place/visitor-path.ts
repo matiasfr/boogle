@@ -1,6 +1,8 @@
+import { RULE_MS } from '../world/room-clock.ts';
+
 // World metres, off the west side of the line 2 sea bents.
 export const crossing = { x: 1356, z: -550 };
-export const visitorHz = 10;
+export const visitorHz = 1000 / RULE_MS;
 const period = 240;
 const periodTicks = period * visitorHz;
 const window = 35;
