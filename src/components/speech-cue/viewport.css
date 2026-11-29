@@ -1,0 +1,62 @@
+.speech-cue {
+  --cue-margin: 12px;
+  --paper-bottom-margin: var(--cue-margin);
+  transform: translate(var(--cue-x), var(--cue-y));
+}
+
+@media (orientation: portrait) and (max-width: 699px) {
+  body.touch .speech-cue {
+    /* The top of Camp's Ping button is 238px above the bottom safe area. */
+    --paper-bottom-margin: calc(238px + env(safe-area-inset-bottom) + var(--cue-margin));
+  }
+}
+
+.speech-cue > .prompt-in,
+.speech-cue > .speech-line {
+  --preferred-x: -50%;
+  --bounded-x: clamp(
+    calc(var(--cue-margin) - var(--cue-x)),
+    var(--preferred-x),
+    calc(100vw - var(--cue-margin) - var(--cue-x) - 100%)
+  );
+  translate: var(--bounded-x) 0;
+}
+
+.speech-cue > .prompt-in > .prompt-chip::after {
+  /* Slide the tail back toward the anchor, stopping inside the chip's rounded ends. */
+  left: clamp(
+    8px,
+    min(calc(var(--cue-x) - var(--cue-margin)), max(50%, calc(100% + var(--cue-x) + var(--cue-margin) - 100vw))),
+    calc(100% - 8px)
+  );
+}
+
+div.speech-cue > .speech-line {
+  position: absolute;
+  box-sizing: border-box;
+  bottom: 0;
+  --paper-lift: 90px;
+  translate: var(--bounded-x)
+    clamp(
+      calc(var(--cue-margin) + 100% - var(--cue-y)),
+      calc(0px - var(--paper-lift)),
+      calc(100vh - var(--paper-bottom-margin) - var(--cue-y))
+    );
+}
+
+.speech-cue.unread > .speech-line {
+  --paper-lift: 56px;
+}
+
+.speech-cue.offer-below > .speech-line {
+  --paper-lift: calc(-100% - var(--cue-margin));
+}
+
+@media (min-width: 700px) {
+  .speech-cue > .speech-line {
+    --preferred-x: 24px;
+  }
+  .speech-cue.offer-left > .speech-line {
+    --preferred-x: calc(-100% - 24px);
+  }
+}
