@@ -282,7 +282,7 @@ export function ringBindings(
 export function captureRing(
   c: ReturnType<typeof ringBindings>,
   create: (merge: typeof mergeGeometries, g: ReturnType<typeof createIslandGround>) => View,
-  checkLifetime = false,
+  furnishingRoots?: THREE.Object3D[],
 ) {
   const g = createIslandGround(RING_CONES, ringCentre);
   const recorded = recordPieces();
@@ -322,7 +322,7 @@ export function captureRing(
     };
     const meshes = printMeshes();
     const colliders = worldColliders(c.bodies);
-    if (checkLifetime) {
+    if (furnishingRoots) {
       assert.ok(view.setMounted);
       const visibleMeshes = () => {
         const visible: number[] = [];
@@ -334,6 +334,11 @@ export function captureRing(
       const visible = visibleMeshes();
       view.setMounted(false);
       assert.deepEqual(c.bodies, spawnBodies, 'unmount removes all furnishing colliders');
+      assert.equal(
+        furnishingRoots.filter((root) => root.visible).length,
+        0,
+        'unmount hides all prefab furnishing roots',
+      );
       view.setMounted(true);
       assert.deepEqual(worldColliders(c.bodies), colliders, 'remount restores identical colliders');
       assert.deepEqual(printMeshes(), meshes, 'remount restores identical meshes and placements');
@@ -387,7 +392,7 @@ export function captureRing(
         body: c.kinematic.map((b) => [...b.quaternion]),
       });
     }
-    if (checkLifetime) {
+    if (furnishingRoots) {
       const ground = view.root.getObjectByName('ring-island-ground');
       assert.ok(ground instanceof THREE.Mesh);
       let groundDisposals = 0;
@@ -495,6 +500,12 @@ export async function captureRingAfter(polePennant?: boolean) {
       shapes: [shape],
     }),
   });
+  const furnishingRoots: THREE.Object3D[] = [];
+  const instantiate: typeof runtime.instantiate = (...args) => {
+    const record = runtime.instantiate(...args);
+    furnishingRoots.push(record.root);
+    return record;
+  };
   return captureRing(
     c,
     (merge, g) => {
@@ -504,7 +515,7 @@ export async function captureRingAfter(polePennant?: boolean) {
         ...c.bindings,
         mergeGeometries: merge,
         createOwnedView,
-        instantiate: runtime.instantiate,
+        instantiate,
         railwayWorldRead: () => null, // permanent island before Ring's room-picked plot opens
         definitions,
         loadLevelArtifact: validation.loadLevelArtifact,
@@ -512,6 +523,6 @@ export async function captureRingAfter(polePennant?: boolean) {
       });
       return createRingIslandView(g, RING_CONES, ringCentre);
     },
-    true,
+    furnishingRoots,
   );
 }

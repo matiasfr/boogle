@@ -286,6 +286,17 @@ test('Ring Island remounts without the pennant mesh or its two footing colliders
   );
   assert.equal(disabled.meshes.length, enabled.meshes.length - 1);
   assert.equal(disabled.colliders.length, enabled.colliders.length - 2);
+  // World centres of the pile and plinth boxes in the massing golden.
+  const footingCentres = [
+    [1401.87, 3.61, -654.11],
+    [1401.87, 13.62, -654.11],
+  ];
+  const withoutFootings = enabled.colliders.filter(
+    (collider) =>
+      collider.kind !== 'box' ||
+      !footingCentres.some((centre) => collider.at.every((n, axis) => Math.abs(n - centre[axis]!) < 1e-6)),
+  );
+  assert.deepEqual(disabled.colliders, withoutFootings, 'only the pile and plinth colliders disappear');
   const footingCount = ({ meshes }: typeof enabled) =>
     meshes.flatMap((mesh) => ('pieces' in mesh ? mesh.pieces : [])).filter((piece) => piece.color === '#a6a29a').length;
   assert.equal(footingCount(disabled), footingCount(enabled) - 2);
