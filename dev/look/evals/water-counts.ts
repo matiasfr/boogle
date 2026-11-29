@@ -11,7 +11,11 @@ setTimeout(() => {
         render: renderer.info.render,
         compute: renderer.info.compute,
         samples: rt.samples,
-        depthSamples: renderer.backend.get(rt.depthTexture).texture?.sampleCount,
+        backend: window.boogle.gfx,
+        depthSamples:
+          window.boogle.gfx === 'webgl2'
+            ? Math.max(1, rt.samples)
+            : renderer.backend.get(rt.depthTexture).texture?.sampleCount,
         storeMultisampledColorBuffer: rt.storeMultisampledColorBuffer,
         storeMultisampledDepthBuffer: rt.storeMultisampledDepthBuffer,
         width: rt.width,

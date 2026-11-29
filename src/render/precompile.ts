@@ -21,7 +21,7 @@
 //                         so its shadow pipelines build too (Buddy). `{ defer: 'near' }`: built in pass 2, after the
 //                         camera's surroundings
 import * as THREE from 'three/webgpu';
-import { renderer, scene, camera, rendererReady, renderFrame } from './scene.ts';
+import { renderer, scene, camera, rendererReady, renderFrame, gpuDone, isWebGLBackend } from './scene.ts';
 import { bootInteractive, bootMark, bootSpan, bootSpanMs } from '../boot/timeline.ts';
 import { startupWork } from '../boot/startup-frames.ts';
 import { defineKind, despawn, spawn } from '../entity/entity.ts';
@@ -156,6 +156,7 @@ rendererReady.then(
         }
       };
     }
+    if (isWebGLBackend()) return; // WebGPU-only texture recreation workaround.
     type Backend = {
       get(o: object): { initialized?: boolean; externalTexture?: boolean };
       createTexture(t: THREE.Texture, o?: object): void;
@@ -412,10 +413,7 @@ export function shadersMark() {
 }
 
 /** Resolves when the GPU has finished what was submitted so far, compiles a frame needed included. */
-export function gpuDone(): Promise<void> {
-  const { device } = renderer.backend as unknown as { device: { queue: { onSubmittedWorkDone(): Promise<void> } } };
-  return device.queue.onSubmittedWorkDone();
-}
+export { gpuDone };
 
 // r187 has no RenderPipeline.compileAsync. Visit its REAL draw path (QuadMesh installs its vertex node
 // temporarily; RTT/shadow/fullscreen passes choose their own target and MSAA), but compile asynchronously.

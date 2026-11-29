@@ -135,7 +135,7 @@ try {
         const frame=renderer._nodes.nodeFrame;frame.frameId++;frame.deltaTime=0;
         const before=renderer.info.calls;renderFrame();
         const png=window.__S.canvas.toDataURL('image/png').split(',')[1];
-        await renderer.backend.device.queue.onSubmittedWorkDone();
+        await window.__S.gpuDone();
         if(renderer.info.calls<=before)throw new Error('No fresh draw');
         return png;
       };`);

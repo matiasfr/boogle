@@ -23,7 +23,7 @@ export async function captureShots(group: ShotGroup, paint: typeof paintNative) 
   }
   if (innerWidth !== group.size[0] || innerHeight !== group.size[1])
     throw new Error('Requested viewport not effective');
-  const { renderer, renderFrame, camera, canvas, scene } = (await import(
+  const { renderer, renderFrame, camera, canvas, scene, gpuDone } = (await import(
     '/src/render/scene.ts' as string
   )) as typeof import('../../src/render/scene.ts');
   const graphics = (await import(
@@ -49,7 +49,6 @@ export async function captureShots(group: ShotGroup, paint: typeof paintNative) 
   await warp.settle(100);
   const internals = renderer as unknown as {
     _nodes: { nodeFrame: { frameId: number; time: number; deltaTime: number } };
-    backend: { device: { queue: { onSubmittedWorkDone(): Promise<void> } } };
   };
   const frame = internals._nodes.nodeFrame;
   const originalCompute = renderer.compute;
@@ -64,7 +63,6 @@ export async function captureShots(group: ShotGroup, paint: typeof paintNative) 
     sceneDraws++;
     beforeScene.call(scene, ...args);
   };
-  const gpuDone = () => internals.backend.device.queue.onSubmittedWorkDone();
   await gpuDone();
   const originalGraphics = graphics.graphicsOverrides();
   const originalLook = looks.snapshot!() as { selected: string; exposure: { locked: boolean } };

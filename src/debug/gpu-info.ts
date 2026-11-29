@@ -2,7 +2,7 @@
 // for (its defaults), and whether transient (memoryless) attachments exist. `?prof=1` logs it to the console once;
 // `?gpuinfo=1` also shows it in a panel, so it can be read and copied on an iPad without Web Inspector
 // (docs/research/webgpu-on-ipad.md, recommendation 1). Local, debug only.
-import { renderer, rendererReady } from '../render/scene.ts';
+import { renderer, rendererReady, gfx, webglInfo } from '../render/scene.ts';
 
 import { LIMITS } from './device/limits.ts';
 
@@ -16,11 +16,17 @@ type Adapter = {
 type Gpu = { requestAdapter(o?: { powerPreference?: string }): Promise<Adapter | null> };
 
 export async function gpuInfo(): Promise<string> {
+  await rendererReady.catch(() => {});
+  const gl = webglInfo();
+  if (gl)
+    return Object.entries(gl)
+      .map(([key, value]) => `${key}  ${value}`)
+      .join('\n');
+  if (!gfx()) return 'backend unavailable';
   const gpu = (navigator as unknown as { gpu?: Gpu }).gpu;
   if (!gpu) return 'navigator.gpu: missing';
   const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
   if (!adapter) return 'requestAdapter: null';
-  await rendererReady.catch(() => {});
   const device = (renderer.backend as unknown as { device?: { limits: Limits } }).device;
   const info = adapter.info;
   const al = adapter.limits;
@@ -28,6 +34,7 @@ export async function gpuInfo(): Promise<string> {
   const mib = (n: number | undefined) =>
     n === undefined ? '-' : n >= 1 << 20 ? `${Math.round(n / (1 << 20))} MiB` : String(n);
   const lines = [
+    'backend  webgpu',
     `adapter  ${info ? [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' / ') : '?'}`,
     `screen   ${screen.width}x${screen.height} @${devicePixelRatio}, drawing ${renderer.domElement.width}x${renderer.domElement.height}`,
     `ua       ${navigator.userAgent}`,

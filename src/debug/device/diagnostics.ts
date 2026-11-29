@@ -1,6 +1,6 @@
 // What this device is and how the game loaded on it, as flat playdata fields (./wire.ts). No name, no storage, nothing
 // typed: only what the browser says about itself. Local, debug only.
-import { renderer, rendererReady, gfx } from '../../render/scene.ts';
+import { renderer, rendererReady, gfx, webglInfo } from '../../render/scene.ts';
 import { bootTimeline } from '../../boot/timeline.ts';
 import { autoRung, graphicsSnapshot } from '../../graphics-settings.ts';
 import { LIMIT_KEYS, LIMITS } from './limits.ts';
@@ -40,9 +40,12 @@ export function deviceFields(): Fields {
 export async function gpuDiagnostics(): Promise<{ k: string; f: Fields }[]> {
   const nav = navigator as Nav;
   await rendererReady.catch(() => {});
-  const adapter = nav.gpu
-    ? await nav.gpu.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null)
-    : null;
+  const gl = webglInfo();
+  if (gl) return [{ k: 'dev.diag.gpu', f: gl }];
+  const adapter =
+    gfx() === 'webgpu' && nav.gpu
+      ? await nav.gpu.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null)
+      : null;
   const backend = renderer.backend as unknown as { device?: { limits: Limits }; trackTimestamp?: boolean };
   const info = adapter?.info;
   const out: { k: string; f: Fields }[] = [

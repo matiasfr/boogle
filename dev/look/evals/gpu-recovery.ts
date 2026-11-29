@@ -32,6 +32,7 @@ let calls = 0;
 let inject = false;
 let injectedDraws = 0;
 let batches = 0;
+if (window.boogle.gfx !== 'webgpu') throw new Error('This probe requires WebGPU');
 const device = (renderer.backend as unknown as { device: GPUDevice }).device;
 const invalidBuffer = () => device.createBuffer({ size: 4, usage: 0 });
 const render = pipeline.render.bind(pipeline);

@@ -86,7 +86,7 @@ try {
    const frame=S.renderer._nodes.nodeFrame;frame.frameId++;frame.deltaTime=0;
    S.renderer.info.reset();S.renderFrame();
    const counts={...S.renderer.info.render},png=S.canvas.toDataURL('image/png').split(',')[1];
-   await S.renderer.backend.device.queue.onSubmittedWorkDone();return {counts,png};
+   await S.gpuDone();return {counts,png};
  };
  const pools=[];S.scene.traverse(m=>{if(m.isInstancedMesh)pools.push({name:m.name,used:m.count,capacity:m.instanceMatrix.count});});
  return {rows,visibility,camera:{cam:S.camera.position.toArray(),look:centre.toArray(),fov:75},pools};

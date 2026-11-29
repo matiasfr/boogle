@@ -27,6 +27,7 @@ const until = async (ready: () => boolean, label: string, timeout = 15000) => {
 };
 await until(() => !!railRead()?.ready() && !!me.body, 'railway mounted');
 const read = () => inspectRailway()!;
+if (window.boogle.gfx !== 'webgpu') throw new Error('This probe requires WebGPU');
 const device = (renderer.backend as unknown as { device: GPUDevice }).device;
 console.log(
   'GPU PROBE ' +

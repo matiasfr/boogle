@@ -10,7 +10,7 @@ import './look-lab.css';
 import { onFrame } from '../loop.ts';
 import { registerGraphics } from '../graphics-settings.ts';
 import { Vector2 } from 'three/webgpu';
-import { renderer, renderFrame, MAX_DPR } from '../render/scene.ts';
+import { renderer, renderFrame, MAX_DPR, gpuDone } from '../render/scene.ts';
 import { buildPost, updatePostUniforms, postU, type PostFlags } from './look-post.ts';
 import {
   setFog,
@@ -130,11 +130,9 @@ function preset(name: string) {
 // per-pass spans counts the same time several times over; a many-pass effect like bloom read 50 ms.)
 type Internals = {
   _nodes: { nodeFrame: { update(): void } };
-  backend: { device: { queue: { onSubmittedWorkDone(): Promise<void> } } };
 };
 async function bench({ batch = 20, reps = 7, dpr = 0 } = {}) {
   const r = renderer as unknown as Internals;
-  const queue = r.backend.device.queue;
   const prevDpr = renderer.getPixelRatio();
   if (dpr) renderer.setPixelRatio(dpr); // the bench's own resolution (2 for the iPad's 2x); put back below
   const frame = () => new Promise((res) => requestAnimationFrame(res));
@@ -146,7 +144,7 @@ async function bench({ batch = 20, reps = 7, dpr = 0 } = {}) {
     renderFrame();
   };
   draw();
-  await queue.onSubmittedWorkDone();
+  await gpuDone();
   const ms: number[] = [],
     cpu: number[] = [];
   for (let k = 0; k < reps; k++) {
@@ -154,7 +152,7 @@ async function bench({ batch = 20, reps = 7, dpr = 0 } = {}) {
     const t0 = performance.now();
     for (let i = 0; i < batch; i++) draw();
     cpu.push((performance.now() - t0) / batch);
-    await queue.onSubmittedWorkDone();
+    await gpuDone();
     ms.push((performance.now() - t0) / batch);
   }
   const size = renderer.getDrawingBufferSize(new Vector2());

@@ -21,7 +21,7 @@ import {
 import { FOG_HEX, FOG_NEAR, FOG_FAR } from '../../constants.ts';
 import { skyState } from '../../sim/sky-clock.ts';
 import { clouds } from '../props.ts';
-import { hemi, renderer, rendererReady, scene, sky, sun } from '../scene.ts';
+import { hemi, renderer, rendererReady, scene, sky, sun, gfx } from '../scene.ts';
 import { atmosphere, skyNow } from '../sky.ts';
 import { SUN_DIR } from '../sun-dir.ts';
 import { seaU } from './state.ts';
@@ -250,7 +250,7 @@ export function createFrozenWaterSky() {
   const healthy = (f: Awaited<ReturnType<typeof readFill>>) =>
     [luma(f.upper), f.zenith, f.horizon].every((v) => Number.isFinite(v) && v > 1e-4);
   async function bakeChecked(again: boolean) {
-    const device = (renderer.backend as unknown as { device?: GPUDevice }).device;
+    const device = gfx() === 'webgpu' ? (renderer.backend as unknown as { device: GPUDevice }).device : undefined;
     device?.pushErrorScope('out-of-memory');
     device?.pushErrorScope('validation');
     let thrown: unknown;

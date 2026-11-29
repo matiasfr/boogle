@@ -1,6 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { graphicsNoticePaint } from '../src/boot/graphics-notice.ts';
+import { graphicsNoticePaint, showRoomLink } from '../src/boot/graphics-notice.ts';
+
+test('blocked card exposes the original room address for selection', () => {
+  let inserted: unknown;
+  let selected = false;
+  const input = {
+    value: '',
+    select: () => {
+      selected = true;
+    },
+    setAttribute() {},
+    onclick() {},
+  };
+  const sub = {
+    ownerDocument: { createElement: () => input },
+    after: (node: unknown) => {
+      inserted = node;
+    },
+  };
+  const href = 'https://boogle.club/?room=a%2Bb&webglFallback=1#guest';
+  showRoomLink(sub as unknown as HTMLElement, href);
+  assert.equal(inserted, input);
+  assert.equal(input.value, href);
+  input.onclick();
+  assert.equal(selected, true);
+});
 import { onPlayMark, type PlayData } from '../src/proto/mark.ts';
 
 test('the uncovered graphics notice records its startup cause once, after a visible frame', () => {
