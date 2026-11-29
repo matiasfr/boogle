@@ -6,7 +6,7 @@ import { definitions } from '../../prefab/catalogue.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { kitMaterial } from '../../prefab/builders/terrain-kit.ts';
 import { terrainKitGeometry } from '../terrain-kit/geometry.ts';
-import { gorgeAt } from './massing.ts';
+import { gorgeAt, INCLINE_BORE } from './massing.ts';
 import { dressGorge } from './gorge-headlands.ts';
 import type { Placement } from '../../prefab/types.ts';
 
@@ -175,11 +175,13 @@ function boreCollars(owner: OwnedView) {
         const across = 0.5 - pos.getX(i);
         const up = pos.getY(i) + 0.5;
         const depth = 0.5 + outward * pos.getZ(i);
-        const spread = 4.05 + depth * 1.85;
-        const foot = 2.1 + course * 3.02;
+        const spread = INCLINE_BORE.half + 0.05 + depth * 1.85;
+        const courseBase = 2.1 + course * 3.02;
+        const bottom = course === 0 ? -1.1 : courseBase;
+        const rise = depth * 1.4;
         const y = lintel
-          ? 11.05 + depth * 1.4 + up * 2.35
-          : foot + up * 3 - (course === 0 ? 3.2 * (1 - up) : 0) + ((course + up) / 3) * depth * 1.4;
+          ? INCLINE_BORE.roof + 0.05 + rise + up * 2.35
+          : THREE.MathUtils.lerp(bottom, courseBase + 3, up) + ((course + up) / 3) * rise;
         const outer = spread + 3.3 - up * 0.15;
         const lateral = lintel
           ? (across * 2 - 1) * outer

@@ -60,7 +60,7 @@ With two sections laid, the coach-height camera at (985, 7, −916) picks out th
 
 The outer stone cheeks flare from 8.1 to 11.8 m apart over 5.8 m. The low course extends below the waterline. The original 8 m lining and rail-bed solids still define movement. From the platform the underside of the lintel shows the depth of the cut. From inside, daylight frames the sea one way and the Gorge stair the other. The pale inner jambs, stepped roof strips and unlaid bed still look square.
 
-Matched default-FOV WebGPU views at the Gorge checkpoint. Desktop is 1000 ? 650 and touch is 390 ? 844. The inside cameras sit at coach-eye height on the unlaid route. Counts include the entire live frame, including moving trains. The inbound pair shows a train arriving in the after frame. Several whole-frame increases exceed the planning allowance. The replacement geometry itself submits 168 triangles in one mesh in place of the four instanced patches (704 triangles in one mesh).
+Matched default-FOV WebGPU views at the Gorge checkpoint. Desktop is 1000 by 650 and touch is 390 by 844. The inside cameras sit at coach-eye height on the unlaid route. Counts include the entire live frame, including moving trains. The inbound pair shows a train arriving in the after frame. Several whole-frame increases exceed the planning allowance. The replacement geometry itself submits 168 triangles in one mesh in place of the four instanced patches (704 triangles in one mesh).
 
 | View | Before draws / triangles | After draws / triangles |
 | --- | ---: | ---: |
