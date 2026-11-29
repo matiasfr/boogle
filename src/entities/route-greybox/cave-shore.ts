@@ -7,7 +7,7 @@ import type { OwnedView } from '../../render/owned-view.ts';
 import { terrainKitGeometry } from '../terrain-kit/geometry.ts';
 import { westMassing } from './massing-west.ts';
 
-// Each bed follows its own solid, including the two overlapping chord ends.
+// Each bed follows its own solid, with a shared mitre where the chords turn.
 // Shallow fractures run along the beds, with darker stone on the underside.
 export function hoodRock(owner: OwnedView) {
   const positions: number[] = [];
@@ -19,11 +19,16 @@ export function hoodRock(owner: OwnedView) {
       colours.push(colour.r, colour.g, colour.b);
     }
   }
-  for (const p of westMassing().filter((piece) => piece.id.startsWith('west.hood-'))) {
+  const beds = westMassing().filter((piece) => piece.id.startsWith('west.hood-'));
+  for (const p of beds) {
     if (!p.scale) continue;
     const [width, height, length] = p.scale;
     const wall = p.id.endsWith('-sea') || p.id.endsWith('-cliff');
     const yaw = p.rot![0];
+    const incoming = p.id.startsWith('west.hood-in-');
+    const partner = p.id.endsWith('-lip')
+      ? undefined
+      : beds.find((bed) => bed.id === p.id.replace(incoming ? '-in-' : '-out-', incoming ? '-out-' : '-in-'));
     const transform = new THREE.Matrix4().makeRotationY(yaw).setPosition(...p.pos);
     const half = width / 2;
     const top = height / 2;
@@ -32,7 +37,8 @@ export function hoodRock(owner: OwnedView) {
     const rings: THREE.Vector3[][] = [];
     for (let bay = 0; bay <= bays; bay++) {
       const z = (bay / bays - 0.5) * length;
-      const chip = bevel * (0.65 + 0.35 * Math.cos(bay * 2.7 + half));
+      const joint = partner && bay === (incoming ? bays : 0) ? partner : undefined;
+      const chip = bevel * (0.65 + 0.35 * Math.cos((joint ? 0 : bay) * 2.7 + half));
       const section: [number, number][] = [
         [-half + chip, -top],
         [half - chip, -top],
@@ -50,6 +56,15 @@ export function hoodRock(owner: OwnedView) {
       const end = bay === 0 ? 1 : bay === bays ? -1 : 0;
       rings.push(
         section.map(([x, y]) => {
+          if (joint) {
+            // Intersect the two chord lines at this lateral offset. Both ends then
+            // have the same section, including the small height change at the elbow.
+            const other = joint.rot![0];
+            const dx = joint.pos[0] - p.pos[0] + x * (Math.cos(other) - Math.cos(yaw));
+            const dz = joint.pos[2] - p.pos[2] - x * (Math.sin(other) - Math.sin(yaw));
+            const along = (dx * Math.cos(other) - dz * Math.sin(other)) / Math.sin(yaw - other);
+            return new THREE.Vector3(x, y + (joint.pos[1] - p.pos[1]) / 2, along).applyMatrix4(transform);
+          }
           const breakBack = bevel * (0.55 + 0.45 * Math.sin(x * 0.83 + y * 0.47));
           return new THREE.Vector3(x, y, z + end * breakBack).applyMatrix4(transform);
         }),
@@ -67,7 +82,7 @@ export function hoodRock(owner: OwnedView) {
           face(a, b, next[j]!, tone, light);
           face(a, next[j]!, next[i]!, tone, light);
         }
-        if (bay === 0 || bay === bays) {
+        if ((bay === 0 || bay === bays) && !(partner && bay === (incoming ? bays : 0))) {
           if (bay === 0) face(centre, b, a, '#b49779', 1);
           else face(centre, a, b, '#b49779', 1);
         }
