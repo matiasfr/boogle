@@ -34,6 +34,7 @@
     "loop": "node dev/loop/cli.ts",
     "unused": "node dev/scan/unused.ts",
     "look": "node dev/look/look.ts",
+    "smoke:webgl2": "node dev/look/look.ts --real --query forceWebGL=1 --eval dev/look/evals/webgl-smoke.ts --warm 0 --name webgl-smoke",
     "session": "node dev/look/session.ts",
     "playthrough": "node dev/look/playthrough.ts",
     "checkpoints": "node dev/look/checkpoints.ts",

@@ -8,7 +8,7 @@
 //   graphics-failed without boot:gpu         WARN (a GitHub annotation in Actions), exit 0: this browser has no WebGPU,
 //                                            so a throw in a view mount is unproven; FAIL if the page threw anyway.
 //   none of these in time                    FAIL (a module that throws on import never marks anything).
-// Usage: node dev/live-boot.ts [--url https://boogle.club/] [--wait <seconds>] [--offline]
+// Usage: node dev/live-boot.ts [--url https://boogle.club/] [--wait <seconds>] [--offline] [--backend webgpu|webgl2|any]
 // deploy.yml runs it --offline on the built dist (vite preview) before Pages deploys: only the page's origin loads, so
 // a room server outage never blocks a client deploy (a boot that fails only once the server answers is Smoke's to see);
 // smoke.yml runs it online on the live site after.
@@ -20,6 +20,10 @@ const option = (name: string) => {
   return i < 0 ? undefined : args[i + 1];
 };
 const url = new URL(option('--url') || 'https://boogle.club/');
+const backend = args.includes('--backend') ? option('--backend') : 'webgpu';
+if (backend !== 'webgpu' && backend !== 'webgl2' && backend !== 'any')
+  throw new Error('Expected --backend webgpu|webgl2|any');
+if (backend === 'webgl2') url.searchParams.set('forceWebGL', '1');
 // Its own seven rooms, as live-smoke.ts's: never boogle or a friend's room.
 url.searchParams.set('room', `smoke-boot-${new Date().getUTCDay()}`);
 const waitMs = Number(option('--wait') || 150) * 1000;
@@ -84,24 +88,39 @@ try {
   });
   const secs = ((performance.now() - start) / 1000).toFixed(1);
   const why = [...failures, ...pageErrors.map((e) => `page error: ${e}`)].join('\n  ') || 'no error logged';
-  if (seen.includes('interactive')) {
+  const active = await page.evaluate(
+    () => (performance.getEntriesByName('boot:gpu')[0] as PerformanceMark | undefined)?.detail?.backend,
+  );
+  if (seen.includes('interactive') && (failures.length || (backend !== 'webgpu' && pageErrors.length)))
+    console.error(`FAIL live boot: interactive with errors\n  ${why}`);
+  else if (
+    seen.includes('interactive') &&
+    (active === 'webgpu' || active === 'webgl2') &&
+    (backend === 'any' || active === backend)
+  ) {
     console.log(
-      `PASS live boot: ${url.href} interactive in ${secs}s (WebGPU adapter: ${adapter})${offline ? `, offline: refused ${[...refused].join(', ') || 'nothing'}` : ''}`,
+      `PASS live boot: ${url.href} interactive in ${secs}s (backend: ${active}, WebGPU adapter: ${adapter})${offline ? `, offline: refused ${[...refused].join(', ') || 'nothing'}` : ''}`,
     );
     exitCode = 0;
   } else if (seen.includes('gpu') && (seen.includes('graphics-failed') || seen.includes('failed')))
-    console.error(`FAIL live boot: WebGPU started, then startup threw (lobby: "Can't draw the island")\n  ${why}`);
+    console.error(`FAIL live boot: ${active} started, then startup threw\n  ${why}`);
   else if (seen.includes('failed') && !seen.includes('graphics-failed'))
     console.error(`FAIL live boot: a file or chunk did not load\n  ${why}`);
   else if (seen.includes('graphics-failed') && pageErrors.length)
     console.error(`FAIL live boot: no WebGPU here, and the page threw before it got that far\n  ${why}`);
-  else if (seen.includes('graphics-failed')) {
-    const line = `WebGPU did not start in this browser (adapter: ${adapter}), so a throw after boot:gpu (a view mount) cannot be seen`;
+  else if (
+    backend === 'webgpu' &&
+    (seen.includes('graphics-failed') || (seen.includes('interactive') && active === 'webgl2' && adapter === 'none'))
+  ) {
+    const line = `WebGPU did not start in this browser (adapter: ${adapter}, backend: ${active ?? 'none'}); WebGPU boot is unproven`;
     // A GitHub annotation on the run, not only a log line.
     if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Live boot unproven::${line}`);
     console.warn(`WARN live boot unproven: ${line}\n  ${why}`);
     exitCode = 0;
-  } else console.error(`FAIL live boot: neither booted nor failed in ${secs}s; marks: ${seen.join(' ')}\n  ${why}`);
+  } else
+    console.error(
+      `FAIL live boot: expected ${backend}, got ${active ?? 'none'} in ${secs}s; marks: ${seen.join(' ')}\n  ${why}`,
+    );
   if (exitCode === 0 && pageErrors.length) console.warn(`WARN page errors:\n  ${pageErrors.join('\n  ')}`);
 } catch (error) {
   console.error('FAIL live boot threw:', error);
