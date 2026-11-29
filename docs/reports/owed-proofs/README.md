@@ -67,20 +67,20 @@ movement with scripted camera steering and stopped for each still. Both placemen
 
 | World ticks | Views | Load |
 | --- | --- | ---: |
-| 26009–26010 | Friend stands on the platform at 3.90 m. Guest's side view shows the High Gorge works board and the ramp beyond the crossing. | 8.44 |
-| 26035 | Friend reaches the near end of the planks at 3.35 m. Guest's view shows the planks spanning the formation. | 8.44 |
-| 26061–26062 | Friend reaches the far end of the planks, still at 3.35 m. Guest's view shows the apron and ramp ahead. | 8.89 |
-| 26099–26100 | Friend stands at the foot of the ramp at 3.02 m. Both views show a clear entrance. | 8.42 |
-| 26292–26293 | Friend stops against the cliff at 53.48 m, about 3.1 m short of the ramp-head target. Both views show the cliff in front of the player. | 7.22 |
-| 26308–26309 | Friend is back at the same obstruction after one forward jump. Sampled feet peaked at 54.63 m at tick 26295 before settling to 53.48 m. | 7.04 |
+| 26009–26010 | Friend stands on the outward platform at 3.90 m. Guest sees Friend beside the High Gorge works board. | 16.35 |
+| 26034–26035 | Friend reaches the planks at 3.35 m. Guest sees the crossing laid across the formation. | 16.35 |
+| 26061–26062 | Friend stands at the far end at 3.35 m. Guest sees the apron between Friend and the ramp. | 17.36 |
+| 26099 | Friend faces up the ramp from its foot at 3.02 m. Guest sees Friend on the approach. | 17.36 |
+| 26285 | Friend crests at 55.00 m. Guest sees the ramp meet the green top between the sandstone edges. | 18.89 |
+| 26307–26308 | Friend stands on the open top at 55.00 m. Guest sees Friend inland of the cliff edge. | 19.06 |
 
-**P2.** The intended plank crossing and ramp foot work without a jump. The cliff blocks the tested walk onto the
-55 m top. The forward jump left Friend at the same obstruction. This answers the
-[leftover's reachability question](../../agents/orchestrator-leftovers.md) for the continuous centerline attempt.
-Other lines around the cliff, an air jump, and the crossing with the Wall rails laid were outside this capture.
+**P2 fixed.** Friend walked every leg with zero jumps. After the stills, Friend was placed at three old standing
+positions. The mid-ramp, former rim and inland top positions grounded at 29.07, 53.92 and 55.00 m respectively.
+Friend walked onward from each. The run used the port-reached seed before the Wall rails are laid.
 
-The clock passed. The server and both pages achieved 1.00×, both world-clock deficits peaked at 0.039 game s, and both
-pages ended at tick 26319. Frame counters advanced, there were no graphics or page errors, and the slot stayed exclusive.
+The 1× clock passed and both pages ended at tick 26479. Both WebGPU pages advanced without graphics or page errors.
+The slot stayed exclusive and started under load (21.76 after the load gate timed out). These views verify footing;
+they do not establish travel time or rendering performance.
 
 ### Canopy White Wall outward platform ramp
 
