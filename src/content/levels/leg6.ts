@@ -71,6 +71,29 @@ const rocks = shelf.map(([x, z, yaw, w], i) => ({
   tone: 'grey',
 }));
 
+// Each inclined face runs from a toe buried in the reef to a crown buried in
+// its pier. The box extends back into the limestone, closing both ends.
+function batter(id: string, x: number, z: number, yaw: number, width: number, height: number, flare: number) {
+  const pitch = -Math.atan2(flare + 1.5, height);
+  const thickness = flare + 2;
+  const setback = (flare - 1.5 - thickness * Math.cos(pitch)) / 2;
+  return {
+    id: 'foot-' + id,
+    prefab: 'greybox.box',
+    pos: [x + setback * Math.sin(yaw), 4 + height / 2, z + setback * Math.cos(yaw)],
+    rot: [yaw, pitch, 0],
+    scale: [width, height / Math.cos(pitch), thickness],
+    params: { colour: '#aca48e' },
+  };
+}
+
+const feet = [
+  batter('near-face', -1607, -971, 1.53, 18, 20, 2.7),
+  batter('near-return', -1620, -983, Math.PI, 24, 15, 1.1),
+  batter('far-face', -1607, -1029, 1.63, 19, 31, 5.8),
+  batter('far-return', -1620, -1017, 0, 25, 25, 4.6),
+];
+
 export const levels = (['notch', 'original'] as const).map((place) => {
   const notch = place === 'notch';
   const origin = notch ? { x: -1573.61, z: -961.97 } : { x: -6.19, z: -135.05 };
@@ -123,7 +146,7 @@ export const levels = (['notch', 'original'] as const).map((place) => {
         origin,
         basis: halt.basis,
         pieces: notch ? [...pieces, ...rocks, ...arch] : pieces,
-        extras: notch ? [{ id: 'reef', prefab: 'greybox.notch-reef', pos: [0, 0, 0] }] : [],
+        extras: notch ? [{ id: 'reef', prefab: 'greybox.notch-reef', pos: [0, 0, 0] }, ...feet] : [],
         pads: [],
         posts: [],
         reserves: [],
