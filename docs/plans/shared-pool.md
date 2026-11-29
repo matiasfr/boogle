@@ -249,7 +249,14 @@ Each step leaves `node dev/ship-check.ts` green. The checkpoints carry the suite
   - Test: in `server/test/railway-buy-host.test.ts`, add "buy host: a hub town's plot buys from the one strongbox at
     its own board; its stakes read only its own deliveries". A real `r:edit` at town 1's board: accepted, `Till`
     down by the price. Then the Village's deliveries raised alone: town 1's next plot stays unstaked.
-  - Look: town 1's board and Home's counter column, before and after.
+  - As built: the existing “Ring plot: racing r:edits persist kind 6 and debit the shared till once” and kind 7
+    cases in [railway-buy-host.test.ts](../../server/test/railway-buy-host.test.ts) already buy at Ring Island's own
+    board and debit the shared till by 150. The outer-town `r:edit` cases also cover High Gorge, Canopy and Port
+    Quay. The new “buy host: a hub town's plot buys from the one strongbox at its own board; its stakes read only
+    its own deliveries” subtest shares the kind 6 fixture. Raising the Village's delivered stone by 16 leaves
+    Ring's spare plot unbought and the balance unchanged. The existing continuation accepts the same buy after
+    Ring reaches 16 stone. No rule or seed changes.
+  - Look: compare Ring Island's choice board and Home's counter column in the same seeded room.
 - [ ] **4. Only if question 2 is answered "yes": Ring Island's cast steel joins the pool** (sim, saved field, world
   bump).
   - `railway-components.ts`: `Steel` gains `spent: 'int'`. `spendUpgrade` takes from Home's bay first (the paying
