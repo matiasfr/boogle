@@ -6,7 +6,7 @@ import { appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { WS_PROTOCOL, roomUrl, decode, encode, type WireMsg } from '../src/net/ws-wire.ts';
 import { isClientBuildCommit } from './client-build.ts';
-import { smokeBudget, supersededPagesNotice, waitForServerBuild } from './deploy-wait.ts';
+import { smokeBudget, supersededPagesNotice, supersededServerNotice, waitForServerBuild } from './deploy-wait.ts';
 
 const args = process.argv.slice(2);
 // Reuse the server's pinned ws dependency; its Origin option matches a real site's upgrade.
@@ -38,6 +38,12 @@ type Version = { build: string; serverBuild: string; server: string; world: stri
 async function readVersion() {
   return (await (await get(new URL('version.json', site), /application\/json/)).json()) as Version;
 }
+async function readServerBuild(server: string, timeoutMs?: number) {
+  const data = (await (await get(new URL('/version', server), /application\/json/, timeoutMs)).json()) as {
+    build?: unknown;
+  };
+  return data.build ?? '';
+}
 function isLaterOnMain(expected: string, live: string) {
   const main = 'refs/remotes/origin/main';
   const git = (...args: string[]) =>
@@ -61,14 +67,29 @@ function reportSuperseded(notice: string) {
   console.log(inActions ? `::notice::${notice}` : notice);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'superseded=true\n');
 }
-function pagesSuperseded(expectedBuild: string, live: unknown) {
-  const notice = supersededPagesNotice(
+function pagesNotice(expectedBuild: string, live: unknown) {
+  return supersededPagesNotice(
     expectedBuild,
     live,
     (ancestor, descendant) => isLaterOnMain(ancestor, descendant) && isClientBuildCommit(descendant),
   );
+}
+function pagesSuperseded(expectedBuild: string, live: unknown) {
+  const notice = pagesNotice(expectedBuild, live);
   if (notice) reportSuperseded(notice);
   return Boolean(notice);
+}
+async function noticeAfterRoomFailure(version: Version, server: string) {
+  // Probe independently so an unavailable or unverifiable Pages response cannot hide a newer server.
+  const pages = await readVersion()
+    .then((live) => pagesNotice(version.build, live.build))
+    .catch(() => undefined);
+  return (
+    pages ??
+    (await readServerBuild(server)
+      .then((live) => supersededServerNotice(version.serverBuild, live, isLaterOnMain))
+      .catch(() => undefined))
+  );
 }
 async function connect(server: string, room: string, version: Version) {
   const id = randomBytes(8).toString('hex');
@@ -144,27 +165,20 @@ async function smoke() {
   console.log(
     `Waiting up to ${waitMinutes} minutes for ${server}/version: expected server source commit ${version.serverBuild}`,
   );
-  const { actual, superseded } = await waitForServerBuild(version.serverBuild, {
+  const serverBuild = await waitForServerBuild(version.serverBuild, {
     waitMinutes,
     isLaterOnMain,
-    readBuild: async (timeoutMs) => {
-      const data = (await (await get(new URL('/version', server), /application\/json/, timeoutMs)).json()) as {
-        build?: unknown;
-      };
-      return data.build || '';
-    },
+    readBuild: (timeoutMs) => readServerBuild(server, timeoutMs),
   });
-  if (superseded) {
-    reportSuperseded(
-      `Smoke superseded: expected server build ${version.serverBuild}; live server build ${actual} is a strict descendant.`,
-    );
+  if (serverBuild.superseded) {
+    reportSuperseded(serverBuild.notice);
     return;
   }
   if (pagesSuperseded(version.build, (await readVersion()).build)) return;
   // Seven isolated rooms bound stored-room growth and never touch boogle or a friend's room.
   const room = `smoke-node-${new Date().getUTCDay()}`;
   // A server restart (a deploy landing just after the identity check) drops sockets or stalls the relay. One retry on
-  // fresh sockets covers that; a second failure is real and throws.
+  // fresh sockets covers that; after a second failure, look for a superseding deployment.
   async function roundTrip() {
     const a = await connect(server, room, version);
     const b = await connect(server, room, version);
@@ -183,11 +197,18 @@ async function smoke() {
     console.warn('WARN room round-trip failed once, retrying after a restart pause:', String(error));
     for (const ws of sockets.splice(0)) ws.terminate();
     await new Promise((resolve) => setTimeout(resolve, 8000));
-    await roundTrip();
+    try {
+      await roundTrip();
+    } catch (retryError) {
+      const notice = await noticeAfterRoomFailure(version, server);
+      if (!notice) throw retryError;
+      reportSuperseded(notice);
+      return;
+    }
   }
   if (pagesSuperseded(version.build, (await readVersion()).build)) return;
   console.log(
-    `PASS live smoke: Pages ${version.build}; server ${actual}; ${assets.length} entry assets; ${room} action round-trip; ${((performance.now() - start) / 1000).toFixed(2)}s`,
+    `PASS live smoke: Pages ${version.build}; server ${serverBuild.actual}; ${assets.length} entry assets; ${room} action round-trip; ${((performance.now() - start) / 1000).toFixed(2)}s`,
   );
 }
 

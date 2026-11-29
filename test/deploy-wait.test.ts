@@ -16,7 +16,7 @@ const SERVER_WAIT_MS = 24 * 60_000;
 
 const smoke = fileURLToPath(new URL('../dev/live-smoke.ts', import.meta.url));
 const run = promisify(execFile);
-test('Smoke refreshes origin/main and skips room checks for superseded deployments', { timeout: 60_000 }, async (t) => {
+test('Smoke handles supersession before and during room checks', { timeout: 60_000 }, async (t) => {
   mkdirSync('.look', { recursive: true });
   const temporary = mkdtempDisposableSync(join('.look', 'smoke-review-'));
   t.after(() => temporary.remove());
@@ -36,11 +36,16 @@ test('Smoke refreshes origin/main and skips room checks for superseded deploymen
   const newer = commit('fixture.ts');
   let livePages = expected;
   let liveServer = newer;
+  let roomRace: 'server' | 'unproven' | undefined;
   let serverProbes = 0;
   let roomRequests = 0;
   const server = createServer((request, response) => {
     switch (request.url) {
       case '/version.json':
+        if (roomRace && roomRequests > 0) {
+          response.writeHead(503).end();
+          break;
+        }
         response.writeHead(200, { 'Content-Type': 'application/json' });
         response.end(JSON.stringify({ build: livePages, serverBuild: expected, server: url }));
         break;
@@ -54,13 +59,14 @@ test('Smoke refreshes origin/main and skips room checks for superseded deploymen
         break;
       case '/version':
         serverProbes++;
-        if (liveServer === expected) livePages = newer;
+        if (!roomRace && liveServer === expected) livePages = newer;
         response.writeHead(200, { 'Content-Type': 'application/json' });
         response.end(JSON.stringify({ build: liveServer }));
         break;
       default:
         roomRequests++;
-        response.writeHead(404).end();
+        if (roomRace === 'server') liveServer = newer;
+        response.writeHead(roomRequests === 1 ? 502 : 503).end();
     }
   });
   server.listen(0, '127.0.0.1');
@@ -91,6 +97,33 @@ test('Smoke refreshes origin/main and skips room checks for superseded deploymen
   }
   assert.equal(serverProbes, 2);
   assert.equal(roomRequests, 0);
+  for (const scenario of ['server', 'unproven'] as const) {
+    roomRace = scenario;
+    roomRequests = 0;
+    livePages = expected;
+    liveServer = expected;
+    writeFileSync(output, '');
+    const probe = run(process.execPath, [smoke, '--url', url, '--build', expected], {
+      cwd,
+      env: { ...process.env, GITHUB_ACTIONS: 'false', GITHUB_OUTPUT: 'github-output' },
+      timeout: 20_000,
+    });
+    if (scenario === 'server') {
+      assert.ok(
+        (await probe).stdout.includes(
+          `Smoke superseded: expected server build ${expected}; live server build ${newer} is a strict descendant.`,
+        ),
+      );
+      assert.equal(readFileSync(output, 'utf8'), 'superseded=true\n');
+    } else {
+      await assert.rejects(probe, {
+        code: 1,
+        stderr: /FAIL live smoke: AssertionError .*smoke guest registration[\s\S]*503 !== 200/,
+      });
+      assert.equal(readFileSync(output, 'utf8'), '');
+    }
+    assert.equal(roomRequests, 2);
+  }
 });
 
 const olderPages = 'a'.repeat(40);
@@ -98,6 +131,7 @@ const expectedPages = 'b'.repeat(40);
 const newerPages = 'c'.repeat(40);
 const divergedPages = 'd'.repeat(40);
 const unknownPages = 'e'.repeat(40);
+const serverNotice = `Smoke superseded: expected server build ${expectedPages}; live server build ${newerPages} is a strict descendant.`;
 
 test('matching Pages build continues without checking git ancestry', () => {
   assert.equal(
@@ -161,7 +195,7 @@ function fakeEndpoint(reply: (elapsed: number, timeout: number) => string) {
   };
 }
 
-test('server wait ends at the first proven newer build and checks each candidate once', async () => {
+test('server wait ends at the first proven newer build and probes changed SHAs immediately', async () => {
   const checked: string[] = [];
   const endpoint = fakeEndpoint((elapsed) => (elapsed < 30_000 ? olderPages : newerPages));
   assert.deepEqual(
@@ -174,7 +208,7 @@ test('server wait ends at the first proven newer build and checks each candidate
         return descendant === newerPages;
       },
     }),
-    { actual: newerPages, superseded: true },
+    { actual: newerPages, superseded: true, notice: serverNotice },
   );
   assert.deepEqual(checked, [olderPages, newerPages]);
   assert.deepEqual(endpoint.polls, [0, 15_000, 30_000]);
@@ -194,6 +228,24 @@ test('ancestry proven after the server deadline still times out', async () => {
     /did not converge within 1440s/,
   );
   assert.deepEqual(endpoint.polls, [0]);
+});
+
+test('an inconclusive ancestry check is retried after a cooldown for the same SHA', async () => {
+  const endpoint = fakeEndpoint(() => newerPages);
+  const checkedAt: number[] = [];
+  assert.deepEqual(
+    await waitForServerBuild(expectedPages, {
+      ...endpoint,
+      ...short,
+      isLaterOnMain: () => {
+        checkedAt.push(endpoint.now());
+        return checkedAt.length === 2;
+      },
+    }),
+    { actual: newerPages, superseded: true, notice: serverNotice },
+  );
+  assert.deepEqual(checkedAt, [0, 60_000]);
+  assert.deepEqual(endpoint.polls, [0, 15_000, 30_000, 45_000, 60_000]);
 });
 
 test('Pages-only deploy accepts its older serverBuild immediately, without expecting HEAD', async () => {
@@ -259,7 +311,7 @@ test('failed or superseded deploy remaining on the wrong commit fails after 100 
     });
     assert.equal(endpoint.now(), 100 * 60_000);
     assert.equal(endpoint.polls.length, 400);
-    assert.deepEqual(checked, wrong === olderPages || wrong === divergedPages ? [wrong] : []);
+    assert.deepEqual(checked, wrong === olderPages || wrong === divergedPages ? Array<string>(100).fill(wrong) : []);
   }
 });
 
