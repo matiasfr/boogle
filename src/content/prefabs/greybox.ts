@@ -1,5 +1,8 @@
 import { definePrefab } from '../../prefab/types.ts';
 import { PAD_SIZE } from '../../prefab/greybox-constants.ts';
+
+const BOARD_COUNT = 32;
+
 export const prefabs = [
   definePrefab({
     key: 'greybox.boarded-deck',
@@ -7,8 +10,8 @@ export const prefabs = [
       builder: 'greybox.box',
       batch: 'route-greybox:massing',
       params: { colour: '#a38b70' },
-      instances: Array.from({ length: 32 }, (_, i) => ({
-        pos: [0, 0, (i + 0.5) / 32 - 0.5],
+      instances: Array.from({ length: BOARD_COUNT }, (_, i) => ({
+        pos: [0, 0, (i + 0.5) / BOARD_COUNT - 0.5],
         scale: [1, 1, 0.0305],
       })),
     },
