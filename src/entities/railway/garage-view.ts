@@ -436,21 +436,21 @@ export function createGarageView(
   // is added only once this tab's player is clear of it, so nobody is pushed or trapped.
   const copyRecords = new Map<string, ReturnType<typeof instantiate>[]>();
   let standingKey = '';
-  function solid() {
+  function solid(atRest: boolean) {
     const long = shown && wearsLong() ? ENGINE_LONG_AHEAD : 0;
-    const key = shown ? `${restPose.toFixed(4)} ${long}` : '';
-    if (key === standingKey) return !!key;
+    const key = shown && atRest ? `${restPose.toFixed(4)} ${long}` : '';
+    if (key === standingKey) return shown;
     const old = copyRecords.get(standingKey);
     if (old) {
       const retire = liftOrWait(
         [{ shapes: old.flatMap((r) => r.solids), on: () => old.forEach((r) => r.setEnabled(false)) }],
         me.body,
-        { lift: false, occupied: frameOccupied },
+        { lift: false, occupied: (support) => frameOccupied({ holds: (p) => p.y >= tableTop && support.holds(p) }) },
       );
       if (retire.kind === 'wait') return true;
       standingKey = '';
     }
-    if (!key) return false;
+    if (!key) return shown;
     let records = copyRecords.get(key);
     if (!records) {
       const want = [
@@ -883,10 +883,8 @@ export function createGarageView(
         finish();
       }
     }
-    const copyVisible = solid();
     if (open && (!room.postOpen || (room.tableBusy && !installingUpgrade) || !shown)) close();
     openT = clamp01(openT + ((open ? 1 : -1) * dt) / (open ? 0.6 : 0.4));
-    rig.visible = copyVisible;
     furniture.visible = shown;
     // Orange for a part someone could install on any chip's line, not only the copy's on the table (plan, call 16).
     const knob = readyAnywhere(room) ? '#e8742c' : room.boilerRev >= 1 ? '#58b368' : '#d9a23a';
@@ -995,6 +993,11 @@ export function createGarageView(
       answered && phase === 'moment'
         ? Math.sin((ms - MOMENT.answer) / 28) * 0.026 * Math.max(0, 1 - (ms - MOMENT.answer) / 300)
         : 0;
+
+    const atRest = Math.abs(wrap(yaw - restPose)) <= 1e-4;
+    rig.visible = solid(atRest);
+    // Keep the deck under anyone still supported by the retiring vehicle boxes.
+    if (!atRest && standingKey) rig.rotation.y = yaw = restPose;
 
     // Wheels and chuff at the room's fit. Through a moment the wheels run up from the boiler the part replaces (the
     // rows may already say fitted).

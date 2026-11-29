@@ -336,11 +336,13 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
   });
   /** The open stops of each line, read once a frame through the read facade (refreshStops). */
   let stopsNow: readonly (readonly number[])[] = RAIL_LINES.map((_l, line) => trainStops(adapter.read.world(), line));
+  // Seeded views have one fixed clock. Live views use the frame's rule tick for calls and the mover clock for animation.
+  const { tick: ruleTick = adapter.read.tickNow } = adapter.read;
   /** The way a first platform's lever calls (the original track's side, where `haltPlatform` puts the train going on):
    * out from the Home end; home from the line's open far end, where both ways stand, and from a halt trains stop at
    * homeward only (the Pier); on at any other middle halt. */
   const platformEnd = (line: number, stop: number) =>
-    railPlatformEnd(adapter.read.world(), line, stop, adapter.read.tickNow(), stopsNow[line]);
+    railPlatformEnd(adapter.read.world(), line, stop, ruleTick(), stopsNow[line]);
   const mainWay = (line: number, stop: number): -1 | 1 => {
     if (stop === 0) return 1;
     return stop >= stopsNow[line]!.length - 1 || platformEnd(line, stop) || RAIL_LINES[line]!.halts[stop]!.only === -1
@@ -616,7 +618,7 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
     const at = x.lever.knob(0, new THREE.Vector3());
     if (Math.hypot(p.x - at.x, p.z - at.z) > LEVER_REACH || Math.abs(p.y - at.y) > 1.6) return [];
     // No prompt from where the server would refuse the ask: it judges from the platform's middle, by reach and height.
-    if (!leverAskTaken(leverPlatform(wd0(), x.id, x.dir, adapter.read.tickNow()), p.x, p.y, p.z)) return [];
+    if (!leverAskTaken(leverPlatform(wd0(), x.id, x.dir, ruleTick()), p.x, p.y, p.z)) return [];
     const id = `railway-request-${x.id}-${x.key ?? (x.up ? 'up' : 'down')}`;
     // Every lever's prompt names where its train goes (running-side.md, step 2; draft wording, not The Boogler's).
     const verb = `Request stop: to ${label(x)}`;
@@ -676,7 +678,7 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
   function chained(x: Spot) {
     const n = stopsNow[x.line]!.length;
     if (x.stop === 0) return x.dir < 0;
-    if (!railCallReady(adapter.read.world(), x.line, x.stop, x.dir, adapter.read.tickNow(), stopsNow[x.line]))
+    if (!railCallReady(adapter.read.world(), x.line, x.stop, x.dir, ruleTick(), stopsNow[x.line]))
       return true;
     const end = platformEnd(x.line, x.stop);
     // Keep the old side live until the last accepted arrival/departure clears, including the Pier after Q7.
