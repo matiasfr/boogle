@@ -189,7 +189,7 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
       const here = island
         ? rows.filter((r) => r.island).map((r) => ({ line: r.line, stop: r.stop }))
         : [{ line: k, stop }];
-      return boards.add(at, displayYaw(yaw, lat, island), 0.045, here);
+      return boards.add(at, displayYaw(yaw, lat, island), 0.045, here, name === 'Camp');
     })();
     let boardOn = false;
 
@@ -303,7 +303,7 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
           }
         }
         halt.cue = cue;
-        if (board >= 0) boards.set(board, boardOn);
+        if (board >= 0) boards.set(board, boardOn, !halt.up);
       },
     };
     return halt;

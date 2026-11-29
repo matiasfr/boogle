@@ -25,6 +25,8 @@ import {
 import type { OwnedView } from '../../render/owned-view.ts';
 import { GOLD_ROPE } from '../../render/gold-rope.ts';
 import { worksFace } from './works-board.ts';
+import { hasWorksGiftRows } from './works-board-state.ts';
+import { H } from '../../place/terrain.ts';
 
 const CW = MAP_CELL.w,
   CH = MAP_CELL.h,
@@ -40,7 +42,7 @@ type Face = {
   yaw: number;
 };
 type Here = { line: number; stop: number };
-type Board = { mesh: THREE.Mesh; face: Face; here: readonly Here[]; on: boolean };
+type Board = { mesh: THREE.Mesh; face: Face; here: readonly Here[]; on: boolean; campPost?: THREE.Object3D };
 /** "You are here" stops one display can ring (the Home island's is on both lines). */
 const HERES = 2;
 /** The Works' seams a display can mark. */
@@ -293,7 +295,7 @@ export function createIslandBoards(
   return {
     /** A display face centred at `c`, its normal (sin `yaw`, cos `yaw`) toward its reader, the face `off` m out
      * along it, ringing the stops in `here` (at most two). */
-    add(c: THREE.Vector3, yaw: number, off: number, here: readonly Here[]) {
+    add(c: THREE.Vector3, yaw: number, off: number, here: readonly Here[], camp = false) {
       const b = boards.length;
       const n = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
       // The reader looks against the normal; their right is (-fz, fx) of where they look.
@@ -325,7 +327,9 @@ export function createIslandBoards(
       works.position.set(0, worksY, high ? off + 0.3 : off);
       works.rotation.y = 0;
       owner.cleanup(() => geometry.dispose());
-      boards.push({ mesh, face, here: here.slice(0, HERES), on: false });
+      const campPost = camp ? worksFace(owner, { x: c.x, y: H(c.x, c.z), z: c.z }, yaw, true) : undefined;
+      if (campPost) campPost.visible = false;
+      boards.push({ mesh, face, here: here.slice(0, HERES), on: false, campPost });
       return b;
     },
     /** Fit and draw every face (after the last `add`, and whenever `lines` change: a line's `laid`, its stops and path),
@@ -339,8 +343,9 @@ export function createIslandBoards(
       drawAll();
     },
     /** Display `b` shown or not. */
-    set(b: number, on: boolean) {
+    set(b: number, on: boolean, beforePlatform = false) {
       const bd = boards[b]!;
+      if (bd.campPost) bd.campPost.visible = beforePlatform && hasWorksGiftRows();
       if (on && !bd.on) drawCell(b);
       bd.on = on;
       bd.mesh.visible = on;
