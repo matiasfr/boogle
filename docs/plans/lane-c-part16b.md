@@ -5,6 +5,10 @@
 
 ## Design review (2026-11-28)
 
+**Step 1 results.** All 86 stage ticks and 541 operation labels/results match v96. With a 900-tick wait after the Notch rack filled, the Notch/Causeway rack ticks were 34673/36716. Adding a 900-tick pause at High Gorge gave 35573/38335 and at Canopy gave 35972/38052. Each pair matched the copper-suppressed control. The closed Notch received 16 copper in 10991 ticks, the closed Causeway another 16 in 9018 ticks, and the open route 20 more in 11027 ticks. Sleep restored the yard to eight and left the train and delivery unchanged. The existing kit priority sufficed in these cases. The only taker of this new stock is the outward car. Kit, homeward freight and marked gifts keep their existing stocks and car reservations.
+
+The rule step also admits copper to the existing train-deck crate pool. The ground view skips the new yard until its Gorge site is authored in Step 2. Two economy pages required regeneration, the greeting fixture now chooses only one Canopy chime, and the passenger-only Gorge pass fixture holds the copper yard empty. The 446 network checks passed. The server run had 445 passes, two skips and a two-tab takeover timeout that passed in isolation. Step 2 can use the prefab harnesses' derived stubs on main.
+
 | Brief calls | Kind | Decision |
 | --- | --- | --- |
 | 1–6 | Decided | The shared strongbox buys optional walk-in activities. Deliveries stake plots. Finished houses double local prices and add one far rider per minute. Keep High Gorge as terminus, freeze trains during sleep and reserve names for the owner. Sources and dated decisions are in the [brief](../brainstorms/lane-c-part16.md#calls-table). |
