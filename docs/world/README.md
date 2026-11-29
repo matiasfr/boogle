@@ -205,3 +205,7 @@ Fan), each at three moments: on arrival, mid-game and full. It is drawn to scale
 and the terrain's 2 m height grid by a throwaway script; the positions, walks and findings are in the
 [town layout plan](../plans/town-layout.md), and the stills it cites are in [town-layout/](town-layout/). Local
 document UI only; nothing here is built.
+
+## Campaign progression
+
+[The railway, end to end](progression.html) follows every area from the Camp landing to the ending, with activities, town choices, route-model times and sources for current and near-term work. It is published for the owner as an artifact, https://claude.ai/artifact/MmBQXYeR5krcmTPzbM3cbj (first version 29 November 2026, world v95): to update it, edit this file and republish it to that link.
