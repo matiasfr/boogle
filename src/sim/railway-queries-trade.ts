@@ -126,10 +126,14 @@ export function outwardAvailable(w: World, slot: number) {
     // A fleet can have every kit car preloaded for a later frame. Its freight still runs
     // once the current rack is full, provided no free running car can make the trip.
     const line = RAIL_TRAINS[slot]!.line;
-    if (!legKitWaiting(w, line, car) || LINE_SLOTS[line]!.some(k => {
-      const other = w.get(Train, w.lookup(Train, k)!)!;
-      return other.phase !== TRAIN_PHASE.SHED && emptyOutwardCar(other);
-    })) return false;
+    if (
+      !legKitWaiting(w, line, car) ||
+      LINE_SLOTS[line]!.some((k) => {
+        const other = w.get(Train, w.lookup(Train, k)!)!;
+        return other.phase !== TRAIN_PHASE.SHED && emptyOutwardCar(other);
+      })
+    )
+      return false;
   }
   return !outwardBlocksBuild(w);
 }

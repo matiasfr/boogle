@@ -269,13 +269,15 @@ for (const [slot, first, signal, stage, board] of [
           const purse = f.w.mut(Till, f.w.single(Till))!;
           const offer = kind === 13 ? 12 : 16;
           purse.poured = 0;
-          purse.landed = 299 + purse.spent;
-          purse.boogles = 299;
+          purse.landed = 300 + purse.spent;
+          purse.boogles = 300;
           stock.made += 15 - q.salt;
           q.salt = 15;
           assert.equal(f.send({ id, kind: offer }, 'alice', spare).result?.status, 'rejected');
           q.salt++;
           stock.made++;
+          purse.boogles--;
+          purse.landed--;
           assert.equal(f.send({ id, kind: offer }, 'alice', spare).result?.status, 'rejected');
           purse.boogles++;
           purse.poured++;

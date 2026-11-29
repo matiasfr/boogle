@@ -189,7 +189,9 @@ for (const [town, slot, first, beforeStage, stage] of [
   test(stage + ' stakes slot ' + slot + ' and each completed choice feeds only the far queue', async (t) => {
     const early = buildSeedWorld(beforeStage);
     if (beforeStage === 'gorge-reached') {
-      const outward = [...TRADE.yards.entries()].filter(([, row]) => 'dir' in row && row.dir === 1 && yardOpen(early.w, row));
+      const outward = [...TRADE.yards.entries()].filter(
+        ([, row]) => 'dir' in row && row.dir === 1 && yardOpen(early.w, row),
+      );
       await t.test('every outward yard delivers unattended at the shut gate', () => {
         const s = { w: copy(early.w), t: early.t };
         const landed = outward.map(([slot, row]) => {
@@ -327,7 +329,9 @@ for (const [town, slot, first, beforeStage, stage] of [
           assert.equal(salt(), 0);
           while (!freightAboard(live.w, 4) && live.t < seed.t + 16000) advance(live, 1);
           assert.equal(freightAboard(live.w, 4), 8);
-          const frozen = trains(live.w).map(r => ({ ...r }));
+          const carrier = trains(live.w).find((r) => r.freightOrigin === 5)!;
+          assert.deepEqual([carrier.legKit, carrier.logs, carrier.rails], [true, 20, 20]);
+          const frozen = trains(live.w).map((r) => ({ ...r }));
           const before = { ...yard(live.w, 4) };
           assert.equal(before.stock, 0);
           railResume(live.w, 36000, 999, live.t, railAwayCredit(36000));
