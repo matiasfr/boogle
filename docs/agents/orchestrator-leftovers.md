@@ -4,6 +4,8 @@ Proof debts, things jobs reported and did not fix, and older parked items. Split
 
 ## From 28 November
 
+- P3 · The Camp rack’s “On the way” sign (#2883, 29 November, its review’s one note): at 390 px it covers the head of a player standing behind the rack. Two pages showing the sign at once, and the gift’s final delivery, are with the `codex/camp-gift-delivery-proof` job. Not tested on a device.
+- P3 · The guides’ drafted lines (#2885, 29 November): the nine lines reworded in the review’s fix round were not looked at in a browser (one is a few characters longer than the longest line that was, which wrapped to three lines at 390 px with the Bye button visible). Every line is a draft for his edit.
 - P3 · Lane C, closed on [Part 17](../brainstorms/lane-c-part17.md)’s recommendation when Part 16 build B landed (#2876, #2878, 29 November; it reopens on what a fresh guest does in town, his copy pass or his word): the toys’ sounds and real-time motion are unheard and unseen (High Gorge’s horn and steel-count still, Canopy’s hoops and the Teeter-Log’s launch, the Quay’s greeting, friend rings, the purchase pop, the buoy alley, two players at the Bell-Crane); at Canopy’s copper board “8 / 16” reads from the ramp at 390 px and the smaller source line does not; building names and board copy are his placeholders. Not tested on a device.
 - P3 · From the real-speed route looks (#2879, 29 November, [report](../reports/owed-proofs/README.md); the heartbeat opened the Port Quay sheet): Lantern Notch’s lamp is hidden from an arriving rider and first shows from the platform just past the near pier, and the first clear point along the footpath is unmeasured; at High Gorge four riders alight and two board on the same tick, and both pages animate only two exits, the four-person doorway clearance unverified; a departing train pushes a player standing on the rail about 1.3 m, as the rules say, and there is no player-triggered clearance timeout to capture. Canopy’s White Wall outward ramp walks with no jump; its homeward platform, the bay halt ramps and the walk between stations were outside the capture.
 - P3 · Tooling: `server/test/host.test.ts`, “a buy 3.21 m from the board is refused…”, timed out at 60 s once on CI (29 November, on a view-only commit, #2872), which turned main red (#2874) and refused one ship until `--main-known`; the next run passed. A second time earns it a `{ timeout }` or a look at what it waits on.
@@ -62,7 +64,6 @@ Proof debts, things jobs reported and did not fix, and older parked items. Split
 
 ## From 27 November
 
-- **P1, placeholder text that players read** (found by the 27 November tidy's docs audit): the station guides (#2601) show 31 lines reading "[placeholder — owner's line: …]" on the kiln hand's and the roundhouse hand's talk cards, all in `src/components/phase-guide/stages.ts`. Rule 6 of the [27 November flow decision](../decisions-core-loop.md#d-2026-11-27-course-change) says drafted words ship as words, never as a debug string. The fix is a story job (`npm run models`: Neon): draft each line in the speaker's character and mark it for his edit; nothing of The Boogler's.
 
 ## From 25 November
 
