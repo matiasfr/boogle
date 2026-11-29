@@ -17,6 +17,7 @@ import type { RailwayWorldHost } from '../src/host/world-host.ts';
 import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
 import { findStart } from '../../src/world/boogler-brain.ts';
 import { loadBooglerLand } from '../src/host/land.ts';
+import { buildSeedDoc } from '../src/seeds/build.ts';
 
 type Msg = Record<string, any>;
 const FAST = { reconnectGraceMs: 200, housekeepMs: 50, log: () => {} };
@@ -115,7 +116,11 @@ async function settle(senders: ReturnType<typeof connect>[], receivers: ReturnTy
 test('a buy 3.21 m from the board is refused and spends nothing; 3.19 m (any height) is accepted once', async () => {
   const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'boogle-b2-reach-'));
   const svc = createService(
-    loadConfig({ DATA_DIR: dataDir, SERVER_ROOMS: '*' }, { log: () => {}, jumpBuild: 'any', housekeepMs: 50 }),
+    loadConfig(
+      { DATA_DIR: dataDir, SERVER_ROOMS: '*' },
+      // Use the real seed document without the jump worker's build deadline.
+      { log: () => {}, jumpBuild: 'any', jumpBuildDoc: buildSeedDoc, housekeepMs: 50 },
+    ),
   );
   const port = await svc.listen(0);
   try {

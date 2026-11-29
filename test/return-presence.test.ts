@@ -180,45 +180,52 @@ test("the arrival's own record reader and writer run with storage blocked", () =
 });
 
 // Two real sockets and a server: about 2.4 s alone on HOTBOX, over the default 5 s under a full machine (three ship and review gates refused on it, 27 November).
-test('reload returns in place over two real sockets: the watcher is never sent a Home pose', { timeout: 30_000 }, async () => {
-  const { createService, loadConfig, WebSocket } = await import('../server/test/helpers/accounts.ts');
-  const { railwayRoomId } = await import('../src/world/railway-namespace.ts');
-  const { sourceFunction } = await import('../dev/level/source.ts');
-  const { readReturnSpot, createReturnSearch, haltLandings } = await import('../src/place/return-spot.ts');
-  type Msg = { t: string; id?: string; d: { p?: unknown } };
-  type Socket = {
-    ws: { close(): void };
-    closed: Promise<unknown>;
-    msgs: Msg[];
-    send(m: unknown): void;
-    next(match: (m: Msg) => boolean): Promise<Msg>;
-  };
-  const connect = sourceFunction<(base: string, room: string, id: string, pid?: string) => Socket>(
-    'server/test/host.test.ts',
-    'connect',
-    { WebSocket },
-  );
-  const dataDir = fs.mkdtempSync(`${os.tmpdir()}/boogle-return-`);
-  const svc = createService(loadConfig({ DATA_DIR: dataDir, SERVER_ROOMS: '*' }, { log() {} }));
-  const port = await svc.listen(0),
-    base = `ws://127.0.0.1:${port}`,
-    room = railwayRoomId('return-review');
-  const sockets: Socket[] = [];
-  const posed = (m: Msg): m is Msg & { d: { p: number[] } } => m.t === 'p' && m.id === 'after' && Array.isArray(m.d.p);
-  try {
+test(
+  'reload returns in place over two real sockets: the watcher is never sent a Home pose',
+  { timeout: 30_000 },
+  async (t) => {
+    const { createService, loadConfig, WebSocket } = await import('../server/test/helpers/accounts.ts');
+    const { railwayRoomId } = await import('../src/world/railway-namespace.ts');
+    const { sourceFunction } = await import('../dev/level/source.ts');
+    const { readReturnSpot, createReturnSearch, haltLandings } = await import('../src/place/return-spot.ts');
+    type Msg = { t: string; id?: string; d: { p?: unknown } };
+    type Socket = {
+      ws: { close(): void };
+      closed: Promise<unknown>;
+      msgs: Msg[];
+      send(m: unknown): void;
+      next(match: (m: Msg) => boolean): Promise<Msg>;
+    };
+    const connect = sourceFunction<(base: string, room: string, id: string, pid?: string) => Socket>(
+      'server/test/host.test.ts',
+      'connect',
+      { WebSocket },
+    );
+    const dataDir = fs.mkdtempSync(`${os.tmpdir()}/boogle-return-`);
+    const svc = createService(loadConfig({ DATA_DIR: dataDir, SERVER_ROOMS: '*' }, { log() {} }));
+    t.after(async () => {
+      try {
+        await svc.close({ save: false });
+      } finally {
+        fs.rmSync(dataDir, { recursive: true, force: true });
+      }
+    });
+    const port = await svc.listen(0),
+      base = `ws://127.0.0.1:${port}`,
+      room = railwayRoomId('return-review');
+    const posed = (m: Msg): m is Msg & { d: { p: number[] } } =>
+      m.t === 'p' && m.id === 'after' && Array.isArray(m.d.p);
     const b = connect(base, room, 'watcher');
-    sockets.push(b);
     await b.next((m) => m.t === 'welcome');
     const a = connect(base, room, 'before', 'sameplayer');
-    sockets.push(a);
     await a.next((m) => m.t === 'welcome');
     const spot = { x: -84.31939, y: 3.9, z: -1980.308825, yaw: 0.7, at: 1000 };
     a.send({ t: 'p', s: 1, d: { p: [spot.x, spot.y + 0.45, spot.z], v: 1, t: 1 } });
     await b.next((m) => m.t === 'p' && m.id === 'before');
     a.ws.close();
     await a.closed;
+    t.signal.throwIfAborted();
     const rejoined = connect(base, room, 'after', 'sameplayer');
-    sockets.push(rejoined);
     await rejoined.next((m) => m.t === 'welcome');
     const tabA = tab();
     tabA.local.entered = true;
@@ -245,9 +252,5 @@ test('reload returns in place over two real sockets: the watcher is never sent a
     const first = await b.next(posed);
     assert.ok(posed(first) && Math.hypot(first.d.p[0]! - spot.x, first.d.p[2]! - spot.z) < 2);
     assert.ok(!b.msgs.slice(start).some((m) => posed(m) && Math.hypot(m.d.p[0]! - 929, m.d.p[2]! - 4) < 30));
-  } finally {
-    for (const s of sockets) s.ws.close();
-    await svc.close({ save: false });
-    fs.rmSync(dataDir, { recursive: true, force: true });
-  }
-});
+  },
+);
