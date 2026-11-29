@@ -23,10 +23,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSync } from 'oxc-parser';
 import { importClosure, isDocs, relativeLoads } from './ci/change-class.ts';
+import { REVIEW_PATHS } from './review-paths.ts';
 import { walk } from './scan/parse.ts';
 
-/** Lockstep, wire and server source: the one review list (dev/ci/unit-select.ts and dev/ship-queue.sh read it here). */
-export const REVIEW_PATHS = ['src/sim', 'src/net', 'src/world', 'src/ecs', 'server/src'] as const;
+export { REVIEW_PATHS } from './review-paths.ts';
 
 const underReview = (f: string) => REVIEW_PATHS.some((p) => f === p || f.startsWith(`${p}/`));
 /** Files that can directly desync players or lose saves: always require an independent review. */

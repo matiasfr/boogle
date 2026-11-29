@@ -9,6 +9,24 @@ import { scratchRepo } from './helpers/scratch-git.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
+test('CI unit selection starts before npm ci', () => {
+  const cleanCheckout = `
+    import { registerHooks, isBuiltin } from 'node:module';
+    registerHooks({ resolve(specifier, context, nextResolve) {
+      if (!isBuiltin(specifier) && !specifier.startsWith('.') && !specifier.startsWith('file:')) {
+        throw new Error('package unavailable before npm ci: ' + specifier);
+      }
+      return nextResolve(specifier, context);
+    } });
+  `;
+  const output = execFileSync(
+    process.execPath,
+    ['--import', 'data:text/javascript,' + encodeURIComponent(cleanCheckout), 'dev/ci/unit-select.ts'],
+    { cwd: ROOT, input: '', encoding: 'utf8' },
+  );
+  assert.match(output, /unit_full=true/);
+});
+
 const patch = (file: string, minus: string[], plus: string[], opts: { added?: boolean; deleted?: boolean } = {}) =>
   [
     `--- ${opts.added ? '/dev/null' : `a/${file}`}`,

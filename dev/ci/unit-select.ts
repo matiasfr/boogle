@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { importClosure, relativeLoads } from './change-class.ts';
-import { REVIEW_PATHS } from '../review-stamp.ts';
+import { REVIEW_PATHS } from '../review-paths.ts';
 import { CI_UNIT_SHARDS, unitWeight } from './unit-shards.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -195,7 +195,7 @@ export const FULL_ON: readonly string[] = [
   'test/helpers/',
   'test/fixtures/',
   'dev/ci/',
-  // The selector decides its own run: whatever it loads (REVIEW_PATHS from dev/review-stamp.ts, change-class.ts's
+  // The selector decides its own run: whatever it loads (REVIEW_PATHS from dev/review-paths.ts, change-class.ts's
   // server image paths) is computed, not listed, so a new import cannot slip out.
   ...[...importClosure([posix(path.relative(ROOT, fileURLToPath(import.meta.url)))], ROOT)].sort(),
   'dev/test-env.ts',
