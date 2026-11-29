@@ -222,7 +222,7 @@ export function resolveLayout(level: LevelDef): LevelDef {
   }
   if (layout.kind !== 'gorge' || level.place !== 'gorge') throw new Error('prefabs: unknown layout kind');
   const boxes = evaluate(layout.boxes!) as unknown as {
-    prefab?: string;
+    prefab?: Placement['prefab'];
     x: number;
     y: number;
     z: number;
