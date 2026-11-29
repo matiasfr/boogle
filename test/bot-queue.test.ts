@@ -153,6 +153,21 @@ test('timed and exclusive leases wait for load to fall before taking a free slot
   }
 });
 
+test('scanning drops an orphaned overlap marker and preserves one with a live ticket', async (t) => {
+  const timing = { kind: 'shared' as const, wait: () => Promise.resolve(), readLoad: () => 0 };
+  const live = await acquireBotSlot('live', undefined, false, timing);
+  t.after(live.release);
+  const orphan = path.join(path.dirname(live.file), 'orphan.json.shared');
+  t.after(() => fs.rmSync(orphan, { force: true }));
+  fs.writeFileSync(orphan, '');
+  fs.writeFileSync(live.file + '.shared', '');
+
+  const next = await acquireBotSlot('next', undefined, false, timing);
+  t.after(next.release);
+  assert.equal(fs.existsSync(orphan), false);
+  assert.equal(fs.existsSync(live.file + '.shared'), true);
+});
+
 test('rank: P1 before P2 before P3 among waiting runs of the same length; a P3 waits at most 30 minutes', () => {
   const now = 100 * 60_000;
   const ranked = (number: number, rank: number, since = now, long = false) => ({
