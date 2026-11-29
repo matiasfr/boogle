@@ -1080,18 +1080,26 @@ export async function play({ stopBeforeReward = false, solo = false } = {}) {
   // put away the same way (and nothing else), so the next one can come up.
   let boxCardAt = 0,
     friendCards = -1;
+  const sweptFriendCards: string[] = [];
+  const sweptOtherCards: string[] = [];
   const cardReady = () => !!document.querySelector('.place-got:not([hidden]) .place-got-hint:not(:empty)');
   setInterval(() => {
     const reward = inspectRailway()?.reward;
     const cards = reward?.arrival.cards ?? [];
+    const friendKey = friendCards >= 0 && cards.length > friendCards ? cards.at(-1) : undefined;
     const what = reward?.stationBoxes.showing
       ? `${reward.stationBoxes.showing} from a station box`
-      : friendCards >= 0 && cards.length > friendCards && `friend's ${cards.at(-1)} card`;
+      : friendKey && `friend's ${friendKey} card`;
     if (!what || !reward?.showing) return void (boxCardAt = 0);
     boxCardAt ||= performance.now();
     if (performance.now() - boxCardAt < 1600 || !cardReady()) return;
     boxCardAt = 0;
-    if (!reward.stationBoxes.showing) friendCards = cards.length;
+    if (!reward.stationBoxes.showing && friendKey) {
+      friendCards = cards.length;
+      // The same sweeper also handles the separately awarded Yoke and Steam cards.
+      const swept = friendKey === 'yoke' || friendKey === 'boiler' ? sweptOtherCards : sweptFriendCards;
+      swept.push(friendKey);
+    }
     bot.note(`put away the ${what}`);
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }));
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', bubbles: true }));
@@ -1102,6 +1110,10 @@ export async function play({ stopBeforeReward = false, solo = false } = {}) {
   const friendOnce: string[] = [];
   const mark = (name: string) => {
     const cards = read().reward.arrival.cards;
+    for (const key of sweptFriendCards)
+      require(['pack', 'axe', 'hook', 'glide'].includes(key), `expected friend's card at ${name}: ${key}`);
+    for (const swept of [sweptFriendCards, sweptOtherCards])
+      require(new Set(swept).size === swept.length, `no duplicate swept cards at ${name}: ${swept.join(', ')}`);
     for (const key of friendOnce)
       require(cards.filter((k) => k === key).length === 1, `still one ${key} card for the friend at ${name}`);
     const state = read();

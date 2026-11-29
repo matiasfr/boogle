@@ -1,12 +1,12 @@
 // Machine-wide, process-owned tickets. Lamport's bakery ordering avoids a stale reaper deleting a new holder's lock.
 // Every ticket has a unique name; dead owners can only lose their own ticket. No game/runtime imports.
-// Short jobs (stills, scenarios, net tests) go ahead of waiting long playthroughs (`--long`, about half an hour each)
-// until a long one has waited BOOGLE_BOT_YIELD_MS (20 minutes). A running job is never interrupted. Tickets from
-// older checkouts carry an older `v` (or none); while one is queued everything stays first come, first served, which is
+// Long playthroughs (`--long`, about half an hour each) that have waited BOOGLE_BOT_YIELD_MS (20 minutes) go first,
+// then short jobs (stills, scenarios, net tests), then long playthroughs still yielding. Running jobs keep their slots.
+// Tickets from older checkouts carry an older `v` (or none); while one is queued everything stays first come, first served, which is
 // what those checkouts do too, so both sides agree.
 // BOOGLE_BOT_CONCURRENCY allows three runs by default, at most two timed. Still captures, net suites and
 // untimed bot segments can use any free slot. Frame-time and perf readings wait for an empty queue and run alone.
-// Among runs of the same length, a lower BOOGLE_BOT_RANK (1–3, default 2) goes first, then first come, first served;
+// Within each group, a lower BOOGLE_BOT_RANK (1–3, default 2) goes first, then first come, first served;
 // a run that has waited BOOGLE_BOT_RANK_WAIT_MS (30 minutes) counts as rank 1, so a P3 is never starved.
 // Only timed and exclusive runs wait when the machine's load (machine-load.ts: 1-minute average, busy CPUs on Windows)
 // exceeds BOOGLE_BOT_MAX_LOAD (30; 18 of HOTBOX's 20 busy CPUs; 0 disables the gate). The wait lasts up to
@@ -18,7 +18,7 @@ import { randomUUID } from 'node:crypto';
 import { loadLimit, machineLoad } from './machine-load.ts';
 
 export type BotClass = 'shared' | 'timed' | 'exclusive';
-export const BOT_TICKET_VERSION = 4;
+export const BOT_TICKET_VERSION = 5;
 
 type Ticket = {
   pid: number;
@@ -80,19 +80,22 @@ export const wasShared = () =>
 type Filed = Ticket & { file: string };
 const yieldMs = Number(process.env.BOOGLE_BOT_YIELD_MS ?? 20 * 60_000);
 const rankWaitMs = () => envNumber('BOOGLE_BOT_RANK_WAIT_MS', 30 * 60_000);
-/** A waiting long job younger than the yield window; `margin` keeps the two sides from disagreeing at its edge. */
-const yielding = (t: Ticket, now: number, margin = 0) =>
-  t.v === BOT_TICKET_VERSION && !!t.long && !t.held && now - (t.since ?? 0) < yieldMs - margin;
-/** A waiting ticket's rank, 1 once it has waited the rank limit; `margin` as for `yielding`. */
+/** Put waiting tickets in the same groups for every comparison, so rank and yield cannot form a wait loop. */
+const turnOf = (t: Ticket, now: number, margin = 0) => {
+  if (!t.long) return 1;
+  return now - (t.since ?? 0) >= yieldMs - margin ? 0 : 2;
+};
+/** A waiting ticket's rank, 1 once it has waited the rank limit. */
 const rankOf = (t: Ticket, now: number, margin = 0) =>
   now - (t.since ?? now) >= rankWaitMs() - margin ? 1 : (t.rank ?? 2);
 /** Does `t` go before `me`? Both sides evaluate this from the same directory, so they agree: at an age edge each
  * side counts the other as aged first, so both wait for a moment rather than both going. */
 export function ahead(t: Filed, me: Filed, allCurrent: boolean, now: number) {
   if (t.held || t.number === 0) return true;
-  if (allCurrent && !t.long && yielding(me, now)) return true;
-  if (allCurrent && !me.long && yielding(t, now, 2000)) return false;
-  if (allCurrent && !!t.long === !!me.long) {
+  if (allCurrent) {
+    const theirTurn = turnOf(t, now, 2000);
+    const myTurn = turnOf(me, now);
+    if (theirTurn !== myTurn) return theirTurn < myTurn;
     const theirs = rankOf(t, now, 2000);
     const mine = rankOf(me, now);
     if (theirs !== mine) return theirs < mine;

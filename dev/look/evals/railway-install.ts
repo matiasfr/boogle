@@ -34,6 +34,9 @@ const { TRAIN_PHASE } = (await import(
 const { garage } = (await import(
   '/src/entities/railway/garage-state.ts' as string
 )) as typeof import('../../../src/entities/railway/garage-state.ts');
+const { INSTALL_PART } = (await import(
+  '/src/entities/railway/garage-data.ts' as string
+)) as typeof import('../../../src/entities/railway/garage-data.ts');
 const { garageRow, polarAt } = (await import(
   '/src/entities/railway/garage-geo.ts' as string
 )) as typeof import('../../../src/entities/railway/garage-geo.ts');
@@ -107,13 +110,18 @@ void (async () => {
     if (tapped.boiler !== start.boiler || tapped.fitted !== start.fitted)
       throw new Error('install: a tap installed the boiler');
     const heldAt = railAt();
+    const fittedLongerBoiler = ({ boiler, fitted }: Pick<ReturnType<typeof line>, 'boiler' | 'fitted'>) =>
+      boiler === INSTALL_PART.long && fitted > start.fitted;
     triggerAction('interact', 'down');
-    for (let k = 0; k < 150 && line(rw(), LINE2).boiler < 1; k++) await wait(100);
-    triggerAction('interact', 'up');
+    try {
+      for (let k = 0; k < 150 && !fittedLongerBoiler(line(rw(), LINE2)); k++) await wait(100);
+    } finally {
+      triggerAction('interact', 'up');
+    }
     for (let k = 0; k < 50 && railRead()!.pending() > 0; k++) await wait(100);
     const after = facts();
     say(`after the hold (pressed at tick ${heldAt}, now ${railAt()}) ${JSON.stringify(after)}`);
-    if (after.boiler !== 1 || after.fitted < 0) throw new Error('install: the hold did not fit the boiler');
+    if (!fittedLongerBoiler(after)) throw new Error('install: the hold did not fit the Longer boiler');
     for (let k = 0; k < 150 && garage.api?.snap().phase !== 'idle'; k++) await wait(100);
     const rest = garage.api!.snap();
     say(`after the moment ${JSON.stringify({ phase: rest.phase, real: rest.real, long: rest.facts.longFitted })}`);
@@ -123,10 +131,10 @@ void (async () => {
       for (let k = 0; k < 4000 && seen.size < LINE_SLOTS[LINE2]!.length; k++) {
         for (const slot of LINE_SLOTS[LINE2]!) {
           const r = train(rw(), slot);
-          if (seen.has(slot) || r.boiler !== 1) continue;
+          if (seen.has(slot) || r.boiler !== INSTALL_PART.long) continue;
           seen.add(slot);
           say(
-            `train slot ${slot} wears boiler 1 at tick ${railAt()}, ${((railAt() - after.fitted) / 10).toFixed(1)} s after the install (phase ${r.phase === TRAIN_PHASE.STAND ? 'stand' : 'run'}, at halt ${r.at})`,
+            `train slot ${slot} wears boiler ${r.boiler} at tick ${railAt()}, ${((railAt() - after.fitted) / 10).toFixed(1)} s after the install (phase ${r.phase === TRAIN_PHASE.STAND ? 'stand' : 'run'}, at halt ${r.at})`,
           );
         }
         await wait(100);

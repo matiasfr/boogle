@@ -109,7 +109,13 @@ export async function fitAtPost({ bot, until, check, face, untilTicks }: Tools, 
     );
     await until(() => snap().phase === 'idle', 'the install moment ran to its end', 15000);
   } finally {
-    garage.api?.close();
+    if (garage.api?.isOpen()) {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }),
+      );
+      window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', code: 'Escape', bubbles: true }));
+      await until(() => !garage.api?.isOpen(), 'Back closed the garage', 8000);
+    }
   }
   return true;
 }

@@ -198,7 +198,19 @@ test('rank: P1 before P2 before P3 among waiting runs of the same length; a P3 w
   assert.equal(ahead(p1, p3, false, now), false, 'an older checkout queued: first come, first served');
 });
 
-test('a short job queued after a long one takes the freed slot first', async () => {
+test('an overdue long job can start ahead of a short job and a yielding higher-rank long job', () => {
+  const now = 100 * 60_000;
+  const overdue = { ...ticket(1, true, now - 28 * 60_000), rank: 3, kind: 'timed' as const };
+  const short = { ...ticket(2, false, now - 10 * 60_000), rank: 3, kind: 'shared' as const };
+  const yielding = { ...ticket(3, true, now - 5 * 60_000), rank: 2, kind: 'timed' as const };
+  const waiting = [overdue, short, yielding];
+  const eligible = waiting.filter((me) =>
+    mayStart(me, waiting.filter((t) => t !== me && ahead(t, me, true, now)), 1),
+  );
+  assert.deepEqual(eligible.map((t) => t.file), [overdue.file]);
+});
+
+test('a short job queued after a long one takes the freed slot first', { timeout: 15_000 }, async () => {
   const order: string[] = [];
   const polls: (() => void)[] = [];
   const timing = { wait: () => new Promise<void>((resolve) => polls.push(resolve)), readLoad: () => 0 };
