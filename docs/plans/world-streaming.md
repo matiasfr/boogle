@@ -293,7 +293,17 @@ with the cameras of `dev/look/evals/terrain-draws.ts:17-20` (green: cam 909,24.4
   | far | 1,134,025 | 152 | 11.053 | 12.022 (17.068) | 2.66 → 0.42 |
   | head | 1,379,169 | 733 | 14.839 | 16.864 (19.677) | 2.66 → 0.42 |
 
-  Mac reading still owed, not tested on a device.
+  **Mac half, 29 November 2026.** Music Man ran the same 20 s desktop pose protocol from
+  `0f0dea6c27e402c858e0b2a4a2faca3329765e1b`. This is the desktop run also used for Checkpoint B, on main after
+  both checkpoints. The step 5 merge itself was measured on Windows.
+
+  | Pose | tris | Main draws | CPU avg ms | GPU avg ms (p95) | Load before → after |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | spawn | 1,694,765 | 533 | 11.467 | 16.643 (19.823) | 5.90 → 4.62 |
+  | far | 1,546,254 | 343 | 9.609 | 13.625 (15.466) | 5.90 → 4.62 |
+  | head | 2,015,765 | 595 | 11.919 | 18.073 (21.126) | 5.90 → 4.62 |
+
+  Checkpoint B has the memory, CPU p95 and callback readings. Not tested on a device.
 
 - [x] **6. Far Head's draws.** Built 18 November as one row; the first took the bulk. The census now splits each
   group by parent and names its meshes' geometry, material and area, which traced the three unnamed groups at head:
@@ -358,7 +368,36 @@ with the cameras of `dev/look/evals/terrain-draws.ts:17-20` (green: cam 909,24.4
   | Phone | far | 1,180,923 | 203 | 12.128 | 11.550 (14.384) | 2.15 → 0.63 |
   | Phone | head | 1,253,303 | 152 | 11.785 | 9.822 (12.062) | 2.15 → 0.63 |
 
-  Mac reading still owed. Windows phone profile only, not tested on a device.
+  **Mac half, 29 November 2026.** Music Man (Apple M1 Max, macOS 27.2, Node 26.13.0) at
+  `0f0dea6c27e402c858e0b2a4a2faca3329765e1b`. Both runs used visible Chrome for Testing 156.0.8078.4 on Apple
+  Metal WebGPU, the exclusive bot slot, `ring-joined`, `--no-load` and 20 s per pose. Desktop used a 1280 × 800
+  viewport at DPR 2 and 4× MSAA. The phone profile used 375 × 812 at DPR 2, mobile quality and MSAA off.
+  Load is the Mac's one-minute average at browser start and after the three poses. Both runs were below the cutoff
+  of 6 at those points, with no competing harness browser observed. The harness reported no health errors.
+
+  | Profile | Pose | tris | Main draws | CPU avg ms | GPU avg ms (p95) | Load before → after |
+  | --- | --- | ---: | ---: | ---: | ---: | ---: |
+  | Desktop | spawn | 1,694,765 | 533 | 11.467 | 16.643 (19.823) | 5.90 → 4.62 |
+  | Desktop | far | 1,546,254 | 343 | 9.609 | 13.625 (15.466) | 5.90 → 4.62 |
+  | Desktop | head | 2,015,765 | 595 | 11.919 | 18.073 (21.126) | 5.90 → 4.62 |
+  | Phone | spawn | 1,412,440 | 279 | 9.883 | 10.269 (11.295) | 4.33 → 4.71 |
+  | Phone | far | 1,219,034 | 145 | 8.137 | 8.617 (9.548) | 4.33 → 4.71 |
+  | Phone | head | 1,296,812 | 267 | 7.875 | 8.204 (9.412) | 4.33 → 4.71 |
+
+  | Profile | Pose | Total draws | CPU p95 ms | JS heap MiB | GPU MiB | Callback avg / p95 / max ms |
+  | --- | --- | ---: | ---: | ---: | ---: | ---: |
+  | Desktop | spawn | 812 | 13.125 | 478.3 | 470.4 | 11.940 / 17.415 / 18.625 |
+  | Desktop | far | 485 | 11.310 | 626.0 | 471.4 | 10.040 / 16.960 / 18.495 |
+  | Desktop | head | 829 | 13.535 | 537.0 | 471.6 | 12.376 / 17.445 / 18.525 |
+  | Phone | spawn | 550 | 11.940 | 521.1 | 381.7 | 10.345 / 16.970 / 18.625 |
+  | Phone | far | 361 | 10.230 | 599.7 | 382.3 | 8.584 / 10.115 / 18.190 |
+  | Phone | head | 342 | 9.950 | 514.3 | 382.3 | 8.442 / 9.960 / 18.170 |
+
+  Triangles and total draws include shadows. Main draws subtract shadow calls. GPU MiB is the renderer's tracked
+  allocation and JS heap is measured at sample end. All poses averaged under 16.67 ms per callback, with at least one
+  gap above 16.67 ms in every pose. All six averages exceeded the 8.33 ms budget for sustained 120 Hz callbacks.
+  Display presentation remains unmeasured. Raw samples are in `.look/mac-world-streaming-and-route-perf/` on Music Man.
+  The phone profile ran on the Mac. Not tested on a device.
 
 **Not planned** (reasons above): server-side chunk streaming of shared state; streaming the main island's colliders;
 chunking the trees; loading area views on demand (first load is 4.8 MB and inside its budget; frame cost is the
