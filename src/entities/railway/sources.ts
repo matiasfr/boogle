@@ -860,7 +860,7 @@ export async function createRailwaySources(adapter: RailwayAdapter, owner: Owned
         if (dx > 3.2 || dx < -3.2 || dz > 3.2 || dz < -3.2 || Math.hypot(dx, dz) > 3.2) continue;
         result.push({
           id: `place-tree${tree.index}`,
-          verb: 'Chop',
+          verb: !tree.great && freeCarry(LOGS) === 0 ? KIND_FULL[LOGS]! : 'Chop',
           at: tree.at,
           click: true,
           run: () => start(tree),

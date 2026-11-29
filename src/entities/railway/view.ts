@@ -23,6 +23,8 @@ import type { Interactable } from '../../player/hands.ts';
 import type { FrameCtx } from '../../loop.ts';
 import { clank, thump, whistle } from '../../render/machine-sfx.ts';
 import { createRailwaySources } from './sources.ts';
+import { createPennant } from './works-signal.ts';
+import type { StationRun } from './stations.ts';
 import { createRailwayReward } from './reward.ts';
 import { railwaySession, registerRailwayYouGot, type RailwayScene, type RailwayViewInspection } from './state.ts';
 import { createRailwayArrival } from './arrival.ts';
@@ -50,6 +52,20 @@ import { onRingSceneryMounted, ringIslandNear } from '../ring-island/state.ts';
 
 export async function createRailwayView(adapter: RailwayAdapter) {
   const owner = createOwnedView();
+  const intakeFlag = createPennant(owner, '#e95126');
+  intakeFlag.scale.set(0.8, 0.55, 0.8);
+  intakeFlag.visible = false;
+  let intakeDistance = Infinity;
+  function markIntake(frame: StationRun) {
+    const p = me.body?.position;
+    if (!p) return;
+    const distance = Math.hypot(frame.x - p.x, frame.z - p.z);
+    if (distance >= intakeDistance) return;
+    intakeDistance = distance;
+    intakeFlag.position.set(frame.x + Math.sin(frame.yaw), frame.y, frame.z + Math.cos(frame.yaw));
+    intakeFlag.rotation.y = Math.atan2(p.x - frame.x, p.z - frame.z);
+    intakeFlag.visible = true;
+  }
   const connection = document.createElement('div');
   connection.setAttribute('role', 'status');
   connection.className = 'railway-connecting';
@@ -602,7 +618,9 @@ export async function createRailwayView(adapter: RailwayAdapter) {
       hoist?.update(dt); // before the views that draw the part it holds
       guide?.update(dt); // after the hoist, which waves the three
       works?.update(dt);
-      line2.update(dt);
+      intakeFlag.visible = false;
+      intakeDistance = Infinity;
+      line2.update(dt, markIntake);
       hook.update(dt, now);
       glide.update(dt, now);
       shelf.update();
@@ -616,30 +634,20 @@ export async function createRailwayView(adapter: RailwayAdapter) {
       unload -= dt;
       const p = me.body?.position,
         station = frames[activeNow()]!;
-      if (
-        sessionReady &&
-        phaseNow() === 'idle' &&
-        p &&
-        unload <= 0 &&
-        Math.hypot(p.x - station.x, p.z - station.z) <= layout.TUNE.reachStation
-      ) {
+      if (sessionReady && phaseNow() === 'idle' && p) {
         const beam = beamRow(world()),
           mine = accountRow(world(), adapter.read.pid),
           stationJob = jobAt(activeNow()).job;
-        if (beam.state === 'held' && beam.holder === adapter.read.pid && activeNow() === 2) {
-          if (adapter.beamDeposit(beam.revision)) unload = layout.TUNE.unloadS;
-        } else if (
-          (mine?.carry ?? 0) > 0 &&
-          stationJob.stock < LINE1_STATIONS[activeNow()]!.bill[0] &&
-          adapter.deposit(1, 0)
-        )
-          unload = layout.TUNE.unloadS;
-        else if (
-          (mine?.stone ?? 0) > 0 &&
-          stationJob.stoneStock < LINE1_STATIONS[activeNow()]!.bill[1] &&
-          adapter.deposit(1, 1)
-        )
-          unload = layout.TUNE.unloadS;
+        const bill = LINE1_STATIONS[activeNow()]!.bill;
+        const wantsLogs = (mine?.carry ?? 0) > 0 && stationJob.stock < bill[0];
+        const wantsStone = (mine?.stone ?? 0) > 0 && stationJob.stoneStock < bill[1];
+        if (wantsLogs || wantsStone) markIntake(station);
+        if (unload <= 0 && Math.hypot(p.x - station.x, p.z - station.z) <= layout.TUNE.reachStation) {
+          if (beam.state === 'held' && beam.holder === adapter.read.pid && activeNow() === 2) {
+            if (adapter.beamDeposit(beam.revision)) unload = layout.TUNE.unloadS;
+          } else if (wantsLogs && adapter.deposit(1, 0)) unload = layout.TUNE.unloadS;
+          else if (wantsStone && adapter.deposit(1, 1)) unload = layout.TUNE.unloadS;
+        }
       }
       wake.update(dt);
       arrival.update(dt, sessionReady, tick());
