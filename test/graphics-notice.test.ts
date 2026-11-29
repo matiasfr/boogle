@@ -42,3 +42,16 @@ test('the uncovered graphics notice records its startup cause once, after a visi
   frames.shift()!();
   assert.deepEqual(marks, []);
 });
+
+test('a blocked notice that becomes visible after the first frame is counted', () => {
+  const marks: string[] = [];
+  onPlayMark((name) => marks.push(name));
+  const frames: (() => void)[] = [];
+  let visible = false;
+  graphicsNoticePaint(true, false, () => visible, (fn) => frames.push(fn))();
+  frames.shift()!();
+  assert.deepEqual(marks, []);
+  visible = true;
+  for (let n = 0; n < 3; n++) frames.shift()?.();
+  assert.deepEqual(marks, ['graphics_notice_shown']);
+});
