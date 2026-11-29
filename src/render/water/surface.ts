@@ -289,7 +289,7 @@ export function createOcean(options: OceanOptions): Ocean {
     if (!reducedMotion) {
       If(fullSeaDetail.greaterThan(0), () => {
         const broad = w1.g.mul(w2.g).mul(3);
-        const filtered = smoothstep(threshold.sub(0.08), threshold.add(0.48), broad);
+        const filtered = smoothstep(threshold.sub(0.14), threshold.add(0.28), broad);
         glint.assign(mix(glint, filtered, smoothstep(bandNear, bandPeak, lod)));
       });
     }
@@ -337,10 +337,10 @@ export function createOcean(options: OceanOptions): Ocean {
       const pocket = smoothstep(31, 36, xz.y).mul(smoothstep(43, 49, xz.y).oneMinus())
         .mul(smoothstep(8, 14, abs(xz.x.sub(799))).oneMinus());
       const lobes = cos(xz.y.mul(1.12).add(sin(xz.y.mul(0.49))).add(beat.mul(0.65)));
-      const reach = lobes.mul(0.14).add(beat.mul(0.12)).add(0.26);
-      const froth = cos(xz.y.mul(5.2).add(sin(xz.x.mul(4.1))).add(beat)).mul(0.14).add(0.76);
-      const wash = smoothstep(0.035, 0.14, abs(depthBelow.sub(reach))).oneMinus()
-        .mul(smoothstep(-0.85, 0.12, lobes)).mul(froth);
+      const reach = lobes.mul(0.085).add(beat.mul(0.09)).add(0.24);
+      const froth = cos(xz.y.mul(5.2).add(sin(xz.x.mul(4.1))).add(beat)).mul(0.15).add(0.48);
+      const wash = smoothstep(0, 0.19, abs(depthBelow.sub(reach))).oneMinus()
+        .mul(smoothstep(-0.88, 0.52, lobes)).mul(froth);
       foam.assign(mix(foam, max(wash, smoothstep(0.02, 0.16, depthBelow).oneMinus().mul(0.24)), pocket));
 
       // The inland pair stands on dry ground. Project the wet pair along the dominant 200-degree swell.
