@@ -1,5 +1,5 @@
-// One Local cosmetic GPU pool, shared by the game and isolated asset stage. Never read by simulation.
-// Fixed slots replace oldest births; all silhouettes share one alpha-blended draw. No per-frame CPU particles.
+// One Local cosmetic pool, shared by the game and isolated asset stage. Never read by simulation.
+// Fixed slots replace oldest births; all silhouettes share one alpha-blended draw.
 import * as THREE from 'three/webgpu';
 import {
   Fn,
@@ -29,6 +29,8 @@ import {
 } from 'three/tsl';
 import { guardDrawCount } from './draw-count.ts';
 import { windAt } from './wind.ts';
+import { createCpuParticles } from './particle-pool-cpu.ts';
+import { backendName } from './webgl-support.ts';
 
 /** Multipliers at birth, half-life and death; smooth interpolation, no per-emitter shader. */
 export type ParticleCurve = readonly [number, number, number];
@@ -101,20 +103,15 @@ export function particleBeat(seconds: number, intervalScale: () => number) {
   };
 }
 
-/** No game lifecycle on import. Clocks are injected for the asset stage. */
-export function createParticlePool(
-  renderer: THREE.WebGPURenderer,
-  now = () => performance.now(),
-  daylight?: () => THREE.Color,
-) {
-  const MAX = 720,
-    SPAWN = 256,
-    NO_FLOOR = -1e9;
-  // Packed vec4 records: position/life, velocity/full life, colour/alpha, size/grow/shrink,
-  // fade/gravity/drag/floor, shape/rotation/spin/elapsed, size curve, alpha curve, middle colour, end colour/bounce.
-  // One state buffer avoids growing the storage-binding count with each authoring feature.
-  const STRIDE = 10,
-    Q = STRIDE + 1;
+const MAX = 720,
+  SPAWN = 256,
+  NO_FLOOR = -1e9;
+// Packed vec4 records: position/life, velocity/full life, colour/alpha, size/grow/shrink,
+// fade/gravity/drag/floor, shape/rotation/spin/elapsed, size curve, alpha curve, middle colour, end colour/bounce.
+// One state buffer avoids growing the storage-binding count with each authoring feature.
+const STRIDE = 10,
+  Q = STRIDE + 1;
+function createGpuParticles(renderer: THREE.WebGPURenderer) {
   const state = instancedArray(MAX * STRIDE, 'vec4');
   const drawPos = instancedArray(MAX, 'vec4'),
     drawCol = instancedArray(MAX, 'vec4'),
@@ -162,14 +159,16 @@ export function createParticlePool(
         mo.y.assign(0);
         ap.y.assign(sin(ap.y.add(ap.z.mul(ap.w))).mul(0.35));
         ap.z.assign(0);
-      }).ElseIf(end.w.greaterThan(0), () => {
-        pl.y.assign(mo.w);
-        vl.y.assign(vl.y.negate().mul(end.w));
-        vl.xz.mulAssign(0.35);
-        pl.w.assign(min(pl.w, 0.18));
-      }).Else(() => {
-        pl.w.assign(0);
-      });
+      })
+        .ElseIf(end.w.greaterThan(0), () => {
+          pl.y.assign(mo.w);
+          vl.y.assign(vl.y.negate().mul(end.w));
+          vl.xz.mulAssign(0.35);
+          pl.w.assign(min(pl.w, 0.18));
+        })
+        .Else(() => {
+          pl.w.assign(0);
+        });
     });
     const f = max(pl.w, 0).div(vl.w),
       age = f.oneMinus();
@@ -209,10 +208,47 @@ export function createParticlePool(
     computeReady = true;
   };
 
+  drawPos.value.name = 'particles positions';
+  drawCol.value.name = 'particles colors';
+  return {
+    position: drawPos.toAttribute(),
+    color: drawCol.toAttribute(),
+    look: drawLook.toAttribute(),
+    records: queue.value.array,
+    prepare,
+    ready: () => computeReady,
+    recordOffset(slot: number, queued: number) {
+      const offset = queued * Q * 4;
+      queue.value.array[offset + STRIDE * 4] = slot;
+      return offset;
+    },
+    update(queued: number, frameDt: number, withinLifetime: boolean) {
+      if (queued) {
+        queue.value.clearUpdateRanges();
+        queue.value.addUpdateRange(0, queued * Q * 4);
+        queue.value.needsUpdate = true;
+        spawnCount.value = queued;
+        void renderer.compute(spawnPass);
+      }
+      if (withinLifetime) {
+        dt.value = frameDt;
+        void renderer.compute(updatePass);
+      }
+      return withinLifetime;
+    },
+  };
+}
+
+/** No game lifecycle on import. Clocks are injected for the asset stage. */
+export function createParticlePool(
+  renderer: THREE.WebGPURenderer,
+  now = () => performance.now(),
+  daylight?: () => THREE.Color,
+) {
+  let cpu: ReturnType<typeof createCpuParticles> | undefined;
+  let pool: ReturnType<typeof createGpuParticles> | typeof cpu;
   const mat = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false, fog: false });
   mat.alphaToCoverage = false;
-  mat.positionNode = drawPos.toAttribute().xyz;
-  mat.scaleNode = drawPos.toAttribute().w;
   const diamond = Fn(([p, b]: [THREE.Node<'vec2'>, THREE.Node<'vec2'>]) => {
     const q = p.abs(),
       edge = vec2(b.x, b.y.negate()),
@@ -222,8 +258,8 @@ export function createParticlePool(
   });
   const dust = dustTexture();
   mat.colorNode = Fn(() => {
-    const ap = drawLook.toAttribute(),
-      c = drawCol.toAttribute(),
+    const ap = pool!.look,
+      c = pool!.color,
       p = uv().mul(2).sub(1);
     const angle = ap.y,
       rotated = vec2(p.x.mul(cos(angle)).sub(p.y.mul(sin(angle))), p.x.mul(sin(angle)).add(p.y.mul(cos(angle))));
@@ -277,8 +313,6 @@ export function createParticlePool(
     });
     return vec4(c.xyz.mul(shade), c.w.mul(alpha));
   })();
-  drawPos.value.name = 'particles positions';
-  drawCol.value.name = 'particles colors';
   const object = guardDrawCount(new THREE.Sprite(mat), () => MAX, 'particles');
   object.count = MAX;
   object.frustumCulled = false;
@@ -286,8 +320,7 @@ export function createParticlePool(
   object.renderOrder = 5;
 
   const gain = new THREE.Color(),
-    rgb = { r: 0, g: 0, b: 0 },
-    q = queue.value.array;
+    rgb = { r: 0, g: 0, b: 0 };
   let queued = 0,
     next = 0,
     liveUntil = 0,
@@ -296,6 +329,29 @@ export function createParticlePool(
     replaced = 0,
     uploads = 0;
   const deathAt = new Float64Array(MAX);
+  // Game modules load while renderer.init() is pending. Its fallback can replace renderer.backend.
+  // Preserve those first births until warm-up selects the actual backend. The asset stage is already initialized.
+  function selectPool() {
+    if (backendName(renderer.backend as Parameters<typeof backendName>[0]) === 'webgl2') {
+      cpu = createCpuParticles(MAX, STRIDE * 4, renderer.inspector.nodeFrame);
+      cpu.attach(object);
+    }
+    pool = cpu ?? createGpuParticles(renderer);
+    mat.positionNode = pool.position.xyz;
+    mat.scaleNode = pool.position.w;
+    return pool.records;
+  }
+  let q = renderer.hasInitialized() ? selectPool() : new Float32Array(SPAWN * STRIDE * 4);
+  async function prepare() {
+    if (!pool) {
+      const pending = q;
+      q = selectPool();
+      // No updates could consume these slots yet, so their ring indices equal their birth order.
+      for (let i = 0; i < queued; i++)
+        q.set(pending.subarray(i * STRIDE * 4, (i + 1) * STRIDE * 4), pool!.recordOffset(i, i));
+    }
+    await pool!.prepare();
+  }
   // Scalar writes, including emit bursts: no temporary arrays/colours on frame paths.
   function four(o: number, a: number, b: number, c: number, d: number) {
     q[o] = a;
@@ -312,13 +368,15 @@ export function createParticlePool(
       dropped++;
       return;
     }
-    const o = queued++ * Q * 4,
-      slot = next,
+    const slot = next,
       time = now();
+    const occupied = cpu ? cpu.alive(slot) : deathAt[slot]! > time;
+    const o = pool ? pool.recordOffset(slot, queued) : queued * STRIDE * 4;
+    queued++;
     gain.setScalar(p.intensity ?? 1);
     if (p.daylight && daylight) gain.multiply(daylight());
     next = (next + 1) % MAX;
-    if (deathAt[slot]! > time) replaced++;
+    if (occupied) replaced++;
     admitted++;
     four(o, p.x, p.y, p.z, p.life);
     four(o + 4, p.vx ?? 0, p.vy ?? 0, p.vz ?? 0, p.life);
@@ -342,35 +400,21 @@ export function createParticlePool(
     four(o + 28, p.alphaCurve?.[0] ?? 1, p.alphaCurve?.[1] ?? 1, p.alphaCurve?.[2] ?? 1, 0);
     colorAt(o + 32, p.colorCurve?.[1] ?? p.color, 0);
     colorAt(o + 36, p.colorCurve?.[2] ?? p.color, p.settle ? -1 : (p.bounce ?? 0));
-    four(o + 40, slot, 0, 0, 0);
     deathAt[slot] = time + p.life * 1000;
     liveUntil = Math.max(liveUntil, deathAt[slot]);
   }
   function update(frameDt: number) {
-    if (!computeReady) return;
-    if (queued) {
-      // Upload only this frame's records: the spawn pass reads the first `queued`.
-      queue.value.clearUpdateRanges();
-      queue.value.addUpdateRange(0, queued * Q * 4);
-      queue.value.needsUpdate = true;
-      spawnCount.value = queued;
-      void renderer.compute(spawnPass);
-      uploads++;
-      queued = 0;
-    }
-    if (now() > liveUntil) {
-      object.visible = false;
-      return;
-    }
-    object.visible = true;
-    dt.value = frameDt;
-    void renderer.compute(updatePass);
+    if (!pool?.ready()) return;
+    object.visible = pool.update(queued, frameDt, now() <= liveUntil);
+    if (cpu ? object.visible : queued) uploads++;
+    queued = 0;
   }
   // Occupancy is an upper bound: no GPU readback, and a floor can retire a slot earlier.
   function counts() {
     const time = now();
     let n = 0;
-    for (let k = 0; k < MAX; k++) if (deathAt[k]! > time) n++;
+    for (let k = 0; k < MAX; k++) if (cpu ? cpu.alive(k) : deathAt[k]! > time) n++;
+    const batchBytes = cpu ? MAX * 3 * 16 : q.byteLength;
     return {
       soft: n,
       capacity: MAX,
@@ -380,9 +424,9 @@ export function createParticlePool(
       dropped,
       replaced,
       draws: object.visible ? 1 : 0,
-      uploadBytes: uploads * q.byteLength,
-      uploadBytesPerBatch: q.byteLength,
-      storageBytes: (MAX * (STRIDE + 3) + SPAWN * Q) * 16,
+      uploadBytes: uploads * batchBytes,
+      uploadBytesPerBatch: batchBytes,
+      storageBytes: (MAX * (STRIDE + 3) + (cpu ? 0 : SPAWN * Q)) * 16,
     };
   }
   return { object, prepare, emit, update, counts };
