@@ -72,7 +72,12 @@ async function sheet() {
 let clock: Awaited<ReturnType<typeof startCoopWarp>> | undefined;
 try {
   console.log('START LOAD', JSON.stringify(slotRecord()));
-  if (seed) await writeRailSeed(stack.dataDir!, room, seed);
+  const witness = (await import('./' + proof + '.ts')) as {
+    run: (proof: Proof) => Promise<void>;
+    prepare?: (dataDir: string, room: string) => Promise<void>;
+  };
+  if (witness.prepare) await witness.prepare(stack.dataDir!, room);
+  else if (seed) await writeRailSeed(stack.dataDir!, room, seed);
   for (const i of [1, 2]) {
     pages.push(
       await Game.open(browser, stack, {
@@ -89,13 +94,13 @@ try {
   await until('window.boogle.remotes.size === 1');
   const record = path.join(out, 'clock.json');
   clock = await startCoopWarp(pages, stack.clockUrl, 1, record);
-  const witness = (await import('./' + proof + '.ts')) as typeof import('./camp.ts');
   await witness.run({ pages, onBoth, until, pair });
   const checks = await Promise.all(pages.map((page) => page.fps()));
   reportGfxErrors(pages);
   const errors = pages.flatMap((page) => page.healthErrors());
   console.log('COMPLETED FRAMES/S', checks, 'FINAL LOAD', machineLoad(), 'SHARED', wasShared());
-  if (errors.length || checks.some((fps) => fps <= 0)) throw new Error(JSON.stringify(errors));
+  if (errors.length || pages.some((page) => page.gfx !== 'webgpu') || checks.some((fps) => fps <= 0))
+    throw new Error(JSON.stringify(errors));
 } finally {
   try {
     await clock?.stop();
