@@ -52,6 +52,7 @@ import { railApply } from '../../src/sim/railway-systems.ts';
 import { Account, Pile } from '../../src/sim/railway-components.ts';
 import { RAILWAY_MAX_INT, type RailAction } from '../../src/sim/railway.ts';
 import { RAIL_ACTIONS, RIDER_REACH, RIDER_SPAN, railValid, type Actor } from '../../src/world/railway-server.ts';
+import { railWakeTick } from '../../src/world/railway-predict.ts';
 import { steelCarOffset } from '../../src/entities/railway/cars.ts';
 import { isRailwayRoom } from '../../src/world/railway-namespace.ts';
 import { currentRoomId, roomNamespaces } from '../src/room-ids.ts';
@@ -398,10 +399,15 @@ test("route host: a leaver's leg rack rails stay counted through the grace, then
     assert.equal(legRow(r.w, 0).heldRails, held, 'an absent carrier keeps them counted through the grace');
     await r.restart();
     await r.ticks(3);
-    assert.equal(r.grace(), 180_000);
+    const grace = r.grace();
+    assert.equal(grace, 180_000);
     assert.equal(legRow(r.w, 0).heldRails, held, 'the loaded host still counts the absent carrier');
     const needed = legKitNeed(r.w, 0).rails;
-    r.later(r.grace());
+    r.later(grace / 2);
+    await r.ticks(3);
+    assert.equal(legRow(r.w, 0).heldRails, held, 'the loaded host keeps the rails counted halfway through grace');
+    assert.equal(legKitNeed(r.w, 0).rails, needed);
+    r.later(grace / 2);
     await r.ticks(3);
     assert.equal(legKitNeed(r.w, 0).rails, needed + held);
     r.open('t');
@@ -794,7 +800,7 @@ test('railwayRequestEdit: the route ops come out in their exact wire shape', () 
 // The guard: every field of RailAction (the type check below fails when one is added and not listed here) is sent on
 // every client op; whatever the op's validation (railValid) or its rule (railApply) then reads that
 // railwayRequestEdit dropped is a field the live server would lose. Reads made for every op (railValid's `kind`) are
-// subtracted by an unknown op's baseline. Two passes (0 and 1 in each number) reach reads behind a first check.
+// subtracted from validation only. Two passes (0 and 1 in each number) reach reads behind a first check.
 const FIELDS = [
   'id',
   'n',
@@ -824,7 +830,7 @@ const anywhere: Actor = { reach: () => true, height: () => true, cadence: () => 
 test('railwayRequestEdit: every field an op validates or applies survives the request', () => {
   assert.ok(everyField);
   const joined = buildSeedWorld('ring-joined');
-  const lost = (op: string, v: number) => {
+  const lost = (op: string, v: number, validationBaseline?: ReadonlySet<string>) => {
     const w = restore(joined.w);
     const a = w.get(Account, w.lookup(Account, 'a')!)!;
     const all: Obj = { op, station: 'T3', collapsed: false };
@@ -837,14 +843,19 @@ test('railwayRequestEdit: every field an op validates or applies survives the re
         return Reflect.get(t, k, recv) as unknown;
       },
     });
-    railValid(w, watched, anywhere, joined.t);
-    railApply(w, 'a', watched, joined.t);
+    const valid = railValid(w, watched, anywhere, joined.t);
+    if (validationBaseline) {
+      for (const k of validationBaseline) read.delete(k);
+      // The server reads the wake tick before passing the effective tick to railApply.
+      const tick = valid && watched.op === 'rail.wake' ? railWakeTick(joined.t, watched.tk) : joined.t;
+      railApply(w, 'a', watched, tick);
+    }
     return read;
   };
   const missing: string[] = [];
   for (const v of [0, 1]) {
     const baseline = lost('rail.none', v);
-    for (const op of RAIL_ACTIONS) for (const k of lost(op, v)) if (!baseline.has(k)) missing.push(`${op} reads ${k}`);
+    for (const op of RAIL_ACTIONS) for (const k of lost(op, v, baseline)) missing.push(`${op} reads ${k}`);
   }
   assert.deepEqual([...new Set(missing)], [], 'fields the request drops');
 });
