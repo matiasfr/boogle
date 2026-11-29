@@ -6,7 +6,7 @@ import { expandHaltKit } from './halt-layout.ts';
 import { expandOperands } from './operands.ts';
 import { PAD_SIZE } from './greybox-constants.ts';
 type XZ = { x: number; z: number };
-type Tone = 'grey' | 'light' | 'dark' | 'pale' | 'black' | 'sandstone';
+type Tone = 'grey' | 'light' | 'dark' | 'pale' | 'black' | 'sandstone' | 'timber' | 'weathered';
 /** One box: a rectangle on the ground (centre, yaw of its length, `w` across, `d` along) under a top face that is
  * level at `top`, or runs from `top` at its -d/2 end to `top + rise` at its +d/2 end (a ramp), `h` thick. */
 type Surface = {
@@ -21,6 +21,7 @@ type Surface = {
   rise?: number;
   h: number;
   tone: Tone;
+  prefab?: Placement['prefab'];
   /** No collider (a post, a pad's outline, the portal). */
   solid?: false;
   /** A collider only (the rock under the backdrop's mesh). */
@@ -98,6 +99,7 @@ function area(value: unknown): Area {
   for (const value of a.pieces as unknown[]) {
     const p = object(value);
     name(p.id);
+    if (p.prefab !== undefined) name(p.prefab);
     xy(p);
     for (const key of ['w', 'h', 'd', 'top', 'yaw']) finite(p[key]);
     if (p.rise !== undefined) finite(p.rise);
@@ -278,6 +280,8 @@ const COLOURS: Record<Tone, string> = {
   dark: '#6f7275',
   pale: '#e4e5e6',
   sandstone: '#b79d80',
+  timber: '#725840',
+  weathered: '#a38b70',
   black: '#101113',
 };
 type XYZ = { x: number; y: number; z: number };
@@ -316,7 +320,7 @@ function surface(p: Surface): Placement {
   }
   return {
     id: p.id,
-    prefab: boxPrefab(p),
+    prefab: p.prefab ?? boxPrefab(p),
     pos,
     rot,
     scale: [p.w, p.h, depth],
