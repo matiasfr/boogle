@@ -5,7 +5,7 @@ import { interactTarget, type Interactable } from '../../player/hands.ts';
 import { me } from '../../player/state.ts';
 import { Plot, Till } from '../../sim/railway-components.ts';
 import { plotsStaked, plotPrice } from '../../sim/railway-queries-trade.ts';
-import { TRADE, type TradePlot } from '../../sim/railway-trade-layout.ts';
+import { TRADE } from '../../sim/railway-trade-layout.ts';
 import { railwayCommands, railwayWorldRead } from '../railway/state.ts';
 import { createHangoutBuilding } from '../ring-island/hangout-building.ts';
 import { freightStake } from './freight-stake.ts';
@@ -31,7 +31,7 @@ export function outerTownBoards(
   // The shell's box length is its local z axis, along the porch width.
   const footing = { point, yaw: yaw + Math.PI / 2, floor: site.floor, deck: 4, flat: true };
   const building = createHangoutBuilding(owner, { islandH: () => site.floor }, false, footing);
-  const kinds = (TRADE.plots[town]![index] as TradePlot).choices;
+  const kinds = quay?.second ? TRADE.plots[4][1].choices : undefined;
   const stake = quay?.second ? freightStake(owner, { islandH: () => site.floor }, point, yaw, 4) : undefined;
   const targets: Interactable[] = [];
   let held = 0,

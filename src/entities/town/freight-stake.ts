@@ -9,12 +9,6 @@ import { growingLines, paintBoard } from './plot-board.ts';
 
 type Point = (u: number, lat: number, y: number) => THREE.Vector3;
 
-const freight = {
-  1: { place: 'ring', goods: 'Stone', field: 'stone', colour: '#949ca2' },
-  2: { place: 'gorge', goods: 'Steel', field: 'steel', colour: '#849bae' },
-  4: { place: 'quay', goods: 'Salt', field: 'salt', colour: '#f2eddd' },
-} as const;
-
 export function freightStake(
   owner: OwnedView,
   ground: Pick<IslandGround, 'islandH'>,
@@ -22,7 +16,13 @@ export function freightStake(
   yaw: number,
   hub: 1 | 2 | 4,
 ) {
-  const { place, goods, field, colour } = freight[hub];
+  const { place, goods, field, colour } = (
+    {
+      1: { place: 'ring', goods: 'Stone', field: 'stone', colour: '#949ca2' },
+      2: { place: 'gorge', goods: 'Steel', field: 'steel', colour: '#849bae' },
+      4: { place: 'quay', goods: 'Salt', field: 'salt', colour: '#f2eddd' },
+    } as const
+  )[hub];
   const batch = createPrefabBatch('town.plot-crate', 8, owner);
   const tint = new THREE.Color(colour);
   const crates = Array.from({ length: 8 }, (_, i) => {
