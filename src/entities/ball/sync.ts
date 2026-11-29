@@ -4,7 +4,7 @@
 import { r2, r3 } from '../../math.ts';
 import { me } from '../../player/state.ts';
 import { addPresenceField, onRemotePresence } from '../../netplay/net.ts';
-import { ball, ballOwner, type BallWire } from './state.ts';
+import { ball, hearBall, type BallWire } from './state.ts';
 
 addPresenceField('b', (): BallWire | null => {
   if (!ball.mine) return null;
@@ -19,4 +19,4 @@ addPresenceField('b', (): BallWire | null => {
     h: ball.held ? 1 : 0,
   };
 });
-onRemotePresence((r, pr, time) => ballOwner.hear(r.peer, pr.b, time));
+onRemotePresence((r, pr, time) => hearBall(r.peer, pr.b, time));

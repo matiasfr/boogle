@@ -27,7 +27,7 @@ Death Stranding's auto-pavers; the look of the frame, feeder and cradle follows 
 
 Two boards beside the first house show a mushroom and a brass horn. Approach either board to see the corresponding outline. Once the house is built, the seed stand offers bags or the three horn pads sound when a player or ball arrives. Sounding all three within a second plays their shared chord.
 
-Two timber goals face across the dock side of the Round's green. Each carries bunting and a cowbell. A lever outside the chalk returns the beach ball to the centre of the court.
+Two timber goals face across the dock side of the Round's green. Coral and teal pennants rise over each cowbell, a ring on the first goal takes the colour of a friend playing nearby or holding the ball in town, and a striped ball marks the return lever. A lever outside the chalk returns the beach ball to the centre of the court.
 
 As Camp delivers the first eight timber, stakes and string mark Plot 1, both boards show the delivery count, and either board previews its building up close. Goals throw confetti, the return lever swings as a puff and knock mark the ball’s landing spot, and each horn pad springs down underfoot.
 

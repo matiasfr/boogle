@@ -44,6 +44,14 @@ bindToySpawn(placeUnownedBall);
 /** The ball as its owner publishes it (presence `b`, ./sync.ts). */
 export type BallWire = { e: number; p: number[]; v: number[]; q: number[]; h: number };
 
+// Link the winning received claim to its sender for local views.
+const claimPeers = new WeakMap<object, string>();
+let holderPeer: string | null = null;
+export function hearBall(peer: string, wire: unknown, time: number) {
+  if (wire && typeof wire === 'object') claimPeers.set(wire, peer);
+  ballOwner.hear(peer, wire, time);
+}
+export const remoteBallHolder = () => (remoteHoldsBall() ? holderPeer : null);
 export const remoteHoldsBall = () => ball.remoteOwned && ball.held;
 
 const tmpQa = new THREE.Quaternion(),
@@ -70,7 +78,10 @@ export const ballOwner = createOwnerSync<BallWire>(ball, {
     ball.lostAt = performance.now();
   },
   // Its holder is gone, or the holder's claim says so. Even a hidden tab that won't adopt it has to hear this.
-  onOwner: (claim) => void (ball.held = !!claim?.h),
+  onOwner(claim) {
+    ball.held = !!claim?.h;
+    holderPeer = claim?.h ? (claimPeers.get(claim) ?? null) : null;
+  },
   extrapolateMs: 150,
 });
 

@@ -11,12 +11,13 @@ import { instantiate, liftOrWait } from '../../prefab/instantiate.ts';
 import { loadLevelArtifact } from '../../prefab/validate.ts';
 import { me } from '../../player/state.ts';
 import { bell } from '../../render/machine-sfx.ts';
-import { reducedMotion } from '../../constants.ts';
+import { remotes } from '../../netplay/net.ts';
+import { COLORS, reducedMotion } from '../../constants.ts';
 import { confetti, knock, near } from '../../render/fanfare.ts';
 import { lowerParticleDetail } from '../../render/particles.ts';
 import { splash } from '../../render/splash.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
-import { ball, respawnBall } from '../ball/state.ts';
+import { ball, remoteBallHolder, respawnBall } from '../ball/state.ts';
 import { setToyGround } from '../../physics/toy-ground.ts';
 import { frameHasRemote } from '../railway/frame-occupied.ts';
 import level from '../../../content/built/levels/town-court.json' with { type: 'json' };
@@ -29,6 +30,26 @@ export function useHomeToyGround() {
     spawn: { x: ORIGIN.x + TOWN_COURT.centre.x, z: ORIGIN.z + TOWN_COURT.centre.z },
     sproutable: (x, z) => Math.hypot(x - ORIGIN.x - TOWN_CENTRE.x, z - ORIGIN.z - TOWN_CENTRE.z) <= TOWN_GROUND.r,
   });
+}
+
+type CourtVisitor = {
+  peer: string;
+  entered: boolean;
+  colorIdx: number;
+  avatar?: { position: { x: number; z: number } } | null;
+};
+export function courtFriend(friends: Iterable<CourtVisitor>, holder: string | null) {
+  let nearby: number | null = null;
+  for (const friend of friends) {
+    if (!friend.entered || !friend.avatar) continue;
+    const x = friend.avatar.position.x,
+      z = friend.avatar.position.z;
+    if (friend.peer === holder && Math.hypot(x - (ORIGIN.x + TOWN_CENTRE.x), z - (ORIGIN.z + TOWN_CENTRE.z)) <= 28)
+      return friend.colorIdx;
+    if (nearby === null && Math.hypot(x - (ORIGIN.x + TOWN_COURT.centre.x), z - (ORIGIN.z + TOWN_COURT.centre.z)) <= 10)
+      nearby = friend.colorIdx;
+  }
+  return nearby;
 }
 
 export function createCourt(owner: OwnedView) {
@@ -87,10 +108,17 @@ export function createCourt(owner: OwnedView) {
     .filter((r) => r !== lever)
     .map((record) => ({
       root: record.root,
+      flags: record.root.getObjectByName('goal-pennants')!,
       previous: new THREE.Vector3(),
       string: record.root.getObjectByName('bunting')!,
       last: -Infinity,
     }));
+  const ring = records[0]!.root.getObjectByName('friend-ring') as THREE.Mesh<
+    THREE.BufferGeometry,
+    THREE.MeshStandardMaterial
+  >;
+  ring.material = ring.material.clone();
+  owner.cleanup(() => ring.material.dispose());
   const current = new THREE.Vector3(),
     start = new THREE.Vector3(),
     end = new THREE.Vector3();
@@ -107,8 +135,12 @@ export function createCourt(owner: OwnedView) {
       if (clearance.waiting.length) clearance.retry(me.body);
       const pullAge = Math.max(0, (now - pulled) / 1000);
       arm.rotation.z = !reducedMotion && pullAge < 0.5 ? -0.9 * Math.sin((Math.PI * pullAge) / 0.5) : 0;
+      const colour = courtFriend(remotes.values(), remoteBallHolder());
+      ring.visible = colour !== null;
+      if (colour !== null) ring.material.color.set(COLORS[colour] ?? COLORS[0]!);
       const path = sweep(now);
       for (const goal of goals) {
+        goal.flags.rotation.z = reducedMotion ? 0 : 0.09 * Math.sin(now * 0.004);
         goal.root.worldToLocal(current.copy(ball.pose.p));
         const previous = goal.previous;
         if (
