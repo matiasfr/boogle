@@ -169,8 +169,12 @@ function bell() {
   // All timber below the walking surface fits inside the original half-metre slab.
   // Existing pile centres and the slipway opening stay clear at swimmer height.
   function lowerPlatform(id: string, start: number, left: number, right: number) {
-    const midCm = Math.round((left + right) * 50);
+    const leftCm = Math.round(left * 100),
+      rightCm = Math.round(right * 100);
+    const midCm = (leftCm + rightCm) / 2;
     const bents = Math.ceil((20 - start) / 12);
+    const firstBentCm = start * 100 + 60,
+      lastBentCm = 2000 - 60;
     const pieces = [
       ne.box(id, start, 20, left, right, LOWER, 0.18, 'light'),
       {
@@ -179,14 +183,14 @@ function bell() {
       },
     ];
     for (let i = 0; i <= bents; i++) {
-      const centreCm = start * 100 + 60 + (i * (1880 - start * 100)) / bents;
+      const centreCm = firstBentCm + (i * (lastBentCm - firstBentCm)) / bents;
       pieces.push(
         ne.box(
           id + '-crosshead-' + i,
           (centreCm - 20) / 100,
           (centreCm + 20) / 100,
-          (Math.round(left * 100) + 16) / 100,
-          (Math.round(right * 100) - 16) / 100,
+          (leftCm + 16) / 100,
+          (rightCm - 16) / 100,
           sub(LOWER, 0.18),
           0.14,
           'dark',

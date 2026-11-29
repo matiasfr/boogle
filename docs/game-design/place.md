@@ -1582,14 +1582,16 @@ pads and boards, no rails, no rules, nothing to press. Every label is a placehol
 
 Static Bell Rock and West landing geometry is authored in `src/content/levels/leg2.ts`, compiled to the Bell/West
 level JSON, and instantiated through the prefab runtime (prefab-data step 7). Pads share the existing cube batch;
-their boards use label attachments referencing unchanged copy in `leg2-layout.ts`. Bell Rock's two outline
-trimeshes are explicit collider records, with their original vertices and winding. The level report reads compiled
+their boards use label attachments referencing unchanged copy in `leg2-layout.ts`. Bell Rock's two banks are
+trimesh collider records. The horizon draws their rim, brow and submerged toe from those same triangles. The level report reads compiled
 placements, collider records and examiner marks; it does not import the TypeScript layout at runtime. Resident
-distances, geometry, colours, body order and placeholder wording are unchanged. New static legs use level files.
+distances still follow the area owner. New static legs use level files.
 
 **Bell Rock** is two lands on every map, cut through north to south, and the cut is sea. All the rock that is drawn
 is solid. **The lower level** stands in the cut on posts: the north-south line's unlaid bed (a dark slab, no rails),
-a 40 m platform each side of it, and west of them an open deck 52 m by 16 m with two outlined stall pads, each with
+a 40 m east platform and a 48 m west platform. Their boards sit on crossheads and stringers. Water enters the
+west bank behind the working deck, with broad sandstone shoulders beneath the curved upper crossing.
+West of the platforms stands an open deck 52 m by 16 m with two outlined stall pads, each with
 a board: "Stall: High Gorge (placeholder)" and "Stall: Ring Island (placeholder)" over "Not connected yet". A slipway
 climbs out of the water to the west platform's north end, the one way up from the sea. A ramp with a pale parapet
 runs up the cut's west wall to **the upper level**: a deck 1.9 m over the west rock with three more pads (Home,

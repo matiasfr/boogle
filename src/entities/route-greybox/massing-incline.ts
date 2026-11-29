@@ -13,7 +13,7 @@ import type { Placement } from '../../prefab/types.ts';
 export async function bellCut(owner: OwnedView, placements: readonly Placement[]) {
   const kit = await terrainKitGeometry();
   if (!owner.alive) return;
-  // Dress the two bearing faces. Each transform follows the batter of the backing
+  // Dress the two bearing faces. Each course follows the batter of the backing
   // triangles from tide level to the brow; the shallow relief stays below its rim.
   const courses: THREE.BufferGeometry[] = [];
   for (const [side, bank] of definitions['greybox.bell-rock']!.colliders!.entries()) {
