@@ -351,14 +351,9 @@ function west() {
   // Both rack decks meet the bank. Recess the bank-facing seat between the end bents;
   // the last cave pile extends below the old slab to meet the sloping rock.
   function apron(row: typeof sl, id: string) {
-    const boards = Array.from({ length: 24 }, (_, i) => ({
-      ...row.box(id + '-board-' + i, 4 + i / 2, (449 + i * 50) / 100, PLAT, 11.8, top, 0.2, 'weathered'),
-      solid: false,
-    }));
     const pieces = [
-      // A continuous collider carries the rack and feet across the narrow board joints.
-      { ...row.box(id, 4, 16, PLAT, 11.8, top, 0.2, 'weathered'), hidden: true },
-      ...boards,
+      // All the boards and their continuous floor stand together once clear.
+      { ...row.box(id, 4, 16, PLAT, 11.8, top, 0.2, 'weathered'), prefab: 'greybox.boarded-deck' },
       row.box(id + '-fill', 4, 16, PLAT, 9.1, 4.7, 1.8, 'sandstone'),
       row.box(id + '-stringer', 4, 16, 10.9, 11.25, 4.7, 0.3, 'timber'),
     ];

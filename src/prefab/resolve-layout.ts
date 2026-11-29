@@ -21,6 +21,7 @@ type Surface = {
   rise?: number;
   h: number;
   tone: Tone;
+  prefab?: string;
   /** No collider (a post, a pad's outline, the portal). */
   solid?: false;
   /** A collider only (the rock under the backdrop's mesh). */
@@ -98,6 +99,7 @@ function area(value: unknown): Area {
   for (const value of a.pieces as unknown[]) {
     const p = object(value);
     name(p.id);
+    if (p.prefab !== undefined) name(p.prefab);
     xy(p);
     for (const key of ['w', 'h', 'd', 'top', 'yaw']) finite(p[key]);
     if (p.rise !== undefined) finite(p.rise);
@@ -318,7 +320,7 @@ function surface(p: Surface): Placement {
   }
   return {
     id: p.id,
-    prefab: boxPrefab(p),
+    prefab: p.prefab ?? boxPrefab(p),
     pos,
     rot,
     scale: [p.w, p.h, depth],
