@@ -283,8 +283,13 @@ for (const [slot, first, signal, stage, board] of [
         const at = [board.x, board.y, board.z].map((n) => Math.round(n * 100));
         const before = till(f.w).boogles;
         assert.equal(f.send({ id: slot, kind }).result?.status, 'rejected');
-        const jumping = [at[0]!, at[1]! + 305, at[2]!];
-        assert.equal(f.send({ id: slot, kind }, 'alice', jumping).result?.status, 'accepted', 'jump inside the prompt');
+        const standing = kind === first;
+        const buyerAt = standing ? at : [at[0]!, at[1]! + 305, at[2]!];
+        assert.equal(
+          f.send({ id: slot, kind }, 'alice', buyerAt).result?.status,
+          'accepted',
+          standing ? 'standing at the board' : 'jump inside the prompt',
+        );
         assert.equal(f.send({ id: slot, kind: 2 * first + 1 - kind }, 'bob', at).result?.status, 'rejected');
         assert.equal(till(f.w).boogles, before - 150);
         await f.step(TRADE.buildTicks);

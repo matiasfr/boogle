@@ -312,7 +312,7 @@ onFrame(
     }
     for (const a of leant) if (!leaning.has(a)) a.rotation.x = a.rotation.z = 0;
   },
-  { phase: 'update', order: 20 },
+  { phase: 'update', order: 21 }, // After feel (20), so the seat anchor and lean take precedence.
 );
 function drawAtSeat(avatar: THREE.Object3D, seat: Seat) {
   // A visual chair leaves carry.on empty, so ordinary world interpolation trails a moving deck.
