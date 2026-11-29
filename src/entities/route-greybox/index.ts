@@ -17,6 +17,7 @@ import { precompile } from '../../render/precompile.ts';
 import { gorgePlacements } from '../../prefab/instantiate.ts';
 import { bellExtras, bellMassing } from './massing-bell.ts';
 import { westExtras, westMassing } from './massing-west.ts';
+import { hoodRock, hoodLining } from './cave-shore.ts';
 import { canopyExtras, canopyMassing, canopyNear } from './massing-canopy.ts';
 import { saltpanArea } from './massing-saltpan.ts';
 import { quayArea } from './massing-quay.ts';
@@ -61,8 +62,13 @@ const AREAS: readonly Area[] = [
     id: 'west',
     centre: AREA_CENTRES.west,
     build: westMassing,
-    baseExtras: westExtras,
-    extras: async (owner) => (await import('./cave-shore.ts')).hoodRock(owner),
+    baseExtras(owner) {
+      hoodRock(owner);
+      return westExtras(owner);
+    },
+    extras(owner) {
+      return hoodLining(owner);
+    },
   },
   { id: 'canopy', centre: AREA_CENTRES.canopy, build: canopyMassing, baseExtras: canopyExtras, near: canopyNear },
 ];

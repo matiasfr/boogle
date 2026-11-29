@@ -374,21 +374,50 @@ function west() {
     }
     return pieces;
   }
-  // The outside of the bend needs another 1.6 m on each chord to close the wall.
-  // Step the second roof down slightly where the two slabs lap.
-  const hood = (
-    row: typeof cave,
-    id: string,
-    start: number,
-    end: number,
-    outerStart: number,
-    outerEnd: number,
-    roof: number,
-  ) => [
-    row.box(id + '-cliff', outerStart, outerEnd, 6.5, 7.5, 11, 14, 'sandstone'),
-    row.box(id + '-sea', start, end, -7.5, -6.5, 11, 14, 'sandstone'),
-    row.box(id + '-roof', outerStart, outerEnd, -7.5, 7.5, roof, 1, 'sandstone'),
-  ];
+  // The outside wall is 2.5 m farther from the row. Close each bed at its own
+  // distance around the elbow (the two chord normals meet 0.21 m along per metre across).
+  const hood = (row: typeof cave, incoming: boolean) => {
+    const id = incoming ? 'hood-in' : 'hood-out';
+    const bed = (name: string, left: number, right: number, topCm: number, depthCm: number, lipCm = 0) => {
+      const jointCm = Math.ceil(right * 21);
+      return {
+        ...row.box(
+          id + '-' + name,
+          (incoming ? 4500 - lipCm : -jointCm) / 100,
+          (incoming ? 6528 + jointCm : 1470 + lipCm) / 100,
+          left,
+          right,
+          (topCm - (incoming ? 0 : 3)) / 100,
+          depthCm / 100,
+          'sandstone',
+        ),
+        hidden: true,
+      };
+    };
+    return [
+      bed('cliff', 9, 11, 900, 1200),
+      bed('sea', -8.5, -6.5, 900, 1200),
+      bed('sea-spring', -8.5, -5.7, 1160, 260, 35),
+      bed('sea-haunch', -5.7, -4.4, 1260, 150, 85),
+      bed('crown', -4.4, 5.4, 1340, 140, 120),
+      // A short lower stratum shades the portal before the crown rises over the bend.
+      {
+        ...row.box(
+          id + '-lip',
+          incoming ? 43.7 : 14.7,
+          incoming ? 45.2 : 16,
+          -4.42,
+          5.42,
+          incoming ? 12.02 : 11.99,
+          0.91,
+          'sandstone',
+        ),
+        hidden: true,
+      },
+      bed('cliff-haunch', 5.4, 7.4, 1310, 200, 65),
+      bed('cliff-spring', 7.4, 11, 1210, 310, 20),
+    ];
+  };
   return {
     /** The stop, s 20. */
     origin: sl.at(20, 0),
@@ -408,8 +437,8 @@ function west() {
           { ...cave.box('cave-home', 0, 40, BED, PLAT, top, 1, 'light'), posts: true },
           { ...cave.box('cave-out', 4, 40, -PLAT, -BED, top, 1, 'light'), posts: true },
           ...apron(cave, 'cave-apron'),
-          ...hood(cave, 'hood-in', 45, 65.3, 45, 66.9, 12),
-          ...hood(exit, 'hood-out', 0, 14.7, -1.6, 14.7, 11.97),
+          ...hood(cave, true),
+          ...hood(exit, false),
           cave.ramp('cave-slip', 40, top, 60, -1.4, -6.1, -3.9, 'grey'),
           // Call 120 reversed (start-area S1): the shore path climbs to the commons and meets the end ramp's foot.
           // A second climb here crossed that path and read as the newcomer's way up.
