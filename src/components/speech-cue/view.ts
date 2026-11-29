@@ -54,7 +54,10 @@ export function createSpeechCue(owner: OwnedView, at: Vector3, line?: string, di
         screen.y < view.h &&
         (prompt || camera.position.distanceToSquared(at) < distance * distance)
       );
-      if (!el.hidden) el.style.transform = `translate(${screen.x.toFixed(1)}px, ${screen.y.toFixed(1)}px)`;
+      if (!el.hidden) {
+        el.style.transform = `translate(${screen.x.toFixed(1)}px, ${screen.y.toFixed(1)}px)`;
+        if (line) el.classList.toggle('offer-left', screen.x > view.w - 320);
+      }
     },
   };
 }
