@@ -1,4 +1,6 @@
+import type { Builder } from '../src/prefab/builders.ts';
 import { gorgeSurfaces } from '../src/entities/route-greybox/gorge-surfaces.ts';
+import { stubPrefabBuilders } from './helpers/prefab-builder-stubs.ts';
 import { compiled, definitions } from '../src/prefab/catalogue.ts';
 import { emptyMassing, prefabGolden, recordMatrices } from './helpers/prefab-golden.ts';
 // Owner-requested migration proof. Record the old draw boundary before changing its authoring.
@@ -74,70 +76,12 @@ for (const area of ['bell', 'west'] as const)
         },
       };
     };
-    const builders = new Map();
+    const builders = stubPrefabBuilders();
     sourceModule(fs.readFileSync('src/prefab/builders/greybox-box.ts', 'utf8'), {
       THREE,
       material: () => new THREE.MeshStandardNodeMaterial(),
-      registerBuilder: (name: string, build: unknown) => builders.set(name, build),
+      registerBuilder: (name: string, build: Builder) => builders.set(name, build),
     });
-    builders.set('seat.chair', () => new THREE.Group());
-    builders.set('scenery.prop', () => new THREE.Group());
-    builders.set('scenery.tree', () => new THREE.Group());
-    builders.set('railway.coach-parts', () => new THREE.Group());
-    builders.set('town.workshop-parts', () => new THREE.Group());
-    builders.set('town.shop-parts', () => new THREE.Group());
-    builders.set('town.curio-parts', () => new THREE.Group());
-    builders.set('town.museum-parts', () => new THREE.Group());
-    builders.set('town.museum-exhibit', () => new THREE.Group());
-    builders.set('town.house-parts', () => new THREE.Group());
-    builders.set('town.room-shell', () => new THREE.Group());
-    builders.set('town.yard-shell', () => new THREE.Group());
-    builders.set('town.room-proxy', () => new THREE.Group());
-    builders.set('town.boogler-statue', () => new THREE.Group());
-    builders.set('town.statue-scaffold', () => new THREE.Group());
-    builders.set('town.green-kerb', () => new THREE.Group());
-    builders.set('town.ball-court', () => new THREE.Group());
-    builders.set('town.ball-lever', () => new THREE.Group());
-    builders.set('town.choice-board', () => new THREE.Group());
-    builders.set('town.quay-crane', () => new THREE.Group());
-    builders.set('town.horn-pad', () => new THREE.Group());
-    builders.set('town.golf-cup', () => new THREE.Group());
-    builders.set('town.golf-tee', () => new THREE.Group());
-    builders.set('town.dunk', () => new THREE.Group());
-    builders.set('railway.halt-parts', () => new THREE.Group());
-    builders.set('railway.halt-ramp', () => new THREE.Group());
-    builders.set('railway.halt-lever', () => new THREE.Group());
-    builders.set('railway.halt-attachment', () => new THREE.Group());
-    builders.set('railway.till-parts', () => new THREE.Group());
-    builders.set('railway.yoke-block', () => new THREE.Group());
-    builders.set('railway.loader-parts', () => new THREE.Group());
-    builders.set('roundhouse.bay', () => new THREE.Group());
-    builders.set('roundhouse.table', () => new THREE.Group());
-    builders.set('poi.lighthouse', () => new THREE.Group());
-    builders.set('poi.lighthouse-lantern', () => new THREE.Group());
-    builders.set('poi.windmill', () => new THREE.Group());
-    builders.set('poi.windmill-rotor', () => new THREE.Group());
-    builders.set('poi.hay-bale', () => new THREE.Group());
-    builders.set('poi.fence-post', () => new THREE.Group());
-    builders.set('poi.fence-rail', () => new THREE.Group());
-    builders.set('poi.cave-parts', () => new THREE.Group());
-    builders.set('poi.cave-water', () => new THREE.Group());
-    builders.set('lookout.telescope', () => new THREE.Group());
-    builders.set('lookout.buoy', () => new THREE.Group());
-    builders.set('lookout.buoy-top', () => new THREE.Group());
-    builders.set('ring.box', () => new THREE.Group());
-    builders.set('ring.rim-rock', () => new THREE.Group());
-    builders.set('ring.folk', () => new THREE.Group());
-    builders.set('ring.fingerpost-arm', () => new THREE.Group());
-    builders.set('ring.map-table', () => new THREE.Group());
-    builders.set('ring.summit-deck', () => new THREE.Group());
-    builders.set('ring.hammer-head', () => new THREE.Group());
-    builders.set('mushrooms.stall', () => new THREE.Group());
-    builders.set('secrets.box', () => new THREE.Group());
-    builders.set('secrets.stone-pad', () => new THREE.Group());
-    builders.set('secrets.column', () => new THREE.Group());
-    builders.set('secrets.clue', () => new THREE.Group());
-    builders.set('terrain.kit', () => new THREE.Group());
     const { makeGreyboxLabel } = sourceModule<typeof import('../src/prefab/builders/greybox-label.ts')>(
       fs.readFileSync('src/prefab/builders/greybox-label.ts', 'utf8'),
       { signBoard },
