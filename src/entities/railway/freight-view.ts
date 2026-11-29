@@ -10,7 +10,7 @@ import { ringJoined } from '../../sim/railway-queries.ts';
 import { toWorld } from '../../place/layout.ts';
 import { ringAt, RING_STEEL_YARD } from '../../sim/railway-ring-layout.ts';
 import { legDone } from '../../sim/railway-queries-route.ts';
-import { rowSide } from '../../sim/railway-route.ts';
+import { gorgeAt, rowSide } from '../../sim/railway-route.ts';
 import { H } from '../../place/terrain.ts';
 
 // Designer ruling, 16 November: Place-local pile and board anchors, clear of the halt decks and rear ramps.
@@ -20,11 +20,29 @@ const CENTRES = [
   { x: 74.98, z: 28.57, board: { x: 76.58, z: 28.48, yaw: 0.054 } },
   { x: 75.14, z: 31.57, board: { x: 76.74, z: 31.48, yaw: 0.054 } },
 ] as const;
-const TINT = { wood: '#a8703a', stone: '#8f959c', steel: '#849bae', salt: '#f2eddd' };
-const saltPile = rowSide('cave', 73900, 1080, 0, 0),
-  saltBoard = rowSide('cave', 74080, 1080, 0, 0);
-const ringPile = ringAt(44550, 1100),
-  ringBoard = ringAt(44700, 1080);
+const TINT = { wood: '#a8703a', stone: '#8f959c', steel: '#849bae', salt: '#f2eddd', copper: '#ba744f' };
+const metres = ({ x, z }: { x: number; z: number }) => ({ x: x / 100, z: z / 100 });
+const sites = [
+  ...CENTRES.map((c) => ({
+    pile: { x: toWorld(c.x), z: c.z },
+    board: { x: toWorld(c.board.x), z: c.board.z },
+    yaw: c.board.yaw,
+    floor: H,
+  })),
+  {
+    pile: metres(ringAt(44550, 1100)),
+    board: metres(ringAt(44700, 1080)),
+    yaw: -Math.PI / 2,
+    floor: () => RING_STEEL_YARD.y / 100,
+  },
+  {
+    pile: metres(rowSide('cave', 73900, 1080, 0, 0)),
+    board: metres(rowSide('cave', 74080, 1080, 0, 0)),
+    yaw: -Math.PI / 2,
+    floor: () => 3.02,
+  },
+  { pile: gorgeAt(-20, -19), board: gorgeAt(-20, -17.5), yaw: -Math.PI / 2, floor: () => 3.9 },
+];
 
 function paintCount({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: readonly string[], stone: boolean) {
   g.fillStyle = '#493522';
@@ -60,25 +78,15 @@ function paintCount({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: re
 }
 
 export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
-  // Only yards with an authored pile site have a ground view.
-  const yards = TRADE.yards.flatMap((yard, slot) => {
-    if (yard.goods === 'copper') return [];
-    const salt = yard.goods === 'salt';
-    const pile = salt ? saltPile : ringPile,
-      sign = salt ? saltBoard : ringBoard;
-    const centre = CENTRES[slot];
-    const x = centre ? toWorld(centre.x) : pile.x / 100;
-    const z = centre ? centre.z : pile.z / 100;
-    const bx = centre ? toWorld(centre.board.x) : sign.x / 100;
-    const bz = centre ? centre.board.z : sign.z / 100;
-    const floor = centre ? H : () => (salt ? 3.02 : RING_STEEL_YARD.y / 100);
+  const yards = TRADE.yards.map((yard, slot) => {
+    const { pile, board: sign, yaw, floor } = sites[slot]!;
     const batch = createPrefabBatch('town.plot-crate', 8, owner);
     batch.mesh.name = `freight:yard${slot}`;
     batch.mesh.castShadow = batch.mesh.receiveShadow = true;
     const tint = new Color(TINT[yard.goods]);
     const crates = Array.from({ length: 8 }, (_, i) => {
-      const cx = x + (i % 2 ? 0.42 : -0.42),
-        cz = z + (Math.floor(i / 2) % 2 ? 0.42 : -0.42);
+      const cx = pile.x + (i % 2 ? 0.42 : -0.42),
+        cz = pile.z + (Math.floor(i / 2) % 2 ? 0.42 : -0.42);
       const crate = instantiate(
         'town.plot-crate',
         {
@@ -98,8 +106,8 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
       {
         id: `freight:yard${slot}:board`,
         prefab: 'railway.waiting-board',
-        pos: [bx, floor(bx, bz), bz],
-        rot: [centre?.board.yaw ?? -Math.PI / 2, 0, 0],
+        pos: [sign.x, floor(sign.x, sign.z), sign.z],
+        rot: [yaw, 0, 0],
         labels: { sign: 'count' },
       },
       { owner, texts: { count: ['0'] }, paintLabel: (sign, lines) => paintCount(sign, lines, yard.goods !== 'wood') },
@@ -116,7 +124,8 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
             id === undefined ||
             (yard.slot === 2 && !ringJoined(w)) ||
             (yard.slot === 3 && !legDone(w, 0)) ||
-            (yard.slot === 4 && !legDone(w, 4))
+            (yard.slot === 4 && !legDone(w, 4)) ||
+            (yard.slot === 5 && !legDone(w, 5))
               ? undefined
               : w.get(Yard, id);
         const count = row && Number.isFinite(row.stock) ? Math.max(0, Math.floor(row.stock)) : 0;

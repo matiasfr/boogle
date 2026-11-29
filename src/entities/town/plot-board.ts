@@ -7,7 +7,7 @@ export function growingLines(
   freight: number,
   freightNeed: number,
   thanks = '',
-  goods: 'Stone' | 'Steel' | 'Salt' = 'Stone',
+  goods: 'Stone' | 'Steel' | 'Salt' | 'Copper' = 'Stone',
   kitOwed = false,
 ) {
   return [
@@ -20,9 +20,11 @@ export function growingLines(
         : '[Placeholder: Camp trains · Pick 1 of 2]'
       : freight >= freightNeed
         ? '[Placeholder: Build Plot 1 first]'
-        : kitOwed
-          ? '[Placeholder: Wall kit first · Call at Saltpan & Quay]'
-          : `[Placeholder: ${goods === 'Salt' ? 'Saltpan' : goods === 'Stone' ? 'Quarry' : 'Ringworks'} trains · Pick 1 of 2 at 16]`,
+        : goods === 'Copper'
+          ? '[Placeholder: High Gorge trains bring copper]'
+          : kitOwed
+            ? '[Placeholder: Wall kit first · Call at Saltpan & Quay]'
+            : `[Placeholder: ${goods === 'Salt' ? 'Saltpan' : goods === 'Stone' ? 'Quarry' : 'Ringworks'} trains · Pick 1 of 2 at 16]`,
     ...(thanks ? [thanks] : []),
   ];
 }
@@ -42,13 +44,19 @@ export function paintBoard(
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     const rows = lines.flatMap((line) => (line.startsWith('[Placeholder: Thanks ') ? line.split(/(?<=,) /) : [line]));
-    const step = (ch * 0.88) / rows.length;
+    const copper = lines[1]?.match(/^\[Placeholder: Copper (\d+ \/ \d+)\]$/);
+    const step = (ch * (copper ? 0.57 : 0.88)) / rows.length;
+    if (copper) {
+      g.fillStyle = '#ffd69b';
+      g.font = `900 ${ch * 0.36}px Figtree, system-ui, sans-serif`;
+      g.fillText(copper[1]!, cw / 2, ch * 0.2, cw * 0.92);
+    }
     rows.forEach((line, i) => {
-      const y = ch * 0.06 + step * (i + 0.5);
+      const y = ch * (copper ? 0.38 : 0.06) + step * (i + 0.5);
       g.fillStyle = '#fff5dc';
       g.font = `900 ${step * 0.58}px Figtree, system-ui, sans-serif`;
       g.fillText(line, cw / 2, y, cw * 0.9);
-      const count = lines[i]?.match(/^\[Placeholder: (?:Timber|Stone|Steel|Salt) (\d+) \/ (\d+)\]$/);
+      const count = lines[i]?.match(/^\[Placeholder: (?:Timber|Stone|Steel|Salt|Copper) (\d+) \/ (\d+)\]$/);
       if (!count) return;
       g.fillStyle = '#897968';
       g.fillRect(cw * 0.1, y + step * 0.34, cw * 0.8, step * 0.12);

@@ -22,17 +22,18 @@ export function outerTownBoards(
   first: number,
   names: readonly string[],
   prefix: string,
-  quay?: { second: boolean; entrance: ReturnType<typeof townReadyCue> },
+  plot?: { second: boolean; entrance?: ReturnType<typeof townReadyCue> },
 ) {
   const yaw = Math.atan2(site.nx, site.nz),
-    index = quay?.second ? 1 : 0,
+    index = plot?.second ? 1 : 0,
     slot = town * 16 + index,
     centre = point(0, 0, 0);
   // The shell's box length is its local z axis, along the porch width.
   const footing = { point, yaw: yaw + Math.PI / 2, floor: site.floor, deck: 4, flat: true };
   const building = createHangoutBuilding(owner, { islandH: () => site.floor }, false, footing);
-  const kinds = quay?.second ? TRADE.plots[4][1].choices : undefined;
-  const stake = quay?.second ? freightStake(owner, { islandH: () => site.floor }, point, yaw, 4) : undefined;
+  const hub = plot?.second && (town === 3 || town === 4) ? town : undefined;
+  const kinds = hub && TRADE.plots[hub][1].choices;
+  const stake = hub && freightStake(owner, { islandH: () => site.floor }, point, yaw, hub);
   const targets: Interactable[] = [];
   let held = 0,
     progress = 0,
@@ -47,7 +48,7 @@ export function outerTownBoards(
   // Placeholder building names, board text and interactions for the owner.
   const boards = names.map((name, i) => {
     const kind = kinds?.[i] ?? first + i,
-      p = point((quay?.second ? kind !== 16 : i === 0) ? -1.2 : 1.2, 4, 0);
+      p = point((kinds ? i < kinds.length - 1 : i === 0) ? -1.2 : 1.2, 4, 0);
     const begin = () => {
       release();
       held = kind;
@@ -97,17 +98,17 @@ export function outerTownBoards(
       const money = w?.get(Till, w.single(Till))?.boogles ?? 0;
       const price = w && read ? plotPrice(w, town, index, read.trade().pricePct ?? 50) : 0;
       targets.length = 0;
-      const growing = !!(stake && w && row && row.at < 0 && !offered && legDone(w, 4));
+      const growing = !!(stake && w && row && row.at < 0 && !offered && legDone(w, town === 3 ? 5 : 4));
       if (w && growing) stake?.update(w, true);
       else stake?.hide();
       fence(offered || growing);
-      const picked = quay?.second ? w?.get(Plot, w.lookup(Plot, town * 16) ?? -1)?.kind : undefined;
+      const picked = plot?.second ? w?.get(Plot, w.lookup(Plot, town * 16) ?? -1)?.kind : undefined;
       for (const b of boards) {
         const visible = offered && b.kind !== picked;
         const revealed = visible && !b.record.root.visible;
         b.record.setEnabled(visible);
         if (!visible) continue;
-        quay?.entrance.board(b.action.at, money >= price);
+        plot?.entrance?.board(b.action.at, money >= price);
         if (revealed || money !== lastMoney || price !== lastPrice)
           b.record.relabel('label', offerLines('[Placeholder: ' + b.name + ']', b.kind, money, price));
         b.action.run = money >= price ? b.begin : undefined;

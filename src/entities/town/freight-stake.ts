@@ -16,15 +16,17 @@ export function freightStake(
   ground: Pick<IslandGround, 'islandH'>,
   point: Point,
   yaw: number,
-  hub: 1 | 2 | 4,
+  hub: 1 | 2 | 3 | 4,
 ) {
   const { place, goods, field, colour } = (
     {
       1: { place: 'ring', goods: 'Stone', field: 'stone', colour: '#949ca2' },
       2: { place: 'gorge', goods: 'Steel', field: 'steel', colour: '#849bae' },
+      3: { place: 'canopy', goods: 'Copper', field: 'copper', colour: '#ba744f' },
       4: { place: 'quay', goods: 'Salt', field: 'salt', colour: '#f2eddd' },
     } as const
   )[hub];
+  const source = TRADE.yards.find((yard) => yard.town === hub && yard.goods === field);
   const batch = createPrefabBatch('town.plot-crate', 8, owner);
   const tint = new THREE.Color(colour);
   const crates = Array.from({ length: 8 }, (_, i) => {
@@ -42,14 +44,16 @@ export function freightStake(
     batch.mesh.setColorAt(i, tint);
     return crate;
   });
-  const p = point(-2.6, 5.4, 0);
+  // Stand clear of the first Canopy house on the sightline from the outward ramp.
+  const p = hub === 3 ? point(-4, -4, 0) : point(-2.6, 5.4, 0);
   const board = instantiate(
     'railway.waiting-board',
     {
       id: place + '.' + goods.toLowerCase() + '.progress',
       prefab: 'railway.waiting-board',
       pos: [p.x, ground.islandH(p.x, p.z), p.z],
-      rot: [hub === 4 ? yaw : yaw + Math.PI / 2, 0, 0],
+      rot: [hub === 3 ? yaw - 0.96 : hub === 4 ? yaw : yaw + Math.PI / 2, 0, 0],
+      ...(hub === 3 ? { scale: [4.5, 2.7, 1] as [number, number, number] } : {}),
       labels: { sign: 'progress' },
     },
     { owner, texts: { progress: [''] }, paintLabel: (face, lines) => paintBoard(face, lines, 'stone') },
@@ -79,7 +83,7 @@ export function freightStake(
               .filter(Boolean);
       const thanks = names.length ? '[Placeholder: Thanks ' + names.join(', ') + ']' : '';
       const delivered = Math.min(16, count);
-      const kitOwed = hub === 4 && outwardKitOwed(w, TRADE.yards[4]);
+      const kitOwed = !!source && 'protectKitLeg' in source && outwardKitOwed(w, source);
       const lines = visible
         ? growingLines(0, 0, delivered, 16, thanks, goods, kitOwed)
         : ['[Placeholder: Stone ' + delivered + ' / 16]', thanks];

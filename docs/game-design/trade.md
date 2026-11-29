@@ -184,3 +184,9 @@ At the crane, run into the striped fender or use [Placeholder: Shove buoy]. Its 
 ### Canopy Town's first choice
 
 Completing the Bell Rock–Canopy leg stakes slot 48 on the meadow off the homeward ramp. The room can hold either board for one second to spend 150 Boogles at default prices. The placeholder choices are Canopy Bounce Net, with a porch launch and three cloth hoops over a flat landing, and Treetop Wind Chime, with a four-note cascade and a chord when a friend honks within three seconds. Completion adds one rider per minute to line 2’s far queue at High Gorge. Each other built signal hangout answers a pull after 0.8 seconds and can answer once every four seconds.
+
+### Canopy Town's copper plot
+
+After the Wall closes, High Gorge trains carry copper to Canopy automatically. The Gorge yard shows its current stock. Canopy's second plot shows delivered crates, stakes, string and a count toward sixteen. Its board says “[Placeholder: High Gorge trains bring copper]” while the count grows, and “[Placeholder: Build Plot 1 first]” at sixteen if the first plot is still unbought. After the first purchase and sixteen copper, the room can spend 300 Boogles at default prices on the remaining first offer or “[Placeholder: Canopy Teeter-Log]”.
+
+The log sits across the porch apron under a woven banner. Land on the raised end or use its stomp prompt to flip the seed pod into the wooden drum. A friend landing on the raised end can launch a player standing at the other end. Each page handles its own log and launch. Reduced Motion holds the toy still and keeps its sound.

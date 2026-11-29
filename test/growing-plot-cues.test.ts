@@ -10,6 +10,13 @@ test('the Quay board explains both platform calls while the Wall kit is owed', (
   ]);
   assert.match(growingLines(0, 0, 8, 16, '', 'Salt').at(-1)!, /Saltpan trains/);
 });
+test('a full Canopy copper count names the first plot as the missing step', () => {
+  assert.match(growingLines(0, 0, 8, 16, '', 'Copper').at(-1)!, /High Gorge trains bring copper/);
+  assert.deepEqual(growingLines(0, 0, 16, 16, '', 'Copper').slice(1), [
+    '[Placeholder: Copper 16 / 16]',
+    '[Placeholder: Build Plot 1 first]',
+  ]);
+});
 for (const [name, timber, stone] of [
   ['plot1', 40, 16],
   ['plot4', 56, 24],
