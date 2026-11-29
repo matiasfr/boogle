@@ -127,7 +127,13 @@ export function createBackdrop() {
         batch.push(
           new THREE.Matrix4()
             .makeRotationY(yaw)
-            .scale(new THREE.Vector3(length / ((piece === 'rim_cap' ? 4 : 10) * count), heightScale, 0.5))
+            .scale(
+              new THREE.Vector3(
+                length / ((piece === 'rim_cap' ? 4 : piece === 'low_face' ? 5 : 10) * count),
+                heightScale,
+                0.5,
+              ),
+            )
             .setPosition(a[0] + dx * t + ORIGIN_X, y, a[1] + dz * t),
         );
       }
@@ -297,7 +303,8 @@ export function createBackdrop() {
             strip(p.lip, p.crest, q.lip, q.crest);
             strip(p.crest, p.heel, q.crest, q.heel);
             strip(p.heel, p.foot.clone().setY(top), q.heel, q.foot.clone().setY(top));
-            if (north) course(wet(p.foot, p.brow), wet(q.foot, q.brow), 'low_face', 60, -1, 1.4);
+            if (north && (q.along < -35 || p.along > 70))
+              course(wet(p.foot, p.brow), wet(q.foot, q.brow), 'low_face', 60, -1, 1.4);
             if (k % 2) course(xz(p.heel), xz(q.heel), 'rim_cap', 60, top, 1);
           }
           // The mouth below the south shoulder retains the original lining opening.
@@ -333,7 +340,8 @@ export function createBackdrop() {
             quad(p, backP, -10, top);
             quad(backQ, q, -10, top);
           }
-          if (waterline) course(p, q, 'face_10', 85, foot, (top - foot) / 14.4);
+          if (waterline && hole) course(p, q, 'face_10', 85, foot, (top - foot) / 14.4);
+          else if (waterline) course(p, q, 'low_face', 60, -1, 2);
         };
         if (hole) {
           const p = at(a, b, hole[0]),
