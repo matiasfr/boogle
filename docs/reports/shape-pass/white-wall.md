@@ -1,6 +1,6 @@
 # White Wall shape pass
 
-The first south headland now shows three harder chalk spurs above a recessed wet foot. Lower beds turn with the shoreline and a pale band dips across the high face. Broken rim chalk and small grass tufts follow the rolled crown. On the way back from the joined Gorge, the north headland slopes down toward the water on both sides of its crest. Its blunt rectangular end has gone. The Gorge rim hides the toe from this angle, particularly in portrait.
+The first south headland now shows three harder chalk spurs above a recessed wet foot. Lower beds turn with the shoreline and a pale band dips across the high face. Broken rim chalk and small grass tufts follow the rolled crown. On the way back from the joined Gorge, the north headland slopes down toward the water on both sides of its crest. Its blunt rectangular end has gone. The Gorge rim hides the toe from this angle, particularly in portrait. [White Wall chalk palette ruling](../../decisions-look.md#d-2026-11-25-white-wall-chalk).
 
 ## Shape and footing
 
@@ -34,7 +34,7 @@ The sequence was to record the original contact and cameras, reshape the compile
 | North 1 from the joined Gorge, desktop | [537 / 1,016,853](../../plans/shape-pass/white-wall/before-headland-desktop.png) | [527 / 1,014,545](../../plans/shape-pass/white-wall/after-headland-desktop.png) | -10 / -2,308 |
 | North 1 from the joined Gorge, phone | [224 / 551,073](../../plans/shape-pass/white-wall/before-headland-phone.png) | [224 / 551,929](../../plans/shape-pass/white-wall/after-headland-phone.png) | +0 / +856 |
 
-Desktop was 1000 × 650 and portrait was 390 × 844 in Chromium touch emulation. Both used WebGPU and the default 62° vertical FOV. The desktop rider's eye was (−632.404, 6.35, 694.792), the portrait eye was (−631.141, 6.35, 696.629) and both looked toward (−747, 43, 580). The Gorge eye was (−283, 86.8, −1804), looking at (−425, 63, −1500). Counts cover the whole frame, including the train, water and other resident scenery. The train and clouds continued moving. A Three.js warning about a missing position attribute also appeared on the original changing-residency scene. No frame timing was used. Not tested on a device.
+Desktop was 1000 × 650 and portrait was 390 × 844 in Chromium touch emulation. Both used WebGPU and the default 62° vertical FOV. The desktop rider's eye was (−632.404, 6.35, 694.792), the portrait eye was (−631.141, 6.35, 696.629) and both looked toward (−747, 43, 580). The Gorge eye was (−283, 86.8, −1804), looking at (−425, 63, −1500). Counts cover the whole frame, including the train, water and other resident scenery. The train and clouds continued moving. The train positions at the paired count samples differed by 0.05 m on desktop and 0.15 m on the phone viewport. A Three.js warning about a missing position attribute also appeared on the original changing-residency scene. No frame timing was used. Not tested on a device.
 
 ## Verification
 
@@ -42,4 +42,4 @@ All 145 selected Leg 5/6, Canopy kit, occupancy and wildlife tests passed. The s
 
 In a live WebGPU room, all 3,780 distant triangles matched the compiled solid triangles after conversion to renderer precision. At South 2 and Canopy north, arriving inside the rock kept the placement and distant face hidden. Clearing the rock enabled the near face. Leaving the area restored the far face in each case. Two independent guests saw each other standing at the joined Gorge. In a second run, guest one opened the Notch gate from the closed-Wall save and received accepted request 2. Guest two then joined and read the open gate from the host.
 
-The baseline Port Quay–to–Wall bot lost its Vite connection before confirming the final beat. The final route is running with development hot reload disabled. The three-person freight manoeuvre and physical device play were not tested.
+The baseline Port Quay–to–Wall bot lost its Vite connection before confirming the final beat. The final solo run used the warped clock with development hot reload disabled. It opened the deep span, rode the joined line and reached Wall home with zero recoveries, water falls or logged errors. The host recorded 240 depot pickups and 240 frame deliveries. The bot recorded game commit `56904151` with one uncommitted path at startup. The three-person freight manoeuvre and physical device play were not tested.
