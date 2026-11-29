@@ -137,7 +137,7 @@ its rope over a stack of four footings, a counterweight past the mast. It goes u
 frame, the back wall by rows, the roof boards, then the stack and footings. The jib stands once the frame is solid,
 in the Works arm's bare grey, and takes the arm's yellow at the same completion tick (both read `loaderBuilt`); it
 never swings, since nothing loads in town. Its gold ghost is the shed's outline, each footing and the jib. What looks
-solid is solid: the slab, six posts, back wall, roof, timber stack, each footing and the jib's base, mast, boom,
+solid is solid: the slab, six posts, back wall, roof, all three full-width timber layers, each footing and the jib's base, mast, boom,
 counterweight and pinnacle are one hull record the site enables (`town.plot-yard-hull`); the rope, hook and ties
 stay open. A player standing in the plot when it goes up is moved off the whole footprint. The first house's walk,
 the board and the rooftop route's gaps are unchanged. One shape table, `src/place/yard-shape.ts`, feeds the recipe

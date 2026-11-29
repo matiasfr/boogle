@@ -415,9 +415,7 @@ export function yardPlan(s: { x: number; z: number; yaw: number }, ground: numbe
     );
   const ROOFED = pieces.length;
   for (let k = 0; k < 3; k++)
-    pieces.push(
-      timber(stack.dx, floor + (k * stack.h) / 3, stack.dz, stack.w - k * 0.25, stack.h / 3, stack.d, '#ab6b34'),
-    );
+    pieces.push(timber(stack.dx, floor + (k * stack.h) / 3, stack.dz, stack.w, stack.h / 3, stack.d, '#ab6b34'));
   for (const [fx, layer, fz] of YARD.footings) {
     const base = floor + layer * FOOTING_H;
     pieces.push(stonePart(fx, base, fz, footing.w, footing.body, footing.w, '#d6cfbf'));

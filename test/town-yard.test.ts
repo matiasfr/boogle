@@ -19,6 +19,19 @@ test('the yard hull record matches the shape table, box for box', () => {
   });
 });
 
+test('the timber stack is solid only where it is drawn', () => {
+  const plan = yardPlan({ x: 0, z: 0, yaw: 0 }, 0);
+  const layers = plan.pieces.filter((p) => p.color.getHexString() === 'ab6b34');
+  assert.equal(layers.length, 3);
+  for (const layer of layers) {
+    const e = layer.local.elements;
+    const middle = layer.y + e[13]! + e[5]! / 2;
+    const box = plan.hulls.find((h) => h.dx === layer.x && h.dz === layer.z && Math.abs(h.dy - middle) < h.hy);
+    assert.ok(box);
+    assert.equal(box.hx * 2, e[0]);
+  }
+});
+
 test('the yard is a works building: no door, windows or chimney, inside a house plot, open at the front', () => {
   const plan = yardPlan({ x: 0, z: 0, yaw: 0 }, 0);
   assert.equal(plan.smoke, null);
