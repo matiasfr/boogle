@@ -32,8 +32,8 @@ function vec(value: unknown, positive = false) {
   if (!Array.isArray(value) || value.length !== 3) fail('expected vec3');
   value.forEach((n) => number(n, positive));
 }
-function list(value: unknown): unknown[] {
-  if (!Array.isArray(value)) fail('expected array');
+function list(value: unknown, message = 'expected array'): unknown[] {
+  if (!Array.isArray(value)) fail(message);
   return value;
 }
 function known(value: unknown, choices: readonly string[]) {
@@ -199,7 +199,7 @@ export function validatePrefab(value: unknown, registry: NameRegistry = names): 
     if (v.node !== undefined) known(v.node, asset.nodes);
     if ('none' in v) fail('ambiguous visual');
   } else if (v.none !== true) fail('missing visual');
-  for (const value of list(p.colliders)) {
+  for (const value of list(p.colliders, 'expected array for colliders')) {
     const c = object(value);
     vec(c.at);
     if (c.rot !== undefined) vec(c.rot);

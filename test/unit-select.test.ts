@@ -57,6 +57,14 @@ for (const [changed, want, how] of selectionCases) {
     assert.ok(tests.includes(want), `${want} not in ${tests.join(' ')}`);
   });
 }
+test('an authored Ring Island level change selects the tests that read its built level', () => {
+  const source = affectedTests(['src/content/levels/ring-island.ts'], ROOT);
+  const built = affectedTests(['content/built/levels/ring-island.json'], ROOT);
+  for (const testFile of ['test/prefab-trees.test.ts', 'test/ring-island-path.test.ts']) {
+    assert.ok(built.includes(testFile), `${testFile} must read the built level`);
+    assert.ok(source.includes(testFile), `${testFile} must run for the authored level`);
+  }
+});
 
 test("the selector's import closure is computed into FULL_ON and takes the full suite", () => {
   const closure = [...importClosure(['dev/ci/unit-select.ts'], ROOT)];

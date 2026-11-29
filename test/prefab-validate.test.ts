@@ -4,6 +4,8 @@ import { validateArtifact, validateJson, validateLevel, validatePrefab } from '.
 import { metadata, type PrefabDef, type Placement, type ColliderDef } from '../src/prefab/types.ts';
 import type { NameRegistry } from '../src/prefab/names.ts';
 import { compile } from '../dev/prefab/compiler.ts';
+import { prefabs as cavePrefabs } from '../src/content/prefabs/caves.ts';
+import { prefabs as poiPrefabs } from '../src/content/prefabs/pois.ts';
 
 const registry: NameRegistry = {
   builders: ['chair'],
@@ -22,6 +24,26 @@ const prefab = (): PrefabDef => ({
 test('valid records and artifacts validate', () => {
   validatePrefab(prefab(), registry);
   validateArtifact({ ...metadata, format: 'boogle-prefabs', prefabs: { 'town.chair': prefab() } }, registry);
+  const { colliders, ...withoutColliders } = prefab();
+  assert.throws(() => validatePrefab(withoutColliders, registry), /^Error: prefabs: expected array for colliders$/);
+
+  const cylinder = { shape: 'cylinder', group: 'cave', at: [0, 0, 0], rTop: 1, rBottom: 2, h: 3, segments: 8 };
+  validatePrefab({ ...prefab(), colliders: [cylinder] }, registry);
+  assert.throws(
+    () => validatePrefab({ ...prefab(), colliders: [{ ...cylinder, segments: 2 }] }, registry),
+    /cylinder needs three/,
+  );
+  assert.throws(
+    () => validatePrefab({ ...prefab(), colliders: [{ ...cylinder, group: 'cavern' }] }, registry),
+    /unknown name cavern/,
+  );
+
+  const lighthouse = poiPrefabs.find((p) => p.key === 'poi.lighthouse')!;
+  const cellar = cavePrefabs.find((p) => p.key === 'cave.rack-bay')!;
+  validatePrefab(lighthouse);
+  validatePrefab(cellar);
+  assert.throws(() => validatePrefab({ ...lighthouse, colliders }), /invalid lighthouse recipe/);
+  assert.throws(() => validatePrefab({ ...cellar, colliders }), /invalid cellar-rack recipe/);
 });
 for (const [name, change] of Object.entries({
   'unknown builder': { visual: { builder: 'missing', params: {} } },

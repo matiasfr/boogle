@@ -266,6 +266,8 @@ export function createWalker(root = ROOT) {
     let out = edges.get(file);
     if (out) return out;
     out = [];
+    // The golden tests read the compiled level; changes to its authored input should select them too.
+    if (file === 'content/built/levels/ring-island.json') out.push('src/content/levels/ring-island.ts');
     if (/\.[mc]?[jt]s$/.test(file)) {
       const src = fs.readFileSync(path.join(root, file), 'utf8');
       const dir = path.posix.dirname(file);
