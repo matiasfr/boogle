@@ -1,6 +1,7 @@
 // Local conversations and unread cues; the camp handoff submits the existing shared starter-tool action.
 import * as THREE from 'three/webgpu';
 import { angleLerp } from '../../math.ts';
+import { shotSkipOffered } from '../../render/camera-pull-out.ts';
 import { makeAxeModel } from '../../render/axe-models.ts';
 import { remotes } from '../../netplay/net.ts';
 import { createPennant } from './works-signal.ts';
@@ -208,6 +209,7 @@ export async function createTownGreeter(owner: OwnedView, read: GreeterRead) {
       if (!p || !read.ready() || conversation.open) return [];
       const targets: Interactable[] = [...sleeves.targets()];
       if (
+        !shotSkipOffered() &&
         rail(read.world()).awake < 0 &&
         Math.hypot(p.x - camp.x, p.z - camp.z) < 4.2 &&
         Math.abs(p.y - camp.fy!) < 3 &&

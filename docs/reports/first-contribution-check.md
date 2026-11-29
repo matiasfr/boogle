@@ -1,5 +1,16 @@
 # First contribution check
 
+## 2026-11-29 · First visible axe press
+
+The original moving-waypoint probe missed on **3 of 3** fresh desktop repeats. It pressed E as soon as the raw target was available. On all three, the cinematic skip intercepted keydown and keyup in `src/player/dismiss-pointer.ts` before the resident received either. Pressing the first visible desktop world chip succeeded on **3 of 3** separate runs. That chip waits behind a full-screen moment. The portrait touch button previously read the raw verb directly. On a fresh 390 × 844 run it showed **Take axe** at **4.16 m** with skip active. One browser touchscreen tap skipped the crane, the axe stayed in the resident's hand, and the server sent no wake receipt.
+
+The resident now withholds the action while the camera displays its highlighted Interact skip. Four further fresh-room tests pressed once on the first visible offer. The server accepted all four. The ordinary approaches first showed it at 3.80 m on desktop and 3.72 m on portrait. Waiting out the crane before walking crossed the 4.2 m boundary at 4.14 m on both. These distances were sampled when the label appeared. The test uses the browser keyboard or touchscreen and checks a server receipt for this player.
+
+- [Portrait after the missed tap](first-contribution-check/axe-portrait-miss.png) shows the resident still holding the axe and the button still reading **Take axe**.
+- [Desktop after one E press](first-contribution-check/axe-desktop-accepted.png) shows the offer gone and sparks around the hand-off.
+- [Portrait after one tap](first-contribution-check/axe-portrait-accepted.png) shows the hand-off sparks under the returning act camera and the button back to **Grab**.
+
+
 ## 2026-11-29 · Axe hand-off and first unload at Camp
 
 On Music Man the bounded opening playthrough passed through **T1 production completed** on game commit `620b55896`. The bot took the axe, filled the bill, stood on the new track and claimed its reward. The ordinary real-speed desktop route also completed T1. Its first server-accepted log reached the intake **16.1 s after touchdown**. The 390 × 844 run measured **16.2 s**, beside the earlier **16.1–16.2 s**. These are scripted fresh-room readings. The one-minute load at browser acquisition was 2.48 on desktop and 15.31 on portrait. Neither the timings nor the scripted route establishes a fresh guest’s ability to find the work.
