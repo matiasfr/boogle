@@ -167,7 +167,8 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
       THREE,
       paintBoard,
       growingLines,
-      town: () => ({ stone: 8, steel: 8, giftStone: 0 }),
+      TRADE,
+      town: () => ({ stone: 8, steel: 8, copper: 8, giftStone: 0 }),
       accounts: () => [],
       createPrefabBatch: () => ({ mesh: { setColorAt() {} } }),
       instantiate: (_key: string, _placement: unknown, options: { paintLabel?: typeof paintBoard }) => ({
@@ -179,12 +180,12 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
       }),
     },
   );
-  for (const hub of [1, 2]) {
+  for (const hub of [1, 2, 3]) {
     countPainted = false;
     create({}, ground, () => new THREE.Vector3(), 0, hub).update({}, true);
     assert.ok(countPainted);
-    assert.ok(boardLines.includes(`[Placeholder: ${hub === 1 ? 'Stone' : 'Steel'} 8 / 16]`));
-    assert.match(boardLines.at(-1)!, hub === 1 ? /Quarry trains/ : /Ringworks trains/);
+    assert.ok(boardLines.includes(`[Placeholder: ${['Stone', 'Steel', 'Copper'][hub - 1]} 8 / 16]`));
+    assert.match(boardLines.at(-1)!, [/Quarry trains/, /Ringworks trains/, /High Gorge trains bring copper/][hub - 1]!);
   }
 });
 

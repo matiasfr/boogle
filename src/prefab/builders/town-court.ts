@@ -153,6 +153,10 @@ registerBuilder('town.choice-board', (params) => {
     piece(root, new THREE.BoxGeometry(0.8, 0.08, 0.12), 0x805535, 0, 3.12, 0);
     for (let i = -1; i <= 1; i++)
       piece(root, new THREE.CylinderGeometry(0.065, 0.065, 0.42 + i * 0.1, 8), 0xe1bb65, i * 0.23, 2.85 - i * 0.05, 0);
+  } else if (params.kind === 17) {
+    piece(root, new THREE.CylinderGeometry(0.12, 0.22, 0.34, 3), 0x925337, 0, 2.66, 0);
+    piece(root, new THREE.BoxGeometry(0.96, 0.13, 0.23), 0xe8b576, 0, 2.85, 0).rotation.z = 0.27;
+    piece(root, new THREE.SphereGeometry(0.14, 10, 8), 0xd8a227, -0.34, 2.87, 0);
   } else if (params.kind === 16) {
     piece(root, new THREE.BoxGeometry(0.1, 0.72, 0.1), 0x835032, -0.26, 2.84, 0);
     piece(root, new THREE.BoxGeometry(0.71, 0.09, 0.13), 0xba804b, 0, 3.16, 0);

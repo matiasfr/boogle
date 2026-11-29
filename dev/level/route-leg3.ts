@@ -277,8 +277,29 @@ function canopyEntries(map: ReturnType<typeof layout>) {
     const missed = rows.filter(([, p]) => !seen[node(p)]).map(([name]) => name);
     return { ok: !missed.length, text: missed.length ? `NOT ${missed.join(', ')}` : rows.map(([n]) => n).join(', ') };
   };
-  const halt = grid(A.origin, 70, 0.5);
-  const fromOut = reached(flood(halt.g, MOVER, [halt.node(M.platformOut)]), halt.node, [
+  const halt = grid(A.origin, 78, 0.5);
+  const platformWalk = flood(halt.g, MOVER, [halt.node(M.platformOut)]);
+  // Bounds in Offer 1's porch frame. The log's ends sweep vertically, and the
+  // spare hoop course faces back across the meadow with four metres between rings.
+  const footprints = [
+    ['Canopy spare shell', 7.3, 12.7, -13.2, -8.8],
+    ['Canopy spare boards', 7.7, 12.3, -7.4, -6.6],
+    ['Teeter-Log sweep and arch', 6.5, 13.5, -7.85, -4.75],
+    ['Spare net hoops and runout', -3, 10, -10, -6],
+  ] as const;
+  for (const [name, u0, u1, l0, l1] of footprints) {
+    const corners = [u0, u1].flatMap((u) => [l0, l1].map((l) => canopyHangoutAt(u, l, 0)));
+    const flat = corners.every(
+      (p) => Math.abs((heightAt(triangles, p) ?? SEA) - 12) < 0.1 && platformWalk[halt.node(p)],
+    );
+    const insideTown = u0 >= -6 && u1 <= 24 && l0 >= -23 && l1 <= 7;
+    const treeClear = corners.every((p) => Math.hypot(p.x + 1050, p.z + 300) > 12);
+    check(
+      `${name} fits the clear town meadow and is reachable from the outward platform`,
+      flat && insideTown && treeClear,
+    );
+  }
+  const fromOut = reached(platformWalk, halt.node, [
     ['the homeward platform', M.platformHome],
     ['the deck', M.deck],
     ['the cloth post', M.cloth],

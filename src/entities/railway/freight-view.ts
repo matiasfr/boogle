@@ -10,7 +10,7 @@ import { ringJoined } from '../../sim/railway-queries.ts';
 import { toWorld } from '../../place/layout.ts';
 import { ringAt, RING_STEEL_YARD } from '../../sim/railway-ring-layout.ts';
 import { legDone } from '../../sim/railway-queries-route.ts';
-import { rowSide } from '../../sim/railway-route.ts';
+import { gorgeAt, rowSide } from '../../sim/railway-route.ts';
 import { H } from '../../place/terrain.ts';
 
 // Designer ruling, 16 November: Place-local pile and board anchors, clear of the halt decks and rear ramps.
@@ -20,7 +20,9 @@ const CENTRES = [
   { x: 74.98, z: 28.57, board: { x: 76.58, z: 28.48, yaw: 0.054 } },
   { x: 75.14, z: 31.57, board: { x: 76.74, z: 31.48, yaw: 0.054 } },
 ] as const;
-const TINT = { wood: '#a8703a', stone: '#8f959c', steel: '#849bae', salt: '#f2eddd' };
+const TINT = { wood: '#a8703a', stone: '#8f959c', steel: '#849bae', salt: '#f2eddd', copper: '#ba744f' };
+const copperPile = gorgeAt(-20, -19, 3.9),
+  copperBoard = gorgeAt(-20, -17.5, 3.9);
 const saltPile = rowSide('cave', 73900, 1080, 0, 0),
   saltBoard = rowSide('cave', 74080, 1080, 0, 0);
 const ringPile = ringAt(44550, 1100),
@@ -60,18 +62,17 @@ function paintCount({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: re
 }
 
 export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
-  // Only yards with an authored pile site have a ground view.
-  const yards = TRADE.yards.flatMap((yard, slot) => {
-    if (yard.goods === 'copper') return [];
+  const yards = TRADE.yards.map((yard, slot) => {
+    const copper = yard.goods === 'copper';
     const salt = yard.goods === 'salt';
     const pile = salt ? saltPile : ringPile,
       sign = salt ? saltBoard : ringBoard;
     const centre = CENTRES[slot];
-    const x = centre ? toWorld(centre.x) : pile.x / 100;
-    const z = centre ? centre.z : pile.z / 100;
-    const bx = centre ? toWorld(centre.board.x) : sign.x / 100;
-    const bz = centre ? centre.board.z : sign.z / 100;
-    const floor = centre ? H : () => (salt ? 3.02 : RING_STEEL_YARD.y / 100);
+    const x = copper ? copperPile.x : centre ? toWorld(centre.x) : pile.x / 100;
+    const z = copper ? copperPile.z : centre ? centre.z : pile.z / 100;
+    const bx = copper ? copperBoard.x : centre ? toWorld(centre.board.x) : sign.x / 100;
+    const bz = copper ? copperBoard.z : centre ? centre.board.z : sign.z / 100;
+    const floor = centre ? H : () => (copper ? copperPile.y : salt ? 3.02 : RING_STEEL_YARD.y / 100);
     const batch = createPrefabBatch('town.plot-crate', 8, owner);
     batch.mesh.name = `freight:yard${slot}`;
     batch.mesh.castShadow = batch.mesh.receiveShadow = true;
@@ -116,7 +117,8 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
             id === undefined ||
             (yard.slot === 2 && !ringJoined(w)) ||
             (yard.slot === 3 && !legDone(w, 0)) ||
-            (yard.slot === 4 && !legDone(w, 4))
+            (yard.slot === 4 && !legDone(w, 4)) ||
+            (yard.slot === 5 && !legDone(w, 5))
               ? undefined
               : w.get(Yard, id);
         const count = row && Number.isFinite(row.stock) ? Math.max(0, Math.floor(row.stock)) : 0;

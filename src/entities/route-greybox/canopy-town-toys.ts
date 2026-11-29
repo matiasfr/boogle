@@ -17,6 +17,7 @@ export function createCanopyToys(
   owner: OwnedView,
   point: (u: number, l: number, y: number) => THREE.Vector3,
   yaw: number,
+  spare = false,
 ) {
   const net = new THREE.Group(),
     chime = new THREE.Group(),
@@ -49,6 +50,8 @@ export function createCanopyToys(
   }
   for (let i = -5; i <= 5; i++) piece(net, new THREE.BoxGeometry(0.045, 0.06, 1.32), fibre, i * 0.21, 0.22, 3.18);
   for (let i = -3; i <= 3; i++) piece(net, new THREE.BoxGeometry(2.25, 0.05, 0.045), teal, 0, 0.24, 3.18 + i * 0.19);
+  // Face the spare course back into the meadow. The hoop crossing test reads this same local frame.
+  if (spare) rings.scale.x = -2 / 3;
   // A lashing from each surrounding tree supports the ridge rope over the clearing.
   const ridge = new THREE.CatmullRomCurve3(
     [
