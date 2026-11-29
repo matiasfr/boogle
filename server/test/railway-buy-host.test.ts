@@ -457,6 +457,24 @@ for (const kind of [6, 7]) {
       const spare = [RING_HANGOUT_2_BOARD.x, RING_HANGOUT_2.floor, RING_HANGOUT_2_BOARD.z];
       const other = kind === 6 ? 7 : 14;
       assert.equal(f.send({ id: 17, kind: other }, 'alice', spare).result?.status, 'rejected');
+      if (kind === 6) {
+        await t.test(
+          "buy host: a hub town's plot buys from the one strongbox at its own board; its stakes read only its own deliveries",
+          () => {
+            const balance = till(f.w).boogles;
+            const ringStone = town(f.w, 1).stone;
+            const home = f.w.mut(Town, f.w.lookup(Town, 0)!)!;
+            const homeStone = home.stone;
+            home.stone += 16;
+            f.w.mut(Yard, f.w.lookup(Yard, 1)!)!.made += 16;
+            assert.equal(town(f.w, 0).stone, homeStone + 16);
+            assert.equal(town(f.w, 1).stone, ringStone);
+            assert.equal(f.send({ id: 17, kind: other }, 'alice', spare).result?.status, 'rejected');
+            assert.equal(plot(f.w, 17).at, -1);
+            assert.equal(till(f.w).boogles, balance);
+          },
+        );
+      }
       const ring = f.w.mut(Town, f.w.lookup(Town, 1)!)!;
       f.w.mut(Yard, f.w.lookup(Yard, 2)!)!.made += 16 - ring.stone;
       ring.stone = 16;
