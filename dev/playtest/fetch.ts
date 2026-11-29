@@ -24,7 +24,11 @@ export function playdata() {
     return r;
   }
   return {
-    list: async (): Promise<PlaySession[]> => (await get('/playdata?limit=200')).json() as Promise<PlaySession[]>,
+    async list({ excludeBots = false } = {}): Promise<PlaySession[]> {
+      const rows: PlaySession[] = await (await get('/playdata?limit=200' + (excludeBots ? '&bots=0' : ''))).json();
+      // Older servers ignore bots=0 and return their newest 200 overall.
+      return excludeBots ? rows.filter((row) => row.meta?.bot !== true) : rows;
+    },
     async download(id: string): Promise<Session> {
       const text = await (await get(`/playdata/${id}`)).text();
       fs.mkdirSync(OUT, { recursive: true });

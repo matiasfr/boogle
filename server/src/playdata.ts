@@ -4,7 +4,7 @@
 //
 //   POST /playdata               a PlayBatch (text/plain or JSON, so sendBeacon needs no preflight). 204 stored; 400 bad
 //                                shape; 413 over MAX_BODY; 429 rate, or too many new sessions; 507 the session is full.
-//   GET  /playdata               newest sessions first, each with what it says about itself (?limit=, at most 200)
+//   GET  /playdata               newest sessions first (?bots=0 excludes automated browsers; ?limit=, at most 200)
 //   GET  /playdata/:session      the session's lines
 // The reads exist only when REPORT_TOKEN is set and need `Authorization: Bearer <token>`, like GET /reports.
 //
@@ -105,8 +105,7 @@ const looksPlayed = (e: Entry) =>
   !e.meta.bot &&
   e.ms - Date.parse(e.first) > PLAYED_MS;
 
-// A file's card, first time and session event, for the index after a restart. Stops at the first named session event,
-// usually a few KB in, and only parses lines that can hold one.
+// Rebuild the same newest session metadata as the append path. Only parse lines that can hold it.
 async function scanFile(file: string) {
   const found = { card: '', first: '', meta: null as Record<string, unknown> | null };
   const stream = createReadStream(file, 'utf8');
@@ -122,7 +121,6 @@ async function scanFile(file: string) {
       } catch {
         // a torn line
       }
-      if (found.meta?.name) break;
     }
   } finally {
     lines.close();
@@ -235,9 +233,11 @@ export function addPlaydata(
   app.get('/playdata', async (req: Request, res: Response, next: NextFunction) => {
     if (!opts.authed(req, res)) return;
     const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 50));
+    const excludeBots = req.query.bots === '0';
     try {
       const all = await opts.withLock('playdata', index);
       const out: PlaySession[] = [...all.entries()]
+        .filter(([, e]) => !excludeBots || e.meta?.bot !== true)
         .sort((a, b) => b[1].ms - a[1].ms)
         .slice(0, limit)
         .map(([id, e]) => ({

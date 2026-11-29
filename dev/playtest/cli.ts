@@ -79,7 +79,8 @@ function printList(list: PlaySession[]) {
 }
 
 try {
-  const list = await listSessions();
+  const guestsOnly = !all && !comparing && (!args[0] || args[0] === 'latest');
+  const list = await listSessions({ excludeBots: guestsOnly });
   if (comparing) {
     const [a, b] = args;
     if (!a || !b) throw new Error('--compare needs two sessions');
@@ -94,7 +95,7 @@ try {
     // Others in the same room at the same time.
     const mates: Session[] = [];
     if (!solo && str(row.meta?.room))
-      for (const o of list) {
+      for (const o of guestsOnly ? [...new Map([...list, ...(await listSessions())].map((s) => [s.id, s])).values()] : list) {
         if (o.id === row.id || str(o.meta?.room) !== str(row.meta?.room)) continue;
         if (Date.parse(o.first) > session.end || Date.parse(o.last) < session.start) continue;
         mates.push(await download(o.id));

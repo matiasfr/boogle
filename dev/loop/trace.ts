@@ -288,11 +288,6 @@ async function gather(wants: string[], since: string | undefined, offline: boole
   const files: string[] = [];
   let server: ReturnType<typeof playdata> | null = null;
   let list: PlaySession[] | null = null;
-  const online = async () => {
-    server ??= playdata();
-    list ??= await server.list();
-    return { server, list };
-  };
   const where = () =>
     lookDirs()
       .map((d) => path.join(d, 'playtest'))
@@ -302,9 +297,10 @@ async function gather(wants: string[], since: string | undefined, offline: boole
     if (local) files.push(local);
     else if (offline) throw new Error(`no session "${want}" under ${where()} (--offline: not fetched)`);
     else {
-      const { server: s, list: l } = await online();
-      const row = resolveSession(l, want);
-      await s.download(row.id);
+      server ??= playdata();
+      list ??= await server.list();
+      const row = resolveSession(list, want);
+      await server.download(row.id);
       files.push(path.join(OUT, `${row.id}.jsonl`));
     }
   }
@@ -314,10 +310,11 @@ async function gather(wants: string[], since: string | undefined, offline: boole
     if (offline) {
       for (const f of localSessions()) if (read(f).start >= from && !files.includes(f)) files.push(f);
     } else {
-      const { server: s, list: l } = await online();
-      for (const row of l.filter((r) => Date.parse(r.first) >= from && !r.meta?.bot).reverse()) {
+      server ??= playdata();
+      const guests = await server.list({ excludeBots: true });
+      for (const row of guests.filter((r) => Date.parse(r.first) >= from).reverse()) {
         const local = findSession(row.id);
-        if (!local) await s.download(row.id);
+        if (!local) await server.download(row.id);
         const f = local ?? path.join(OUT, `${row.id}.jsonl`);
         if (!files.includes(f)) files.push(f);
       }

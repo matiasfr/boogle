@@ -68,6 +68,36 @@ test('playdata: a batch appends a line per session, cleaned, and reads back with
   }
 });
 
+test('playdata: bots=0 reaches older guests before and after rebuilding the index', async () => {
+  const limits = { playRatePerMin: 500, playNewSessionsPerHour: 500, playMaxSessions: 500 };
+  const s = await start({}, limits);
+  const check = async (server: typeof s) => {
+    const all = await (await server.get('/playdata?limit=500')).json();
+    assert.equal(all.length, 200);
+    assert.ok(all.every((row: { meta: { bot: boolean } }) => row.meta.bot === true));
+    const guests = await (await server.get('/playdata?limit=200&bots=0')).json();
+    assert.deepEqual(guests.map((row: { id: string }) => row.id), ['guest-001']);
+  };
+  try {
+    assert.equal((await s.post(batch('guest-001'))).status, 204);
+    for (let i = 0; i < 201; i++) {
+      const id = 'bot-run-' + i;
+      const session = { k: 'session', t: 0, name: 'Bot', bot: true };
+      if (i === 0) assert.equal((await s.post(batch(id, 0, [{ ...session, bot: false }]))).status, 204);
+      assert.equal((await s.post(batch(id, 1, [session]))).status, 204);
+    }
+    await check(s);
+    const restarted = await start({ DATA_DIR: s.dataDir }, limits);
+    try {
+      await check(restarted);
+    } finally {
+      await restarted.stop();
+    }
+  } finally {
+    await s.stop();
+  }
+});
+
 test('playdata: junk is refused without harm', async () => {
   const s = await start();
   try {
