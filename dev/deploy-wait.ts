@@ -33,11 +33,13 @@ export async function waitForServerBuild(
   {
     readBuild,
     waitMinutes,
+    isLaterOnMain,
     now = () => performance.now(),
     sleep = (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
   }: {
-    readBuild: (timeoutMs: number) => Promise<string>;
+    readBuild: (timeoutMs: number) => Promise<unknown>;
     waitMinutes: number;
+    isLaterOnMain?: (ancestor: string, descendant: string) => boolean;
     now?: () => number;
     sleep?: (ms: number) => Promise<void>;
   },
@@ -49,15 +51,24 @@ export async function waitForServerBuild(
   let probedAt = started;
   let lastBuild = '<no response>';
   let lastProbe = 'no response';
+  const ancestor = FULL_SHA.test(expected) ? expected.toLowerCase() : undefined;
+  const checked = new Set<string>();
   for (let probe = started; probe < until; probe = now()) {
     probedAt = probe;
     try {
-      const build = await readBuild(Math.min(5000, until - probedAt));
+      const reported = await readBuild(Math.min(5000, until - probedAt));
+      const build = typeof reported === 'string' ? reported : '<invalid build>';
       const observedAt = now();
       if (build) lastBuild = `${build} at ${elapsed(observedAt)}`;
       const actual = build || '<empty>';
-      if (actual === expected && observedAt <= until) return actual;
-      lastProbe = actual === expected ? 'matching commit arrived after the deadline' : `wrong commit ${actual}`;
+      const candidate = FULL_SHA.test(actual) ? actual.toLowerCase() : undefined;
+      const matches = candidate !== undefined && candidate === ancestor;
+      if (matches && observedAt <= until) return { actual, superseded: false };
+      lastProbe = matches ? 'matching commit arrived after the deadline' : `wrong commit ${actual}`;
+      if (isLaterOnMain && ancestor && candidate && observedAt < until && !checked.has(candidate)) {
+        checked.add(candidate);
+        if (isLaterOnMain(ancestor, candidate) && now() <= until) return { actual, superseded: true };
+      }
     } catch (error) {
       lastProbe = `endpoint unavailable: ${String(error)}`;
     }

@@ -38,7 +38,7 @@ type Version = { build: string; serverBuild: string; server: string; world: stri
 async function readVersion() {
   return (await (await get(new URL('version.json', site), /application\/json/)).json()) as Version;
 }
-function isNewerClientBuild(expected: string, live: string) {
+function isLaterOnMain(expected: string, live: string) {
   const main = 'refs/remotes/origin/main';
   const git = (...args: string[]) =>
     spawnSync('git', args, {
@@ -47,18 +47,28 @@ function isNewerClientBuild(expected: string, live: string) {
       maxBuffer: 64 * 1024 * 1024,
       env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
     });
-  const isLaterOnMain = () => {
+  const inOrder = () => {
     const result = git('rev-list', '--first-parent', main);
     if (result.status !== 0) return false;
     const commits = result.stdout.trim().split(/\r?\n/);
     const liveIndex = commits.indexOf(live);
     return liveIndex >= 0 && liveIndex < commits.indexOf(expected);
   };
-  if (!isLaterOnMain()) {
-    // Fetch into the tracking ref even when both objects were already present locally.
-    if (git('fetch', '--no-tags', 'origin', `+refs/heads/main:${main}`).status !== 0 || !isLaterOnMain()) return false;
-  }
-  return isClientBuildCommit(live);
+  // Fetch into the tracking ref even when both objects were already present locally.
+  return inOrder() || (git('fetch', '--no-tags', 'origin', `+refs/heads/main:${main}`).status === 0 && inOrder());
+}
+function reportSuperseded(notice: string) {
+  console.log(inActions ? `::notice::${notice}` : notice);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'superseded=true\n');
+}
+function pagesSuperseded(expectedBuild: string, live: unknown) {
+  const notice = supersededPagesNotice(
+    expectedBuild,
+    live,
+    (ancestor, descendant) => isLaterOnMain(ancestor, descendant) && isClientBuildCommit(descendant),
+  );
+  if (notice) reportSuperseded(notice);
+  return Boolean(notice);
 }
 async function connect(server: string, room: string, version: Version) {
   const id = randomBytes(8).toString('hex');
@@ -107,14 +117,7 @@ async function connect(server: string, room: string, version: Version) {
 }
 async function smoke() {
   const version = await readVersion();
-  if (args.includes('--build')) {
-    const notice = supersededPagesNotice(expected ?? '', version.build, isNewerClientBuild);
-    if (notice) {
-      console.log(inActions ? `::notice::${notice}` : notice);
-      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'superseded=true\n');
-      return;
-    }
-  }
+  if (args.includes('--build') && pagesSuperseded(expected ?? '', version.build)) return;
   assert.equal(typeof version.build, 'string');
   const html = await (await get(site, /text\/html/)).text();
   assert.ok(html.includes(`name="boogle-build" content="${version.build}"`), 'HTML and version.json build agree');
@@ -137,19 +140,27 @@ async function smoke() {
   assert.ok(version.serverBuild, 'version.json names the expected server source commit');
   // Server and Pages deploy independently, and the server usually lands last. serverBuild is the last commit that
   // touched the server, so a Pages-only push expects the build already live and passes on the first poll; a server
-  // push waits here for deploy-server. A server that never reaches serverBuild still fails below.
+  // push waits here for deploy-server. A newer server on main can supersede that deploy.
   console.log(
     `Waiting up to ${waitMinutes} minutes for ${server}/version: expected server source commit ${version.serverBuild}`,
   );
-  const actual = await waitForServerBuild(version.serverBuild, {
+  const { actual, superseded } = await waitForServerBuild(version.serverBuild, {
     waitMinutes,
+    isLaterOnMain,
     readBuild: async (timeoutMs) => {
       const data = (await (await get(new URL('/version', server), /application\/json/, timeoutMs)).json()) as {
-        build?: string;
+        build?: unknown;
       };
       return data.build || '';
     },
   });
+  if (superseded) {
+    reportSuperseded(
+      `Smoke superseded: expected server build ${version.serverBuild}; live server build ${actual} is a strict descendant.`,
+    );
+    return;
+  }
+  if (pagesSuperseded(version.build, (await readVersion()).build)) return;
   // Seven isolated rooms bound stored-room growth and never touch boogle or a friend's room.
   const room = `smoke-node-${new Date().getUTCDay()}`;
   // A server restart (a deploy landing just after the identity check) drops sockets or stalls the relay. One retry on
@@ -174,7 +185,7 @@ async function smoke() {
     await new Promise((resolve) => setTimeout(resolve, 8000));
     await roundTrip();
   }
-  assert.equal((await readVersion()).build, version.build, 'Pages deployed commit after server and room checks');
+  if (pagesSuperseded(version.build, (await readVersion()).build)) return;
   console.log(
     `PASS live smoke: Pages ${version.build}; server ${actual}; ${assets.length} entry assets; ${room} action round-trip; ${((performance.now() - start) / 1000).toFixed(2)}s`,
   );

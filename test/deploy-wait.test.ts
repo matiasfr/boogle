@@ -1,4 +1,4 @@
-// Owner-requested CI race regression: no network or real timers.
+// CI race regressions use a local Git/HTTP fixture and a fake clock for polling.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
@@ -16,58 +16,82 @@ const SERVER_WAIT_MS = 24 * 60_000;
 
 const smoke = fileURLToPath(new URL('../dev/live-smoke.ts', import.meta.url));
 const run = promisify(execFile);
-for (const scenario of ['feature branch', 'docs-only main commit', 'newer client build'] as const) {
-  const name =
-    scenario === 'newer client build'
-      ? 'Smoke refreshes stale origin/main and accepts a newer client build'
-      : `Smoke rejects a build SHA from a ${scenario}`;
-  test(name, { timeout: 60_000 }, async (t) => {
-    mkdirSync('.look', { recursive: true });
-    const temporary = mkdtempDisposableSync(join('.look', 'smoke-review-'));
-    t.after(() => temporary.remove());
-    const cwd = temporary.path;
-    const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
-    git('init', '-q', '-b', 'main');
-    git('config', 'user.name', 'Smoke test');
-    git('config', 'user.email', 'smoke@example.test');
-    git('remote', 'add', 'origin', '.');
-    function commit(file: string) {
-      writeFileSync(join(cwd, file), 'test');
-      git('add', file);
-      git('commit', '-qm', file);
-      return git('rev-parse', 'HEAD');
-    }
-    const expected = commit('index.html');
-    git('update-ref', 'refs/remotes/origin/main', expected);
-    if (scenario === 'feature branch') git('checkout', '-qb', 'feature');
-    const extension = scenario === 'docs-only main commit' ? 'md' : 'ts';
-    const build = commit(`fixture.${extension}`);
-    if (scenario === 'docs-only main commit') git('update-ref', 'refs/remotes/origin/main', build);
-    const server = createServer((_request, response) => {
-      response.writeHead(200, { 'Content-Type': 'application/json' });
-      response.end(JSON.stringify({ build }));
-    });
-    server.listen(0, '127.0.0.1');
-    await once(server, 'listening');
-    t.after(() => {
-      server.close();
-    });
-    const address = server.address();
-    assert.ok(address && typeof address === 'object');
-    const url = `http://127.0.0.1:${address.port}`;
-    const probe = run(process.execPath, [smoke, '--url', url, '--build', expected], {
-      cwd,
-      env: { ...process.env, GITHUB_ACTIONS: 'false', GITHUB_OUTPUT: '' },
-      timeout: 30_000,
-    });
-    if (scenario === 'newer client build') {
-      assert.match((await probe).stdout, /Smoke superseded/);
-      assert.equal(git('rev-parse', 'origin/main'), build);
-    } else {
-      await assert.rejects(probe, { code: 1, stderr: /Pages deployed commit/ });
+test('Smoke refreshes origin/main and skips room checks for superseded deployments', { timeout: 60_000 }, async (t) => {
+  mkdirSync('.look', { recursive: true });
+  const temporary = mkdtempDisposableSync(join('.look', 'smoke-review-'));
+  t.after(() => temporary.remove());
+  const cwd = temporary.path;
+  const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.name', 'Smoke test');
+  git('config', 'user.email', 'smoke@example.test');
+  git('remote', 'add', 'origin', '.');
+  function commit(file: string) {
+    writeFileSync(join(cwd, file), 'test');
+    git('add', file);
+    git('commit', '-qm', file);
+    return git('rev-parse', 'HEAD');
+  }
+  const expected = commit('index.html');
+  const newer = commit('fixture.ts');
+  let livePages = expected;
+  let liveServer = newer;
+  let serverProbes = 0;
+  let roomRequests = 0;
+  const server = createServer((request, response) => {
+    switch (request.url) {
+      case '/version.json':
+        response.writeHead(200, { 'Content-Type': 'application/json' });
+        response.end(JSON.stringify({ build: livePages, serverBuild: expected, server: url }));
+        break;
+      case '/':
+        response.writeHead(200, { 'Content-Type': 'text/html' });
+        response.end(`<meta name="boogle-build" content="${expected}"><script src="/entry.js"></script>`);
+        break;
+      case '/entry.js':
+        response.writeHead(200, { 'Content-Type': 'text/javascript' });
+        response.end('export {};');
+        break;
+      case '/version':
+        serverProbes++;
+        if (liveServer === expected) livePages = newer;
+        response.writeHead(200, { 'Content-Type': 'application/json' });
+        response.end(JSON.stringify({ build: liveServer }));
+        break;
+      default:
+        roomRequests++;
+        response.writeHead(404).end();
     }
   });
-}
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => {
+    server.close();
+  });
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const url = `http://127.0.0.1:${address.port}`;
+  const output = join(cwd, 'github-output');
+  for (const kind of ['server', 'Pages']) {
+    git('update-ref', 'refs/remotes/origin/main', expected);
+    writeFileSync(output, '');
+    const inActions = kind === 'server';
+    const { stdout } = await run(process.execPath, [smoke, '--url', url, '--build', expected], {
+      cwd,
+      env: { ...process.env, GITHUB_ACTIONS: String(inActions), GITHUB_OUTPUT: 'github-output' },
+      timeout: 10_000,
+    });
+    assert.equal(
+      stdout.trimEnd().split(/\r?\n/).at(-1),
+      `${inActions ? '::notice::' : ''}Smoke superseded: expected ${kind} build ${expected}; live ${kind} build ${newer} is a strict descendant.`,
+    );
+    assert.equal(readFileSync(output, 'utf8'), 'superseded=true\n');
+    assert.equal(git('rev-parse', 'origin/main'), newer);
+    liveServer = expected;
+  }
+  assert.equal(serverProbes, 2);
+  assert.equal(roomRequests, 0);
+});
 
 const olderPages = 'a'.repeat(40);
 const expectedPages = 'b'.repeat(40);
@@ -137,9 +161,51 @@ function fakeEndpoint(reply: (elapsed: number, timeout: number) => string) {
   };
 }
 
+test('server wait ends at the first proven newer build and checks each candidate once', async () => {
+  const checked: string[] = [];
+  const endpoint = fakeEndpoint((elapsed) => (elapsed < 30_000 ? olderPages : newerPages));
+  assert.deepEqual(
+    await waitForServerBuild(expectedPages, {
+      ...endpoint,
+      ...long,
+      isLaterOnMain: (ancestor, descendant) => {
+        assert.equal(ancestor, expectedPages);
+        checked.push(descendant);
+        return descendant === newerPages;
+      },
+    }),
+    { actual: newerPages, superseded: true },
+  );
+  assert.deepEqual(checked, [olderPages, newerPages]);
+  assert.deepEqual(endpoint.polls, [0, 15_000, 30_000]);
+});
+
+test('ancestry proven after the server deadline still times out', async () => {
+  const endpoint = fakeEndpoint(() => newerPages);
+  await assert.rejects(
+    waitForServerBuild(expectedPages, {
+      ...endpoint,
+      ...short,
+      isLaterOnMain: () => {
+        endpoint.advance(SERVER_WAIT_MS + 1);
+        return true;
+      },
+    }),
+    /did not converge within 1440s/,
+  );
+  assert.deepEqual(endpoint.polls, [0]);
+});
+
 test('Pages-only deploy accepts its older serverBuild immediately, without expecting HEAD', async () => {
-  const endpoint = fakeEndpoint(() => 'older-server-source');
-  assert.equal(await waitForServerBuild('older-server-source', { ...endpoint, ...long }), 'older-server-source');
+  const endpoint = fakeEndpoint(() => olderPages);
+  assert.deepEqual(
+    await waitForServerBuild(olderPages, {
+      ...endpoint,
+      ...long,
+      isLaterOnMain: () => assert.fail('unexpected git lookup'),
+    }),
+    { actual: olderPages, superseded: false },
+  );
   assert.deepEqual(endpoint.polls, [0]);
   assert.deepEqual(endpoint.sleeps, []);
 });
@@ -148,9 +214,12 @@ test('server deploy recovers from a restart and converges after six minutes of p
   const endpoint = fakeEndpoint((elapsed) => {
     if (elapsed === 0) throw new Error('HTTP 503');
     if (elapsed === 15000) return '';
-    return elapsed < 6 * 60 * 1000 ? 'previous' : 'expected';
+    return elapsed < 6 * 60 * 1000 ? 'previous' : expectedPages;
   });
-  assert.equal(await waitForServerBuild('expected', { ...endpoint, ...short }), 'expected');
+  assert.deepEqual(await waitForServerBuild(expectedPages, { ...endpoint, ...short }), {
+    actual: expectedPages,
+    superseded: false,
+  });
   assert.equal(endpoint.now(), 360000);
   assert.equal(endpoint.polls.length, 25);
   assert.ok(endpoint.sleeps.every((ms) => ms === 15000));
@@ -159,18 +228,30 @@ test('server deploy recovers from a restart and converges after six minutes of p
 test('the long wait reaches the exact build after two queued deploys', async () => {
   const endpoint = fakeEndpoint((elapsed) => {
     if (elapsed < 25 * 60_000) return 'previous';
-    return elapsed < 50 * 60_000 ? 'first-deploy' : 'expected';
+    return elapsed < 50 * 60_000 ? 'first-deploy' : expectedPages;
   });
-  assert.equal(await waitForServerBuild('expected', { ...endpoint, ...long }), 'expected');
+  assert.deepEqual(await waitForServerBuild(expectedPages, { ...endpoint, ...long }), {
+    actual: expectedPages,
+    superseded: false,
+  });
   assert.equal(endpoint.now(), 50 * 60_000);
   assert.equal(endpoint.polls.length, 201);
 });
 
 test('failed or superseded deploy remaining on the wrong commit fails after 100 minutes', async () => {
-  for (const wrong of ['previous', 'newer', '']) {
+  for (const wrong of [olderPages, divergedPages, 'HEAD', newerPages.slice(0, 8), '']) {
     const endpoint = fakeEndpoint(() => wrong);
-    await assert.rejects(waitForServerBuild('expected', { ...endpoint, ...long }), (error: Error) => {
-      assert.match(error.message, /did not converge within 6000s.*expected source commit expected/);
+    const checked: string[] = [];
+    const waiting = waitForServerBuild(expectedPages, {
+      ...endpoint,
+      ...long,
+      isLaterOnMain: (_ancestor, candidate) => {
+        checked.push(candidate);
+        return false;
+      },
+    });
+    await assert.rejects(waiting, (error: Error) => {
+      assert.ok(error.message.includes(`did not converge within 6000s: expected source commit ${expectedPages}`));
       assert.match(error.message, /last probe at \+5985\.000s/);
       assert.ok(error.message.includes(`wrong commit ${wrong || '<empty>'}`));
       assert.match(error.message, /deploy-server.yml.*failed, cancelled or superseded/);
@@ -178,6 +259,7 @@ test('failed or superseded deploy remaining on the wrong commit fails after 100 
     });
     assert.equal(endpoint.now(), 100 * 60_000);
     assert.equal(endpoint.polls.length, 400);
+    assert.deepEqual(checked, wrong === olderPages || wrong === divergedPages ? [wrong] : []);
   }
 });
 
@@ -242,9 +324,9 @@ test('request time counts against the deadline and the final request budget is b
 test('a response arriving after the deadline cannot turn a timeout green', async () => {
   const endpoint = fakeEndpoint(() => {
     endpoint.advance(SERVER_WAIT_MS + 1);
-    return 'expected';
+    return expectedPages;
   });
-  await assert.rejects(waitForServerBuild('expected', { ...endpoint, ...short }), /did not converge/);
+  await assert.rejects(waitForServerBuild(expectedPages, { ...endpoint, ...short }), /matching commit arrived after/);
   assert.deepEqual(endpoint.sleeps, []);
 });
 
