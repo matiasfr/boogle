@@ -7,7 +7,7 @@ import { TSL, type N } from './tsl.ts';
 import { LOOK } from './tuning.ts';
 import { vector } from './live.ts';
 
-const { Fn, If, exp, length, select, uniform, uv, vec3, vec4 } = TSL;
+const { Fn, If, exp, getViewPosition, length, select, uniform, uv, vec3, vec4 } = TSL;
 const SCATTERING = 0.03; // per metre, on top of the absorption
 
 /** `seaColor` is the deep sea's lit colour as the surface draws it; a cave pond fogs to near black. */
@@ -21,10 +21,8 @@ export function createUnderwater(seaColor: N) {
     const at = uv();
     const col = color.sample(at).level(0).rgb.toVar();
     If(under.greaterThan(0), () => {
-      // WebGPU NDC depth is 0..1, y is up.
       const z = depth.sample(at).level(0).r;
-      const v = invProj.mul(vec4(at.x.mul(2).sub(1), at.y.mul(-2).add(1), z, 1));
-      const dist = select(z.greaterThan(0.999999), 1e5, length(v.xyz.div(v.w)));
+      const dist = select(z.greaterThan(0.999999), 1e5, length(getViewPosition(at, z, invProj)));
       const trans = exp(absorption.add(SCATTERING).mul(dist).negate());
       const fog = select(under.equal(1), seaColor, vec3(0.002, 0.004, 0.006));
       col.assign(col.mul(trans).add(fog.mul(trans.oneMinus())));
