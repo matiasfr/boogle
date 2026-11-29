@@ -1,4 +1,4 @@
-import { HALF, CELL, FIXED, HEAD_OFFSET, PLAYER_MASS, PLAYER_R, CAVE_GROUP, SCENERY_GROUP, LOCAL_PLAYER_GROUP } from '../constants.ts';
+import { HALF, CELL, FIXED, INTERP_MS, SEND_MS, HEAD_OFFSET, PLAYER_MASS, PLAYER_R, CAVE_GROUP, SCENERY_GROUP, LOCAL_PLAYER_GROUP } from '../constants.ts';
 import { BODY, material, createBody, addBody, teleport, teleportCount, getMask, setMask } from './engine.ts';
 import { groundHeight, heights } from '../island/heights.ts';
 import type { Body } from './engine.ts';
@@ -32,10 +32,19 @@ export const NOT_SCENERY = ~(GROUP.SCENERY | GROUP.CAVE); // mask for bodies mov
 // controller's 20 m/s cap is below 30 m/s (src/entities/player/state.ts).
 const RELOCATION_SPEED = 30;
 
+// A placement can precede the matching remote pose by a send interval and the interpolation delay.
+const PLACEMENT_STEPS = Math.ceil((INTERP_MS + SEND_MS) / (1000 * FIXED));
+
+function playerSpheresOverlap(dx: number, dy: number, dz: number) {
+  const height = Math.abs(dy);
+  return Math.hypot(dx, Math.min(height, Math.abs(height - HEAD_OFFSET)), dz) < 2 * PLAYER_R;
+}
+
 // A kinematic Buddy can appear inside ours when either page places a player. Only arm
 // contact once the two bodies are clear. Already-solid players keep their ordinary nudge.
 export function remotePlayerContact(proxy: Body) {
   let waiting = true;
+  let placementSteps = 0;
   let lastLocal: Body | null = null;
   let localTeleports = -1;
   let proxyTeleports = -1;
@@ -45,18 +54,21 @@ export function remotePlayerContact(proxy: Body) {
     const placedProxy = teleportCount(proxy);
     const v = proxy.velocity;
     const relocating = Math.hypot(v.x, v.y, v.z) > RELOCATION_SPEED;
-    if (relocating || disabled || local !== lastLocal || placedLocal !== localTeleports || placedProxy !== proxyTeleports)
-      waiting = true;
+    if (local !== lastLocal || placedLocal !== localTeleports || placedProxy !== proxyTeleports)
+      placementSteps = PLACEMENT_STEPS;
+    if (relocating || disabled) waiting = true;
     lastLocal = local;
     localTeleports = placedLocal;
     proxyTeleports = placedProxy;
-    if (local && waiting && !disabled && !relocating) {
+    if (local && (waiting || placementSteps > 0) && !disabled && !relocating) {
       const a = local.position;
       const b = proxy.position;
-      const dy = Math.abs(a.y - b.y);
-      const nearestY = Math.min(dy, Math.abs(dy - HEAD_OFFSET));
-      waiting = Math.hypot(a.x - b.x, nearestY, a.z - b.z) < 2 * PLAYER_R;
+      const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+      // A stale pose is clear until its chase step enters the local body. Check before Rapier applies that impulse.
+      waiting = playerSpheresOverlap(dx, dy, dz) ||
+        (placementSteps > 0 && playerSpheresOverlap(dx + v.x * FIXED, dy + v.y * FIXED, dz + v.z * FIXED));
     }
+    if (placementSteps > 0) placementSteps--;
     let mask = NOT_SCENERY;
     if (sharedRide) mask = 0;
     else if (!disabled && waiting) mask &= ~GROUP.LOCAL_PLAYER;
