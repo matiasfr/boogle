@@ -2,6 +2,8 @@
 const MINUTE_MS = 60_000;
 const POLL_MS = 15000;
 const FULL_SHA = /^[\da-f]{40}$/i;
+const buildSha = (build: unknown) =>
+  typeof build === 'string' && FULL_SHA.test(build) ? build.toLowerCase() : undefined;
 
 export function supersededPagesNotice(
   expected: string,
@@ -28,20 +30,34 @@ export function smokeBudget(mode = 'short') {
   return { waitMinutes, scriptMinutes: waitMinutes + 2 };
 }
 
+export function supersededServerNotice(
+  expected: string,
+  live: unknown,
+  isLaterOnMain: (ancestor: string, descendant: string) => boolean,
+) {
+  const ancestor = buildSha(expected);
+  const candidate = buildSha(live);
+  if (ancestor && candidate && candidate !== ancestor && isLaterOnMain(ancestor, candidate)) {
+    return `Smoke superseded: expected server build ${expected}; live server build ${String(live)} is a strict descendant.`;
+  }
+}
+
 export async function waitForServerBuild(
   expected: string,
   {
     readBuild,
     waitMinutes,
+    isLaterOnMain,
     now = () => performance.now(),
     sleep = (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
   }: {
-    readBuild: (timeoutMs: number) => Promise<string>;
+    readBuild: (timeoutMs: number) => Promise<unknown>;
     waitMinutes: number;
+    isLaterOnMain?: (ancestor: string, descendant: string) => boolean;
     now?: () => number;
     sleep?: (ms: number) => Promise<void>;
   },
-) {
+): Promise<{ actual: string; superseded: false } | { actual: string; superseded: true; notice: string }> {
   const started = now();
   const waitMs = waitMinutes * MINUTE_MS;
   const until = started + waitMs;
@@ -49,15 +65,30 @@ export async function waitForServerBuild(
   let probedAt = started;
   let lastBuild = '<no response>';
   let lastProbe = 'no response';
+  const ancestor = buildSha(expected);
+  const nextAncestryCheck = new Map<string, number>();
   for (let probe = started; probe < until; probe = now()) {
     probedAt = probe;
     try {
-      const build = await readBuild(Math.min(5000, until - probedAt));
+      const reported = await readBuild(Math.min(5000, until - probedAt));
+      const build = typeof reported === 'string' ? reported : '<invalid build>';
       const observedAt = now();
       if (build) lastBuild = `${build} at ${elapsed(observedAt)}`;
       const actual = build || '<empty>';
-      if (actual === expected && observedAt <= until) return actual;
-      lastProbe = actual === expected ? 'matching commit arrived after the deadline' : `wrong commit ${actual}`;
+      const candidate = buildSha(actual);
+      const matches = candidate !== undefined && candidate === ancestor;
+      if (matches && observedAt <= until) return { actual, superseded: false };
+      lastProbe = matches ? 'matching commit arrived after the deadline' : `wrong commit ${actual}`;
+      if (
+        isLaterOnMain &&
+        candidate &&
+        observedAt < until &&
+        observedAt >= (nextAncestryCheck.get(candidate) ?? started)
+      ) {
+        nextAncestryCheck.set(candidate, observedAt + MINUTE_MS);
+        const notice = supersededServerNotice(expected, actual, isLaterOnMain);
+        if (notice && now() <= until) return { actual, superseded: true, notice };
+      }
     } catch (error) {
       lastProbe = `endpoint unavailable: ${String(error)}`;
     }
