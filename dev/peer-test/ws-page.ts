@@ -12,7 +12,7 @@ import type { WorldRoom } from '../../src/world/sync.ts';
 import { delayedRoom } from '../../src/world/delayed-room.ts';
 import { SERVER_ID } from '../../src/net/ids.ts';
 import { RAILWAY_SOURCES, RAILWAY_T1 } from '../../src/sim/railway-layout.ts';
-import type { RailAction, RailAccount } from '../../src/sim/railway.ts';
+import type { RailAction } from '../../src/sim/railway.ts';
 import { railActiveStation, railId, railJobs } from '../../src/sim/railway-queries.ts';
 import { roomIgnoringBig, railMaxDuration, railPhase } from '../../src/sim/railway-queries-line1.ts';
 import { railCounts } from '../../src/sim/railway-queries-line2.ts';
@@ -45,7 +45,7 @@ export type RailwayProbe = {
   scheduleTicks: number;
   activeStation: number;
   counts: ReturnType<typeof railCounts>;
-  accounts: RailAccount[];
+  accounts: ReturnType<typeof accounts>;
   legs: ReturnType<typeof legRow>[];
   messages: Record<string, unknown>[];
   registry: { states: string[] };

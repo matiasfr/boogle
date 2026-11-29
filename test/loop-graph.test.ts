@@ -440,6 +440,7 @@ type RejoinFault =
   | 'short pickup'
   | 'fed during pickup'
   | 'missing load'
+  | 'both mirrors keep stale rack rails after restart'
   | 'stale train mirrors'
   | 'late mirror'
   // The same sweep's logs side and its other checkpoints (fix round 2):
@@ -559,6 +560,10 @@ async function replayLegRejoin(seed: 'canopy-mid' | 'cave-mid', fault?: RejoinFa
             fault === 'seed account on B omits its rail count' && page.name === 'L1' && tick === 0
               ? { legRails: observed.legRails }
               : observed;
+          const mirroredLeg = leg();
+          if (fault === 'both mirrors keep stale rack rails after restart' && restoredAt >= 0) {
+            mirroredLeg.rackRails += pickup;
+          }
           const T = {
             railStand() {},
             railIntent() {
@@ -579,6 +584,7 @@ async function replayLegRejoin(seed: 'canopy-mid' | 'cave-mid', fault?: RejoinFa
               ready: true,
               hash: 42 + observed.rails + trains.reduce((sum, t) => sum + t.rails, 0),
               accounts: [{ pid: 'leg0', ...roomBack }],
+              legs: { [legSlot]: mirroredLeg },
             }),
           };
           return runInNewContext('(' + fn.toString() + ')(arg)', { window: { T }, arg });
@@ -622,6 +628,7 @@ for (const fault of [
   'short pickup',
   'fed during pickup',
   'missing load',
+  'both mirrors keep stale rack rails after restart',
   'stale train mirrors',
   'late mirror',
   'missing log load',
