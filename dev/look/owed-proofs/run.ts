@@ -6,8 +6,8 @@ import { machineLoad } from '../machine-load.ts';
 import { startCoopWarp } from '../coop-warp.ts';
 import { writeRailSeed } from '../rail-seed.ts';
 
-const [proof = 'camp', seed] = process.argv.slice(2);
-const out = path.resolve('.look', proof);
+const [proof = 'camp', variant] = process.argv.slice(2);
+const out = path.resolve('.look', proof === 'stacked' ? proof + '-' + variant : proof);
 fs.mkdirSync(out, { recursive: true });
 const lease = await acquireBotSlot(undefined, console.log, false, { kind: 'exclusive' });
 const rows: { title: string; files: string[] }[] = [];
@@ -77,7 +77,7 @@ try {
     prepare?: (dataDir: string, room: string) => Promise<void>;
   };
   if (witness.prepare) await witness.prepare(stack.dataDir!, room);
-  else if (seed) await writeRailSeed(stack.dataDir!, room, seed);
+  else if (proof === 'camp' && variant) await writeRailSeed(stack.dataDir!, room, variant);
   for (const i of [1, 2]) {
     pages.push(
       await Game.open(browser, stack, {
@@ -87,14 +87,15 @@ try {
         out,
         name: i === 1 ? 'Friend' : 'Guest',
         prefix: 'p' + i + '-',
-        query: 'shot=play&player=' + i,
+        query:
+          'shot=play&player=' + i + (proof === 'stacked' && variant?.startsWith('fall') && i === 2 ? '&intro=1' : ''),
       }),
     );
   }
   await until('window.boogle.remotes.size === 1');
   const record = path.join(out, 'clock.json');
   clock = await startCoopWarp(pages, stack.clockUrl, 1, record);
-  await witness.run({ pages, onBoth, until, pair });
+  await witness.run({ pages, onBoth, until, pair, variant });
   const checks = await Promise.all(pages.map((page) => page.fps()));
   reportGfxErrors(pages);
   const errors = pages.flatMap((page) => page.healthErrors());
@@ -118,6 +119,7 @@ try {
 
 export type Proof = {
   pages: Game[];
+  variant: string | undefined;
   onBoth: (code: string) => Promise<unknown[]>;
   until: (code: string, limit?: number) => Promise<void>;
   pair: (title: string, label: string, read?: string) => Promise<void>;
