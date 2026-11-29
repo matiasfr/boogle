@@ -312,6 +312,7 @@ export type GameOpts = {
   out?: string;
   prefix?: string;
   query?: string;
+  expectedBackend?: 'webgpu' | 'webgl2';
   clock?: boolean;
   init?: string | (() => void);
   isolated?: boolean;
@@ -346,6 +347,7 @@ export class Game {
   consoleErrors: string[] = [];
   gfxErrors: string[] = [];
   gfx: string | null | undefined;
+  expectedBackend: 'webgpu' | 'webgl2' = 'webgpu';
 
   // opts: room, name, size [w,h], hud (true keeps the HUD in pictures, 'play' a clean subset), out (directory for images), label prefix,
   // query (extra URL params, e.g. 'tidefast=1'), clock (fake the page clock so `record` can step time),
@@ -426,7 +428,9 @@ export class Game {
     );
     // No selector opens the current game, as the bare address does; ?proto= (including BOOGLE_QUERY) selects a prototype.
     const dpr = opts.adaptive ? '' : 'dpr=fixed&';
-    await g.page.goto(`${stack.base}${sep}${dpr}debugcam=1&room=${room}&${query}`, {
+    const url = new URL(`${stack.base}${sep}${dpr}debugcam=1&room=${room}&${query}`);
+    g.expectedBackend = opts.expectedBackend ?? (url.searchParams.get('forceWebGL') === '1' ? 'webgl2' : 'webgpu');
+    await g.page.goto(url.href, {
       timeout: 90000,
     });
     // A deployed site (`--url`) over a slow link can take a while to load, and software GL (two tabs at once) builds
@@ -567,7 +571,9 @@ export class Game {
     return [
       ...this.errors.map((e) => `page error: ${e}`),
       ...this.consoleErrors.map((e) => `console error: ${e}`),
-      ...(this.gfx === 'webgpu' ? [] : [`renderer is ${this.gfx ?? 'unknown'}, expected webgpu`]),
+      ...(this.gfx === this.expectedBackend
+        ? []
+        : [`renderer is ${this.gfx ?? 'unknown'}, expected ${this.expectedBackend}`]),
     ];
   }
 

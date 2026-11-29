@@ -14,8 +14,7 @@ import { backendName, glInfo, probeSceneSamples, waitForGL } from './webgl-suppo
 
 export const canvas = document.getElementById('view') as HTMLCanvasElement; // in index.html
 
-// Enable automatic fallback once particles and sky/water have passed the rollout checks.
-const automaticWebGLFallback = false;
+const automaticWebGLFallback = true;
 const params = new URLSearchParams(location.search);
 const msaaDefault = !isTouch; // Owner call, 4 November: touch devices skip scene MSAA; desktop keeps 4x.
 const forceWebGL = params.get('forceWebGL') === '1';
