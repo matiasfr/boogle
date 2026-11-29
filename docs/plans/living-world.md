@@ -104,7 +104,11 @@ The full-detail sea shader uses the existing swell phase and shared wind. The tw
 
 From the sand, separate crescents advance and retreat over ten seconds. From wading height, short tapered wakes stay attached to the two wet timber piles. Both new patterns hold under reduced motion. The landing geometry loads between the reduced beach frames. [Beach wash](living-world/beach-motion.jpg) ? [Beach with reduced motion](living-world/beach-reduced.jpg) ? [Pier piles](living-world/pier-motion.jpg) ? [Pier with reduced motion](living-world/pier-reduced.jpg).
 
+Under the landing, a shorter reach and a wider feather let the sand show through the wash. The nearest lobe has a soft, broken tip. [Matched landing view and low-Detail check](living-world/wash-glitter-before-after.jpg).
+
 ## Step 7 review
+
+A narrower threshold on the same two crossing crests brings out short, isolated dashes in the blue water beyond the landing piles. The offshore crop above shows their scale.
 
 New call (1). Give crossing glitter the next pass. The sea is visible on arrival before the player chops or builds, and ranks ahead of pinned station pennants. The existing sea draw filters progressively toward overlaps between the blurred borders of its two wave samples as their footprint grows. Reduced motion and lower sea Detail omit this refinement. No added draws, texture reads or CPU updates.
 
