@@ -273,11 +273,12 @@ test('buy host: two players race different plots in one tick with money for one;
 for (const [slot, first, signal, stage, board] of [
   [32, 8, 8, 'gorge-reached', GORGE_BOARD],
   [48, 10, 11, 'canopy-reached', CANOPY_BOARD],
+  [48, 10, 11, 'wall-closed', CANOPY_BOARD],
   [64, 12, 12, 'port-reached', QUAY_BOARD],
 ] as const)
   for (const kind of [first, first + 1])
-    test('outer town r:edit persists kind ' + kind, async () => {
-      const f = await fixture(slot === 48 ? 'wall-closed' : stage);
+    test(`outer town r:edit persists kind ${kind} at ${stage}`, async () => {
+      const f = await fixture(stage);
       try {
         const at = [board.x, board.y, board.z].map((n) => Math.round(n * 100));
         const before = till(f.w).boogles;
@@ -289,7 +290,7 @@ for (const [slot, first, signal, stage, board] of [
         await f.restart();
         assert.equal(plot(f.w, slot).kind, kind);
         assert.equal(f.h.hasSignalHouse(slot), kind === signal);
-        if (slot === 64 || slot === 48) {
+        if (slot === 64 || stage === 'wall-closed') {
           const id = slot + 1;
           const goods = slot === 48 ? 'copper' : 'salt';
           const board = slot === 48 ? CANOPY_BOARD_2 : QUAY_BOARD_2;
