@@ -22,7 +22,7 @@ test('sampled paths and cue counts agree at 30, 60 and 120 FPS', () => {
     const path = [];
     let cues = 0;
     for (let frame = 0; frame <= 481 * fps; frame++) {
-      const tick = frame * 10 / fps;
+      const tick = (frame * 10) / fps;
       if (onset(tick)) cues++;
       if (frame % fps === 0) path.push(visitorPose(tick));
     }
