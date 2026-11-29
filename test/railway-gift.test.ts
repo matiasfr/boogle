@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { observeWorks } from './helpers/works-board.ts';
-import { createWorksBoard, worksBoardRows } from '../src/entities/railway/works-board-state.ts';
 import { railInt } from '../src/sim/railway.ts';
 import { act, advance, buildSeedWorld, chopTo, railSession, unaudited } from './helpers/rail.ts';
 import { account, boiler, cart, qjob, rail, rocks, steel, trains, works, worksClock } from '../src/sim/railway-rows.ts';
@@ -23,6 +22,7 @@ import {
   legKitHalt,
   legKitNeed,
   legRow,
+  legYard,
   routeId,
 } from '../src/sim/railway-queries-route.ts';
 import { legKitArrive, legKitLoad } from '../src/sim/railway-sys-route-kit.ts';
@@ -37,7 +37,7 @@ for (const [stage, k, expected] of [
   ['causeway-open', 7, 6],
 ] as const) {
   const base = unaudited(buildSeedWorld(stage));
-  test(stage + ' delivers a Home gift to the yard leg', async (t) => {
+  test(stage + ' delivers a Home gift to the yard leg', async () => {
     const s = unaudited(base);
     give(s);
     assert.deepEqual(worksThanks(s.w), ['a']);
@@ -48,12 +48,12 @@ for (const [stage, k, expected] of [
       const yard = s.w.get(LegYard, s.w.lookup(LegYard, 0)!)!;
       if (stage === 'incline-mid' && !yardMark && yard.gift === expected) {
         assert.equal(giftAboard(s.w), 0);
-        const paint = createWorksBoard({ cleanup: (dispose: () => void) => t.after(dispose) } as Parameters<
-          typeof createWorksBoard
-        >[0]);
-        const board = await observeWorks({ whole: () => true }, () => s.w, paint);
+        let cargo: [number, number, number?] | undefined;
+        const board = await observeWorks({ whole: () => true }, () => s.w, (_work, _names, counts) => {
+          cargo = counts;
+        });
         board.update();
-        assert.ok(worksBoardRows({ x: 0, z: 0 }).includes('On the way · 8 queued   0 aboard'));
+        assert.deepEqual(cargo, [expected, 0, 0]);
       }
       if (stage === 'causeway-open' && !yardMark && yard.gift === expected) {
         const rejoined = unaudited(s);
@@ -1010,5 +1010,42 @@ test('exchanging a full Q6 car at Home does not deliver ordinary timber to Far H
   }
   assert.equal(rail(s.w).depot, depot + 24);
   assert.equal(qjob(s.w, 5).stock, 8);
+  railwayCheck(s.w);
+});
+
+test('two feeder deliveries return the excess after a friend hand-feeds the incline', () => {
+  const s = unaudited(buildSeedWorld('incline-mid'));
+  const leg = 1;
+  give(s);
+  for (let ticks = 0; !giftAboard(s.w, LINE2); ticks++) {
+    assert.ok(ticks < 6000);
+    advance(s, 1);
+  }
+  const first = LINE_SLOTS[LINE2]!.find((i) => train(s.w, i).gift > 0)!;
+  for (let ticks = 0; train(s.w, first).phase === TRAIN_PHASE.STAND; ticks++) {
+    assert.ok(ticks < 6000);
+    advance(s, 1);
+  }
+  give(s);
+  for (let ticks = 0; giftAboard(s.w) + legYard(s.w, leg).gift < 16; ticks++) {
+    assert.ok(ticks < 6000, 'both gifts have left Home');
+    advance(s, 1);
+  }
+  chopTo(s, 'b', 12);
+  assert.ok(act(s, 'b', 'rail.legStock', { leg }) >= 12);
+  const frame = legRow(s.w, leg);
+  const bill = RAIL_LEGS[leg]!.sections[frame.laid]!.logs;
+  const expectedHome = rail(s.w).rack + 16 - (bill - frame.logs);
+  for (let ticks = 0; giftAboard(s.w, LINE2); ticks++) {
+    assert.ok(ticks < 6000);
+    advance(s, 1);
+    const row = legRow(s.w, leg);
+    const needed = RAIL_LEGS[leg]!.sections[row.laid]!.logs - row.logs;
+    const yard = legYard(s.w, leg).gift;
+    const branch = giftAboard(s.w) - giftAboard(s.w, LINE2);
+    assert.ok(yard + branch <= needed, `${yard} in yard and ${branch} aboard branch for ${needed} outstanding`);
+  }
+  assert.equal(legRow(s.w, leg).logs, bill);
+  assert.equal(rail(s.w).rack, expectedHome);
   railwayCheck(s.w);
 });
