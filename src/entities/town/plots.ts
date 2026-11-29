@@ -451,9 +451,9 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
         if (p.choices.length) {
           for (const c of p.choices) {
             const growing = visible && !offered && p.k >= 2;
-            // Empty hands fall back to click targets after every ordinary interaction.
+            // Empty hands can inspect a click target; occupied hands keep their touch action.
             c.action.growingPlot = growing;
-            c.action.click = growing && !heldId();
+            c.action.click = growing;
             c.action.blocked = growing
               ? '[Placeholder: Needs ' +
                 ([
@@ -563,6 +563,18 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
           else {
             const selected = interactTarget();
             preview = p.choices.find((c) => c.action === selected)?.kind ?? 0;
+            if (!selected && !p.offered && heldId() && me.body) {
+              // The blueprint still follows a walk-up while the touch button belongs to the held toy.
+              let nearest = Infinity;
+              for (const c of p.choices) {
+                if (!targets.includes(c.action)) continue;
+                const distance = Math.hypot(me.body.position.x - c.action.at.x, me.body.position.z - c.action.at.z);
+                if (distance < nearest) {
+                  nearest = distance;
+                  preview = c.kind;
+                }
+              }
+            }
           }
         }
         const shown = p.cues(p.offered, p.money >= p.price, preview, p.winner, performance.now() / 1000);
