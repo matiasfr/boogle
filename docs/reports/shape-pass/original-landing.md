@@ -28,3 +28,5 @@ After staging on the deck, the player walked with ordinary movement input down t
 A repeat walk rang the post at tick 37,659. A new guest then joined that room with a fresh browser profile. The guest read the same arrival tick, saw one remote player and rendered both rubble seats and the sleeper batch. The late guest’s view shows the ties directly under both stops. [Late guest](../../plans/shape-pass/original-landing/late-guest.jpg)
 
 The five existing leg 6 rule tests passed. Level-check passed both platform-to-marker routes and the open-water-to-halt-ramp recovery. The swimmer check used the compiled geometry. Ship-check passed registry, lint, TypeScript, prefab freshness, 416 selected tests and level-check. Hardware performance and a live swim were unmeasured. Not tested on a device.
+
+The longer `wall-closed` to `ending` playthrough timed out at its 300-second limit while waiting for train service, before reaching the landing. The harness recorded zero page errors. End-to-end progression from the Wall remains unverified.
