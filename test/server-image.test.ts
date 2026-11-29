@@ -112,10 +112,12 @@ test('every file the server image runs is copied, in the build identity and in t
 });
 
 test('the build identity and deploy filter track the production inputs', () => {
-  const inputs = [...dockerCopies(), 'server/Dockerfile', 'server/fly.toml', '.dockerignore',
-    '.github/workflows/deploy-server.yml', 'dev/server-build.ts', 'dev/ci/docs-path.ts'];
+  const inputs = [...dockerCopies(), 'server/Dockerfile', 'server/Dockerfile.dockerignore', 'server/fly.toml',
+    '.dockerignore', '.nvmrc', '.github/workflows/deploy-server.yml', 'dev/server-build.ts',
+    'dev/ci/docs-path.ts', 'dev/ci/deploy-image.ts', 'scripts/server-boot-check.sh'];
   assert.deepEqual([...SERVER_IMAGE_PATHS].sort(), inputs.sort());
-  const patterns = inputs.map((file) => fs.statSync(path.join(ROOT, file)).isDirectory() ? file + '/**' : file);
+  const patterns = inputs.map((file) =>
+    fs.statSync(path.join(ROOT, file), { throwIfNoEntry: false })?.isDirectory() ? file + '/**' : file);
   const paths = deployPaths();
   assert.match(paths.pop() ?? '', /^!\*\*\/\*\.md$/);
   assert.deepEqual(paths.sort(), patterns.sort());

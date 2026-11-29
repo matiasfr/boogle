@@ -12,6 +12,7 @@ on:
       - 'server/package.json'
       - 'server/package-lock.json'
       - 'server/Dockerfile'
+      - 'server/Dockerfile.dockerignore'
       - 'server/fly.toml'
       - 'src/world/**'
       - 'src/sim/**'
@@ -27,9 +28,12 @@ on:
       - 'src/net/rtc-wire.ts'
       - 'package.json'
       - '.dockerignore'
+      - '.nvmrc'
       - '.github/workflows/deploy-server.yml'
       - 'dev/server-build.ts'
       - 'dev/ci/docs-path.ts'
+      - 'dev/ci/deploy-image.ts'
+      - 'scripts/server-boot-check.sh'
       - '!**/*.md'
   workflow_dispatch:
 

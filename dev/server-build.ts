@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import { isDocs } from './ci/docs-path.ts';
 import { fileURLToPath } from 'node:url';
 
-/** The server image's sources (server/Dockerfile's COPY lines; test/server-image.test.ts keeps them in step). */
+/** Production image inputs and deploy gates, checked against the deploy workflow by test/server-image.test.ts. */
 export const SERVER_IMAGE_PATHS = [
   'server/src',
   'server/package.json',
   'server/package-lock.json',
   'server/Dockerfile',
+  'server/Dockerfile.dockerignore',
   'server/fly.toml',
   'src/world',
   'src/sim',
@@ -25,9 +26,12 @@ export const SERVER_IMAGE_PATHS = [
   'src/net/rtc-wire.ts',
   'package.json',
   '.dockerignore',
+  '.nvmrc',
   '.github/workflows/deploy-server.yml',
   'dev/server-build.ts',
   'dev/ci/docs-path.ts',
+  'dev/ci/deploy-image.ts',
+  'scripts/server-boot-check.sh',
 ] as const;
 
 export function serverBuild() {
