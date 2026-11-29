@@ -7,14 +7,14 @@ import type { OwnedView } from '../../render/owned-view.ts';
 import type { Platform } from '../../physics/platforms.ts';
 import { aboard, carry } from '../../physics/platforms.ts';
 import { instantiate } from '../../prefab/instantiate.ts';
-import { FIXED, PLAYER_R, reducedMotion } from '../../constants.ts';
+import { FIXED, PLAYER_R, reducedMotion, SCENERY_GROUP } from '../../constants.ts';
 import { camera } from '../../render/scene.ts';
 type CabFace = import('./engine-kit.ts').CabFace;
 import { giftBundle, giftTrip, workGiftTrip } from './gift-deck.ts';
 import { createPennant } from './works-signal.ts';
 import { roomWorks } from '../../sim/railway-queries-room.ts';
 type LinePoint = import('../../place/layout.ts').LinePoint;
-import { setShapes, stepAlpha, teleport, type Shape } from '../../physics/engine.ts';
+import { raycastClosest, rayHit, setShapes, stepAlpha, teleport, type Shape } from '../../physics/engine.ts';
 import { me } from '../../player/player.ts';
 import { remotes } from '../../netplay/net.ts';
 import { createWakePresentation } from '../../render/wake-presentation.ts';
@@ -1404,7 +1404,42 @@ export async function createRailwayTrains(
           const halt = RAIL_HALTS.findIndex((h) => h.line === trackLine(tr.slot) && h.stop === row.at);
           if (halt >= 0) {
             const p = railCallPlatform(w, halt, row.track ? -1 : 1, tick);
-            teleport(me.body, p.x / 100, p.y / 100 + PLAYER_R + 0.05, p.z / 100);
+            const car = tr.steel;
+            const peers = [...remotes.values()].flatMap((r) =>
+              r.entered && r.avatar ? [{ pid: r.pid, pos: r.avatar.position }] : [],
+            );
+            // Riders arriving on the same tick reserve successive clear spots in player-id order.
+            let ahead = peers.filter(
+              (r) =>
+                r.pid &&
+                r.pid < adapter.read.pid &&
+                Math.abs(r.pos.y - car.y) < 3 &&
+                Math.hypot(r.pos.x - car.x, r.pos.z - car.z) <= Math.hypot(car.spec.hx, car.spec.hz) + PLAYER_R,
+            ).length;
+            const y = p.y / 100 + PLAYER_R + 0.05;
+            let x = p.x / 100,
+              z = p.z / 100;
+            const floor = rayHit();
+            for (const offset of [0, 1.85, -1.85, 3.7, -3.7, 5.55, -5.55, 7.4, -7.4]) {
+              const cx = p.x / 100 + offset * Math.sin(car.yaw);
+              const cz = p.z / 100 + offset * Math.cos(car.yaw);
+              if (peers.some(({ pos }) => Math.abs(pos.y - y) < 3 && Math.hypot(cx - pos.x, cz - pos.z) < 0.9))
+                continue;
+              if (
+                offset &&
+                !raycastClosest(
+                  { x: cx, y: p.y / 100 + 0.15, z: cz },
+                  { x: cx, y: p.y / 100 - 0.15, z: cz },
+                  { mask: SCENERY_GROUP },
+                  floor,
+                )
+              )
+                continue;
+              x = cx;
+              z = cz;
+              if (ahead-- === 0) break;
+            }
+            teleport(me.body, x, y, z);
             me.body.velocity.set(0, 0, 0);
           }
         }
