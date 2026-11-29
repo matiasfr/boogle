@@ -28,7 +28,7 @@ try {
       try {
         await capture(name, option);
       } catch (error) {
-        if (!(error instanceof ClockFailure)) throw error;
+        if (!(error instanceof ClockFailure) || process.argv.includes('--single-attempt')) throw error;
         console.error('CLOCK RETRY', name, option, error);
         await capture(name, option);
       }
