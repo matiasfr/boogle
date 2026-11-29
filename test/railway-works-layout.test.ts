@@ -286,6 +286,8 @@ test('one footing for every use', () => {
   assert.equal(WORKS_BREAKER.y, Math.round(H(WORKS_BREAKER.x / 100, WORKS_BREAKER.z / 100) * 100));
 });
 
+const debugMarker = /placeholder|owner's line/i;
+
 test('Wave 1 phase-guide stage queries cover every stage and guide lines contain no placeholder text', () => {
   const w = createRailwayWorld();
   const rw = w as unknown as ReadWorld;
@@ -342,7 +344,6 @@ test('Wave 1 phase-guide stage queries cover every stage and guide lines contain
   assert.equal(hooterStage(rw), 'idle');
 
   // Every guide line is plain player-facing words (no placeholder/debug markers).
-  const debugMarker = /placeholder|owner's line/i;
   for (const table of [KILN_HAND_LINES, ROUNDHOUSE_HAND_LINES, HOOTER_STAGE_LINES]) {
     for (const spec of Object.values(table)) {
       assert.ok(spec.talk.length > 0, 'each guide stage has at least one talk line');
@@ -423,7 +424,31 @@ test('kiln hand describes a cold quarry before the breaker is taken', () => {
 
 test('foreman marker check catches an escaped apostrophe in a player-facing literal', () => {
   const source = String.raw`bark: 'owner\'s line'`;
-  const file = readFileSync(new URL('./railway-works-layout.test.ts', import.meta.url), 'utf8');
-  const pattern = file.match(/const debugMarker = \/(.+?)\/i;/)![1]!;
-  assert.match(source, new RegExp(pattern, 'i'));
+  assert.match(source, debugMarker);
+});
+
+test('foreman distinguishes the Q6 train journey from the manual frame delivery', () => {
+  const source = readFileSync(new URL('../src/entities/railway/forge-guide.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /no need to lug them yourself/i);
+});
+
+test('kiln guidance accounts for a full log bill', () => {
+  const w = createRailwayWorld();
+  Object.assign(w.mut(Works, w.single(Works))!, { breaker: 2, seams: SEAM_THROAT, logs: WORKS.kilnLogs });
+  const spec = KILN_HAND_LINES[kilnHandStage(w as unknown as ReadWorld)];
+  assert.doesNotMatch(spec.bark ?? '', /bring home logs/i);
+});
+
+test('kiln hand accounts for footings already delivered to the pier rack', () => {
+  const w = createRailwayWorld();
+  Object.assign(w.mut(Works, w.single(Works))!, { breaker: 2, seams: 3, lit: 1, pierRack: WORKS.pier });
+  Object.assign(w.mut(Shed, w.single(Shed))!, {
+    stall: WORKS.stall,
+    cradleRails: WORKS.cradleRails,
+    fitted: 2,
+    table: 1,
+    ready: 3,
+  });
+  const spec = KILN_HAND_LINES[kilnHandStage(w as unknown as ReadWorld)];
+  assert.doesNotMatch(spec.talk.join(' '), /get the Roundhouse wagon rolling/i);
 });
