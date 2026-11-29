@@ -169,12 +169,16 @@ export async function captureLookout(c: ReturnType<typeof lookoutBindings>, crea
       inspect: view.inspect(),
       afterFrame: instances(),
     };
-    for (const [head, lifted, splashes] of [[0, 2, 0], [2, 3, 1], [2, 3, 1]] as const) {
+    for (const [head, dt, lifted, visible, splashes] of [
+      [0, 0, 2, 5, 0], // Restored buoys disappear before time advances.
+      [2, 0.1, 3, 5, 1], // The live lift splashes while the buoy is still drawn.
+      [2, 2, 3, 4, 1],
+    ] as const) {
       c.rail.head = head;
-      view.update({ now: 4321, dt: 2 });
+      view.update({ now: 4321, dt });
       assert.equal((view.inspect() as { lifted: number }).lifted, lifted);
       view.root.traverse((o) => {
-        if (o instanceof THREE.InstancedMesh) assert.equal(o.count, 7 - lifted);
+        if (o instanceof THREE.InstancedMesh) assert.equal(o.count, visible);
       });
       assert.equal(c.rail.splashes, splashes);
     }
