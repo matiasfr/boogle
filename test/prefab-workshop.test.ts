@@ -1,3 +1,4 @@
+import { stubPrefabBuilders } from './helpers/prefab-builder-stubs.ts';
 import { compiled, definitions } from '../src/prefab/catalogue.ts';
 import { prefabGolden } from './helpers/prefab-golden.ts';
 // Capture the real makeWorkshop boundary before conversion; browser services are explicit recording dependencies.
@@ -103,65 +104,9 @@ export function captureWorkshop(positions: readonly (readonly [number, number, n
     validateLevel,
     validateLevelArtifact,
     loadLevelArtifact,
-    builders: new Map<string, import('../src/prefab/builders.ts').Builder>([
-      ['scenery.prop', () => chair],
-      ['scenery.tree', () => chair],
-      ['seat.chair', () => chair],
-      ['greybox.box', () => chair],
-      ['railway.coach-parts', () => chair],
-      ['town.shop-parts', () => chair],
-      ['town.curio-parts', () => chair],
-      ['town.museum-parts', () => chair],
-      ['town.museum-exhibit', () => chair],
-      ['town.house-parts', () => chair],
-      ['town.room-shell', () => chair],
-      ['town.yard-shell', () => chair],
-      ['town.room-proxy', () => chair],
-      ['town.boogler-statue', () => chair],
-      ['town.statue-scaffold', () => chair],
-      ['town.green-kerb', () => chair],
-      ['town.ball-court', () => chair],
-      ['town.ball-lever', () => chair],
-      ['town.choice-board', () => chair],
-      ['town.quay-crane', () => chair],
-      ['town.horn-pad', () => chair],
-      ['town.golf-cup', () => chair],
-      ['town.golf-tee', () => chair],
-      ['town.dunk', () => chair],
-      ['railway.halt-parts', () => chair],
-      ['railway.halt-ramp', () => chair],
-      ['railway.halt-lever', () => chair],
-      ['railway.halt-attachment', () => chair],
-      ['railway.till-parts', () => chair], // Registry completeness only, like the other unused builders; this captures workshop geometry.
-      ['railway.yoke-block', () => chair],
-      ['railway.loader-parts', () => chair], // Registry completeness only, like the other unused builders; this captures workshop geometry.
-      ['roundhouse.bay', () => chair],
-      ['roundhouse.table', () => chair],
-      ['poi.lighthouse', () => chair],
-      ['poi.lighthouse-lantern', () => chair],
-      ['poi.windmill', () => chair],
-      ['poi.windmill-rotor', () => chair],
-      ['poi.hay-bale', () => chair],
-      ['poi.fence-post', () => chair],
-      ['poi.fence-rail', () => chair],
-      ['poi.cave-parts', () => chair],
-      ['poi.cave-water', () => chair],
-      ['lookout.telescope', () => chair],
-      ['lookout.buoy', () => chair],
-      ['lookout.buoy-top', () => chair],
-      ['ring.box', () => chair],
-      ['ring.rim-rock', () => chair],
-      ['ring.folk', () => chair],
-      ['ring.fingerpost-arm', () => chair],
-      ['ring.map-table', () => chair],
-      ['ring.summit-deck', () => chair],
-      ['ring.hammer-head', () => chair],
-      ['mushrooms.stall', () => chair],
-      ['secrets.box', () => chair],
-      ['secrets.stone-pad', () => chair],
-      ['secrets.column', () => chair],
-      ['secrets.clue', () => chair],
-      ['terrain.kit', () => chair],
+    builders: stubPrefabBuilders([
+      ['seat.chair', () => chair], // The golden captures this named chair's world pose.
+      // The golden inspects the actual workshop kit geometry.
       [
         'town.workshop-parts',
         (params) => workshopParts(params.piece as string, params.hw as number, params.hd as number),
@@ -342,65 +287,8 @@ function runtimeHarness(input?: { prefabs: PrefabArtifact; level: LevelArtifact 
       validateLevelArtifact,
       loadLevelArtifact,
       validatePrefab,
-      builders: new Map<string, () => THREE.Object3D>([
-        ['scenery.prop', () => new THREE.Group()],
-        ['scenery.tree', () => new THREE.Group()],
-        ['greybox.box', () => new THREE.Group()],
-        ['railway.coach-parts', () => new THREE.Group()],
-        ['town.workshop-parts', () => new THREE.Group()],
-        ['town.shop-parts', () => new THREE.Group()],
-        ['town.curio-parts', () => new THREE.Group()],
-        ['town.museum-parts', () => new THREE.Group()],
-        ['town.museum-exhibit', () => new THREE.Group()],
-        ['town.house-parts', () => new THREE.Group()],
-        ['town.room-shell', () => new THREE.Group()],
-        ['town.yard-shell', () => new THREE.Group()],
-        ['town.room-proxy', () => new THREE.Group()],
-        ['town.boogler-statue', () => new THREE.Group()],
-        ['town.statue-scaffold', () => new THREE.Group()],
-        ['town.green-kerb', () => new THREE.Group()],
-        ['town.ball-court', () => new THREE.Group()],
-        ['town.ball-lever', () => new THREE.Group()],
-        ['town.choice-board', () => new THREE.Group()],
-        ['town.quay-crane', () => new THREE.Group()],
-        ['town.horn-pad', () => new THREE.Group()],
-        ['town.golf-cup', () => new THREE.Group()],
-        ['town.golf-tee', () => new THREE.Group()],
-        ['town.dunk', () => new THREE.Group()],
-        ['railway.halt-parts', () => new THREE.Group()],
-        ['railway.halt-ramp', () => new THREE.Group()],
-        ['railway.halt-lever', () => new THREE.Group()],
-        ['railway.halt-attachment', () => new THREE.Group()],
-        ['railway.till-parts', () => new THREE.Group()],
-        ['railway.yoke-block', () => new THREE.Group()],
-        ['railway.loader-parts', () => new THREE.Group()],
-        ['roundhouse.bay', () => new THREE.Group()],
-        ['roundhouse.table', () => new THREE.Group()],
-        ['poi.lighthouse', () => new THREE.Group()],
-        ['poi.lighthouse-lantern', () => new THREE.Group()],
-        ['poi.windmill', () => new THREE.Group()],
-        ['poi.windmill-rotor', () => new THREE.Group()],
-        ['poi.hay-bale', () => new THREE.Group()],
-        ['poi.fence-post', () => new THREE.Group()],
-        ['poi.fence-rail', () => new THREE.Group()],
-        ['poi.cave-parts', () => new THREE.Group()],
-        ['poi.cave-water', () => new THREE.Group()],
-        ['lookout.telescope', () => new THREE.Group()],
-        ['lookout.buoy', () => new THREE.Group()],
-        ['lookout.buoy-top', () => new THREE.Group()],
-        ['ring.box', () => new THREE.Group()],
-        ['ring.rim-rock', () => new THREE.Group()],
-        ['ring.folk', () => new THREE.Group()],
-        ['ring.fingerpost-arm', () => new THREE.Group()],
-        ['ring.map-table', () => new THREE.Group()],
-        ['ring.summit-deck', () => new THREE.Group()],
-        ['ring.hammer-head', () => new THREE.Group()],
-        ['mushrooms.stall', () => new THREE.Group()],
-        ['secrets.box', () => new THREE.Group()],
-        ['secrets.stone-pad', () => new THREE.Group()],
-        ['secrets.column', () => new THREE.Group()],
-        ['secrets.clue', () => new THREE.Group()],
-        ['terrain.kit', () => new THREE.Group()],
+      builders: stubPrefabBuilders([
+        // Allocation and disposal assertions use a real mesh.
         [
           'seat.chair',
           () => {
@@ -436,6 +324,20 @@ function runtimeHarness(input?: { prefabs: PrefabArtifact; level: LevelArtifact 
     },
   };
 }
+
+test('a catalogued builder can instantiate a record without a harness override', () => {
+  const h = runtimeHarness();
+  const record = h.data.prefabs[h.placement.prefab]!;
+  record.visual = { builder: 'town.ball-lever', params: {} };
+  try {
+    const { root } = h.spawn();
+    assert.equal(root.children.length, 1);
+    assert.ok(root.children[0] instanceof THREE.Group);
+    assert.equal(h.allocations, 0);
+  } finally {
+    h.owner.dispose();
+  }
+});
 
 test('review regression: disposed owner refuses instantiation before allocation', () => {
   const h = runtimeHarness();
