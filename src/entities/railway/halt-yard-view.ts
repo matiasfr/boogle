@@ -29,7 +29,7 @@ import {
 import { inReach } from './tools.ts';
 import { yardStock, stockKit } from './halt-yard-stock.ts';
 import { outOf } from '../../place/sites.ts';
-import { binPut } from './halt-yard-prompt.ts';
+import { binPut, campRackRows } from './halt-yard-prompt.ts';
 import { yardFlights, type YardSources, type Bin } from './halt-yard-flights.ts';
 import { createPennant } from './works-signal.ts';
 import {
@@ -141,6 +141,21 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
   const quarryPennant = yardPennant(QUARRY_YARD);
   const stonePennant = yardPennant(QUARRY_YARD, STONE);
   const campPennant = yardPennant(CAMP_YARD);
+  const camp = bays.find((bay) => bay.k === CAMP_YARD)!;
+  // On the bay's back rail, facing the open side.
+  const rackFace = instantiate(
+    'railway.works-face',
+    {
+      id: 'camp-rack-queue',
+      prefab: 'railway.works-face',
+      pos: [camp.x - 0.85 * Math.cos(camp.yaw), camp.y + 1.2, camp.z + 0.85 * Math.sin(camp.yaw)],
+      rot: [camp.yaw + Math.PI / 2, 0, 0],
+      labels: { sign: 'queue' },
+    },
+    { owner, texts: { queue: [''] } },
+  );
+  rackFace.setEnabled(false);
+  let rackCaption = '';
   const railBase = sources.villageBins[RAILS]!;
   // Use the same short bearers and legs as the out-halt shelf.
   const shelfStart = boxes.length;
@@ -238,6 +253,13 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
       quarryPennant.visible = quarryOffer(w) > 0;
       stonePennant.visible = quarryStoneOffer(w) > 0;
       campPennant.visible = campOffer(w) > 0;
+      const rows = campRackRows(w);
+      const caption = rows[1] ?? '';
+      if (caption !== rackCaption) {
+        rackCaption = caption;
+        rackFace.setEnabled(!!caption);
+        if (caption) rackFace.relabel('sign', rows);
+      }
     }
     recover(w);
     for (const pointer of pointers) {

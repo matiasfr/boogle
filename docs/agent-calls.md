@@ -320,6 +320,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | Default, hang the small works face on the Camp rack while promised timber waits | [Camp guest gift](plans/lane-b-next-halts.md#camp-rack-display) | Builder | Guests can read the queue at pickup distance. The passenger platform still comes with train service. | open |
 | 2026-11-28 | Default, dress the Home goals and return lever | [Part 17](brainstorms/lane-c-part17.md), call 6 | Builder | Kept the 3.4 m poles and 1.35 m lever. Widened pennants from 0.65 to 0.95 m and faced both pairs across the hall sightline after the far pair read edge-on at phone width. | open |
 | 2026-11-28 | Default, keep the Quay Bell-Crane and Canopy Teeter-Log local | [Part 17](brainstorms/lane-c-part17.md), call 7 | Design review | Neither toy helps a guest's first two minutes. | open |
 | 2026-11-28 | New, propose closing Lane C once Part 16 Build B and Part 17 Build 1 land | [Part 17](brainstorms/lane-c-part17.md), call 8 | Design review | Reopen on fresh-guest findings, the owner's copy pass or an explicit owner call. | open |

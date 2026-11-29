@@ -50,3 +50,13 @@ The cart keeps its existing load and trip limits. Its manifest pins the receivin
 The test at Q2 starts with 24 minted logs aboard. Two people offer eight each and the second withdraws eight. The first donor's eight remain booked, survive a checkpoint aboard, and advance the frame on the next trip. The depot still holds the 24 ordinary logs. Other witnesses cover a 22-log hand feed with eight gifted logs aboard, full hand funding before arrival, all four destinations live and away, a mixed back pressing each bin, an authenticated host edit at both distances and that guest's first accepted contribution. If the room empties after a hand feed closes the bill, one away cart cycle returns the stale gift to Camp.
 
 The [hall proof](lane-b-next-halts/camp-hall.png) uses `camp-guest`, a Q2-stocked room with eight ordinary logs left at Camp before Q1 finished. The solo guest lifts them and gives them at the Camp log bin. The hall reads “The works · Station 5”, “Thanks · player” and “On the way · 0 queued   8 aboard”, with logs still 0/24. Both clients in the earlier two-player run observed the eight aboard with one donor. Its view of the pre-train platform display was hidden, and the capture failed the harness clock check. The retained image shows the hall board. It does not measure travel time or the first-fall experience.
+
+## Camp rack display
+
+Before passenger service, the platform and its works panel are down. Before the cart serves an eligible bill, the open rack accepts ordinary storage. During Q2–Q5, the giver could see the bin count while a gift waited between trips. Once train service opens, the platform works panel stands both between trains and with a train stopped there.
+
+The rack now shows “On the way” and the promised log count until pickup or withdrawal. The back rail carries the existing small works face. It reads the accepted queue independently of the train and cart positions.
+
+The guest picked up and gave eight logs in the same Q2-stocked room setup on each build. Both widths had eight queued and zero aboard. The desktop view shows the pickup prompt and the rack. At 390 px the rack edges and prompt fall outside the frame, but both lines of the new sign fit. The camera looks from the platform side toward the rack. The earlier two-player sheet shows the reverse view and the empty platform. The new comparison uses one guest because the two-page reproduction missed the queued interval.
+
+[Desktop before](lane-b-next-halts/camp-rack-before.jpg) · [Desktop after](lane-b-next-halts/camp-rack-after.jpg) · [390 px before and after](lane-b-next-halts/camp-rack-390.jpg) · [Earlier two-player platform view](lane-b-next-halts/camp-guest-two-player.jpg)

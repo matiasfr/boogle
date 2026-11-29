@@ -29,7 +29,16 @@ import { railwayCheck } from '../src/sim/railway-check.ts';
 import { haltYardStock } from '../src/sim/railway-queries-yard.ts';
 import { railwayActionMarks } from '../src/adapters/railway-marks.ts';
 import { firstContribution } from '../src/proto/playdata/first-contribution.ts';
-import { binPut } from '../src/entities/railway/halt-yard-prompt.ts';
+import { binPut, campRackRows } from '../src/entities/railway/halt-yard-prompt.ts';
+
+test('the Camp rack shows promised timber before passenger service', () => {
+  const s = unaudited(buildSeedWorld('q2-stocked'));
+  assert.deepEqual(campRackRows(s.w), []);
+  offer(s, 'b', 8);
+  assert.deepEqual(campRackRows(s.w), ['On the way', '8 logs queued']);
+  until(s, () => cart(s.w).giftGivers.length > 0);
+  assert.deepEqual(campRackRows(s.w), []);
+});
 
 test('pressing each Camp bin with a mixed back transfers only its labelled material', () => {
   const base = unaudited(buildSeedWorld('q2-stocked'));
