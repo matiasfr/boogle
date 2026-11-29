@@ -496,7 +496,7 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | Default — Four-minute loop, 35 seconds surfaced, one draw on low Detail | [Critters second pass, call 11](brainstorms/critters-second-pass.md) | Codex | The ray passes west of the sea bents inside a 450 m residency radius. Home’s west cove lies outside that radius. | open |
+| 2026-11-28 | Default — Four-minute loop, 35 seconds surfaced, one draw on low Detail | [Critters second pass, call 11](brainstorms/critters-second-pass.md) | Codex | Home’s west cove is about 730 m from the crossing, outside the 450 m mount radius, so the visitor surfaces for the crossing only. | open |
 | 2026-11-28 | New — One shared-schedule crossing visitor | [Critters second pass, call 13](brainstorms/critters-second-pass.md) | Codex | Both riders can point at the same passing silhouette. Species and name remain owner placeholders. | open |
 | 2026-11-28 | Default — Friends disturb outer wildlife; larger flutters and gulls | [Critters second pass, call 10](brainstorms/critters-second-pass.md) | Codex | Home minnows follow the swell. Flutter scales are 0.52 and 0.56, and Wall gull span is 2.1 in a 12 m escort lane. Port Quay uses a 0.85 pitch multiplier for its lower pelican call. | open |
 | 2026-11-28 | Default — Home, Quarry and Ring Island first | [Critters second pass](brainstorms/critters-second-pass.md) | Codex | Freeze resting poses and share ball and train trigger logic across the opening places. | open |
