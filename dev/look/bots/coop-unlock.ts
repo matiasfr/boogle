@@ -37,7 +37,7 @@ import { H } from '../../../src/place/terrain.ts';
 import { HALL, HALL_BOARD } from '../../../src/place/home-station.ts';
 import { ORIGIN, SPAWN } from '../../../src/place/layout.ts';
 // The seat module, as far-head-seated.ts loads it: one shared copy of the page's own chairs.
-const { seated, sitDown } = (await import(
+const { seated, seatState, sitDown } = (await import(
   '/src/entities/railway/seat.ts' as string
 )) as typeof import('../../../src/entities/railway/seat.ts');
 
@@ -251,7 +251,9 @@ async function friend() {
     await wait(140);
     releaseJump();
     await until(() => !seated(), 'friend stood up', 5000);
+    console.log(`COOP NOTE seat after stand ${JSON.stringify(seatState())}`);
     await until(() => read().reward.showing && read().reward.arrival.cards.includes('jump'), 'jump card once free');
+    check(seatState().sitting === null, 'friend is standing when the jump card appears');
     check(read().reward.arrival.flourishes === 0, 'the card, not a flourish');
     return;
   }

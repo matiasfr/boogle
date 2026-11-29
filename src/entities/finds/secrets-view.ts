@@ -46,8 +46,8 @@ function coloured(g: THREE.BufferGeometry, color: string) {
   for (let k = 0; k < n; k++) col.set([c.r, c.g, c.b], k * 3);
   return g.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
-const BUMP = 1.25, // m: walking into a box opens it (Place's)
-  REACH = 3.4, // m: Open the crate
+const BUMP = 1.25,
+  REACH = 3.4,
   SPARKLE_NEAR = 60;
 const TIERS: Tier[] = ['common', 'rare', 'wonder'];
 
