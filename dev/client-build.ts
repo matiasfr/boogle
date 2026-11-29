@@ -9,9 +9,11 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isDocs } from './ci/change-class.ts';
 
+const changesCode = (files: readonly string[]) => files.some((file) => !isDocs(file));
+
 /** The first of `commits` (newest first) that changed a file which is not docs. Null when none did. */
 export function newestCodeCommit(commits: readonly string[], filesOf: (sha: string) => readonly string[]) {
-  for (const sha of commits) if (filesOf(sha).some((file) => !isDocs(file))) return sha;
+  for (const sha of commits) if (changesCode(filesOf(sha))) return sha;
   return null;
 }
 
@@ -32,6 +34,11 @@ const changed = (sha: string) =>
   )
     .split('\0')
     .filter(Boolean);
+
+/** Can this commit supply the client build ID when its first-parent history is available? */
+export function isClientBuildCommit(sha: string) {
+  return changesCode(changed(sha));
+}
 
 export function clientBuild(ref = 'HEAD') {
   const commits = git('rev-list', '--first-parent', ref).split('\n').filter(Boolean);

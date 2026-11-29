@@ -1,12 +1,73 @@
 // Owner-requested CI race regression: no network or real timers.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFile, execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdirSync, mkdtempDisposableSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { smokeBudget, supersededPagesNotice, waitForServerBuild } from '../dev/deploy-wait.ts';
 
 const short = smokeBudget('short');
 const long = smokeBudget('long');
 const SERVER_WAIT_MS = 24 * 60_000;
+
+const smoke = fileURLToPath(new URL('../dev/live-smoke.ts', import.meta.url));
+const run = promisify(execFile);
+for (const scenario of ['feature branch', 'docs-only main commit', 'newer client build'] as const) {
+  const name =
+    scenario === 'newer client build'
+      ? 'Smoke refreshes stale origin/main and accepts a newer client build'
+      : `Smoke rejects a build SHA from a ${scenario}`;
+  test(name, { timeout: 60_000 }, async (t) => {
+    mkdirSync('.look', { recursive: true });
+    const temporary = mkdtempDisposableSync(join('.look', 'smoke-review-'));
+    t.after(() => temporary.remove());
+    const cwd = temporary.path;
+    const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+    git('init', '-q', '-b', 'main');
+    git('config', 'user.name', 'Smoke test');
+    git('config', 'user.email', 'smoke@example.test');
+    git('remote', 'add', 'origin', '.');
+    function commit(file: string) {
+      writeFileSync(join(cwd, file), 'test');
+      git('add', file);
+      git('commit', '-qm', file);
+      return git('rev-parse', 'HEAD');
+    }
+    const expected = commit('index.html');
+    git('update-ref', 'refs/remotes/origin/main', expected);
+    if (scenario === 'feature branch') git('checkout', '-qb', 'feature');
+    const extension = scenario === 'docs-only main commit' ? 'md' : 'ts';
+    const build = commit(`fixture.${extension}`);
+    if (scenario === 'docs-only main commit') git('update-ref', 'refs/remotes/origin/main', build);
+    const server = createServer((_request, response) => {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ build }));
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => {
+      server.close();
+    });
+    const address = server.address();
+    assert.ok(address && typeof address === 'object');
+    const url = `http://127.0.0.1:${address.port}`;
+    const probe = run(process.execPath, [smoke, '--url', url, '--build', expected], {
+      cwd,
+      env: { ...process.env, GITHUB_ACTIONS: 'false', GITHUB_OUTPUT: '' },
+      timeout: 30_000,
+    });
+    if (scenario === 'newer client build') {
+      assert.match((await probe).stdout, /Smoke superseded/);
+      assert.equal(git('rev-parse', 'origin/main'), build);
+    } else {
+      await assert.rejects(probe, { code: 1, stderr: /Pages deployed commit/ });
+    }
+  });
+}
 
 const olderPages = 'a'.repeat(40);
 const expectedPages = 'b'.repeat(40);
@@ -36,7 +97,9 @@ test('older, diverged and unverifiable Pages builds fail closed', () => {
   for (const live of [olderPages, divergedPages, unknownPages]) {
     assert.throws(
       () => supersededPagesNotice(expectedPages, live, () => false),
-      new Error(`Pages deployed commit: expected ${expectedPages}, found ${live}; could not prove a strict descendant`),
+      new Error(
+        `Pages deployed commit: expected ${expectedPages}, found ${live}; could not prove a newer client build on origin/main`,
+      ),
     );
   }
 });

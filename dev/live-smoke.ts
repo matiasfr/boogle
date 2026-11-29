@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { WS_PROTOCOL, roomUrl, decode, encode, type WireMsg } from '../src/net/ws-wire.ts';
+import { isClientBuildCommit } from './client-build.ts';
 import { smokeBudget, supersededPagesNotice, waitForServerBuild } from './deploy-wait.ts';
 
 const args = process.argv.slice(2);
@@ -37,18 +38,27 @@ type Version = { build: string; serverBuild: string; server: string; world: stri
 async function readVersion() {
   return (await (await get(new URL('version.json', site), /application\/json/)).json()) as Version;
 }
-function isAncestor(ancestor: string, descendant: string) {
-  const git = (...args: string[]) => spawnSync('git', args, { encoding: 'utf8', timeout: 30_000 });
-  const hasCommit = (sha: string) => {
-    const result = git('cat-file', '-t', sha);
-    return result.status === 0 && result.stdout.trim() === 'commit';
+function isNewerClientBuild(expected: string, live: string) {
+  const main = 'refs/remotes/origin/main';
+  const git = (...args: string[]) =>
+    spawnSync('git', args, {
+      encoding: 'utf8',
+      timeout: 30_000,
+      maxBuffer: 64 * 1024 * 1024,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    });
+  const isLaterOnMain = () => {
+    const result = git('rev-list', '--first-parent', main);
+    if (result.status !== 0) return false;
+    const commits = result.stdout.trim().split(/\r?\n/);
+    const liveIndex = commits.indexOf(live);
+    return liveIndex >= 0 && liveIndex < commits.indexOf(expected);
   };
-  if (!hasCommit(ancestor) || !hasCommit(descendant)) {
-    // Pages can advance between checkout and the probe. Refresh main once for a missing commit.
-    if (!inActions || git('fetch', 'origin', 'refs/heads/main').status !== 0) return false;
-    if (!hasCommit(ancestor) || !hasCommit(descendant)) return false;
+  if (!isLaterOnMain()) {
+    // Fetch into the tracking ref even when both objects were already present locally.
+    if (git('fetch', '--no-tags', 'origin', `+refs/heads/main:${main}`).status !== 0 || !isLaterOnMain()) return false;
   }
-  return git('merge-base', '--is-ancestor', ancestor, descendant).status === 0;
+  return isClientBuildCommit(live);
 }
 async function connect(server: string, room: string, version: Version) {
   const id = randomBytes(8).toString('hex');
@@ -98,7 +108,7 @@ async function connect(server: string, room: string, version: Version) {
 async function smoke() {
   const version = await readVersion();
   if (args.includes('--build')) {
-    const notice = supersededPagesNotice(expected ?? '', version.build, isAncestor);
+    const notice = supersededPagesNotice(expected ?? '', version.build, isNewerClientBuild);
     if (notice) {
       console.log(inActions ? `::notice::${notice}` : notice);
       if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'superseded=true\n');

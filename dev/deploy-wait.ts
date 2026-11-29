@@ -6,7 +6,7 @@ const FULL_SHA = /^[\da-f]{40}$/i;
 export function supersededPagesNotice(
   expected: string,
   live: unknown,
-  isAncestor: (ancestor: string, descendant: string) => boolean,
+  isNewerClientBuild: (ancestor: string, descendant: string) => boolean,
 ) {
   if (!FULL_SHA.test(expected) || typeof live !== 'string' || !FULL_SHA.test(live)) {
     throw new Error('Pages deployed commit: expected a full commit SHA for both builds');
@@ -14,8 +14,10 @@ export function supersededPagesNotice(
   const ancestor = expected.toLowerCase();
   const descendant = live.toLowerCase();
   if (ancestor === descendant) return;
-  if (!isAncestor(ancestor, descendant)) {
-    throw new Error(`Pages deployed commit: expected ${expected}, found ${live}; could not prove a strict descendant`);
+  if (!isNewerClientBuild(ancestor, descendant)) {
+    throw new Error(
+      `Pages deployed commit: expected ${expected}, found ${live}; could not prove a newer client build on origin/main`,
+    );
   }
   return `Smoke superseded: expected Pages build ${expected}; live Pages build ${live} is a strict descendant.`;
 }

@@ -64,8 +64,9 @@ live job including browser setup and boot. Set the repository Actions variable `
 restore 24/26/32 minutes. Direct script runs default to short when the variable is unset. Smoke keeps one active run
 and the newest pending run per ref. A Pages-only merge that remains pending behind a server wait starts its own
 checks when the active run ends, up to 110 minutes later with long mode or 32 minutes with short. If the initial
-Pages probe proves the live build is a strict Git descendant of the dispatched build, Smoke logs a superseded
-notice and skips the remaining checks, including browser boot. Any other mismatch fails.
+Pages probe proves the live build is a code-changing client build later than the dispatched build on `origin/main`'s
+first-parent history, Smoke logs a superseded notice and skips the remaining checks, including browser boot. Any
+other mismatch fails.
 
 The page's own build id, `version.json.build`, is the newest commit that changed a file the site's code reads
 (`dev/client-build.ts`, on the classifier below), so a docs-only merge deploys without asking an open tab to reload;
