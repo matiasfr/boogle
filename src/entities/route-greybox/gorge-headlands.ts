@@ -12,16 +12,17 @@ export function gorgeSections(north: boolean) {
   const p = gorgePlacements.find((placement) => placement.prefab === key)!;
   const hull = definitions[key]!.colliders![0]!;
   if (hull.shape !== 'trimesh') throw new Error('Gorge cut requires the authored rock section');
+  const scale = p.scale!;
   const transform = new THREE.Matrix4().compose(
     new THREE.Vector3(...p.pos),
     new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.rot![0]),
-    new THREE.Vector3(...p.scale!),
+    new THREE.Vector3(...scale),
   );
   const point = (i: number) => new THREE.Vector3().fromArray(hull.vertices, i).applyMatrix4(transform);
   return Array.from({ length: hull.vertices.length / 21 }, (_, i) => {
     const j = i * 21;
     return {
-      along: hull.vertices[j + 2]! * p.scale![2],
+      along: hull.vertices[j + 2]! * scale[2],
       foot: point(j),
       brow: point(j + 3),
       lip: point(j + 6),
@@ -50,6 +51,7 @@ export async function dressGorge(owner: OwnedView) {
   const parts: THREE.BufferGeometry[] = [];
   for (const north of [true, false]) {
     const sections = gorgeSections(north);
+    const direction = north ? 1 : -1;
     for (let i = 1; i < sections.length; i++) {
       const a = sections[i - 1]!,
         b = sections[i]!;
@@ -62,10 +64,10 @@ export async function dressGorge(owner: OwnedView) {
         if (!north && lower === 'brow') continue;
         const geom = face.clone(),
           pos = geom.getAttribute('position');
-        const normal = new THREE.Vector3(-0.5162, 0, 0.8565).multiplyScalar(north ? 1 : -1);
+        const normal = new THREE.Vector3(-0.5162, 0, 0.8565).multiplyScalar(direction);
         const surface = new THREE.Vector3();
         for (let j = 0; j < pos.count; j++) {
-          const u = THREE.MathUtils.clamp(0.5 + ((north ? 1 : -1) * pos.getX(j)) / 6, 0, 1);
+          const u = THREE.MathUtils.clamp(0.5 + (direction * pos.getX(j)) / 6, 0, 1);
           const h = THREE.MathUtils.clamp(pos.getY(j) / 14.4, 0, 1);
           if (u + h <= 1)
             surface

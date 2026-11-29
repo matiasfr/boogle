@@ -209,15 +209,9 @@ registerBuilder('town.ball-lever', () => {
   piece(root, new THREE.BoxGeometry(0.44, 0.4, 0.44), 0x71553b, 0, 0.2, 0);
   piece(root, new THREE.CylinderGeometry(0.042, 0.055, 0.55, 8), 0x92633f, 0, 0.895, -0.16);
   piece(root, new THREE.BoxGeometry(0.1, 0.25, 0.1), 0x92633f, 0, 0.51, -0.16);
-  for (let i = 0; i < 6; i++)
-    piece(
-      root,
-      new THREE.SphereGeometry(0.18, 4, 12, (i * Math.PI) / 3, Math.PI / 3),
-      [0xe15b53, 0xfff0d0, 0x369f91, 0xfff0d0, 0x447bc5, 0xfff0d0][i]!,
-      0,
-      1.17,
-      -0.16,
-    );
+  const stripes = [0xe15b53, 0xfff0d0, 0x369f91, 0xfff0d0, 0x447bc5, 0xfff0d0];
+  for (const [i, colour] of stripes.entries())
+    piece(root, new THREE.SphereGeometry(0.18, 4, 12, (i * Math.PI) / 3, Math.PI / 3), colour, 0, 1.17, -0.16);
   const arm = new THREE.Group();
   arm.name = 'lever-arm';
   arm.position.set(-0.06, 0.36, 0);
@@ -229,16 +223,23 @@ registerBuilder('town.ball-lever', () => {
 registerBuilder('town.ball-court', (_params, _batch, placement) => {
   const root = new THREE.Group();
   const { width, height } = TOWN_COURT;
-  const side = placement?.id === 'town.goal-a' ? 1 : -1;
+  const goalIndex = placement?.id === 'town.goal-a' ? 0 : 1;
+  const side = goalIndex === 0 ? 1 : -1;
   const postX = (side * width) / 2;
   const mastTop = 5.2;
-  piece(root, new THREE.CylinderGeometry(0.055, 0.065, mastTop - height, 8), 0x92633f, postX, (mastTop + height) / 2, 0);
+  piece(
+    root,
+    new THREE.CylinderGeometry(0.055, 0.065, mastTop - height, 8),
+    0x92633f,
+    postX,
+    (mastTop + height) / 2,
+    0,
+  );
   const flags = new THREE.Group();
   flags.name = 'goal-pennants';
   flags.position.set(postX, mastTop, 0);
   // Both pairs fly south across the hall sightline despite the goals facing different bearings.
-  flags.rotation.y =
-    (side === 1 ? -Math.PI / 2 : Math.PI / 2) - (side === 1 ? TOWN_COURT.goals[0].yaw : TOWN_COURT.goals[1].yaw);
+  flags.rotation.y = (-side * Math.PI) / 2 - TOWN_COURT.goals[goalIndex].yaw;
   root.add(flags);
   for (const [i, color] of [0xe15b53, 0x369f91].entries()) {
     const pennant = piece(flags, new THREE.ConeGeometry(0.52, 2.25, 3), color, side * 1.125, -0.46 - i * 0.95, 0);
