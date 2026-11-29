@@ -71,7 +71,7 @@ test('v0 and v1 return spots obey room and world reset boundaries', () => {
       settled: () => {
         throw new Error('cleared records must not probe');
       },
-      standable: () => false,
+      standable: () => null,
       near: () => null,
     });
   assert.deepEqual(resume(mine[1]!), { kind: 'home' }, 'room replacement clears the pending return');

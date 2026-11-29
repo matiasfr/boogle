@@ -26,6 +26,7 @@
 //                                  something static (what moves and sensors don't count, nor does anything it starts inside);
 //                                  -1 if clear. thin: 'skip' or 'only' for shapes under 1.6 m across (trunks, posts).
 //                                  For a camera arm, line of sight, placing
+//   capsulePenetrates(at, r, up, mask)   tests the capsule above its lower sphere centre against indexed scenery.
 //   capsuleOverlaps(at, r, up, against)   whether a body of two spheres of radius r, at `at` and `up` over it (taken as
 //                                  one capsule), overlaps `against`: one shape placed in the world but not built there
 //                                  (a solid about to switch on), or { of: body }: every static or kinematic body that
@@ -123,6 +124,7 @@ export const sweepSphere: (from: V3, to: V3, r: number, o: { mask: number; thin:
 bindToySweep(sweepSphere);
 export const capsuleOverlaps: (at: V3, r: number, up: number, against: Shape | { of: object }) => boolean =
   backend.capsuleOverlaps;
+export const capsulePenetrates = backend.capsulePenetrates;
 export const rayHit: () => RayHit = backend.rayHit;
 export const raycastClosest: (from: V3, to: V3, o: { mask?: number; skipBackfaces?: boolean }, hit: RayHit) => boolean =
   backend.raycastClosest;

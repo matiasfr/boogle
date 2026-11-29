@@ -49,7 +49,7 @@ function arrival() {
     PLAYER_R: 0.45,
     HEAD_OFFSET: 1,
     areasSettled: () => true,
-    posePolicy: { standableAt: () => true },
+    posePolicy: { standableAt: () => halt.y },
     placeReturn: (_p: unknown, lift: number) => {
       location = lift === 12 ? 'search' : 'halt';
     },

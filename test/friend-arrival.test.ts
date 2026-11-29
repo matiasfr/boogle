@@ -80,7 +80,7 @@ for (const mode of ['dwelling', 'no train', 'departing', 'occupied', 'moving col
     const probes = {
       settled: () => resident,
       deck: () => passengerSpot(live, platform, (x) => mode !== 'occupied' && mode !== 'exhausted' && x > ring.x),
-      standable: () => mode !== 'exhausted',
+      standable: () => (mode === 'exhausted' ? null : platform.y),
       near: () => null,
     };
     assert.deepEqual(search.step(0, probes), { kind: 'hold' });

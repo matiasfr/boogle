@@ -187,7 +187,7 @@ export function searchLandings(list: readonly ReturnCandidate[]) {
       probes: {
         settled: (p: Position) => boolean;
         deck?: (p: ReturnCandidate) => Position | null;
-        standable: (p: Position) => boolean;
+        standable: (p: Position) => number | null;
         near: (p: Position, radii: readonly number[]) => Position | null;
       },
     ): { kind: 'hold' } | { kind: 'home' } | { kind: 'land'; at: Position; from: ReturnCandidate; deck?: true } {
@@ -208,8 +208,8 @@ export function searchLandings(list: readonly ReturnCandidate[]) {
           done = true;
           return { kind: 'land', at: deck, from: p, deck: true };
         }
-        const exact = (!p.halt || p.checked) && probes.standable(p);
-        const at = exact ? p : probes.near(p, p.halt && !p.checked ? [3, 4.5, 6, 8] : [1.4, 3, 6]);
+        const y = !p.halt || p.checked ? probes.standable(p) : null;
+        const at = y !== null ? { ...p, y } : probes.near(p, p.halt && !p.checked ? [3, 4.5, 6, 8] : [1.4, 3, 6]);
         if (at) {
           done = true;
           return { kind: 'land', at, from: p };

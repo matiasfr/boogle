@@ -1,6 +1,6 @@
 // Place's personal return-ground policy. No material state, rendering, registration or persistence owner.
-import { PLAYER_R } from '../constants.ts';
-import { sweepSphere } from '../physics/engine.ts';
+import { HEAD_OFFSET, PLAYER_R } from '../constants.ts';
+import { capsulePenetrates, sweepSphere } from '../physics/engine.ts';
 import { GROUP } from '../physics/physics.ts';
 import { ROOM_PLOTS, toWorld } from './layout.ts';
 
@@ -23,7 +23,9 @@ export function createPosePolicy(
     });
   const blocked = (x: number, z: number) => blockedFoot({ x, z, yaw: 0 }) || inRoom(x, z);
   const hit = probe?.rayHit();
-  function surfaceY(x: number, y: number, z: number, head: number) {
+  const clear = (x: number, y: number, z: number, lift: number) =>
+    !capsulePenetrates({ x, y: y + PLAYER_R + lift, z }, PLAYER_R, HEAD_OFFSET, GROUP.SCENERY);
+  function surfaceAt(x: number, y: number, z: number, head = 3, lift = 0.4) {
     if (!probe || !hit) return null;
     const from = { x, y: y + head, z };
     const hits = (['skip', 'only'] as const)
@@ -43,18 +45,13 @@ export function createPosePolicy(
       Math.abs(hit.hitPointWorld.y - surface) > 0.5
     )
       return null;
-    return hit.hitPointWorld.y;
+    const floor = hit.hitPointWorld.y;
+    return Math.abs(floor - y) <= 0.5 && clear(x, floor, z, lift) ? floor : null;
   }
-  function surfaceAt(x: number, y: number, z: number, head = 3) {
-    const surface = surfaceY(x, y, z, head);
-    return surface !== null && Math.abs(surface - y) <= 0.5;
-  }
-  function standableAt(x: number, y: number, z: number) {
-    if (![x, y, z].every(finite) || blocked(x, z)) return false;
-    const surface = surfaceY(x, y, z, 2 * PLAYER_R + 0.5);
-    return (
-      surface !== null && Math.abs(surface - y) <= 0.5 && (surface > 1.6 || Math.abs(surface - ground(x, z)) > 0.5)
-    );
+  function standableAt(x: number, y: number, z: number, lift = 0.4) {
+    if (![x, y, z].every(finite) || blocked(x, z)) return null;
+    const surface = surfaceAt(x, y, z, 2 * PLAYER_R + 0.5, lift);
+    return surface !== null && (surface > 1.6 || Math.abs(surface - ground(x, z)) > 0.5) ? surface : null;
   }
   function standableNear(
     x: number,
@@ -62,6 +59,7 @@ export function createPosePolicy(
     z: number,
     radii: readonly number[],
     available: (x: number, y: number, z: number) => boolean = () => true,
+    lift = 0.4,
   ) {
     for (const radius of radii) {
       let best: { x: number; y: number; z: number } | null = null;
@@ -71,13 +69,12 @@ export function createPosePolicy(
           pz = z + radius * Math.sin((k * 2 * Math.PI) / count);
         // Probe below overhead slabs too, rather than letting a slab outside the height band hide a safe floor.
         for (let dy = 1.5; dy >= -0.5; dy -= 0.5) {
-          const surface = surfaceY(px, y + dy, pz, 2 * PLAYER_R + 0.5);
+          const surface = standableAt(px, y + dy, pz, lift);
           if (
             surface !== null &&
             surface >= y - 0.5 &&
             surface <= y + 1.5 &&
             (!best || surface > best.y) &&
-            standableAt(px, surface, pz) &&
             available(px, surface, pz)
           )
             best = { x: px, y: surface, z: pz };
@@ -91,6 +88,7 @@ export function createPosePolicy(
     if (![p.x, p.z, p.yaw].every(finite) || !inside(p.x, p.z) || ground(p.x, p.z) <= 1.6) return false;
     if (blockedFoot(p) || inRoom(p.x, p.z)) return false;
     const h = ground(p.x, p.z);
+    if (!clear(p.x, h, p.z, 0.4)) return false;
     const from = { x: p.x, y: h + 128, z: p.z };
     const to = { x: p.x, y: h + PLAYER_R + 0.4, z: p.z };
     return !(['skip', 'only'] as const).some(

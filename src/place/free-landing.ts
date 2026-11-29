@@ -7,11 +7,12 @@ const offsets = [
   })),
 ];
 
-export function freeLanding(center: { x: number; z: number }, available: (x: number, z: number) => boolean) {
+export function freeLanding(center: { x: number; z: number }, floorAt: (x: number, z: number) => number | null) {
   for (const offset of offsets) {
     const x = center.x + offset.x,
       z = center.z + offset.z;
-    if (available(x, z)) return { x, z };
+    const y = floorAt(x, z);
+    if (y !== null) return { x, y, z };
   }
   return null;
 }

@@ -88,7 +88,8 @@ stand-up-to-town and town-to-machine durations. The shore follows option A in
   did; at a fallback halt you face its track, the boarding edge. When a saved ride points straight to a station,
   its scenery starts loading behind the cover before the search. Each candidate is held in place while nearby
   scenery mounts and one physics step completes; it must pass the live standable-surface test, with a 2.5 s limit
-  per candidate. Where the browser blocks storage nothing is read or saved and you arrive at Home. Checked catalogue
+  per candidate. A return uses the measured floor height and needs room for the whole body at touchdown.
+  Where the browser blocks storage nothing is read or saved and you arrive at Home. Checked catalogue
   halt landings are reused; other halts probe 3, 4.5, 6 and 8 m rings for the highest
   surface between 0.5 m below and 1.5 m above the platform datum. Occupied points are skipped.
   With no usable recent spot and trains running, a returning visitor waits up to 1.5 s for the first entered

@@ -77,7 +77,7 @@ test('standing surfaces include decks and stacked slabs, with headroom and curre
   slab(1000, 10);
   const deck = slab(1010, 22);
   slab(1020, 10);
-  slab(1020, 12);
+  slab(1020, 12.4);
   slab(1030, 10);
   slab(1030, 11);
   slab(1043, 22, 1000, 0.5);
@@ -86,23 +86,23 @@ test('standing surfaces include decks and stacked slabs, with headroom and curre
     physics.stepFixed();
     assert.ok(policy.standableAt(1000, 10, 1000), 'open ground');
     assert.ok(policy.standableAt(1010, 22, 1000), 'deck 12m over ground');
-    assert.ok(policy.standableAt(1020, 10, 1000), '2m headroom');
-    assert.equal(policy.standableAt(1030, 10, 1000), false, '1m ceiling');
-    assert.equal(policy.standableAt(1000, 15, 1000), false, 'midair');
+    assert.ok(policy.standableAt(1020, 10, 1000), 'clear headroom');
+    assert.equal(policy.standableAt(1030, 10, 1000), null, '1m ceiling');
+    assert.equal(policy.standableAt(1000, 15, 1000), null, 'midair');
     assert.ok(policy.standableNear(1040, 22, 1000, [1.4, 3, 6]), 'deck 3m aside');
-    assert.ok(policy.standableNear(1020, 10, 1000, [1.4]), 'nearby floor beneath a slab 2m above');
+    assert.ok(policy.standableNear(1020, 10, 1000, [1.4]), 'nearby floor beneath a clear slab');
     const sea = createPosePolicy(
       () => 1,
       () => true,
       () => false,
       physics,
     );
-    assert.equal(sea.standableAt(1050, 1, 1000), false, 'sea-level terrain');
+    assert.equal(sea.standableAt(1050, 1, 1000), null, 'sea-level terrain');
     assert.ok(policy.standableAt(1050, 1, 1000), 'low deck distinct from terrain');
     physics.removeBody(deck);
     bodies.splice(bodies.indexOf(deck), 1);
     physics.stepFixed();
-    assert.equal(policy.standableAt(1010, 22, 1000), false, 'removed deck');
+    assert.equal(policy.standableAt(1010, 22, 1000), null, 'removed deck');
   } finally {
     for (const body of bodies) physics.removeBody(body);
     physics.stepFixed();
