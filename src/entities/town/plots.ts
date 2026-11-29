@@ -1,13 +1,14 @@
+import { townReadyCue } from './town-ready-cue.ts';
 // The RoundÃ¢â‚¬â„¢s delivered freight and B2 house purchase. Local views follow accepted Plot rows; a hold only sends an intent.
 import { Color, Vector3, Matrix4, type BoxGeometry, type Mesh, type MeshStandardMaterial } from 'three/webgpu';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { offerLines, createChoiceCues } from './choice-plot-cues.ts';
-import { paintBoard } from './plot-board.ts';
+import { growingLines, paintBoard } from './plot-board.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { definitions } from '../../prefab/catalogue.ts';
 import { loadLevelArtifact } from '../../prefab/validate.ts';
 import level from '../../../content/built/levels/town-plot-stakes.json' with { type: 'json' };
-import { TOWN_CENTRE, TOWN_PLOTS, TOWN_SLOTS, townBuilding, townLocal } from '../../place/town-plan.ts';
+import { slotPoint, TOWN_CENTRE, TOWN_PLOTS, TOWN_SLOTS, townBuilding, townLocal } from '../../place/town-plan.ts';
 import { HALL } from '../../place/home-station.ts';
 import { toWorld } from '../../place/layout.ts';
 import { H } from '../../place/terrain.ts';
@@ -21,6 +22,7 @@ import { Plot, Till } from '../../sim/railway-components.ts';
 import { loaderBuilt, plotPrice } from '../../sim/railway-queries-trade.ts';
 import { JIB_SOLIDS, LOADER_PAINT, YARD, footingHulls, shedEnvelope, type YardBox } from '../../place/yard-shape.ts';
 import { townChoice, TOWN_BOARD, townPlotBoard } from '../../place/town-plan.ts';
+import { heldId } from '../../player/inventory.ts';
 import { me } from '../../player/state.ts';
 import { interactTarget, type Interactable } from '../../player/hands.ts';
 
@@ -85,6 +87,13 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
     });
   }
 
+  const entry = slotPoint(70, 14.5);
+  const x = toWorld(entry.x);
+  const cue = townReadyCue(
+    owner,
+    { x, y: H(x, entry.z), z: entry.z },
+    Math.atan2(toWorld(HALL.x) - x, HALL.z - entry.z),
+  );
   const plots = prices.map((need, k) => {
     const building = townBuilding(TOWN_PLOTS.order[k]!);
     // Ring plots are approached from the ring road; the road plot beside the hall faces arrivals from the
@@ -352,6 +361,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
       })),
     update(read: TownLook['plots'] | null, dt = 0) {
       targets.length = 0;
+      cue.reset();
       const facade = railwayWorldRead();
       if (!facade || facade.status() === 'connecting' || facade.status() === 'starting') {
         waiting = -1;
@@ -429,14 +439,31 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
         const stone = Math.min(p.stoneNeed, drawn((read?.stone ?? 0) - (p.previous?.stone ?? 0)));
         if (p.choices.length) {
           for (const c of p.choices) {
-            c.action.blocked = p.target.blocked;
+            const growing = visible && !offered && p.k >= 2;
+            // Empty hands fall back to click targets after every ordinary interaction.
+            c.action.click = growing && !heldId();
+            c.action.blocked = growing
+              ? '[Placeholder: Needs ' +
+                ([
+                  wood < p.woodNeed ? p.woodNeed - wood + ' more timber' : '',
+                  stone < p.stoneNeed ? p.stoneNeed - stone + ' more stone' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' / ') || 'town choice') +
+                ']'
+              : p.target.blocked;
             c.action.run = p.target.run ? c.begin : undefined;
-            c.action.verb = holding === p.k && heldKind === c.kind ? p.target.verb : 'Hold to build';
+            c.action.verb = growing
+              ? '[Placeholder: Preview]'
+              : holding === p.k && heldKind === c.kind
+                ? p.target.verb
+                : 'Hold to build';
             const allowed = validPlotKind(prices[p.k]!, c.kind, firstKind);
             const boardChanged = c.topper.root.visible !== (visible && allowed);
             if (boardChanged) c.topper.setEnabled(visible && allowed);
             if (!allowed) continue;
-            if (offered && near(p.at) && near(c.action.at) && (holding !== p.k || chosen === c))
+            if (offered) cue.board(c.topper.root.position, money >= price);
+            if ((growing || (offered && near(p.at))) && near(c.action.at) && (holding !== p.k || chosen === c))
               targets.push(...c.topper.targets());
             if (
               visible &&
@@ -452,11 +479,13 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
                 'label',
                 offered
                   ? offerLines(title, c.kind, money, price)
-                  : [
-                      title,
-                      `Timber ${wood} / ${p.woodNeed}`,
-                      ...(p.stoneNeed ? [`Stone ${stone} / ${p.stoneNeed}`] : []),
-                    ],
+                  : p.k >= 2
+                    ? growingLines(wood, p.woodNeed, stone, p.stoneNeed)
+                    : [
+                        title,
+                        `Timber ${wood} / ${p.woodNeed}`,
+                        ...(p.stoneNeed ? [`Stone ${stone} / ${p.stoneNeed}`] : []),
+                      ],
               );
             }
           }
@@ -513,7 +542,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
       for (const p of plots) {
         if (!p.choices.length) continue;
         let preview = 0;
-        if (p.offered && near(p.at)) {
+        if (p.visible && (!p.offered || near(p.at))) {
           if (holding === p.k) preview = heldKind;
           else {
             const selected = interactTarget();

@@ -101,12 +101,12 @@ export function createChoiceCues(owner: Pick<OwnedView, 'cleanup'>, choices: { k
         ring.material.color.set(COLORS[remote.colorIdx] ?? COLORS[0]!);
       }
     }
-    if (focus && lastFocus && focus !== lastFocus) knock(0.3, 0.5);
+    if (focus && (lastFocus || !offered) && focus !== lastFocus) knock(0.3, 0.5);
     lastFocus = focus;
     previousOffer = offered;
     return offered
       ? choicePreview(left?.kind ?? 0, right?.kind ?? left?.kind ?? 0, focus, ready, seconds, reducedMotion)
-      : 0;
+      : focus;
   };
 }
 

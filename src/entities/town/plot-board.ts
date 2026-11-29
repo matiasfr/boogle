@@ -1,5 +1,16 @@
 import type { SignBoard } from '../../render/sign-board.ts';
 
+const header = '[Placeholder: DELIVERIES OPEN PLOT]';
+export function growingLines(wood: number, woodNeed: number, stone: number, stoneNeed: number, thanks = '') {
+  return [
+    header,
+    ...(woodNeed ? [`[Placeholder: Timber ${wood} / ${woodNeed}]`] : []),
+    ...(stoneNeed ? [`[Placeholder: Stone ${stone} / ${stoneNeed}]`] : []),
+    woodNeed ? '[Placeholder: Camp & Quarry � Pick 1 of 2]' : '[Placeholder: Quarry trains � Pick 1 of 2 at 16]',
+    ...(thanks ? [thanks] : []),
+  ];
+}
+
 // Placeholder words for The Boogler; icons and counts follow the depot boards. Paint only: instantiate owns signs.
 export function paintBoard(
   { g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>,
@@ -11,6 +22,25 @@ export function paintBoard(
   g.strokeStyle = '#edcf8c';
   g.lineWidth = ch * 0.025;
   g.strokeRect(ch * 0.04, ch * 0.04, cw - ch * 0.08, ch - ch * 0.08);
+  if (lines[0] === header) {
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const rows = lines.flatMap((line) => (line.startsWith('[Placeholder: Thanks ') ? line.split(/(?<=,) /) : [line]));
+    const step = (ch * 0.88) / rows.length;
+    rows.forEach((line, i) => {
+      const y = ch * 0.06 + step * (i + 0.5);
+      g.fillStyle = '#fff5dc';
+      g.font = `900 ${step * 0.58}px Figtree, system-ui, sans-serif`;
+      g.fillText(line, cw / 2, y, cw * 0.9);
+      const count = line.match(/(\d+) \/ (\d+)\]$/);
+      if (!count) return;
+      g.fillStyle = '#897968';
+      g.fillRect(cw * 0.1, y + step * 0.34, cw * 0.8, step * 0.12);
+      g.fillStyle = '#78cfbc';
+      g.fillRect(cw * 0.1, y + step * 0.34, (cw * 0.8 * Number(count[1])) / Number(count[2]), step * 0.12);
+    });
+    return;
+  }
   if (material === 'stone') {
     const thanks = lines[1] || '';
     g.textAlign = 'center';
