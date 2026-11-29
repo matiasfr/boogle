@@ -39,18 +39,20 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
     createPlot(owner, ground, 16, ringPlotTargets, cue),
     createPlot(owner, ground, 17, ringPlotTargets, cue),
   ];
+  function resetCues() {
+    cue.reset();
+    ringPlotTargets.length = 0;
+  }
   return {
     hide() {
-      cue.reset();
-      ringPlotTargets.length = 0;
+      resetCues();
       for (const p of plots) p.hide();
     },
     incoming(slot: number) {
       plots[slot - 16]?.incoming();
     },
     update(ctx: FrameCtx) {
-      cue.reset();
-      ringPlotTargets.length = 0;
+      resetCues();
       for (const p of plots) p.update(ctx);
     },
   };
@@ -298,13 +300,7 @@ function createPlot(
       const focused = targets.length ? interactTarget() : null;
       const choice = held || boards.find((b) => b.action.id === focused?.id)?.kind || 0;
       fence(offered || (second && row.at < 0));
-      const preview = cues(
-        offered,
-        money >= price,
-        choice,
-        row && row.at >= 0 ? row.kind : 0,
-        performance.now() / 1000,
-      );
+      const preview = cues(offered, money >= price, choice, row.at >= 0 ? row.kind : 0, performance.now() / 1000);
       tower.preview(preview === PLOT_KIND.lookout);
       house.preview(preview === PLOT_KIND.bell || preview === PLOT_KIND.ringtoss);
       const towerOn = tower.construction(row.kind === PLOT_KIND.lookout ? fraction : -1);

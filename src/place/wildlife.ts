@@ -126,6 +126,11 @@ export function sampledSpeed(distance: number, dt: number) {
   return dt > 0 ? distance / dt : 0;
 }
 
+export function turnWildlifeHeading(current: number, target: number, rate: number, dt: number) {
+  const delta = target - current;
+  return current + Math.atan2(Math.sin(delta), Math.cos(delta)) * -Math.expm1(-rate * dt);
+}
+
 export function wildlifeEngineIds(line?: number) {
   const slots = line === undefined ? RAIL_TRAINS.keys() : lapSlots(line, true);
   const ids = Array.from(slots, (slot) => `railway:train${slot}-0`);

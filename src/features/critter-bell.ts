@@ -10,6 +10,7 @@ import {
   sampleWildlifeFriends,
   wildlifeFriendNear,
   wildlifeRunnerNear,
+  turnWildlifeHeading,
   reducedWildlife,
   wildlifeEngineIds,
   wildlifePool,
@@ -139,8 +140,7 @@ function mount() {
               : (wildlifeFriendNear(friends, p, 6, 'swim') ?? wildlifeFriendNear(friends, p, 6, 'dive'))) ?? null;
           if (!reducedMotion && source) {
             const target = Math.atan2(p.x - source.x, p.z - source.z);
-            const delta = target - p.heading;
-            p.heading += Math.atan2(Math.sin(delta), Math.cos(delta)) * -Math.expm1(-7 * dt);
+            p.heading = turnWildlifeHeading(p.heading, target, 7, dt);
             p.alarm = flying ? 2 : 0.9;
           }
           p.lift = reducedMotion ? 0 : THREE.MathUtils.clamp(p.lift + dt * (p.alarm ? 2.8 : -0.9), 0, 1);

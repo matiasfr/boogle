@@ -12,6 +12,7 @@ import { platformById } from '../physics/platforms.ts';
 import {
   sampleWildlifeFriends,
   wildlifeFriendNear,
+  turnWildlifeHeading,
   reducedWildlife,
   wildlifeEngineIds,
   wildlifePool,
@@ -111,8 +112,7 @@ function mount() {
                 let heading = length ? Math.atan2(dx, dz) : a;
                 if (p.alarm) {
                   const current = Math.atan2(p.dx, p.dz);
-                  const delta = heading - current;
-                  heading = current + Math.atan2(Math.sin(delta), Math.cos(delta)) * -Math.expm1(-6 * dt);
+                  heading = turnWildlifeHeading(current, heading, 6, dt);
                 }
                 p.dx = Math.sin(heading);
                 p.dz = Math.cos(heading);
