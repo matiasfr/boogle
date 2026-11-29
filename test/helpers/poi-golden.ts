@@ -1,11 +1,13 @@
 // The POIs' world output (src/pois/), headless: every merged part's full-precision world matrix and colour, every
 // other mesh's world pose and material, every collider's world shape and every light, in build order.
 // Full-precision part matrices are compared before Float32 vertex quantization (see prefab-golden.ts).
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three/webgpu';
 import { uniform, vec4, pow, uv } from 'three/tsl';
 import lighthouseSite, { PAD_Y } from '../../src/pois/lighthouse/site.ts';
 import windmillSite, { MILLS, TRACK } from '../../src/pois/windmills/site.ts';
+import { sailAngle, sailSpeed } from '../../src/pois/windmills/motion.ts';
 import { addPart as bakePart, mergeParts as bakeMerge } from '../../src/render/geometry-parts.ts';
 import { sourceFunction, sourceModule } from '../../dev/level/source.ts';
 import { siteFrame } from '../../src/island/stamps.ts';
@@ -209,7 +211,11 @@ const common = () => {
       THREE,
       groundMat: { name: 'ground' },
       GROUP,
-      createBody: (spec: BodySpec) => spec,
+      createBody: (spec: BodySpec) => ({
+        ...spec,
+        quaternion: new THREE.Quaternion(),
+        angularVelocity: new THREE.Vector3(),
+      }),
       addBody: (b: BodySpec) => bodies.push(b),
       onStart: (fn: () => void) => starts.push(fn),
       onFrame() {},
@@ -236,6 +242,7 @@ export async function capturePoisAfter(groundAt: (x: number, z: number) => numbe
   const out: Record<string, PoiWorld> = {};
   const run = (capture: (c: ReturnType<typeof common>, world: Record<string, unknown>) => THREE.Object3D) => {
     const c = common();
+    const staticBody = sourceFunction('src/place/land.ts', 'staticBody', c.bindings);
     const builders = new Map<string, import('../../src/prefab/builders.ts').Builder>(
       names.builders.map((name) => [name, () => new THREE.Group()]),
     );
@@ -287,17 +294,7 @@ export async function capturePoisAfter(groundAt: (x: number, z: number) => numbe
       gorge: json('content/built/levels/gorge.json'),
       ROOM_GROUP: 8,
       CAVE_GROUP: GROUP.CAVE,
-      staticBody: (
-        shape: BodySpec['shapes'][number],
-        at: THREE.Vector3,
-        q?: THREE.Quaternion,
-        group = GROUP.SCENERY,
-      ) => ({
-        group,
-        position: { x: at.x, y: at.y, z: at.z },
-        ...(q ? { rotation: { x: q.x, y: q.y, z: q.z, w: q.w } } : {}),
-        shapes: [shape],
-      }),
+      staticBody,
     });
     const spawned: { mesh: THREE.Object3D }[] = [];
     const root = capture(c, {
@@ -313,6 +310,8 @@ export async function capturePoisAfter(groundAt: (x: number, z: number) => numbe
       spawn: (e: { mesh: THREE.Object3D }) => spawned.push(e),
       spawned,
     });
+    for (const body of c.bodies)
+      assert.equal(body.material, c.bindings.groundMat, 'each POI body uses the ground contact material');
     return { meshes: worldMeshes(root), colliders: worldColliders(c.bodies), lights: lightPrint(c.lights) };
   };
   out.lighthouse = run((c, world) => {
@@ -329,7 +328,9 @@ export async function capturePoisAfter(groundAt: (x: number, z: number) => numbe
     for (const s of c.starts) s();
     return (world.spawned as { mesh: THREE.Object3D }[])[0]!.mesh;
   });
+  let checkSails = () => {};
   out.windmills = run((c, world) => {
+    let seconds = 0;
     sourceModule(read('src/pois/windmills/index.ts'), {
       ...world,
       level: json('content/built/levels/windmills.json'),
@@ -341,13 +342,44 @@ export async function capturePoisAfter(groundAt: (x: number, z: number) => numbe
       BODY: { KINEMATIC: 'kinematic' },
       siteFrame,
       mulberry32,
-      sharedSeconds: () => 0,
-      sailAngle: () => 0,
-      sailSpeed: () => 0,
+      sharedSeconds: () => seconds,
+      sailAngle,
+      sailSpeed,
     });
     for (const s of c.starts) s();
-    return (world.spawned as { mesh: THREE.Object3D }[])[0]!.mesh;
+    const [entity] = world.spawned as { mesh: THREE.Object3D; update(): void; fixedPre(): void }[];
+    assert.ok(entity);
+    type TurningBody = ReturnType<typeof c.bindings.createBody>;
+    const bodies = c.bodies.filter((body): body is TurningBody => body.type === 'kinematic');
+    assert.equal(bodies.length, MILLS.length);
+    const rotors = bodies.map(({ position }) => {
+      const rotor = entity.mesh.children.find((child) => child.position.equals(position as THREE.Vector3));
+      assert.ok(rotor, 'each sail collider has a rotor at its hub');
+      return rotor;
+    });
+    const bases = rotors.map((rotor) => rotor.quaternion.clone());
+    checkSails = () => {
+      const z = new THREE.Vector3(0, 0, 1);
+      for (seconds of [0, 2.5]) {
+        entity.fixedPre();
+        entity.update();
+        for (const [k, rotor] of rotors.entries()) {
+          const base = bases[k]!;
+          const expected = base
+            .clone()
+            .multiply(new THREE.Quaternion().setFromAxisAngle(z, sailAngle(seconds, k * 0.7)));
+          assert.deepEqual(rotor.quaternion.toArray(), expected.toArray(), `mill ${k} sail rotation at ${seconds}s`);
+          assert.deepEqual(
+            bodies[k]!.quaternion.toArray(),
+            expected.toArray(),
+            `mill ${k} collider rotation at ${seconds}s`,
+          );
+        }
+      }
+    };
+    return entity.mesh;
   });
+  checkSails();
   out.caves = run((_c, world) => {
     const ambAt = sourceFunction('src/pois/caves/ambient.ts', 'ambAt', {
       THREE,

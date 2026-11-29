@@ -3,6 +3,7 @@
 // mount clearance puts a player standing in each solid, and the leaf, footings, hammer head and thump over a run of
 // frames. A box piece is printed as a unit box under its matrix times its size, so a box drawn at its size and one
 // scaled from a unit box read the same; full-precision matrices are compared before Float32 vertex quantization.
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three/webgpu';
 import { attribute, mix, positionWorld, vec3, vertexColor } from 'three/tsl';
@@ -174,15 +175,19 @@ type View = {
   update(ctx: { elapsed: number }): void;
   inspect(): unknown;
   setMounted?(on: boolean): void;
+  dispose?(): void;
 };
 
 /** Bindings the view module reads, its imports stood in by hand. */
-export function ringBindings() {
+export function ringBindings(
+  polePennant = sourceFunction<boolean>('src/entities/ring-island-far/view.ts', 'POLE_PENNANT', {}),
+) {
   const bodies: BodySpec[] = [];
   const kinematic: { quaternion: number[] }[] = [];
   const thumps: { at: number; gain: number }[] = [];
   const camera = new THREE.PerspectiveCamera(60);
   let now = 0;
+  let disposedTiles = 0;
   const audio = {
     ctx: {
       get currentTime() {
@@ -246,12 +251,14 @@ export function ringBindings() {
     RING_MAP_TABLE,
     ringCrossingPlanks,
     ringIslandPose: { leaf: 78, bracket: 0, braced: false },
-    addFarGround: () => () => {},
+    addFarGround: () => () => {
+      disposedTiles++;
+    },
     ...pick(bracket, ['BRACKET_Z', 'CRADLE', 'HANGER', 'PLATE_BOTTOM', 'WEIGHT', 'WEIGHT_X']),
     LEAF_ORANGE: sourceFunction('src/entities/ring-island-far/view.ts', 'LEAF_ORANGE', {}),
     PENNANT_CREAM: sourceFunction('src/entities/ring-island-far/view.ts', 'PENNANT_CREAM', {}),
     PENNANT_POLE,
-    POLE_PENNANT: sourceFunction('src/entities/ring-island-far/view.ts', 'POLE_PENNANT', {}),
+    POLE_PENNANT: polePennant,
     pennantFooting: sourceFunction('src/entities/ring-island-far/view.ts', 'pennantFooting', { PENNANT_POLE }),
     pennantGeometry: sourceFunction('src/entities/ring-island-far/view.ts', 'pennantGeometry', {
       THREE,
@@ -266,6 +273,7 @@ export function ringBindings() {
     thumps,
     camera,
     setNow: (t: number) => (now = t),
+    disposedTiles: () => disposedTiles,
     bindings,
   };
 }
@@ -274,39 +282,63 @@ export function ringBindings() {
 export function captureRing(
   c: ReturnType<typeof ringBindings>,
   create: (merge: typeof mergeGeometries, g: ReturnType<typeof createIslandGround>) => View,
+  checkLifetime = false,
 ) {
   const g = createIslandGround(RING_CONES, ringCentre);
   const recorded = recordPieces();
   try {
     const view = create(recorded.merge as typeof mergeGeometries, g);
+    const spawnBodies = [...c.bodies];
     view.setMounted?.(true);
     // One frame first: the hammer's head takes its pose in update() (before it, the old head stood at the origin).
     view.update({ elapsed: 0 });
-    view.root.updateMatrixWorld(true);
-    const meshes: unknown[] = [];
-    view.root.traverse((o) => {
-      if (!(o instanceof THREE.Mesh)) return;
-      const geometry = o.geometry as THREE.BufferGeometry;
-      const pieces = recorded.pieces(geometry);
-      meshes.push({
-        type: o.type,
-        name: o.name,
-        matrix: o.matrixWorld.toArray(),
-        castShadow: o.castShadow,
-        receiveShadow: o.receiveShadow,
-        material: materialPrint(o.material as THREE.Material),
-        ...(o instanceof THREE.InstancedMesh
-          ? {
-              count: o.count,
-              instances: Array.from({ length: 4 }, (_, i) =>
-                Array.from(o.instanceMatrix.array.slice(i * 16, i * 16 + 16)),
-              ),
-            }
-          : {}),
-        ...(pieces ? { pieces } : { geometry: geometryPrint(geometry) }),
+    const printMeshes = () => {
+      view.root.updateMatrixWorld(true);
+      const meshes: THREE.Mesh[] = [];
+      view.root.traverse((o) => {
+        if (o instanceof THREE.Mesh) meshes.push(o);
       });
-    });
+      return meshes.map((o) => {
+        const geometry = o.geometry as THREE.BufferGeometry;
+        const pieces = recorded.pieces(geometry);
+        return {
+          type: o.type,
+          name: o.name,
+          matrix: o.matrixWorld.toArray(),
+          castShadow: o.castShadow,
+          receiveShadow: o.receiveShadow,
+          material: materialPrint(o.material as THREE.Material),
+          ...(o instanceof THREE.InstancedMesh
+            ? {
+                count: o.count,
+                instances: Array.from({ length: 4 }, (_, i) =>
+                  Array.from(o.instanceMatrix.array.slice(i * 16, i * 16 + 16)),
+                ),
+              }
+            : {}),
+          ...(pieces ? { pieces } : { geometry: geometryPrint(geometry) }),
+        };
+      });
+    };
+    const meshes = printMeshes();
     const colliders = worldColliders(c.bodies);
+    if (checkLifetime) {
+      assert.ok(view.setMounted);
+      const visibleMeshes = () => {
+        const visible: number[] = [];
+        view.root.traverseVisible((o) => {
+          if (o instanceof THREE.Mesh) visible.push(o.id);
+        });
+        return visible;
+      };
+      const visible = visibleMeshes();
+      view.setMounted(false);
+      assert.deepEqual(c.bodies, spawnBodies, 'unmount removes all furnishing colliders');
+      view.setMounted(true);
+      assert.deepEqual(worldColliders(c.bodies), colliders, 'remount restores identical colliders');
+      assert.deepEqual(printMeshes(), meshes, 'remount restores identical meshes and placements');
+      assert.deepEqual(visibleMeshes(), visible, 'remount restores mesh visibility');
+    }
     // A player standing in each fixed solid (its centre, and half a metre over it), then a few open spots: where the
     // mount clearance puts them, or null where it leaves them be.
     const probes = colliders
@@ -354,6 +386,20 @@ export function captureRing(
         leaf,
         body: c.kinematic.map((b) => [...b.quaternion]),
       });
+    }
+    if (checkLifetime) {
+      const ground = view.root.getObjectByName('ring-island-ground');
+      assert.ok(ground instanceof THREE.Mesh);
+      let groundDisposals = 0;
+      (ground.geometry as THREE.BufferGeometry).addEventListener('dispose', () => {
+        groundDisposals++;
+      });
+      assert.ok(view.setMounted && view.dispose);
+      view.setMounted(false);
+      view.dispose();
+      assert.deepEqual(c.bodies, spawnBodies, 'disposal leaves no owned colliders');
+      assert.equal(groundDisposals, 1);
+      assert.equal(c.disposedTiles(), 1);
     }
     return { meshes, colliders, clear, inspect, frames, thumps: c.thumps };
   } finally {
@@ -403,8 +449,8 @@ export async function ringGroundPlacements(g: ReturnType<typeof createIslandGrou
 }
 
 /** The record view: the island over the real builders, catalogue and `instantiate`, with the same recorders. */
-export async function captureRingAfter() {
-  const c = ringBindings();
+export async function captureRingAfter(polePennant?: boolean) {
+  const c = ringBindings(polePennant);
   const { compiled, definitions } = await import('../../src/prefab/catalogue.ts');
   const validation = await import('../../src/prefab/validate.ts');
   const { names } = await import('../../src/prefab/names.ts');
@@ -421,7 +467,16 @@ export async function captureRingAfter() {
   const createOwnedView = sourceFunction<typeof import('../../src/render/owned-view.ts').createOwnedView>(
     'src/render/owned-view.ts',
     'createOwnedView',
-    { THREE, owners: new WeakMap(), addBody: (b: BodySpec) => c.bodies.push(b), removeBody() {} },
+    {
+      THREE,
+      owners: new WeakMap(),
+      addBody: (b: BodySpec) => c.bodies.push(b),
+      removeBody: (b: BodySpec) => {
+        const index = c.bodies.indexOf(b);
+        assert.notEqual(index, -1, 'remove a registered collider');
+        c.bodies.splice(index, 1);
+      },
+    },
   );
   const runtime = sourceModule<typeof import('../../src/prefab/instantiate.ts')>(read('src/prefab/instantiate.ts'), {
     THREE,
@@ -440,19 +495,23 @@ export async function captureRingAfter() {
       shapes: [shape],
     }),
   });
-  return captureRing(c, (merge, g) => {
-    const { createRingIslandView } = sourceModule<{
-      createRingIslandView(g: unknown, cones: unknown, centre: { x: number; z: number }): View;
-    }>(read('src/entities/ring-island/view.ts'), {
-      ...c.bindings,
-      mergeGeometries: merge,
-      createOwnedView,
-      instantiate: runtime.instantiate,
-      railwayWorldRead: () => null, // permanent island before Ring's room-picked plot opens
-      definitions,
-      loadLevelArtifact: validation.loadLevelArtifact,
-      level: json('content/built/levels/ring-island.json'),
-    });
-    return createRingIslandView(g, RING_CONES, ringCentre);
-  });
+  return captureRing(
+    c,
+    (merge, g) => {
+      const { createRingIslandView } = sourceModule<{
+        createRingIslandView(g: unknown, cones: unknown, centre: { x: number; z: number }): View;
+      }>(read('src/entities/ring-island/view.ts'), {
+        ...c.bindings,
+        mergeGeometries: merge,
+        createOwnedView,
+        instantiate: runtime.instantiate,
+        railwayWorldRead: () => null, // permanent island before Ring's room-picked plot opens
+        definitions,
+        loadLevelArtifact: validation.loadLevelArtifact,
+        level: json('content/built/levels/ring-island.json'),
+      });
+      return createRingIslandView(g, RING_CONES, ringCentre);
+    },
+    true,
+  );
 }

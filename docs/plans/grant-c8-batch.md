@@ -272,7 +272,7 @@ Each is view only, under an hour, three to five files, with no world bump. Check
    them from their slabs. So from t0's and the nook's slabs Open is now offered right up to the plinth, and walking
    into a plinth's long side bumps its box open (before, neither under 1.33 m). The view's inspection gains `ledges`
    (the box's own `inspect()` is unchanged: the secrets golden stays). Today the ground round the lookout's block is
-   about 17.05, not 17.46, and a real jump lifts the feet 1.55 m; from 3 m out the old rule offered the box at the
+   17.03–17.12 m, and a real jump lifts the feet 1.55 m; from 3 m out the old rule offered the box at the
    jump's top and the new one doesn't (`secret-reach.ts` `spot=jump`; stills in `docs/world/grant-c8/`).
 2. **G25's look, the glider as one thing.** `src/entities/railway/glide-device-view.ts`,
    `src/entities/railway/reward-data.ts`, perhaps `src/entities/railway/glide-view.ts` (to share the roll). Seeds

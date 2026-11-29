@@ -175,7 +175,7 @@ test('runtime scatter body grouping retains the golden home bodies and tile orde
 
 // Step 13 (src/pois/): the fixture was captured on the pre-record code (capturePoisBefore at ab4d29ea) and is never
 // rewritten. Runtime values use the shared tolerance; part matrices are full precision, before Float32 quantization.
-test('POI parts, poses, colliders and lights match the pre-record code', async () => {
+test('POI goldens preserve placement and lights, and live bodies use ground material and turning sails', async () => {
   const actual = sameTurns(JSON.parse(JSON.stringify(await capturePoisAfter(loadLevel(null).groundAt))));
   prefabGolden(actual, sameTurns(JSON.parse(fs.readFileSync('test/fixtures/prefab-pois.json', 'utf8'))), 'pois');
   // The records' authored numbers that repeat a POI's own (content may not import src/pois/).
@@ -211,8 +211,9 @@ test('lookout meshes, buoys, colliders, footprint and view match the pre-record 
 // Ring Island world golden before the record conversion"). Both island fixtures include the approved J11 update.
 // Runtime values use the shared
 // tolerance; piece matrices are full precision, before Float32 quantization, and boxes read as unit boxes times size.
-let ringCapture: Promise<unknown> | undefined;
-const ringAfter = async () => JSON.parse(JSON.stringify(await (ringCapture ??= captureRingAfter()))) as unknown;
+let ringCapture: ReturnType<typeof captureRingAfter> | undefined;
+const ringWithPennant = () => (ringCapture ??= captureRingAfter());
+const ringAfter = async () => JSON.parse(JSON.stringify(await ringWithPennant())) as unknown;
 // The cliff kit now owns the 19 rim markers. Keep the historical fixtures intact and
 // compare every other piece, collider and corresponding clearance probe as before.
 function ringFixture(file: string) {
@@ -274,6 +275,22 @@ test('Ring Island massing pieces, colliders and clearance match the pre-placemen
   prefabGolden(await ringAfter(), ringFixture('test/fixtures/prefab-ring-massing.json'), 'ring-massing');
 });
 
+test('Ring Island remounts without the pennant mesh or its two footing colliders when disabled', async () => {
+  const enabled = await ringWithPennant();
+  const disabled = await captureRingAfter(false);
+  const pennant = enabled.meshes.find((mesh) => mesh.material.emissive === '#fff0c9');
+  assert.ok(pennant);
+  assert.equal(
+    disabled.meshes.some((mesh) => mesh.material.emissive === '#fff0c9'),
+    false,
+  );
+  assert.equal(disabled.meshes.length, enabled.meshes.length - 1);
+  assert.equal(disabled.colliders.length, enabled.colliders.length - 2);
+  const footingCount = ({ meshes }: typeof enabled) =>
+    meshes.flatMap((mesh) => ('pieces' in mesh ? mesh.pieces : [])).filter((piece) => piece.color === '#a6a29a').length;
+  assert.equal(footingCount(disabled), footingCount(enabled) - 2);
+});
+
 // Step 13 (the mushroom stall): the fixture was captured on the pre-record code (captureStallBefore, in the commit
 // "Capture the mushroom stall world golden before the record conversion") and is never rewritten. Runtime values use the
 // shared tolerance.
@@ -287,6 +304,14 @@ test('mushroom stall meshes, canvases, collider, footprint and Take target match
 // the shared tolerance; primitive matrices are full precision, before Float32 quantization, and boxes and columns read as
 // unit shapes times their size.
 test('secrets ground, ladder, colliders, boxes and Open target match the pre-record code', async () => {
-  const actual = JSON.parse(JSON.stringify(await captureSecrets()));
+  const actual = JSON.parse(
+    JSON.stringify(
+      await captureSecrets((bump, open, ledge) => {
+        assert.equal(typeof ledge, 'number');
+        assert.equal(bump, ledge, 'walking into firstpull uses its ledge');
+        assert.equal(open, ledge, 'the firstpull Open target uses its ledge');
+      }),
+    ),
+  );
   prefabGolden(actual, JSON.parse(fs.readFileSync('test/fixtures/prefab-secrets.json', 'utf8')), 'secrets');
 });
