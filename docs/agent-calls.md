@@ -18,6 +18,8 @@ The owner confirmed start-flow calls 7 to 9 on 28 November: [archived calls](dec
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 28 Nov | Default. Reuse the draft “Logs full” on the tree and keep the full-back swing. | [Opening works](game-design/place.md) | Builder | The press already gives a visible and audible refusal. | open |
+| 28 Nov | Default. Put a still red works pennant 3.3 m high at the side of the nearest automatic intake that needs a carried material, including partial loads. | [Opening works](game-design/place.md) | Builder | The shorter mast clears the rack while keeping the cloth below the tree canopy and distinct from the tall works signal. | open |
 | 28 Nov | Default. Home goals throw 24 confetti pieces. The return lever swings for half a second and the landing puff has 32 droplets. A held horn pad sits 5.5 cm down with a short spring on impact. Horn splashes use 20 droplets for a note, 36 for a chord and 22 for a greeting. | [Home Round](brainstorms/lane-c-part16.md) | Builder | Even burst sizes halve exactly on Low Detail, including the smallest horn splash. | open |
 | 28 Nov | Default 9. Canopy hoops use a 1.75 m crossing radius, 8 m relocation guard, 0.6 s cooldown and 12 s glide window. | [Outer-town toys](plans/lane-c-part13/build-1.md) | Builder | Visible friends can play the same ascending notes. | open |
 | 28 Nov | Default 10. Idle Ring crew cheer for 1.4 s with a 3 s cooldown. | [Outer-town toys](plans/lane-c-part13/build-1.md) | Builder | A grounded wave preserves the response under reduced motion. | open |

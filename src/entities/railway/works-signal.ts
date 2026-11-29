@@ -1,7 +1,7 @@
 // The room's current works, seen from across the railway. Local, with no collider or sound.
 import * as THREE from 'three/webgpu';
 import type { OwnedView } from '../../render/owned-view.ts';
-import { material } from '../../render/materials.ts';
+import { material, type ColourToken } from '../../render/materials.ts';
 import { camera } from '../../render/scene.ts';
 import { GOLD_ROPE } from '../../render/gold-rope.ts';
 import { H } from '../../place/terrain.ts';
@@ -62,14 +62,14 @@ function columnHeight(site: RoomWorks['site'], at: THREE.Vector3, island: Island
   return Math.ceil(height);
 }
 
-export function createPennant(owner: OwnedView) {
+export function createPennant(owner: OwnedView, colour: ColourToken = GOLD_ROPE) {
   const flag = new THREE.Group();
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 6, 6), material('timber'));
   mast.position.y = 3;
   const cloth = new THREE.BufferGeometry();
   cloth.setAttribute('position', new THREE.Float32BufferAttribute([0, 6, 0, 0, 4.65, 0, 2.65, 5.55, 0.28], 3));
   cloth.computeVertexNormals();
-  flag.add(mast, new THREE.Mesh(cloth, material('paintedToy', { colour: GOLD_ROPE, sidedness: 'double' })));
+  flag.add(mast, new THREE.Mesh(cloth, material('paintedToy', { colour, sidedness: 'double' })));
   owner.add(flag);
   return flag;
 }

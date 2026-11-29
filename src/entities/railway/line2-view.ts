@@ -72,7 +72,7 @@ import { createRailwayBoiler } from './boiler-view.ts';
 import { createRailwayPier } from './pier-view.ts';
 import { createForgeFinish } from './forge-finish.ts';
 import { FORGE_REWARDS, createForgeRewards } from './forge-rewards.ts';
-import type { RewardMark } from './stations.ts';
+import type { RewardMark, StationRun } from './stations.ts';
 import { furnaceMouthAtlas, furnaceMouthBox } from './furnace-mouth.ts';
 import { stockSign } from './stock-sign.ts';
 import { createCameraPullOut } from '../../render/camera-pull-out.ts';
@@ -1127,7 +1127,7 @@ export async function createRailwayLine2(
       convertedShown = railRow(rd.world()).convertedRails;
       boiler.resync();
     },
-    update(dt: number) {
+    update(dt: number, markIntake: (frame: StationRun) => void) {
       switchCamera.update(dt);
       // The frame's rows: the world is read once, here, and so is the tick; nothing below holds a row across a call
       // that can run a rule (depositLine2 is the last thing this does).
@@ -1420,10 +1420,12 @@ export async function createRailwayLine2(
         depotSign.nudge();
         uiSound('tick');
       } else if (!arrived) nudged = false;
-      if (unload > 0) return;
-      if (pathOpen && fg.used < LINE2_FORGE.logs && carry > 0 && near(forgeFrame.x, forgeFrame.z)) {
-        if (adapter.depositLine2('F', 1, 0)) unload = layout.TUNE.unloadS;
-        return;
+      if (pathOpen && fg.used < LINE2_FORGE.logs && carry > 0) {
+        markIntake(forgeFrame);
+        if (unload <= 0 && near(forgeFrame.x, forgeFrame.z)) {
+          if (adapter.depositLine2('F', 1, 0)) unload = layout.TUNE.unloadS;
+          return;
+        }
       }
       const k = active;
       if (!now || !framed(k)) return;
@@ -1431,10 +1433,13 @@ export async function createRailwayLine2(
         spec = LINE2_STATIONS[k]!,
         frame = frames[k]!;
       // Retry both materials while in reach, even after a refused attempt. Gates only hold laying.
-      if (job.start >= 0 || owed || !near(frame.x, frame.z)) return;
-      if (carry > 0 && job.stock < spec.bill[0] && adapter.depositLine2(spec.id, 1, 0)) unload = layout.TUNE.unloadS;
-      else if (railsCarry > 0 && job.railStock < spec.bill[1] && adapter.depositLine2(spec.id, 1, 2))
-        unload = layout.TUNE.unloadS;
+      if (job.start >= 0 || owed) return;
+      const wantsLogs = carry > 0 && job.stock < spec.bill[0];
+      const wantsRails = railsCarry > 0 && job.railStock < spec.bill[1];
+      if (wantsLogs || wantsRails) markIntake(frame);
+      if (unload > 0 || !near(frame.x, frame.z)) return;
+      if (wantsLogs && adapter.depositLine2(spec.id, 1, 0)) unload = layout.TUNE.unloadS;
+      else if (wantsRails && adapter.depositLine2(spec.id, 1, 2)) unload = layout.TUNE.unloadS;
     },
     /** Where the depot rack for stretch k stands (the rails shelf stands beside it: shelf-view.ts). */
     depotPlace,
