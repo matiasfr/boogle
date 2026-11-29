@@ -2,6 +2,7 @@
 import type { Vector3 } from 'three/webgpu';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { camera, toScreen, view } from '../../render/scene.ts';
+import './viewport.css';
 
 /** One bubble, two contents. Forward `show` from the Talk target, then `update` after prompts and the camera. */
 export function createSpeechCue(owner: OwnedView, at: Vector3, line?: string, distance = line ? 9 : 24) {
@@ -17,7 +18,7 @@ export function createSpeechCue(owner: OwnedView, at: Vector3, line?: string, di
     const words = document.createElement('span');
     words.className = 'speech-line';
     words.textContent = line;
-    inner.prepend(words);
+    el.append(words);
   }
   el.append(inner);
   (document.querySelector('.hud') ?? document.body).append(el);
@@ -55,8 +56,12 @@ export function createSpeechCue(owner: OwnedView, at: Vector3, line?: string, di
         (prompt || camera.position.distanceToSquared(at) < distance * distance)
       );
       if (!el.hidden) {
-        el.style.transform = `translate(${screen.x.toFixed(1)}px, ${screen.y.toFixed(1)}px)`;
-        if (line) el.classList.toggle('offer-left', screen.x > view.w - 320);
+        el.style.setProperty('--cue-x', `${screen.x.toFixed(1)}px`);
+        el.style.setProperty('--cue-y', `${screen.y.toFixed(1)}px`);
+        if (line) {
+          el.classList.toggle('offer-left', screen.x > view.w - 320);
+          el.classList.toggle('offer-below', screen.y < 120);
+        }
       }
     },
   };
