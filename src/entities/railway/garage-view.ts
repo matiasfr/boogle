@@ -977,10 +977,6 @@ export function createGarageView(
       yaw = target;
       settled = open;
     } else yaw += Math.sign(d) * step;
-    const atRest = Math.abs(wrap(yaw - restPose)) <= 1e-4;
-    rig.visible = solid(atRest);
-    // Keep the deck under anyone still supported by the retiring vehicle boxes.
-    if (!atRest && standingKey) yaw = restPose;
     rig.rotation.y = yaw;
 
     // Squash and settle after the hit.
@@ -997,6 +993,11 @@ export function createGarageView(
       answered && phase === 'moment'
         ? Math.sin((ms - MOMENT.answer) / 28) * 0.026 * Math.max(0, 1 - (ms - MOMENT.answer) / 300)
         : 0;
+
+    const atRest = Math.abs(wrap(yaw - restPose)) <= 1e-4;
+    rig.visible = solid(atRest);
+    // Keep the deck under anyone still supported by the retiring vehicle boxes.
+    if (!atRest && standingKey) rig.rotation.y = yaw = restPose;
 
     // Wheels and chuff at the room's fit. Through a moment the wheels run up from the boiler the part replaces (the
     // rows may already say fitted).
