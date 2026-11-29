@@ -442,10 +442,9 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
   const [{ addStatic, slab }, ground] = await Promise.all([import('../../place/land.ts'), islandGround()]);
   const mountBox = (b: GreyBox) =>
     addStatic({ kind: 'box', hx: b.w / 2, hy: b.h / 2, hz: b.d / 2 }, b, boxQuat(b), undefined, owner);
-  // The earlier routes fit 10,500 instances. Each added 10 m chord has a slab, two beds and four rails,
-  // with up to three bent pieces and a turnout at the destination.
+  // The Causeway adds two stringers per chord and one bearing at either end.
   const endingCapacity = [notch, causeway].reduce(
-    (sum, sp) => sum + 10 * Math.ceil((sp.END.at(-1)! - sp.from) / SEG) + 8,
+    (sum, sp) => sum + (sp === causeway ? 12 : 10) * Math.ceil((sp.END.at(-1)! - sp.from) / SEG) + 10,
     0,
   );
   // Twenty chords, each with a bed and two rails, for every row end that a departure can retain.
@@ -591,7 +590,8 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
         if (lay?.waiting.some((x) => s0 < x.s1 - 1e-6 && s1 > x.s0 + 1e-6)) continue;
         const slabStart = sp === causeway ? Math.max(s0, BELL_STOP + 60) : s0;
         const timber = !!sp.crossing;
-        const atBent = Math.round((s0 - sp.from) / SEG) % 2 === 0 && bentFree(s0);
+        const seaSpan = sp === causeway;
+        const atBent = Math.round((s0 - sp.from) / SEG) % (seaSpan ? 3 : 2) === 0 && bentFree(s0);
         if (timber) {
           // Carry the bent rhythm through to the surface visible from the car.
           const joint = atBent ? Math.min(s1, s0 + 0.55) : s0;
@@ -601,9 +601,20 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
             const lat = mid + side * (sp.width / 2 - 0.9);
             along(s0, s1, lat, lat, -0.4, 0.65, 0.75, TIMBER);
           }
+        } else if (s1 > slabStart && seaSpan) {
+          // Keep the full walking surface. Stringers carry its thin edge over the water.
+          along(slabStart, s1, mid, mid, 0, sp.width, 0.25, LOG);
+          for (const side of [-1, 1]) {
+            const lat = mid + side * (sp.width / 2 - 0.9);
+            along(slabStart, s1, lat, lat, -0.25, 0.85, 0.65, TIMBER);
+          }
+          if (slabStart === BELL_STOP + 60 || s1 === sp.END.at(-1)) {
+            const seat = slabStart === BELL_STOP + 60 ? slabStart : s1 - 1.8;
+            along(seat, Math.min(seat + 1.8, s1), mid, mid, -0.25, sp.width, 1.35, GREY_DARK);
+          }
         } else if (s1 > slabStart) along(slabStart, s1, mid, mid, 0, sp.width, 0.5, GREY);
         for (const t of tracks) track(s0, s1, t, t, cuts);
-        // A bent every 20 m where the deck stands clear of the ground: two posts to the sea bed and a cap.
+        // Two piles and a crosshead where the span stands clear of the ground.
         if (atBent) {
           const y = geo.y(s0);
           geo.world(s0, mid, q);
@@ -615,29 +626,30 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
           if (foot < y - 1.5) {
             geo.at(s0, P);
             const yaw = Math.atan2(P.ux, P.uz);
+            const pileWidth = seaSpan ? 1.2 : timber ? 0.8 : 0.5;
             for (const lat of [mid - sp.width / 2 + 0.9, mid + sp.width / 2 - 0.9]) {
               geo.world(s0, lat, q);
-              const top = y - (timber ? 1.65 : 0.5);
+              const top = y - (seaSpan ? 1.5 : timber ? 1.65 : 0.5);
               deck.box(
                 q.x,
                 (top + foot) / 2,
                 q.z,
-                timber ? 0.8 : 0.5,
+                pileWidth,
                 top - foot,
-                timber ? 0.8 : 0.5,
-                timber ? TIMBER : GREY_DARK,
+                pileWidth,
+                timber || seaSpan ? TIMBER : GREY_DARK,
                 yaw,
               );
             }
             geo.world(s0, mid, q);
             deck.box(
               q.x,
-              y - (timber ? 1.4 : 0.75),
+              y - (seaSpan ? 1.2 : timber ? 1.4 : 0.75),
               q.z,
-              sp.width,
-              0.5,
-              timber ? 1 : 0.6,
-              timber ? LOG : GREY_DARK,
+              seaSpan ? sp.width + 0.8 : sp.width,
+              seaSpan ? 0.6 : 0.5,
+              seaSpan ? 1.4 : timber ? 1 : 0.6,
+              timber || seaSpan ? LOG : GREY_DARK,
               yaw,
             );
           }
