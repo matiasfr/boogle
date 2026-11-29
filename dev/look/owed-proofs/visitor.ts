@@ -64,7 +64,7 @@ const probe = `
   window.__visitorCamera = (tick, water = false) => {
     const target = visitorPose(tick);
     window.__debugCam.set(
-      water ? [target.x - 25, SEA + 0.85, target.z - 18] : [deck.x, deckY + 3, deck.z],
+      water ? [target.x - 25, SEA + 0.85, target.z - 18] : [deck.x - 11, deckY - 2, deck.z],
       [target.x, SEA, target.z], water ? 65 : 52,
     );
   };
@@ -132,26 +132,32 @@ export async function run({ pages, onBoth, until, pair }: Proof) {
     await matched('pass-' + seconds, target);
   }
 
-  const reloadTick = pass + period + 60;
+  const reloadTick = pass + period + 35;
   await onBoth(`window.__visitorCamera(${reloadTick + 45})`);
   await until(read + `?.tick >= ${reloadTick}`, 300000);
   await pair('Crossing visitor · before Guest reloads', 'before-reload', read);
-  await guest!.ctx.addInitScript({
-    content: `
-      const visitorSetup = setInterval(async () => {
-        if (!window.boogle?.sync || !window.__debugCam) return;
-        clearInterval(visitorSetup);
-        try {
-          ${probe}
-          window.__visitorCamera(${reloadTick + 45});
-        } catch (error) { console.error(error); }
-      }, 15);
-    `,
-  });
   await guest!.page.reload({ waitUntil: 'domcontentloaded' });
   await enterGame(guest!.page, 45000);
+  await guest!.page.waitForFunction(() => window.boogle?.sync && window.__debugCam);
+  await guest!
+    .eval(
+      `
+    const { coverLifted: lifted } = await import('/src/boot/cover-hold.ts');
+    const deadline = performance.now() + 10000;
+    while (!lifted() && performance.now() < deadline) await new Promise(r => setTimeout(r, 25));
+    if (!lifted()) throw new Error('Guest world stayed covered');
+    const { x, y, z } = window.boogle.me.body.position;
+    const spawn = [x, y, z];
+    ${probe}
+    window.__visitorCamera(${reloadTick + 45});
+    return spawn;
+  `,
+    )
+    .then((spawn) => console.log('RELOAD SPAWN', spawn));
   await until(read + '?.ready && ' + read + '?.uncovered', 45000);
   await pair('Crossing visitor · Guest back in the room', 'after-reload', read);
+  if ((await guest!.eval<number>(`return ${read}.tick`)) >= pass + period + 350)
+    throw new Error('Guest returned to the crossing after the surface window');
   await matched('after-reload', reloadTick, true);
 
   const waterTick = Math.max(pass + period + 170, (await friend!.eval<number>(`return ${read}.tick`)) + 2);
