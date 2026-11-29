@@ -48,7 +48,12 @@ test('a blocked notice that becomes visible after the first frame is counted', (
   onPlayMark((name) => marks.push(name));
   const frames: (() => void)[] = [];
   let visible = false;
-  graphicsNoticePaint(true, false, () => visible, (fn) => frames.push(fn))();
+  graphicsNoticePaint(
+    true,
+    false,
+    () => visible,
+    (fn) => frames.push(fn),
+  )();
   frames.shift()!();
   assert.deepEqual(marks, []);
   visible = true;

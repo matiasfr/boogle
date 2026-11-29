@@ -11,12 +11,17 @@ export function graphicsNoticePaint(
   return () => {
     if (scheduled) return;
     scheduled = true;
-    frame(() => {
-      if (visible())
-        frame(() => {
-          const reason = rendererInit ? (hasGpu ? 'init-failed' : 'no-api') : 'other';
-          if (visible()) playMark('graphics_notice_shown', { reason });
-        });
-    });
+    let previousVisible = false;
+    const check = () => {
+      const shown = visible();
+      if (shown && previousVisible) {
+        const reason = rendererInit ? (hasGpu ? 'init-failed' : 'no-api') : 'other';
+        playMark('graphics_notice_shown', { reason });
+        return;
+      }
+      previousVisible = shown;
+      frame(check);
+    };
+    frame(check);
   };
 }

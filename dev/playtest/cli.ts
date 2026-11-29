@@ -80,7 +80,10 @@ function printList(list: PlaySession[]) {
 
 try {
   const guestsOnly = !all && !comparing && (!args[0] || args[0] === 'latest');
-  const list = await listSessions({ excludeBots: guestsOnly });
+  const list =
+    comparing || (args[0] && args[0] !== 'latest')
+      ? await server.listForLookup()
+      : await listSessions({ excludeBots: guestsOnly });
   if (comparing) {
     const [a, b] = args;
     if (!a || !b) throw new Error('--compare needs two sessions');

@@ -298,7 +298,7 @@ async function gather(wants: string[], since: string | undefined, offline: boole
     else if (offline) throw new Error(`no session "${want}" under ${where()} (--offline: not fetched)`);
     else {
       server ??= playdata();
-      list ??= await server.list();
+      list ??= await server.listForLookup();
       const row = resolveSession(list, want);
       await server.download(row.id);
       files.push(path.join(OUT, `${row.id}.jsonl`));

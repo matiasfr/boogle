@@ -34,9 +34,12 @@ test('playtest can open an exact guest ID printed by its guest list', () => {
       return Response.json(url.searchParams.get('bots') === '0' ? [guest] : bots);
     };
   `;
-  const run = (args: string[]) => spawnSync(process.execPath,
-    ['--import', 'data:text/javascript,' + encodeURIComponent(preload), 'dev/playtest/cli.ts', ...args],
-    { encoding: 'utf8', env: { ...process.env, REPORT_TOKEN: 'test-only' } });
+  const run = (args: string[]) =>
+    spawnSync(
+      process.execPath,
+      ['--import', 'data:text/javascript,' + encodeURIComponent(preload), 'dev/playtest/cli.ts', ...args],
+      { encoding: 'utf8', env: { ...process.env, REPORT_TOKEN: 'test-only' } },
+    );
   const listing = run([]);
   assert.match(listing.stdout, /review-guest-001/);
   const exact = run([id, '--solo', '--no-map']);
