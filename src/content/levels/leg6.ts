@@ -73,25 +73,22 @@ const rocks = shelf.map(([x, z, yaw, w], i) => ({
 
 // Each inclined face runs from a toe buried in the reef to a crown buried in
 // its pier. The box extends back into the limestone, closing both ends.
-function batter(id: string, x: number, z: number, yaw: number, width: number, height: number, flare: number) {
-  const pitch = -Math.atan2(flare + 1.5, height);
-  const thickness = flare + 2;
-  const setback = (flare - 1.5 - thickness * Math.cos(pitch)) / 2;
+function batter(id: string, pos: number[], yaw: number, pitch: number, scale: number[]) {
   return {
     id: 'foot-' + id,
     prefab: 'greybox.box',
-    pos: [x + setback * Math.sin(yaw), 4 + height / 2, z + setback * Math.cos(yaw)],
+    pos,
     rot: [yaw, pitch, 0],
-    scale: [width, height / Math.cos(pitch), thickness],
+    scale,
     params: { colour: '#aca48e' },
   };
 }
 
 const feet = [
-  batter('near-face', -1607, -971, 1.53, 18, 20, 2.7),
-  batter('near-return', -1620, -983, Math.PI, 24, 15, 1.1),
-  batter('far-face', -1607, -1029, 1.63, 19, 31, 5.8),
-  batter('far-return', -1620, -1017, 0, 25, 25, 4.6),
+  batter('near-face', [-1609, 14, -971], 1.53, -0.21, [18, 21, 5]),
+  batter('near-return', [-1620, 11.5, -981], 3.14, -0.18, [24, 16, 3.5]),
+  batter('far-face', [-1609, 19.5, -1029], 1.63, -0.23, [19, 32, 8]),
+  batter('far-return', [-1620, 16.5, -1019], 0, -0.25, [25, 26, 7]),
 ];
 
 export const levels = (['notch', 'original'] as const).map((place) => {
