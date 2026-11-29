@@ -8,6 +8,7 @@
 import * as THREE from 'three/webgpu';
 import { angleLerp } from '../math.ts';
 import { reducedMotion } from '../constants.ts';
+import { gorgeStop } from '../sim/railway-lap.ts';
 import { riderWalk, poseRiderWalk, type RiderWalk } from '../entities/railway/rider-shuffle.ts';
 import { mulberry32 } from '../sim/rng.ts';
 import { RAIL_LINES, RAIL_TRAINS } from '../sim/railway-lines.ts';
@@ -1289,7 +1290,9 @@ function updateRiderShuffle(
         side,
         target,
         boards,
-        0.25 + order * 0.09 + (boards && unload && previous.count ? 2.5 : 0),
+        order,
+        unload && previous.count > 0 && count > 0,
+        stop === gorgeStop,
       );
       if (walk) walks.set(g, walk);
       else walks.delete(g);

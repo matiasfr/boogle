@@ -16,7 +16,9 @@ export function riderWalk(
   side: number,
   queue: Vector3,
   boards: boolean,
-  delay: number,
+  order: number,
+  exchange = false,
+  gorge = false,
 ): RiderWalk | null {
   const hinge = steps
     .filter((step) => step.userData.side === side)
@@ -41,6 +43,12 @@ export function riderWalk(
   ];
   // Give each seat at this door its own crossing time, independent of how far its queue slot is.
   const door = 0.55 + lane * 0.38;
+  // Keep leavers on the platform edge, walking away from their door beside the waiting row.
+  if (gorge && !boards) {
+    points[5] = world(x + side * 1.15, y, z + Math.sign(z) * 2.6);
+    points[5].y = queue.y;
+  }
+  let delay = 0.25 + order * 0.09;
   let times: number[];
   if (!boards) {
     delay += lane * 0.65;
@@ -48,6 +56,11 @@ export function riderWalk(
   } else {
     points.reverse();
     times = [0, door * 0.48, door, door + 0.18, door + 0.55, 3].reverse().map((t) => 3 - t);
+  }
+  if (exchange) {
+    // The last leaver clears the tread before the queue moves; both waves fit a normal stop.
+    delay = (delay + (boards ? 4.8 : 0)) * 0.56;
+    times = times.map((t) => t * 0.56);
   }
   return { points, times, elapsed: -delay, boards };
 }
