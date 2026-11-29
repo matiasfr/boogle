@@ -275,3 +275,7 @@ The retained run took the exclusive slot at load 9.51. First-pass capture loads 
 Three preliminary runs used the same command, the first two without `final` and the third with `return`. The first was interrupted before its clock verdict. The second passed its final clock check but its reload probe timed out. The third passed its clock check but the probe failed while reading the spawn vector. The stills above are from the completed run.
 
 Not tested on a device.
+
+### High Gorge occupied-platform exchange · 2026-11-29
+
+[Two-player capture](high-gorge-doorway-clearance.jpg). At tick 18963 both clients showed four active exiting figures (seats 0–3) and two boarding figures (seats 0–1) after the arrival at 18961. In the final right-hand frame the red rider is on the step, the purple rider has reached the deck and the orange rider is farther along it. The capture ends during the exchange. Across the four tested Gorge layouts, the minimum separation between the first four visible exit paths was 0.60 m.

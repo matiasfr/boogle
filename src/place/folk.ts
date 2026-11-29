@@ -8,6 +8,7 @@
 import * as THREE from 'three/webgpu';
 import { angleLerp } from '../math.ts';
 import { reducedMotion } from '../constants.ts';
+import { gorgeStop } from '../sim/railway-lap.ts';
 import { riderWalk, poseRiderWalk, type RiderWalk } from '../entities/railway/rider-shuffle.ts';
 import { mulberry32 } from '../sim/rng.ts';
 import { RAIL_LINES, RAIL_TRAINS } from '../sim/railway-lines.ts';
@@ -52,7 +53,7 @@ const COUNT =
   VILLAGE_MAX +
   CAMP * 2 +
   STATION +
-  RIDERS * RAIL_TRAINS.length +
+  2 * RIDERS * RAIL_TRAINS.length +
   WAITING * 2 +
   DRIVERS +
   COMMUTERS +
@@ -282,6 +283,8 @@ const riders = Array.from({ length: RIDERS * RAIL_TRAINS.length }, (_, k) =>
     rideRotation: new THREE.Quaternion(),
   }),
 );
+// A vacated seat can board again while its previous occupant is still walking.
+const alighters = new Map<Guy, Guy>();
 const waiting = Array.from({ length: WAITING * 2 }, (_, k) =>
   make('waiting', 0, 0, { on: false, seat: k % WAITING, camp: Math.floor(k / WAITING) }),
 );
@@ -1231,6 +1234,11 @@ function setRiders(slot: number, count: number, car: RiderCar | null) {
   }
   for (const g of riders)
     if (g.camp === slot) {
+      const alighter = alighters.get(g);
+      if (alighter) {
+        walks.delete(alighter);
+        alighter.on = false;
+      }
       walks.delete(g);
       if (!car || g.seat >= count) g.tint = null;
       g.on = !!car && g.seat < count;
@@ -1244,6 +1252,7 @@ function updateRiderShuffle(
   slot: number,
   count: number,
   car: RiderCar,
+  unload: boolean,
   stop: number,
   platform: PlatformCentre | undefined,
   steps: THREE.Object3D[],
@@ -1252,7 +1261,7 @@ function updateRiderShuffle(
   tick: number,
 ) {
   const previous = riderHistory.get(slot);
-  if (previous?.count === count && !walks.size) {
+  if (!unload && previous?.count === count && !walks.size) {
     previous.tick = tick;
     return;
   }
@@ -1263,13 +1272,9 @@ function updateRiderShuffle(
     previous && continuous && queue && near && !reducedMotion && tick >= previous.tick && tick - previous.tick < 5;
   if (!animate) {
     if (!previous || previous.count !== count || walks.size) setRiders(slot, count, car);
-  } else if (previous.count !== count) {
-    const first = Math.min(previous.count, count),
-      last = Math.max(previous.count, count);
-    const boards = count > previous.count;
-    for (const g of riders) {
-      if (g.camp !== slot || g.seat < first || g.seat >= last) continue;
-      const order = g.seat - first;
+  } else if (unload || previous.count !== count) {
+    const staying = unload ? 0 : Math.min(previous.count, count);
+    const shuffle = (g: Guy, boards: boolean, order: number) => {
       const index = boards ? (queue.remaining() + order) % WAITING : order;
       const { x, y, z, yaw } = queue.at(index, platform);
       const target = new THREE.Vector3(x, y, z);
@@ -1278,7 +1283,17 @@ function updateRiderShuffle(
         target.z -= Math.sin(yaw) * 1.3;
         for (const footprint of feet) outOf(footprint, target, WALL);
       }
-      const walk = riderWalk(car.mesh, car.seats[g.seat]!, steps, side, target, boards, 0.25 + order * 0.09);
+      const walk = riderWalk(
+        car.mesh,
+        car.seats[g.seat]!,
+        steps,
+        side,
+        target,
+        boards,
+        order,
+        unload && previous.count > 0 && count > 0,
+        stop === gorgeStop,
+      );
       if (walk) walks.set(g, walk);
       else walks.delete(g);
       if (walk && boards) {
@@ -1287,6 +1302,22 @@ function updateRiderShuffle(
         leavingQueue.set(source, g);
       }
       g.on = !!walk || boards;
+    };
+    for (const g of riders) {
+      if (g.camp !== slot || g.seat < staying) continue;
+      if (g.seat < previous.count) {
+        let exit = alighters.get(g);
+        if (!exit) {
+          exit = make('rider', g.x, g.z, { camp: slot, seat: g.seat, rideRotation: new THREE.Quaternion() });
+          alighters.set(g, exit);
+        }
+        exit.tint = g.tint ?? COLORS[g.k % COLORS.length]!;
+        shuffle(exit, false, g.seat - staying);
+        walks.delete(g);
+        g.on = false;
+        g.tint = null;
+      }
+      if (g.seat < count) shuffle(g, true, g.seat - staying);
     }
   }
   if (previous) {
@@ -1347,7 +1378,7 @@ function resetFolk() {
       g.yaw = Math.PI;
     }
   }
-  for (const g of [...riders, ...waiting]) g.on = false;
+  for (const g of [...riders, ...alighters.values(), ...waiting]) g.on = false;
   riderCars.clear();
   queues.clear();
   walks.clear();

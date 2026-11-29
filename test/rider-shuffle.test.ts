@@ -7,6 +7,8 @@ import { gorgeRiderPlatform, riderQueuePoint } from '../src/entities/railway/rid
 import { riderWalk, poseRiderWalk } from '../src/entities/railway/rider-shuffle.ts';
 import type { CoachSeat } from '../src/entities/railway/coach-kit.ts';
 
+import { TRAIN } from '../src/sim/railway-train.ts';
+
 const glb = readFileSync(new URL('../assets/built/rider-coach.glb', import.meta.url));
 const nodes = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))).nodes as {
   name: string;
@@ -24,8 +26,8 @@ const steps = nodes
 
 for (const joined of [false, true])
   for (const homeward of [false, true])
-    for (const boards of [false, true]) {
-      test(`Gorge riders stay clear during ${boards ? 'boarding' : 'exit'}, joined=${joined}, homeward=${homeward}`, () => {
+    for (const mode of ['boarding', 'exit', 'exchange', 'dwell']) {
+      test(`Gorge rider ${mode}, joined=${joined}, homeward=${homeward}`, () => {
         const west = joined && homeward;
         const p = gorgeRiderPlatform(west);
         const s = LINE2_END_S - 20;
@@ -35,18 +37,36 @@ for (const joined of [false, true])
         coach.position.set(rail.x, line2Y(s), rail.z);
         coach.rotation.y = Math.atan2(dir.ux, dir.uz) + (homeward ? Math.PI : 0);
         const side = (west ? 1 : -1) * (homeward ? -1 : 1);
-        const walks = seats.map((seat, i) => {
-          const q = riderQueuePoint(i, 1, p, dir, { x: 0, y: 0, z: 0, yaw: 0 });
-          const queue = new Vector3(q.x, q.y, q.z);
-          if (!boards) {
-            queue.x += Math.cos(q.yaw) * 1.3;
-            queue.z -= Math.sin(q.yaw) * 1.3;
-          }
-          const local = coach.worldToLocal(queue.clone());
-          assert.ok(local.x * side >= 1.8 && local.x * side <= 6.3, 'queue on platform slab');
-          assert.ok(Math.abs(local.y - 0.9) < 0.02, 'queue at deck height');
-          return riderWalk(coach, seat, steps, side, queue, boards, 0.25 + i * 0.09)!;
-        });
+        const group = (boards: boolean) =>
+          seats.map((seat, i) => {
+            const q = riderQueuePoint(i, 1, p, dir, { x: 0, y: 0, z: 0, yaw: 0 });
+            const queue = new Vector3(q.x, q.y, q.z);
+            if (!boards) {
+              queue.x += Math.cos(q.yaw) * 1.3;
+              queue.z -= Math.sin(q.yaw) * 1.3;
+            }
+            const local = coach.worldToLocal(queue.clone());
+            assert.ok(local.x * side >= 1.8 && local.x * side <= 6.3, 'queue on platform slab');
+            assert.ok(Math.abs(local.y - 0.9) < 0.02, 'queue at deck height');
+            return riderWalk(
+              coach,
+              seat,
+              steps,
+              side,
+              queue,
+              boards,
+              i,
+              mode === 'exchange' || mode === 'dwell',
+              true,
+            )!;
+          });
+        const walks =
+          mode === 'boarding' ? group(true) : mode === 'exit' ? group(false) : [...group(false), ...group(true)];
+        if (mode === 'dwell') {
+          for (const walk of walks)
+            assert.ok(walk.times.at(-1)! - walk.elapsed <= TRAIN.dwellTicks * 0.1, 'finishes before departure');
+          return;
+        }
         // Between consecutive waypoints each relative trajectory is a straight segment.
         const times = [...new Set([0, ...walks.flatMap((w) => w.times.map((t) => t - w.elapsed))])].sort(
           (a, b) => a - b,
@@ -65,8 +85,10 @@ for (const joined of [false, true])
               const start = previous.length ? previous[i]!.clone().sub(previous[j]!) : end.clone();
               const delta = end.sub(start);
               const nearest = delta.lengthSq() ? Math.max(0, Math.min(1, -start.dot(delta) / delta.lengthSq())) : 0;
+              const opposite = walks[i]!.boards !== walks[j]!.boards;
+              if ([walks[i]!, walks[j]!].some((w) => !w.boards && w.elapsed > w.times.at(-1)! + 1e-9)) continue;
               assert.ok(
-                start.addScaledVector(delta, nearest).length() > 0.025,
+                start.addScaledVector(delta, nearest).length() > (opposite || !walks[i]!.boards ? 0.45 : 0.025),
                 `seats ${i} and ${j} approaching ${time}s`,
               );
             }

@@ -28,6 +28,7 @@ import {
   TRAIN_PHASE,
   TRAIN_HOME,
   trainAlong,
+  trainDir,
   trainWakeAt,
   trainRequestable,
   type RailTrain,
@@ -35,7 +36,8 @@ import {
 import { LINE2, RAIL_LINES, RAIL_TRAINS, RAIL_HALTS } from '../../sim/railway-lines.ts';
 import { LINE2_STATIONS } from '../../sim/railway-line2-layout.ts';
 import { STEEL } from '../../sim/railway-ring-layout.ts';
-import { TRADE } from '../../sim/railway-trade-layout.ts';
+import { routeAhead } from '../../sim/railway-queries-trade.ts';
+import { TRADE, lineRoute } from '../../sim/railway-trade-layout.ts';
 import { WORKS } from '../../sim/railway-works-layout.ts';
 import { line2Active, line2Trains } from '../../sim/railway-queries-line2.ts';
 import {
@@ -1301,6 +1303,10 @@ export async function createRailwayTrains(
             tr.slot,
             riders,
             tr.riderCar,
+            tr.last?.phase === TRAIN_PHASE.RUN &&
+              row.phase === TRAIN_PHASE.STAND &&
+              trackLine(tr.slot) === LINE2 &&
+              row.at === routeAhead(w, lineRoute(LINE2), trainDir(tr.last)),
             // The crowd meets the coach at the halt on its running line.
             on && trackLine(tr.slot) === LINE2 && row.phase === TRAIN_PHASE.STAND ? row.at : -1,
             riderPlatform,
