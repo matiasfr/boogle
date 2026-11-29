@@ -257,12 +257,12 @@ export function initInput() {
     if (!devInputBlocked()) useUp();
     interactUp();
   });
-  grabBtn.addEventListener('pointercancel', () => {
+  function cancelGrab() {
     interactUp();
-    me.charging = false;
-    me.suppressUp = false;
-  });
-  grabBtn.addEventListener('lostpointercapture', interactUp);
+    cancelCharge();
+  }
+  grabBtn.addEventListener('pointercancel', cancelGrab);
+  grabBtn.addEventListener('lostpointercapture', cancelGrab);
 
   // Gamepad layout for the built-in controls (src/player/controls.ts; features register their own).
   describeControl('move', {
