@@ -138,6 +138,7 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
   const cw = 1024,
     ch = Math.round((cw * 0.65) / 1.2);
   let countPainted = false;
+  let boardLines: string[] = [];
   const ink = {
     font: '',
     measureText(line: string) {
@@ -172,6 +173,7 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
       instantiate: (_key: string, _placement: unknown, options: { paintLabel?: typeof paintBoard }) => ({
         setEnabled() {},
         relabel(_key: string, lines: string[]) {
+          boardLines = lines;
           (options.paintLabel ?? defaultPaint)({ cw, ch, g: ink as unknown as CanvasRenderingContext2D }, lines);
         },
       }),
@@ -181,8 +183,9 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
     countPainted = false;
     create({}, ground, () => new THREE.Vector3(), 0, hub).update({}, true);
     assert.ok(countPainted);
+    assert.ok(boardLines.includes(`[Placeholder: ${hub === 1 ? 'Stone' : 'Steel'} 8 / 16]`));
+    assert.match(boardLines.at(-1)!, hub === 1 ? /Quarry trains/ : /Ringworks trains/);
   }
-  assert.ok(countPainted);
 });
 
 test('every Ring stone count and three long donor names fit inside the rim', () => {
