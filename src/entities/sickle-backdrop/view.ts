@@ -15,7 +15,7 @@ import {
   vertexStage,
 } from 'three/tsl';
 import html from '../../../docs/world/map-prototypes.html?raw';
-import { clipHalf, layout, parseMapPage, type XZ } from '../../sickle/map-data.ts';
+import { layout, parseMapPage, type XZ } from '../../sickle/map-data.ts';
 import { QUAY_RAMP_MOUTH, quayRampOutline } from '../../sickle/quay-ramp-mouth.ts';
 import { rockLayers } from '../../place/ground-material.ts';
 import { definitions } from '../../prefab/catalogue.ts';
@@ -158,70 +158,30 @@ export function createBackdrop() {
       triangle(b, y1, a, y0, b, y0);
     };
     const at = (a: XZ, b: XZ, u: number): XZ => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-    if (land.id === 'wall-cn' || land.id === 'wall-cs') {
-      const wall = definitions['greybox.canopy-lands']!.colliders[land.id === 'wall-cn' ? 1 : 2]!;
-      if (wall.shape !== 'trimesh') throw new Error('Canopy cleft needs its authored rock faces');
-      for (const index of wall.indices) {
-        const offset = 3 * index;
-        vertices.push(wall.vertices[offset]!, wall.vertices[offset + 1]!, wall.vertices[offset + 2]!);
-      }
-      add(geometry(), '#c9c5bb');
-      continue;
-    }
     if (chalk) {
-      // Cut shoulders at opposite ends along the islet's long axis. Shared cut edges close each riser.
-      const angle = THREE.MathUtils.degToRad(land.rot ?? 0);
-      const along = ([x, z]: XZ) => (x - land.c![0]) * Math.cos(angle) + (z - land.c![1]) * Math.sin(angle);
-      let ring = outline;
-      let y = -10;
-      for (const [level, end] of [
-        [top * 0.76, -0.6],
-        [top * 0.9, 0.44],
-        [top, 0],
-      ] as const) {
-        for (let i = 0; i < ring.length; i++) quad(ring[i]!, ring[(i + 1) % ring.length]!, y, level);
-        if (end === 0) cap(ring, level);
-        else {
-          const side = (p: XZ) => Math.sign(end) * (along(p) - end * land.r![0]);
-          cap(clipHalf(ring, side), level);
-          ring = clipHalf(ring, (p) => -side(p));
-        }
-        y = level;
+      const canopy = land.id === 'wall-cn' || land.id === 'wall-cs';
+      const cliff = canopy
+        ? definitions['greybox.canopy-lands']!.colliders[land.id === 'wall-cn' ? 1 : 2]!
+        : definitions[`greybox.${land.id}`]!.colliders[0]!;
+      if (cliff.shape !== 'trimesh') throw new Error('White Wall needs its solid chalk beds');
+      // The same triangles carry both the distant colour and the resident backing.
+      // Colour a whole bed at a time; no coplanar fins or second silhouette.
+      const palette = canopy
+        ? ['#d3d1c1', '#c9c5bb', '#c8c4b9', '#c9c5bb', '#aea99f']
+        : ['#d4d2c0', '#cecabc', '#c9c5bb', '#d7d3c7', '#c6c2b6', '#a8a499', '#96948c'];
+      const tints = palette.map((tint) => new THREE.Color(tint));
+      const colours: number[] = [];
+      const perSection = 3 + 6 * (tints.length - 1);
+      for (const [i, index] of cliff.indices.entries()) {
+        const offset = 3 * index;
+        vertices.push(cliff.vertices[offset]!, cliff.vertices[offset + 1]!, cliff.vertices[offset + 2]!);
+        const inSection = i % perSection;
+        const tint = tints[Math.ceil((inSection - 2) / 6)]!;
+        colours.push(tint.r, tint.g, tint.b);
       }
-      // The White Wall stays chalk: the kit's stepped courses, not its sandstone (his word, 25 November).
-      add(geometry(), '#c9c5bb');
-      // Low-angle bedding planes exposed on the two southern approach cliffs.
-      if (land.id === 'wall-s2' || land.id === 'wall-s1') {
-        for (const [bed, tint] of [
-          [27, '#c1bdb2'],
-          [54, '#d2cfc3'],
-          [79, '#c8c4b8'],
-        ] as const) {
-          vertices.length = 0;
-          const edge = (p: XZ) => {
-            const s = along(p);
-            const crest = bed + s * 0.035 + 2.5 * Math.sin(s / 46 + bed);
-            const relief = Math.max(0, 1.8 + 2.7 * Math.sin(s / 61 + bed));
-            const dx = p[0] - land.c![0],
-              dz = p[1] - land.c![1];
-            const scale = relief / Math.hypot(dx, dz);
-            const lip: XZ = [p[0] + dx * scale, p[1] + dz * scale];
-            return { crest, relief, lip };
-          };
-          for (let i = 0; i < outline.length; i++) {
-            const p = outline[i]!,
-              q = outline[(i + 1) % outline.length]!;
-            const a = edge(p),
-              b = edge(q);
-            if (!a.relief && !b.relief) continue;
-            triangle(p, a.crest + a.relief, a.lip, a.crest, q, b.crest + b.relief);
-            triangle(q, b.crest + b.relief, a.lip, a.crest, b.lip, b.crest);
-            triangle(a.lip, a.crest, p, a.crest - 2 * a.relief, b.lip, b.crest);
-            triangle(b.lip, b.crest, p, a.crest - 2 * a.relief, q, b.crest - 2 * b.relief);
-          }
-          add(geometry(), tint);
-        }
-      }
+      const geo = geometry();
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+      parts.push(geo);
       continue;
     }
     cap(outline, top);
