@@ -105,3 +105,11 @@ The arrow point hit the full-screen touch layer and the game's pointer handler a
   Windows captures are unverified.
 - Exact timing, motion cadence, audio, cut skipping and the identity of the hardwood visible in the cut remain
   unverified. **Not tested on a device.**
+
+## 2026-11-29 — Phone reward cards clear the touch controls
+
+At 390 × 844 the old pack card covered Jump. With the shared layout change, its lower border sits 12 CSS pixels above Ping. The title and down arrow fit on one line, and Jump and Grab are fully visible. Both looks used the same fixed camera, the q1-done seed and the pack claim at the forge shelf. [Before](forge-rewards-looks/pack-before-2026-11-29.png) · [After](forge-rewards-looks/pack-after-2026-11-29.png)
+
+At 844 × 390 the pack card fits to the left of the button cluster. In the 390 × 844 second-jump capture from q4-done, both lines and the arrow fit above Ping, with Hook visible beside Jump. These fixed-camera stills show the HUD at native scale with side padding. The floating stick was idle, and the emulated viewport had zero safe-area insets. [Landscape pack](forge-rewards-looks/pack-landscape-2026-11-29.png) · [Portrait second jump](forge-rewards-looks/jump-after-2026-11-29.png)
+
+A separate portrait pack claim exercised a browser-trusted touchscreen press at the center of the down arrow. The card stayed open through the press and closed on release. Each look recorded advancing WebGPU frames and passed its error checks. **Not tested on a device.**
