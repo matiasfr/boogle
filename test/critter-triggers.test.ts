@@ -1222,10 +1222,13 @@ test('Wall flocks and the deep school respond only to incoming fleet engines', a
   const rings = prefabs
     .map((p) => {
       const c = p.colliders[0]!;
-      if (c.shape !== 'trimesh') throw Error('Expected chalk prism');
-      return c.vertices
-        .flatMap((x, i, a) => (i % 3 === 0 && a[i + 1] === 120 ? [{ x, z: a[i + 2]! }] : []))
-        .slice(0, -1);
+      if (c.shape !== 'trimesh') throw Error('Expected chalk headland');
+      // The tide lip is the widest ring; birds and fish clear its entire envelope.
+      const stations = (c.vertices.length / 3 - 1) / 7;
+      return Array.from({ length: stations }, (_, i) => {
+        const offset = 3 * (5 * stations + 1 + i);
+        return { x: c.vertices[offset]!, z: c.vertices[offset + 2]! };
+      });
     })
     .concat([landPoints('wall-cs'), landPoints('wall-cn')]);
   const listeners = detailListeners.size;

@@ -3,7 +3,7 @@
   "format": "boogle-level",
   "place": "wall-south",
   "placements": [
-    {"id":"wall-s2","pos":[0,0,0],"prefab":"greybox.wall-s2"},
+    {"id":"wall-s2","params":{"firstBed":33,"lastBed":42},"pos":[0,0,0],"prefab":"greybox.wall-s2"},
     {"id":"wall-s1","pos":[0,0,0],"prefab":"greybox.wall-s1"}
   ],
   "rotation": "yaw, pitch, roll in radians, order YXZ",

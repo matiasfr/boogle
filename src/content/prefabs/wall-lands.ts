@@ -229,20 +229,67 @@ const rings = {
   ],
 } as const;
 
-const centres = {
-  'wall-s2': [-720, 760],
-  'wall-s1': [-960, 360],
-  'wall-n2': [-760, -1030],
-  'wall-n1': [-460, -1490],
+// The lip follows the surveyed shoreline. From it the sea cuts inland; above it
+// each cape loses height towards its ends and rolls down its seaward back.
+const sections = {
+  'wall-s2': { cx: -720, cz: 760, back: 32, waist: 9, cut: 4, end: 31 },
+  'wall-s1': { cx: -960, cz: 360, back: 23, waist: 6, cut: 3, end: 43 },
+  'wall-n2': { cx: -760, cz: -1030, back: 39, waist: 11, cut: 4, end: 27 },
+  'wall-n1': { cx: -460, cz: -1490, back: 28, waist: 8, cut: 5, end: 53 },
 } as const;
-export const prefabs = (Object.keys(rings) as (keyof typeof rings)[]).map((id) => {
-  const ring = rings[id];
-  const points = ring.map(([x, z]) => ({ x, z }));
-  const [cx, cz] = centres[id];
-  return definePrefab({
+
+function headland(id: keyof typeof rings) {
+  const { cx, cz, back, waist, cut, end } = sections[id];
+  const points = rings[id].map(([x, z]) => ({ x, z }));
+  const mesh = landPrism(points, 120, cx, cz, -10);
+  const n = points.length;
+  const indices: number[] = [];
+  // The survey visits the outer tip, the back (station 14), the inner tip
+  // and finally the train-facing cheek (station 40). Profiles use whole
+  // percent setbacks on the surveyed radials and centimetres in plan.
+  const bands: number[][] = [[], [], [], [], []];
+  const sideRings = [...bands.map((_, k) => (2 + k) * n + 1), n];
+  for (const [i, { x, z }] of points.entries()) {
+    const roll = Math.max(0, 14 - Math.abs(i - 14));
+    const nose = Math.max(0, 14 - Math.min(i, Math.abs(i - 27), n - i));
+    const crest = 120 - Math.floor((back * roll + end * nose) / 14);
+    const shoulder = 2 + Math.floor((waist * roll) / 14);
+    const spur = id === 'wall-s2' && [35, 38, 40].includes(i);
+    const tide = 13 + Math.floor(nose / 3) + (spur ? 9 : 0);
+    const toe = cut + (spur ? -1 : 1);
+    const point = (percent: number, y: number) => [
+      (Math.round(x * 100) * (100 - percent) + cx * 100 * percent) / 10000,
+      y,
+      (Math.round(z * 100) * (100 - percent) + cz * 100 * percent) / 10000,
+    ];
+    mesh.vertices.splice(3 * i, 3, ...point(shoulder, crest));
+    mesh.vertices.splice(3 * (n + i), 3, ...point(toe, -10));
+    const upper = Math.floor(0.78 * crest);
+    const middle = Math.floor((upper + tide) / 2);
+    // The darker wet recess, three harder spurs and high bedding share
+    // their vertices with the solid. No shelf lies on top of a drawn fin.
+    bands[0]!.push(...point(Math.floor(shoulder / 2), upper));
+    bands[1]!.push(...point(2, middle + 6));
+    bands[2]!.push(...point(1, middle));
+    bands[3]!.push(...point(0, tide));
+    bands[4]!.push(...point(toe, -8));
+    const j = (i + 1) % n;
+    indices.push(...mesh.indices.slice(9 * i, 9 * i + 3));
+    let previous = 0;
+    for (const next of sideRings) {
+      indices.push(previous + i, previous + j, next + i, previous + j, next + j, next + i);
+      previous = next;
+    }
+  }
+  for (const band of bands) mesh.vertices.push(...band);
+  return { ...mesh, indices };
+}
+
+export const prefabs = (Object.keys(rings) as (keyof typeof rings)[]).map((id) =>
+  definePrefab({
     key: `greybox.${id}`,
     scope: 'place',
     visual: { none: true },
-    colliders: [landPrism(points, 120, cx, cz, -10)],
-  });
-});
+    colliders: [headland(id)],
+  }),
+);
