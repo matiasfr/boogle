@@ -17157,6 +17157,15 @@
         "none": true
       }
     },
+    "town.quay-crane": {
+      "colliders": [],
+      "key": "town.quay-crane",
+      "scope": "owner",
+      "visual": {
+        "builder": "town.quay-crane",
+        "params": {}
+      }
+    },
     "town.room-gate-hulls-0": {
       "colliders": [],
       "key": "town.room-gate-hulls-0",

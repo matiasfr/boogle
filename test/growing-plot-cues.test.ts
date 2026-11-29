@@ -6,6 +6,7 @@ for (const [name, timber, stone] of [
   ['plot1', 40, 16],
   ['plot4', 56, 24],
   ['Ring', 0, 16],
+  ['Quay', 0, 16],
   ['Ring donor 10 / 1', 0, 16],
 ] as const) {
   for (const fraction of name === 'Ring donor 10 / 1' ? [0.5] : [0, 0.5, 1, 2])
@@ -17,6 +18,7 @@ for (const [name, timber, stone] of [
         have(stone),
         stone,
         name === 'Ring donor 10 / 1' ? '[Placeholder: Thanks 10 / 1]' : '',
+        name === 'Quay' ? 'Salt' : 'Stone',
       );
       const bars: number[] = [];
       const text: string[] = [];
@@ -35,7 +37,12 @@ for (const [name, timber, stone] of [
       assert.deepEqual(bars, [...(timber ? [(80 * have(timber)) / timber] : []), (80 * have(stone)) / stone]);
       assert.deepEqual(text, lines);
       if (timber) assert.ok(lines.includes('[Placeholder: Timber ' + have(timber) + ' / ' + timber + ']'));
-      assert.ok(lines.includes('[Placeholder: Stone ' + have(stone) + ' / ' + stone + ']'));
+      assert.ok(
+        lines.includes(
+          '[Placeholder: ' + (name === 'Quay' ? 'Salt' : 'Stone') + ' ' + have(stone) + ' / ' + stone + ']',
+        ),
+      );
+      if (name === 'Quay' && have(stone) < 16) assert.match(lines.join(' '), /Saltpan trains/);
     });
 }
 import { plotsStakedOf } from '../src/sim/railway-queries-trade.ts';

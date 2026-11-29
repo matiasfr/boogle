@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { registerBuilder } from '../builders.ts';
+import { QUAY_CRANE, fenderAt } from '../../place/quay-crane.ts';
 import { material } from '../../render/materials.ts';
 import { TOWN_COURT, courtLength } from '../../place/town-plan.ts';
 
@@ -8,6 +9,7 @@ declare module '../names.ts' {
     'town.ball-court': true;
     'town.ball-lever': true;
     'town.choice-board': true;
+    'town.quay-crane': true;
     'town.golf-cup': true;
     'town.golf-tee': true;
     'town.dunk': true;
@@ -70,6 +72,52 @@ registerBuilder('town.dunk', () => {
     piece(root, new THREE.CylinderGeometry(radius, radius, 0.09, 24), colour, 0.78, 1.5, z).rotation.x = Math.PI / 2;
   return root;
 });
+registerBuilder('town.quay-crane', () => {
+  const root = new THREE.Group();
+  const wood = 0x995e37,
+    iron = 0x3e5257;
+  for (const x of [-3.1, 3.1]) {
+    piece(root, new THREE.BoxGeometry(0.32, 5.05, 0.36), wood, x, 2.52, -0.72);
+    piece(root, new THREE.BoxGeometry(0.37, 0.28, 0.42), iron, x, 0.35, -0.72);
+    piece(root, new THREE.BoxGeometry(0.18, 1.75, 0.23), wood, x * 0.8, 4.42, -0.72).rotation.z = -Math.sign(x) * 0.75;
+  }
+  piece(root, new THREE.BoxGeometry(6.9, 0.32, 0.4), wood, 0, 5.06, -0.72);
+  piece(root, new THREE.BoxGeometry(0.4, 0.3, 1.6), wood, 0, 5.1, -0.35);
+  piece(root, new THREE.TorusGeometry(0.21, 0.07, 8, 16), iron, 0, 4.95, 0);
+  const swing = new THREE.Group();
+  swing.name = 'crane-pendulum';
+  swing.position.y = QUAY_CRANE.pivot;
+  root.add(swing);
+  for (let i = 0; i < 12; i++) {
+    const link = piece(swing, new THREE.TorusGeometry(0.096, 0.033, 6, 12), iron, 0, -0.15 - i * 0.263, 0);
+    link.scale.y = 1.7;
+    link.rotation.y = i % 2 ? 1.12 : 0;
+  }
+  const buoy = piece(swing, new THREE.SphereGeometry(QUAY_CRANE.radius, 24, 16), 0xd9543f, 0, -QUAY_CRANE.chain, 0);
+  buoy.name = 'crane-fender';
+  piece(
+    swing,
+    new THREE.SphereGeometry(QUAY_CRANE.radius + 0.006, 24, 4, 0, Math.PI * 2, Math.PI * 0.44, Math.PI * 0.12),
+    0xffeed0,
+    0,
+    -QUAY_CRANE.chain,
+    0,
+  );
+  QUAY_CRANE.bellAngles.forEach((angle, i) => {
+    const p = fenderAt(angle),
+      h = 4.9 - p.y - 0.35;
+    piece(root, new THREE.CylinderGeometry(0.035, 0.035, h, 8), iron, p.x, 4.9 - h / 2, -0.72);
+    const body = new THREE.Group();
+    body.name = 'crane-bell-' + i;
+    body.position.set(p.x, p.y + 0.35, -0.72);
+    root.add(body);
+    const gold = [0xbd8941, 0xd5a14a, 0xeabb52][i]!;
+    piece(body, new THREE.CylinderGeometry(0.18, 0.39, 0.58, 20), gold, 0, -0.26, 0);
+    piece(body, new THREE.TorusGeometry(0.38, 0.055, 8, 20), gold, 0, -0.54, 0).rotation.x = Math.PI / 2;
+    piece(body, new THREE.SphereGeometry(0.11, 10, 8), iron, 0, -0.63, 0);
+  });
+  return root;
+});
 registerBuilder('town.choice-board', (params) => {
   const board = new THREE.Group();
   const root = new THREE.Group();
@@ -105,6 +153,12 @@ registerBuilder('town.choice-board', (params) => {
     piece(root, new THREE.BoxGeometry(0.8, 0.08, 0.12), 0x805535, 0, 3.12, 0);
     for (let i = -1; i <= 1; i++)
       piece(root, new THREE.CylinderGeometry(0.065, 0.065, 0.42 + i * 0.1, 8), 0xe1bb65, i * 0.23, 2.85 - i * 0.05, 0);
+  } else if (params.kind === 16) {
+    piece(root, new THREE.BoxGeometry(0.1, 0.72, 0.1), 0x835032, -0.26, 2.84, 0);
+    piece(root, new THREE.BoxGeometry(0.71, 0.09, 0.13), 0xba804b, 0, 3.16, 0);
+    piece(root, new THREE.CylinderGeometry(0.023, 0.023, 0.29, 8), 0x384b50, 0.22, 2.99, 0);
+    piece(root, new THREE.SphereGeometry(0.16, 12, 8), 0xea6248, 0.22, 2.71, 0);
+    piece(root, new THREE.CylinderGeometry(0.16, 0.16, 0.08, 12), 0xffefcf, 0.22, 2.71, 0);
   } else if (params.kind === 15) {
     piece(root, new THREE.BoxGeometry(0.68, 0.1, 0.23), 0xe3bc88, -0.12, 2.83, 0).rotation.z = 0.16;
     piece(root, new THREE.TorusGeometry(0.19, 0.055, 8, 20), 0xff6953, 0.31, 2.56, 0).rotation.x = 0.65;

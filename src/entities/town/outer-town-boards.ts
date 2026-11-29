@@ -5,9 +5,12 @@ import { interactTarget, type Interactable } from '../../player/hands.ts';
 import { me } from '../../player/state.ts';
 import { Plot, Till } from '../../sim/railway-components.ts';
 import { plotsStaked, plotPrice } from '../../sim/railway-queries-trade.ts';
-import { TRADE } from '../../sim/railway-trade-layout.ts';
+import { TRADE, type TradePlot } from '../../sim/railway-trade-layout.ts';
 import { railwayCommands, railwayWorldRead } from '../railway/state.ts';
 import { createHangoutBuilding } from '../ring-island/hangout-building.ts';
+import { freightStake } from './freight-stake.ts';
+import type { townReadyCue } from './town-ready-cue.ts';
+import { legDone } from '../../sim/railway-queries-route.ts';
 import { paintBoard } from './plot-board.ts';
 import { createChoiceCues, offerLines, plotFence } from './choice-plot-cues.ts';
 
@@ -19,13 +22,17 @@ export function outerTownBoards(
   first: number,
   names: readonly string[],
   prefix: string,
+  quay?: { second: boolean; entrance: ReturnType<typeof townReadyCue> },
 ) {
   const yaw = Math.atan2(site.nx, site.nz),
-    slot = town * 16,
+    index = quay?.second ? 1 : 0,
+    slot = town * 16 + index,
     centre = point(0, 0, 0);
   // The shell's box length is its local z axis, along the porch width.
   const footing = { point, yaw: yaw + Math.PI / 2, floor: site.floor, deck: 4, flat: true };
   const building = createHangoutBuilding(owner, { islandH: () => site.floor }, false, footing);
+  const kinds = (TRADE.plots[town]![index] as TradePlot).choices;
+  const stake = quay?.second ? freightStake(owner, { islandH: () => site.floor }, point, yaw, 4) : undefined;
   const targets: Interactable[] = [];
   let held = 0,
     progress = 0,
@@ -39,8 +46,8 @@ export function outerTownBoards(
   const middle = point(0, 4, 1);
   // Placeholder building names, board text and interactions for the owner.
   const boards = names.map((name, i) => {
-    const kind = first + i,
-      p = point(i === 0 ? -1.2 : 1.2, 4, 0);
+    const kind = kinds?.[i] ?? first + i,
+      p = point((quay?.second ? kind !== 16 : i === 0) ? -1.2 : 1.2, 4, 0);
     const begin = () => {
       release();
       held = kind;
@@ -86,15 +93,22 @@ export function outerTownBoards(
       const w = read?.ready() ? read.world() : null;
       const row = w?.get(Plot, w.lookup(Plot, slot) ?? -1);
       const tick = read?.tick() ?? 0;
-      const offered = !!(row && w && row.at < 0 && plotsStaked(w, town).includes(0));
+      const offered = !!(row && w && row.at < 0 && plotsStaked(w, town).includes(index));
       const money = w?.get(Till, w.single(Till))?.boogles ?? 0;
-      const price = w && read ? plotPrice(w, town, 0, read.trade().pricePct ?? 50) : 0;
+      const price = w && read ? plotPrice(w, town, index, read.trade().pricePct ?? 50) : 0;
       targets.length = 0;
-      fence(offered);
+      const growing = !!(stake && w && row && row.at < 0 && !offered && legDone(w, 4));
+      if (w && growing) stake?.update(w, true);
+      else stake?.hide();
+      fence(offered || growing);
+      const picked = quay?.second ? w?.get(Plot, w.lookup(Plot, town * 16) ?? -1)?.kind : undefined;
       for (const b of boards) {
-        b.record.setEnabled(offered);
-        if (!offered) continue;
-        if (money !== lastMoney || price !== lastPrice)
+        const visible = offered && b.kind !== picked;
+        const revealed = visible && !b.record.root.visible;
+        b.record.setEnabled(visible);
+        if (!visible) continue;
+        quay?.entrance.board(b.action.at, money >= price);
+        if (revealed || money !== lastMoney || price !== lastPrice)
           b.record.relabel('label', offerLines('[Placeholder: ' + b.name + ']', b.kind, money, price));
         b.action.run = money >= price ? b.begin : undefined;
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
@@ -111,7 +125,7 @@ export function outerTownBoards(
         }
       }
       const focused = targets.length ? interactTarget() : null;
-      const focus = held || (focused === boards[0]!.action ? first : focused === boards[1]!.action ? first + 1 : 0);
+      const focus = held || boards.find((b) => b.action === focused)?.kind || 0;
       const preview = cues(offered, money >= price, focus, row && row.at >= 0 ? row.kind : 0, performance.now() / 1000);
       building.preview(!!preview);
       const active = row && row.at >= 0 && building.construction((tick - row.at) / TRADE.buildTicks) ? row.kind : 0;
