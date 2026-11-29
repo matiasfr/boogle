@@ -130,6 +130,7 @@ export function captureFirstLoad(id: string, usableMs: number | null, coldReques
     programs: sh && typeof sh.programs === 'number' ? sh.programs : null,
     pipelines: sh && typeof sh.pipelines === 'number' ? sh.pipelines : null,
     wgsl_ms: sh && typeof sh.wgsl === 'number' ? sh.wgsl : null,
+    ...(typeof sh?.glsl === 'number' ? { glsl_ms: sh.glsl } : {}),
   };
   const snap: FirstSnap = {
     fields,

@@ -2,7 +2,7 @@
 //  (read-only draw accounting after shader warmup; command derived from the file, not from a doc)
 // Read-only render accounting for the water demo, after shader warmup.
 const scenePath = '/src/render/scene.ts';
-const { renderer, scenePass, camera } = await import(scenePath);
+const { renderer, scenePass, camera, webglInfo } = await import(scenePath);
 setTimeout(() => {
   const rt = scenePass.renderTarget;
   console.info(
@@ -12,10 +12,8 @@ setTimeout(() => {
         compute: renderer.info.compute,
         samples: rt.samples,
         backend: window.boogle.gfx,
-        depthSamples:
-          window.boogle.gfx === 'webgl2'
-            ? Math.max(1, rt.samples)
-            : renderer.backend.get(rt.depthTexture).texture?.sampleCount,
+        framebufferSamples: webglInfo()?.framebufferSamples,
+        depthSamples: renderer.backend.get(rt.depthTexture).texture?.sampleCount,
         storeMultisampledColorBuffer: rt.storeMultisampledColorBuffer,
         storeMultisampledDepthBuffer: rt.storeMultisampledDepthBuffer,
         width: rt.width,

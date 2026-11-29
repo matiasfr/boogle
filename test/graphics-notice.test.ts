@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { graphicsNoticePaint, showRoomLink } from '../src/boot/graphics-notice.ts';
+import { onPlayMark, type PlayData } from '../src/proto/mark.ts';
 
 test('blocked card exposes the original room address for selection', () => {
   let inserted: unknown;
@@ -26,7 +27,6 @@ test('blocked card exposes the original room address for selection', () => {
   input.onclick();
   assert.equal(selected, true);
 });
-import { onPlayMark, type PlayData } from '../src/proto/mark.ts';
 
 test('the uncovered graphics notice records its startup cause once, after a visible frame', () => {
   const marks: [string, PlayData | undefined][] = [];

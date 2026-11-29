@@ -79,7 +79,30 @@ export const gfx = () => active;
 export const isWebGLBackend = () => active === 'webgl2';
 const webgl = () => (renderer.backend as unknown as { gl: WebGL2RenderingContext }).gl;
 const webgpu = () => (renderer.backend as unknown as { device: GPUDevice }).device;
-export const webglInfo = () => (isWebGLBackend() ? glInfo(webgl(), renderer.samples) : null);
+export function webglInfo() {
+  if (!isWebGLBackend()) return null;
+  const gl = webgl();
+  // r187 stores ordinary and explicit MSAA framebuffers separately.
+  const backend = renderer.backend as unknown as {
+    get(target: THREE.RenderTarget): {
+      msaaFrameBuffer?: WebGLFramebuffer;
+      framebuffers?: Record<string, WebGLFramebuffer>;
+    };
+  };
+  const target = backend.get(scenePass.renderTarget);
+  const frame = target.msaaFrameBuffer ?? Object.values(target.framebuffers ?? {})[0];
+  let framebufferSamples: number | null = null; // No scene draw yet.
+  if (frame && !gl.isContextLost()) {
+    const previous = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
+    try {
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, frame);
+      framebufferSamples = Number(gl.getParameter(gl.SAMPLES));
+    } finally {
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, previous);
+    }
+  }
+  return { ...glInfo(gl, renderer.samples), framebufferSamples };
+}
 export function gpuDone(): Promise<void> {
   if (graphicsStopped || !active) return Promise.reject(new Error('Graphics unavailable'));
   return isWebGLBackend() ? waitForGL(webgl(), isGraphicsStopped) : webgpu().queue.onSubmittedWorkDone();
@@ -122,7 +145,7 @@ function stopGraphics(cause: string, message: string) {
   if (graphicsStopped) return;
   playMark('graphics stopped', { cause, message: message.slice(0, 2000), ...graphicsContext() });
   graphicsStopped = true;
-  lobbyNote('The graphics stopped. Reload to keep playing in this room.');
+  const sub = lobbyNote('The graphics stopped. Reload to keep playing in this room.');
   splashDone(true);
   document.exitPointerLock?.();
   const enter = document.getElementById('enter') as HTMLButtonElement | null;
@@ -134,6 +157,18 @@ function stopGraphics(cause: string, message: string) {
       playMark('graphics reload', graphicsContext());
       location.reload();
     });
+    // Pause or a wardrobe dialog can already occupy the top layer when the context is lost.
+    if (sub) {
+      const recovery = document.createElement('dialog');
+      recovery.className = 'card';
+      recovery.setAttribute('aria-labelledby', sub.id);
+      recovery.append(sub, enter);
+      recovery.addEventListener('cancel', (event) => event.preventDefault());
+      document.body.append(recovery);
+      document.getElementById('lobby')?.setAttribute('hidden', '');
+      recovery.showModal();
+      enter.focus();
+    }
   }
 }
 
