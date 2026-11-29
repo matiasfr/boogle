@@ -45,6 +45,7 @@ export function botClass(operation: string, args: readonly string[], long = args
   if (
     long ||
     twoPlayers ||
+    (operation === 'ws-run' && args.includes('--load')) ||
     ['--real', '--video', '--curves', '--curves-vs', '--target'].some((flag) => args.includes(flag)) ||
     ['boot-time', 'cold-launch', 'clip'].includes(operation)
   )

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { isQuiet } from '../dev/daily/perf.ts';
 
 process.env.BOOGLE_BOT_QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'boogle-bot-queue-'));
 delete process.env.BOOGLE_BOT_LEASE;
@@ -13,6 +14,13 @@ delete process.env.BOOGLE_BOT_LOAD_WAIT_MS;
 const { acquireBotSlot, ahead, BOT_TICKET_VERSION, botClass, loadGate, mayStart } =
   await import('../dev/look/bot-queue.ts');
 delete process.env.BOOGLE_BOT_CONCURRENCY;
+
+test('daily perf requires a known zero count of other harness browsers', () => {
+  assert.equal(isQuiet(2, 6, undefined), false);
+  assert.equal(isQuiet(2, 6, 1), false);
+  assert.equal(isQuiet(6, 6, 0), true);
+  assert.equal(isQuiet(7, 6, 0), false);
+});
 
 test('load gate: wait while the load is above the limit, then go ahead under load; 0 turns it off', () => {
   assert.equal(loadGate(12, 30, 0, 1000), 'go');
@@ -95,6 +103,7 @@ test('direct and broker operations use the same classification', () => {
   assert.equal(botClass('playthrough', ['--players', '2', '--real', '--to', 'wake']), 'timed');
   assert.equal(botClass('net', []), 'shared');
   assert.equal(botClass('ws-run', []), 'shared');
+  assert.equal(botClass('ws-run', ['--load']), 'timed');
   assert.equal(botClass('perf', ['--render']), 'exclusive');
   assert.equal(botClass('perf', ['--hardware']), 'exclusive');
   assert.equal(botClass('hitches', []), 'exclusive');

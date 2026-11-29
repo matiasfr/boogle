@@ -9,7 +9,7 @@ import { loadKind, loadLimit, machineLoad } from '../look/machine-load.ts';
 import { windowsChromiumProcesses } from '../look/windows-chromium.ts';
 import { jobs, jobName, longArgs, prompt, reviewPrompt, stateDir, scenarios, liveScenarios as LIVE } from './jobs.ts';
 import { longReport } from './long.ts';
-import { PERF_POLICY, compare, invalid, report, type Bench, type Entry } from './perf.ts';
+import { PERF_POLICY, compare, invalid, isQuiet, report, type Bench, type Entry } from './perf.ts';
 
 const args = process.argv.slice(2);
 const job = jobName(args.shift());
@@ -146,7 +146,7 @@ function quietCheck() {
         ? `; ${browsers} other harness browser${browsers > 1 ? 's' : ''}`
         : '';
   const text = `load ${load.toFixed(1)}, quiet at most ${limit.toFixed(1)}${browserStatus}`;
-  return { quiet: load <= limit && !browsers, text };
+  return { quiet: isQuiet(load, limit, browsers), text };
 }
 
 /** Waits, bounded, for a quiet machine. Returns '' once quiet, or the reason it gave up. */

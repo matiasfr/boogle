@@ -33,6 +33,10 @@ export const PERF_POLICY = {
   quiet: { maxLoad: 6, waitMinutes: 30 },
 };
 
+export function isQuiet(load: number, limit: number, browsers: number | undefined): boolean {
+  return load <= limit && browsers === 0;
+}
+
 type Stat = { avg: number; p95: number; max: number; n: number } | null;
 type Pose = {
   calls: number;

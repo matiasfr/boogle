@@ -8,7 +8,7 @@
 //   query or refactor with goldens and WORLD_NS unchanged — the orchestrator reads it and ships with --orchestrator-read).
 // - Review-path tests: `read` when the diff only touches import bindings (same module), comments, `{ timeout }` options,
 //   a removed skip or lines moved verbatim between test files; `review` on any other assertion change or added skip.
-// - Top-level unit tests reaching review source only indirectly through client code are `read` when review source and
+// - New top-level unit tests reaching review source only indirectly through client code are `read` when review source and
 //   fixtures are unchanged. Added skips and binary test changes still require review.
 // The stamp: `git patch-id --stable` of the branch's diff from its merge base with origin/main, restricted to the files
 // the gate classed (`review` and `read`) when any needs review, first 12 hex. Line numbers are not part of a patch id, so rebasing onto main commits that touch other
@@ -60,7 +60,15 @@ function reviewTestScope(c: FileChange, root?: string): 'strict' | 'indirect' | 
   if (!/^test\/[^/]+\.test\.ts$/.test(c.file))
     return [...importClosure(targets, root)].some(underReview) ? 'strict' : undefined;
   const clientTarget = (f: string) => f.startsWith('src/');
-  if ([...importClosure(targets.filter((f) => !clientTarget(f)), root)].some(underReview)) return 'strict';
+  if (
+    [
+      ...importClosure(
+        targets.filter((f) => !clientTarget(f)),
+        root,
+      ),
+    ].some(underReview)
+  )
+    return 'strict';
   if ([...importClosure(targets.filter(clientTarget), root)].some(underReview)) return 'indirect';
 }
 
@@ -68,6 +76,8 @@ function reviewTestScope(c: FileChange, root?: string): 'strict' | 'indirect' | 
 // removing one is ignorable; adding one turns coverage off, which is a review.
 const SKIP_OPTION = /\{\s*(?:skip|todo)\s*:[^{}]*\}\s*,\s*/g;
 const SKIP_CALL = /^(?:t|test|it|describe)\.(?:skip|todo)\s*\(/;
+const SKIP_ENABLED = /(?:^|[{,]\s*)(?:skip|todo)\s*:(?!\s*false\s*(?:[,}]|$))/;
+const COMMENTS_OR_STRINGS = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g;
 const unskipped = (line: string) => line.replace(SKIP_OPTION, '');
 // A numeric `{ timeout: N }, ` test option (inline or on its own line): adding, raising or removing alone is `read`.
 const TIMEOUT_OPTION = /\{\s*timeout\s*:\s*[\d_]+\s*\}\s*,\s*/g;
@@ -178,16 +188,23 @@ export function reviewVerdicts(changes: readonly FileChange[], root?: string): V
     const scope = reviewTestScope(c, root);
     if (!scope) continue;
     let v: Verdict;
-    if (scope === 'indirect' && !touchesReviewSourceOrFixture && !/^\+\+\+ \/dev\/null$/m.test(c.patch)) {
-      const skip = changedLines(c.patch).find(
-        ({ sign, line }) => sign === '+' && (SKIP_CALL.test(line) || /(?:^|[{,]\s*)(?:skip|todo)\s*:/.test(line)),
-      );
-      v = skip
-        ? { file: c.file, review: true, rule: `adds a skip: ${skip.line.slice(0, 80)}` }
-        : { file: c.file, review: false, rule: 'test reaches review source only through client code' };
-    } else if (/^--- \/dev\/null$/m.test(c.patch))
+    if (/^--- \/dev\/null$/m.test(c.patch)) {
       v = { file: c.file, review: true, rule: 'a new test file (new assertions)' };
-    else if (/^\+\+\+ \/dev\/null$/m.test(c.patch))
+      if (scope === 'indirect' && !touchesReviewSourceOrFixture) {
+        const code = changedLines(c.patch)
+          .filter(({ sign }) => sign === '+')
+          .map(({ line }) => line)
+          .join('\n')
+          .replace(COMMENTS_OR_STRINGS, (token) => (token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : "''"));
+        const skip = code
+          .split('\n')
+          .map((line) => line.trim())
+          .find((line) => SKIP_CALL.test(line) || SKIP_ENABLED.test(line));
+        v = skip
+          ? { file: c.file, review: true, rule: `adds a skip: ${skip.slice(0, 80)}` }
+          : { file: c.file, review: false, rule: 'new test reaches review source only through client code' };
+      }
+    } else if (/^\+\+\+ \/dev\/null$/m.test(c.patch))
       v = { file: c.file, review: true, rule: 'a deleted test file (assertions removed)' };
     else {
       const kinds = new Set<string>();
