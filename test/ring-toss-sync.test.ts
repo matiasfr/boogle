@@ -123,3 +123,21 @@ test('invalid remote claims cannot win', () => {
     assert.ok(b.presence());
   }
 });
+
+test('picking the ring back up preserves a ringer received during interpolation', () => {
+  const b = tab('b');
+  b.lane.enable(true);
+  const flight = { ...wire, m: 2, post: -1 };
+  b.hear('a', flight);
+  b.step(150);
+  b.hear('a', flight);
+  b.step(50);
+  b.hear('a', wire);
+  const hits = [b.step(50)];
+  b.hear('a', { ...wire, m: 1, post: -1, e: wire.e + 1 });
+  hits.push(b.step(16), b.step(101));
+  assert.deepEqual(
+    hits.filter((hit) => hit >= 0),
+    [wire.post],
+  );
+});

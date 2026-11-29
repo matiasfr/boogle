@@ -4,15 +4,24 @@ import { createOwnerSync, type OwnerClaim } from '../../netplay/owner-sync.ts';
 
 type Mode = 0 | 1 | 2 | 3;
 export type RingClaim = OwnerClaim & { m: Mode; post: number };
-type Sample = RingClaim & { stream: object; peer: string };
+type Stream = { post: number; at: number };
+type Sample = RingClaim & { stream: Stream; peer: string };
 const state = { e: 0, myE: 0, mine: false, remoteOwned: false };
 function peg(): RingClaim {
   return { e: 0, m: 0, post: -1, p: [0, 0.64, 0], v: [0, 0, 0], q: [0, 0, 0, 1] };
 }
 const body = peg();
-const streams = new Map<string, { at: number; stream: object; e: number }>();
+const streams = new Map<string, { at: number; stream: Stream; e: number }>();
 let active = false;
-let observed: object | undefined;
+let observed: Stream | undefined;
+let pendingHit = -1;
+
+// Finish a live landing whose pose is still inside the interpolation buffer at handoff.
+function finishLanding() {
+  if (observed && body.post === -1 && observed.post >= 0 && performance.now() - observed.at <= 500)
+    pendingHit = observed.post;
+  observed = undefined;
+}
 let lastOwner: string | undefined;
 let hit = -1;
 
@@ -33,7 +42,8 @@ const owner = createOwnerSync<Sample>(state, {
   extrapolateMs: 120,
   writePose(p, a, b, u) {
     const snap = u < 1 ? a : b;
-    if (observed === snap.stream && body.post === -1) hit = snap.post;
+    if (observed !== snap.stream) finishLanding();
+    else if (body.post === -1 && snap.post >= 0) hit = snap.post;
     observed = snap.stream;
     body.p = [...p];
     body.v = a.v.map((v, i) => lerp(v, b.v[i]!, u));
@@ -72,13 +82,18 @@ function valid(value: unknown): value is RingClaim {
   );
 }
 function forget(peer: string) {
+  if (observed === streams.get(peer)?.stream) observed = undefined;
   streams.delete(peer);
   owner.hear(peer, null, 0);
 }
-onPeerRemoved((r) => streams.delete(r.peer));
+onPeerRemoved((r) => {
+  if (observed === streams.get(r.peer)?.stream) observed = undefined;
+  streams.delete(r.peer);
+});
 onNetState((next, prev) => {
   if (next !== prev) {
     observed = undefined;
+    pendingHit = -1;
     for (const peer of streams.keys()) forget(peer);
   }
 });
@@ -87,7 +102,9 @@ onRemotePresence((r, pr, time) => {
   if (!valid(c)) return forget(r.peer);
   const last = streams.get(r.peer);
   const at = performance.now();
-  const stream = last && last.e === c.e && at - last.at <= 500 ? last.stream : {};
+  const stream = last && last.e === c.e && at - last.at <= 500 ? last.stream : { post: -1, at };
+  stream.post = c.post;
+  stream.at = at;
   if (stream !== last?.stream) owner.hear(r.peer, null, time);
   streams.set(r.peer, { e: c.e, at, stream });
   owner.hear(r.peer, { ...c, stream, peer: r.peer }, time);
@@ -104,6 +121,7 @@ export const ringTossSync = {
   enable(on: boolean) {
     if (active === on) return;
     active = on;
+    pendingHit = -1;
     observed = undefined;
     if (!on) {
       owner.release();
@@ -113,9 +131,9 @@ export const ringTossSync = {
   claim(m: Mode) {
     if (!active) return;
     owner.resolve(performance.now());
+    finishLanding();
     body.m = m;
     body.post = -1;
-    observed = undefined;
     owner.claim('sim');
   },
   update() {
@@ -126,6 +144,8 @@ export const ringTossSync = {
       owner.resolve(now);
       owner.sample();
     }
-    return hit;
+    const result = hit >= 0 ? hit : pendingHit;
+    pendingHit = -1;
+    return result;
   },
 };
