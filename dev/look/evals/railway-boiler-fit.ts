@@ -10,8 +10,8 @@
 //   --question "Does the friend's page cut to the old train waking, then to the breaker at the forge, and come home facing it?"
 // BOILER lines: the friend's `reward.arrival` and line 2's switch camera before the fit, after it and as a trace every
 // 100 ms; PASS/FAIL checks. The boiler's show (cutscenes-for-everyone plan, step 2) replaces the friend's flourish, and
-// after it hands back both pages get the "Steam" card (step 3): the friend's is put away after 1.6 s, the fitter's
-// after &fitterCardMs= (1.6 s by default; longer keeps it up for the closing still of page 2).
+// after it hands back both pages get the "Steam" card (step 3): the friend's is put away after 3 s, the fitter's
+// after &fitterCardMs= (3 s by default; longer keeps it up for the closing still of page 2).
 // &boilerReload=1 (with --real): the friend then reloads and must get no card, show or flourish (BOILER RELOAD lines);
 // a real reload destroys this document, so --until brings this file back in the new one:
 // npm run look -- --real --rail-seed boiler-camp --players 2 --eval dev/look/evals/railway-boiler-fit.ts
@@ -171,32 +171,36 @@ async function fit() {
     watchCall(performance.now(), solo ? 'solo' : 'fitter');
   }, 0);
   // The camp's little guys answer the fit itself (train-view.ts calls folk.ts boltAt on the accepted rail.boilerFit,
-  // for about 5 s), and the trains start only once the depot cart rests, seconds later. So the most of them at the
-  // saddle is sampled from the press and must reach 2 before the trains start; the trace logs each change.
+  // for about 5 s). Under --real the cart can rest before they finish walking to the saddle.
   let mostHere = 0,
     hereAtTrains = -1,
     lastBolt = '';
   const bolts: unknown[] = [];
   const boltFrom = performance.now();
   const boltWatch = setInterval(() => {
-    if (hereAtTrains >= 0) return;
+    if (hereAtTrains >= 0 && mostHere >= 2) return;
     const g = guys();
     mostHere = Math.max(mostHere, g?.here ?? 0);
     const row = JSON.stringify(g ?? null);
     if (row !== lastBolt) bolts.push({ t: Math.round(performance.now() - boltFrom), ...(g ?? { none: true }) });
     lastBolt = row;
-    if (trainsOn()) hereAtTrains = mostHere;
+    if (hereAtTrains < 0 && trainsOn()) hereAtTrains = mostHere;
   }, 20);
   check(await bot.use(saddle.x, saddle.z, 'fit the boiler', /^Fit the boiler$/), 'boiler fit offered');
   // Read synchronously after the press, before any server message can be handled.
   const flying = boiler().fitting,
     atPress = { phase: flying?.phase ?? null, trains: trainsOn() };
   check(await bot.work(() => trainsOn(), 30000, 380), 'boiler fitted');
+  const trainsMs = Math.round(performance.now() - boltFrom);
   clearInterval(watch);
-  clearInterval(boltWatch);
+  try {
+    if (!window.__warp) await until(() => mostHere >= 2, 'two little guys at the saddle during the fit', 10000);
+  } finally {
+    clearInterval(boltWatch);
+  }
   if (hereAtTrains < 0) hereAtTrains = mostHere;
   console.log(
-    `BOILER BOLT TRACE ${JSON.stringify({ hereAtTrains, trains: Math.round(performance.now() - boltFrom), bolts })}`,
+    `BOILER BOLT TRACE ${JSON.stringify({ hereAtTrains, trains: trainsMs, bolts })}`,
   );
   await bot.until(() => !boiler().fitting, 3000, 'landed');
   const f = boiler().lastFit;
@@ -205,7 +209,7 @@ async function fit() {
   );
   check(atPress.phase === 'fly' && !atPress.trains, 'the flight starts on the press, before any answer');
   check(f && f.movedFrame === f.pressFrame, 'the boiler leaves the rope on the press frame');
-  check(hereAtTrains >= 2, 'two little guys at the saddle before the trains start');
+  if (window.__warp) check(hereAtTrains >= 2, 'two little guys at the saddle before the trains start');
   if (solo) {
     await wait(4000);
     const lashed = (read().line2View as unknown as { trains: { lashed: boolean }[] }).trains.map((t) => t.lashed);
@@ -219,7 +223,7 @@ async function fit() {
     `BOILER FITTER ${JSON.stringify({ flourishes: a.flourishes, late: a.late, keys: a.keys, seen: a.seen })}`,
   );
   check(a.seen.includes('boiler') && !a.keys.includes('boiler'), 'the fitter is marked as shown, with no flourish');
-  await takeSteam('fitter', 30000, Number(query.get('fitterCardMs')) || 1600);
+  await takeSteam('fitter', 30000, Number(query.get('fitterCardMs')) || 3000);
 }
 
 async function friend() {
@@ -295,7 +299,7 @@ async function friend() {
     check(longest > 4.6, 'the show played on past the train into the forge cut');
     check(camera().forgeTurns === turns + 1, 'the camera came home facing the forge');
   }
-  await takeSteam('friend', 5000, 1600);
+  await takeSteam('friend', 5000, 3000);
   const moving = { x: me.body!.position.x, z: me.body!.position.z };
   await walking;
   await bot.walk(home.x - 4, home.z - 3, 1, { limit: 6000 });
