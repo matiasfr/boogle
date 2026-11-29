@@ -2,6 +2,14 @@
 
 Dated history from the [orchestrator state](orchestrator-state.md), newest section first: handovers, heartbeat runs and what each day shipped. Nothing here is read at the start of a run, and nothing here is authority. Moved word for word on 17 November 2026. Add an entry only for what git, the backlog and the decision log do not record.
 
+<a id="29-november-tidy-moved-from-the-state-file"></a>
+
+## 29 November: tidy moved from the state file
+
+Moved word for word from "Open owner questions" by the 29 November tidy, because nothing in it is left for him to set. The "His words" item was deleted, since its [decision entry](../decisions-characters.md#d-2026-11-26-placeholder-words-taken) answers it.
+
+**Codex delegates and approval prompts**: nothing for him to set (checked 27 November). T3 (server 0.1.13) has no approval setting for Codex, only the binary path, CODEX_HOME, a shadow home and launch arguments; in full access, which every orchestrator thread and its children run in (`t3_thread_configure` reads `runtimeMode: full-access`), T3 sends Codex a granular approval policy with every approval off but MCP elicitations, and a `dangerFullAccess` sandbox. A test child asked to force-delete a temp folder and start a hidden process got no prompt; the model itself declined both as agent-requested. The prompts of 24 and 25 November came before T3's 26 November update. Briefs keep rule 69's lines, which also match the model's own caution; a job that stands on a prompt again is reported to him with its command.
+
 <a id="28-november-state-file-pruned-rules-1-84-archived"></a>
 
 ## 28 November: state file pruned (rules 1–84 archived)
