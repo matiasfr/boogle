@@ -3,6 +3,8 @@ import { SERVER_ID } from '../../../src/net/ids.ts';
 import { gorgeStop } from '../../../src/sim/railway-lap.ts';
 import { LINE2, RAIL_LINES } from '../../../src/sim/railway-lines.ts';
 import { railTrainsOf, trainStops } from '../../../src/sim/railway-queries-trains.ts';
+import { waitingFor } from '../../../src/sim/railway-queries-trade.ts';
+import { lineRoute } from '../../../src/sim/railway-trade-layout.ts';
 import { advance } from '../../../src/sim/railway-seed-route.ts';
 import { buildSeedWorld } from '../../../src/sim/railway-seeds.ts';
 import { TRAIN_PHASE, trainArrives } from '../../../src/sim/railway-train.ts';
@@ -12,20 +14,28 @@ import { sleep } from '../lib.ts';
 import { seedDoc } from '../ring-mid-seed.ts';
 import type { Proof } from './run.ts';
 
-export async function prepare(dataDir: string, room: string) {
+export async function prepare(dataDir: string, room: string, variant?: string) {
   const seed = buildSeedWorld('gorge-reached');
   const stops = trainStops(seed.w, LINE2);
-  const limit = 3 * cycleTicks(LINE2, stops);
+  const cycle = cycleTicks(LINE2, stops);
+  const empty = variant === 'empty';
+  const route = lineRoute(LINE2);
+  const attempts: { arrival: number; waiting: number; riders: number; lead: number }[][] = [[], [], []];
+  const limit = 3 * cycle;
   for (let i = 0; i < limit; i++, advance(seed, 1)) {
     const arriving = railTrainsOf(seed.w, LINE2).find(
       (r) =>
         r.phase === TRAIN_PHASE.RUN &&
         r.to === gorgeStop &&
         r.track === 0 &&
-        r.riders === 4 &&
-        trainArrives(r, LINE2) - seed.t === 300,
+        (trainArrives(r, LINE2) - seed.t === 300 || (empty && trainArrives(r, LINE2) - seed.t === 1)),
     );
     if (!arriving) continue;
+    const waiting = waitingFor(seed.w, route, gorgeStop, -1);
+    const arrival = trainArrives(arriving, LINE2);
+    const lead = arrival - seed.t;
+    attempts[Math.floor(i / cycle)]!.push({ arrival, waiting, riders: arriving.riders, lead });
+    if (lead !== 300 || arriving.riders !== 4 || (empty && waiting !== 0)) continue;
     const doc = await seedDoc(seed);
     const store = createStore({ dataDir, maxRooms: 2 });
     await store.init();
@@ -35,10 +45,13 @@ export async function prepare(dataDir: string, room: string) {
       updatedAt: new Date().toISOString(),
     });
     if (result.status !== 200) throw new Error('High Gorge seed refused: ' + result.status);
-    console.log('Gorge seed', seed.t, 'arrival', trainArrives(arriving, LINE2));
+    console.log('Gorge seed', seed.t, 'arrival', trainArrives(arriving, LINE2), 'waiting', waiting);
     return;
   }
-  throw new Error('No normal High Gorge arrival with exactly four riders in three cycles');
+  if (empty) console.log('EMPTY PLATFORM ATTEMPTS', JSON.stringify(attempts));
+  throw new Error(
+    empty ? 'No eligible empty-platform staging save in three cycles' : 'No four-rider arrival in three cycles',
+  );
 }
 
 export async function run({ onBoth, until, pair }: Proof) {
