@@ -45,8 +45,15 @@ import {
   train as trainRow,
   works as worksRow,
 } from '../../sim/railway-rows.ts';
-import { railTrainAsked, railTrainHeld, trainStops, railCallPlatform } from '../../sim/railway-queries-trains.ts';
+import {
+  railTrainAsked,
+  railTrainHeld,
+  trainStops,
+  railPlatformEnd,
+  railCallPlatform,
+} from '../../sim/railway-queries-trains.ts';
 import { COACH_SEATS } from './coach-kit.ts';
+import { gorgeRiderPlatform } from './rider-platform.ts';
 import { coachStepAmount, poseCoachSteps } from './coach-motion.ts';
 import { gorgeStop, runLine } from '../../sim/railway-lap.ts';
 import { line2Lat, endMergeM, departureHalt } from './line2-path.ts';
@@ -1268,16 +1275,21 @@ export async function createRailwayTrains(
       });
       trains.forEach((tr) => {
         const row = trainRow(w, tr.slot);
+        let riderPlatform;
         if (tr.riderCar) {
           const standing = on && row.phase === TRAIN_PHASE.STAND && row.at >= 0;
           tr.coachStepDown = Math.max(0, Math.min(0.25, tr.coachStepDown + (standing ? dt : -dt)));
           if (standing) {
             // The platform at this stand belongs to the running line.
             const halt = RAIL_HALTS.findIndex((h) => h.line === trackLine(tr.slot) && h.stop === row.at);
-            const platform = railCallPlatform(w, halt, row.track ? -1 : 1, tick);
+            riderPlatform =
+              trackLine(tr.slot) === LINE2 && row.at === gorgeStop
+                ? gorgeRiderPlatform(!!row.track && !railPlatformEnd(w, LINE2, row.at, tick, stops[LINE2]))
+                : railCallPlatform(w, halt, row.track ? -1 : 1, tick);
             const coach = tr.carByRole('rider');
             tr.coachStepSide = Math.sign(
-              (platform.x / 100 - coach.x) * Math.cos(coach.yaw) - (platform.z / 100 - coach.z) * Math.sin(coach.yaw),
+              (riderPlatform.x / 100 - coach.x) * Math.cos(coach.yaw) -
+                (riderPlatform.z / 100 - coach.z) * Math.sin(coach.yaw),
             );
           }
           poseCoachSteps(tr.coachSteps, tr.coachStepSide, coachStepAmount(tr.coachStepDown));
@@ -1291,6 +1303,7 @@ export async function createRailwayTrains(
             tr.riderCar,
             // The crowd meets the coach at the halt on its running line.
             on && trackLine(tr.slot) === LINE2 && row.phase === TRAIN_PHASE.STAND ? row.at : -1,
+            riderPlatform,
             tr.coachSteps,
             tr.coachStepSide,
             tr.seen && (tr.last?.to === row.at || tr.last?.arrived === row.arrived),
