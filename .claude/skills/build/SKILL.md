@@ -127,7 +127,18 @@ that writes the plan carries it out, so it can change the plan when a step turns
    other way. One test each (28 November: a friend’s teleport played Canopy’s hoop chord, a hitched landing kept
    the old glide, a train backing out of Lantern Notch lifted the swifts and a train coming back to Canopy lifted
    nothing: four findings in three branches, a fix round each; a relocated ball lifting the classic gulls is still
-   in the leftovers).
+   in the leftovers). Keep one previous sample per visitor and take every visitor's sample once per update, before
+   any query reads them: a query that samples as it goes lets one runner hide another friend's jump, and a friend
+   streaming back in has no previous sample, so it fires nothing (28 November, the critters' friends build: two
+   P2s after its brief had named the jump guard).
+19. **A yield rule is tested from both sides.** When one flow waits for another in a shared rule (outward freight
+   behind build kit, a train behind a lay, a prompt behind a nearer one), write two tests before the rule: the
+   flow it protects is no slower (the stage ticks or timings it had before, unchanged), and the flow that yields
+   still gets through when what it yields to cannot move (a shut gate, a paused route, an empty yard, a sleeping
+   room). Yield to work that can actually happen now, not to work that is merely owed (28 November, Lane C Part
+   11: outward stone first made the Causeway kit wait 61.7 s longer, then its fix gave a room with the Gorge gate
+   shut 0 of 16 stone in 12,000 ticks: two reviews and two fix rounds on one rule, with the next part's build
+   waiting behind them).
 
 Report: the plan as built and where it changed, files changed, check results, the paths of the stills you looked at
 with your one-line gut check, what is unverified, and "not tested on a device" where it applies.
