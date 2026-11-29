@@ -99,7 +99,8 @@ G33 (running uphill is faster, he liked it) and G35 (the free shop's "$0" never 
 
 - **He saw:** at 2:09 a single jump and E opened the lookout's mossy scarf from the ground ("Matias tried a fix;
   not enough").
-- **Today:** the lookout's box is 2.54 m up (`src/place/tech-layout.ts`, pad `lookout` top 20.0 over ground 17.46).
+- **Today:** the lookout's box is 2.88 to 2.97 m up (`src/place/tech-layout.ts`, pad `lookout` top 20.0 over ground
+  17.03 to 17.12 m).
   The fix (`35f55a6a8`, 9 November) is `src/player/reach.ts`, `inReach()`: your feet may be `0.6 + 0.3 × distance`
   below the box. One jump peaks about 1.68 m up (7.6 m/s, gravity 18, the apex float), so at the apex your feet are
   about 0.86 m under the box, inside the allowance from 0.9 m out. Standing on the ground is refused, which is all

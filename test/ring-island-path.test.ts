@@ -131,10 +131,11 @@ test('the deck meets the landing, clears an overlapping player and leaves restin
   const span = Math.hypot(b.x - a.x, b.z - a.z),
     ux = (b.x - a.x) / span,
     uz = (b.z - a.z) / span;
-  // In the timber a metre out from a: lifted onto the deck's top.
-  const inside = { x: a.x + ux, y: a.y - SUMMIT_BRIDGE.thick / 2, z: a.z + uz };
+  // Inside the timber at midspan, above the ground's clearance correction.
+  const inside = deck.offset.clone();
+  assert.equal(resolve(inside, [], g.islandH), null);
   const exit = resolve(inside, solids, g.islandH);
-  assert.ok(exit && exit.y >= a.y && !clearance.exit(exit));
+  assert.ok(exit && exit.y >= topAt(deck, inside.x, inside.z) + PLAYER_R && !clearance.exit(exit));
   // Resting on the landing at the deck's end, on the axis and as far out as the parapets let a body walk (their inner
   // faces are 1.38 m out): left where it stands.
   for (const d of [-0.05, -0.5])

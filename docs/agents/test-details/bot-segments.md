@@ -27,6 +27,8 @@ route change; `npm run checkpoints -- <stage> ...` checks others.
 `playthrough --to <beat>` plays the production route from a fresh room and stops after that beat (`?botTo=`; names and
 bot beats in `dev/look/segments.ts`, `RAIL_STOPS`):
 `audio-loop|wake|t1-done|t2-funded|T2|T3|jump|forge-lit|Q1|Q2|hook|Q3|Q4|Q5|trains|Q6|pier` (`pier` is the whole route).
+Leg 1 (`--to Q3`) needs a longer wall limit than the default 300 s. Use `--wall 1500` or, for slower runs,
+`--wall 2700 --stall 1200`.
 `--from q5-done` (to `trains|Q6|pier`) and `--from trains-on` (to `Q6|pier`) write that seed and run the seeded
 `railway-b5b8-bot.ts` (`railFrom=boiler|q6`, `railStop`); the full bot cannot yet resume from earlier seeds.
 Ring Island: `--from deck-laid|gap-footed|leaf-raised` (to `railhead|gap-footed|gap|braced|ring-joined|ring-ride`) runs
