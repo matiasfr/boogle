@@ -1,4 +1,6 @@
 import * as THREE from 'three/webgpu';
+import { WALKABLE_NY } from '../../constants.ts';
+import { forEachContact, type Body } from '../../physics/engine.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { instantiate } from '../../prefab/instantiate.ts';
 import { me } from '../../player/state.ts';
@@ -29,6 +31,18 @@ export function gorgeSplashBoard(owner: OwnedView) {
     { owner },
   );
   deck.setEnabled(false);
+  function supportedByPlank(body: Body) {
+    let supported = false;
+    forEachContact(
+      body,
+      (_nx, ny, _nz, other) => {
+        supported = ny > WALKABLE_NY && deck.bodies.includes(other);
+        return supported;
+      },
+      { support: true },
+    );
+    return supported;
+  }
   const wood = new THREE.MeshStandardMaterial({ color: '#dfae79' });
   const coral = new THREE.MeshStandardMaterial({ color: '#f36b51' });
   const cream = new THREE.MeshStandardMaterial({ color: '#fff0c7' });
@@ -121,7 +135,8 @@ export function gorgeSplashBoard(owner: OwnedView) {
         p.y > root.y &&
         p.y < root.y + 1.25 &&
         forward > 1 &&
-        body.velocity.y < 2
+        body.velocity.y < 2 &&
+        supportedByPlank(body)
       ) {
         const speed = Math.min(12, Math.max(4, forward * 1.35));
         const across = 2 + speed / 3;
