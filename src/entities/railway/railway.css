@@ -152,6 +152,24 @@ body.touch .place-money-live {
   box-shadow: 0 0 28px rgba(255, 224, 138, 0.35);
   z-index: 30;
 }
+@media (width < 700px) and (orientation: portrait) {
+  body.touch .place-got {
+    /* Ping and Drop reach 238px above the bottom safe edge. */
+    bottom: calc(250px + env(safe-area-inset-bottom));
+    width: calc(100% - 32px - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)));
+  }
+  body.touch.holding-throwable:not(.main-throws) .place-got {
+    bottom: calc(350px + env(safe-area-inset-bottom));
+  }
+}
+@media (height < 700px) and (orientation: landscape) {
+  body.touch .place-got {
+    /* The outermost action (Honk) reaches 332px in from the right safe edge. */
+    --card-width: min(560px, calc(100vw - 360px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    width: var(--card-width);
+    left: calc(env(safe-area-inset-left) + 16px + var(--card-width) / 2);
+  }
+}
 .place-got[hidden] {
   display: none;
 }

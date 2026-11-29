@@ -604,6 +604,7 @@ C5 ruling, 15 November: **counts everywhere; squares gone** — an [owner call](
 
 | Date | Call | Where | By | Why this pick | Status |
 | --- | --- | --- | --- | --- | --- |
+| 29 Nov | Default. Place phone reward cards above the action buttons in portrait and to their left in landscape. | [HUD](game-design/hud.md) | Builder | Leaves room for the full card and its dismiss arrow clear of the controls on a short landscape screen. | open |
 | 2026-11-29 | Default: the Camp bill is 3.4 m wide, 1.6 m farther east, with a smaller face beside the works showing the same paint. | Station 1 | Builder | The unloading guest sees the full count between the mast and the edge of a portrait screen. The crane passes the landing sign before the axe offer. | open |
 | 2026-11-29 | Default: lift the axe offer’s speech paper above the works and open it to the side on screens at least 700 px wide. | Camp resident | Builder | The title, words, bill and machine have separate space at hand-off. The action chip keeps its world anchor. | open |
 | 2026-11-28 | Default: centre the first bill on the approach, open the portrait lens over the last 18 m and leave a 6 m gap on each side of the letters. | Camp touchdown | Builder | Read the count between the timbers. | open |

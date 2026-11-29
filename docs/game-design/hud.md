@@ -15,6 +15,7 @@ answers"); the owner kept it (2026-11-01). Local and cosmetic: nothing here is s
     after 0.6 s.
   - _flap_ when a work-site plaque turns a row over: a quiet split-flap flutter (four tiny card clicks), louder the
     nearer you stand, silent past about 28 m.
+- On phones the shared reward card sits above the action buttons in portrait and to their left in landscape.
 - **Motion** ([src/ui/ui-kit.css](../../src/ui/ui-kit.css)): shared duration and easing tokens and a `linear()` spring
   (about 8% overshoot); things arrive in 240 ms and leave in 160 ms. The prompt sticker pops in, squashes on a press and
   shakes its head on a refusal; the name tag bounces when something new lands in your hand. Reduced motion turns the squash and shake off.
