@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { instantiate } from '../../prefab/instantiate.ts';
 import { material } from '../../render/materials.ts';
 import { mulberry32 } from '../../sim/rng.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
@@ -36,6 +37,18 @@ export function mountQuayEdges(owner: OwnedView) {
     [17.1, 3.9, 7.05],
     [18.2, 4.9, 7.05],
   ] as const) {
+    const centre = root.localToWorld(new THREE.Vector3(x, base + 0.5, -z));
+    instantiate(
+      'greybox.collider',
+      {
+        id: `quay.crate-${x}-${base}`,
+        prefab: 'greybox.collider',
+        pos: [centre.x, centre.y, centre.z],
+        rot: [root.rotation.y, 0, 0],
+        scale: [1, 1.02, 1.02],
+      },
+      { owner, still: true },
+    ).setEnabled(true);
     box(x, base + 0.5, z, 1, 1, 1, '#a8703a');
     for (const offset of [-0.32, 0.32]) box(x + offset, base + 0.5, z, 0.09, 1.02, 1.02, timber);
   }

@@ -552,7 +552,19 @@ export function routeRulesShard(shard: number) {
       assert.equal(railValid(heads.w, call, actorAt(head.platforms[0]), heads.t), true);
       assert.equal(railValid(heads.w, call, west, heads.t), false);
       feedSection(heads);
-      // The departure retained on the old terminal track still boards on the east.
+      // Hold a train on its retained departure track independently of the seed fleet's phase at the lay.
+      const departure = copy(heads);
+      const slot = LINE_SLOTS[LINE2]![0]!;
+      Object.assign(departure.w.mut(Train, departure.w.lookup(Train, slot)!)!, {
+        phase: TRAIN_PHASE.STAND,
+        at: stop,
+        from: head.s,
+        origin: head.s,
+        track: 1,
+        depart: heads.t,
+      });
+      assert.equal(railValid(departure.w, call, actorAt(head.platforms[0]), departure.t), true);
+      assert.equal(railValid(departure.w, call, west, departure.t), false);
       let ticks = 0;
       while (!railValid(heads.w, call, west, heads.t) && ticks++ < 1500) advance(heads, 1);
       assert.equal(railValid(heads.w, call, west, heads.t), true);
@@ -764,6 +776,11 @@ export function routeRulesShard(shard: number) {
       'a gate before its grant',
       (w) => Object.assign(w.mut(Route, w.single(Route))!, { gates: 1 }),
       /gate before/,
+    );
+    refuse(
+      'island reached',
+      (w) => Object.assign(w.mut(Route, w.single(Route))!, { reached: 0 }),
+      /island reached before/,
     );
     refuse('arrived', (w) => Object.assign(w.mut(Route, w.single(Route))!, { arrived: 1 }), /arrival before/);
     refuse(

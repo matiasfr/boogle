@@ -29,6 +29,30 @@ import { LINE_SLOTS } from '../src/sim/railway-trains.ts';
 const generic = new Set<string>(GENERIC_OPS);
 const owned = new Set(NODES.flatMap((n) => n.ops));
 
+test('the cave plug graph permits opening before Canopy is laid', () => {
+  const cave = RAIL_LEGS.find((leg) => leg.id === 'cave')!;
+  assert.equal(RAIL_LEGS[cave.after]!.id, 'bay-cut');
+  assert.equal(cave.alsoAfter, undefined);
+  const plug = NODES.find((node) => node.id === 'plug-gate')!;
+  assert.ok(!plug.requires.some((edge) => edge.on === 'canopy-3' && edge.by === 'rules'));
+});
+
+test('the wake bot suggests the ring-joined leg route to the gorge', () => {
+  assert.equal(railSegmentOptions(['--from', 'ring-joined', '--to', 'gorge']).seed?.railFrom, 'legs');
+  assert.throws(() => railSegmentOptions(['--to', 'gorge']), /\bring-joined\b/);
+});
+
+test('the wake bot omits the deep-span-only seed from its Wall suggestions', () => {
+  assert.throws(() => railSegmentOptions(['--from', 'wall-deep', '--to', 'wall']), /plays to deep-span/);
+  assert.throws(
+    () => railSegmentOptions(['--to', 'wall']),
+    (error: Error) => {
+      assert.doesNotMatch(error.message, /\bwall-deep\b/);
+      return true;
+    },
+  );
+});
+
 test('each room works site and place matches a route node', () => {
   const folded = new Set(['beam', 'pier', 'gorge', 'steelkit', 'steelhome']);
   assert.deepEqual(
@@ -372,6 +396,8 @@ test('the bay opens both branches and the Wall waits for both', () => {
 test('the cave-first segments infer their order from the seed', () => {
   assert.equal(railSegmentOptions(['--from', 'bay-reached', '--to', 'port']).order, 'canopy');
   assert.equal(railSegmentOptions(['--from', 'bay-reached', '--to', 'port', '--order', 'cave']).order, 'cave');
+  for (const from of ['canopy-reached', 'port-reached', 'wall-mid', 'wall-deep', 'wall-closed'])
+    assert.throws(() => railSegmentOptions(['--from', from, '--order', 'cave']), /already built Canopy/);
   for (const from of ['cave-first-open', 'cave-first-reached'])
     assert.equal(railSegmentOptions(['--from', from, '--to', 'canopy']).order, 'cave');
   assert.equal(
