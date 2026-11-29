@@ -348,6 +348,37 @@ function west() {
   const cave = frame(WEST_ROOT, shore, perp(shore));
   const strait = unit(-125, 225);
   const exit = frame({ x: 795, z: 75 }, strait, perp(strait));
+  // Both rack decks meet the bank. Recess the bank-facing seat between the end bents;
+  // the last cave pile extends below the old slab to meet the sloping rock.
+  function apron(row: typeof sl, id: string) {
+    const boards = Array.from({ length: 24 }, (_, i) => ({
+      ...row.box(id + '-board-' + i, 4 + i / 2, (449 + i * 50) / 100, PLAT, 11.8, top, 0.2, 'weathered'),
+      solid: false,
+    }));
+    const pieces = [
+      // A continuous collider carries the rack and feet across the narrow board joints.
+      { ...row.box(id, 4, 16, PLAT, 11.8, top, 0.2, 'weathered'), hidden: true },
+      ...boards,
+      row.box(id + '-fill', 4, 16, PLAT, 9.1, 4.7, 1.8, 'sandstone'),
+      row.box(id + '-stringer', 4, 16, 10.9, 11.25, 4.7, 0.3, 'timber'),
+    ];
+    for (const cm of [460, 1000, 1540]) {
+      pieces.push(
+        row.box(id + '-head-' + cm, (cm - 22) / 100, (cm + 22) / 100, 9.1, 11.6, 4.4, 0.3, 'weathered'),
+        row.box(
+          id + '-pile-' + cm,
+          (cm - 25) / 100,
+          (cm + 25) / 100,
+          10.825,
+          11.325,
+          4.1,
+          row === cave && cm === 1540 ? 1.95 : 1.2,
+          'timber',
+        ),
+      );
+    }
+    return pieces;
+  }
   // The outside of the bend needs another 1.6 m on each chord to close the wall.
   // Step the second roof down slightly where the two slabs lap.
   const hood = (
@@ -377,11 +408,11 @@ function west() {
           // B starts at s 2: from s 0 its root corner stood 1 m inside the `cave` row's corridor, which leaves this root.
           { ...sl.box('platform-b', 2, 40, -PLAT, -BED, top, 2, 'light'), posts: true },
           sl.ramp('end-ramp', 0, top, -4, WEST_SHELF, BED, PLAT, 'grey'),
-          sl.box('apron', 4, 16, PLAT, 11.8, top, 2, 'grey'),
+          ...apron(sl, 'apron'),
           { ...cave.box('cave-bed', 0, 60, -BED, BED, 3.9, 1, 'dark'), posts: true },
           { ...cave.box('cave-home', 0, 40, BED, PLAT, top, 1, 'light'), posts: true },
           { ...cave.box('cave-out', 4, 40, -PLAT, -BED, top, 1, 'light'), posts: true },
-          cave.box('cave-apron', 4, 16, PLAT, 11.8, top, 2, 'grey'),
+          ...apron(cave, 'cave-apron'),
           ...hood(cave, 'hood-in', 45, 65.3, 45, 66.9, 12),
           ...hood(exit, 'hood-out', 0, 14.7, -1.6, 14.7, 11.97),
           cave.ramp('cave-slip', 40, top, 60, -1.4, -6.1, -3.9, 'grey'),

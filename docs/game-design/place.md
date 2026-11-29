@@ -1641,7 +1641,8 @@ seeds", refused with "The incline isn't laid yet"), the Canopy barrier on the up
 seeds" before pickup, "No line beyond yet" until its section is current), a stall counter on the High Gorge and Ring Island pads once the incline is laid and on Home's once the bay cut
 is, each pad then reading "Connected (placeholder)", and from the incline's last lay a board at the end of the upper
 in-half platform: "LINE TO HOME (WEST LANDING) / BUILT FROM HOME". **The West landing** is unstaked (step 2): its two
-platforms, bed, end ramp and apron, where the bay cut's first kit appears on the rack. Each built halt of the two
+platforms, bed, end ramp and apron, where the bay cut's first kit appears on the rack. The bay and cave rack decks
+stand on three timber bents each, with the dry fill set back beneath the boards. Each built halt of the two
 lines has a request lever on its outward platform and each head a second on its homeward platform, and a plain
 departure board listing the line's open stops. Leg 2's objective texts go to the play record only. All copy is
 placeholder. Not tested on a device.

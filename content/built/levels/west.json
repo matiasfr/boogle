@@ -248,10 +248,547 @@
           "frame": {
             "operand": 0
           },
-          "h": 2,
+          "h": 0.2,
+          "hidden": true,
           "id": "apron",
-          "tone": "grey",
+          "tone": "weathered",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            4,
+            4.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-0",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            4.5,
+            4.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-1",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            5,
+            5.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-2",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            5.5,
+            5.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-3",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            6,
+            6.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-4",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            6.5,
+            6.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-5",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            7,
+            7.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-6",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            7.5,
+            7.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-7",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            8,
+            8.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-8",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            8.5,
+            8.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-9",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            9,
+            9.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-10",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            9.5,
+            9.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-11",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            10,
+            10.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-12",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            10.5,
+            10.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-13",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            11,
+            11.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-14",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            11.5,
+            11.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-15",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            12,
+            12.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-16",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            12.5,
+            12.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-17",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            13,
+            13.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-18",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            13.5,
+            13.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-19",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            14,
+            14.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-20",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            14.5,
+            14.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-21",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            15,
+            15.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-22",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            15.5,
+            15.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.2,
+          "id": "apron-board-23",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            4,
+            16,
+            7.8,
+            9.1
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.8,
+          "id": "apron-fill",
+          "tone": "sandstone",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            4,
+            16,
+            10.9,
+            11.25
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.3,
+          "id": "apron-stringer",
+          "tone": "timber",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            4.38,
+            4.82,
+            9.1,
+            11.6
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.3,
+          "id": "apron-head-460",
+          "tone": "weathered",
+          "top": 4.4
+        },
+        {
+          "bounds": [
+            4.35,
+            4.85,
+            10.825,
+            11.325
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.2,
+          "id": "apron-pile-460",
+          "tone": "timber",
+          "top": 4.1
+        },
+        {
+          "bounds": [
+            9.78,
+            10.22,
+            9.1,
+            11.6
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.3,
+          "id": "apron-head-1000",
+          "tone": "weathered",
+          "top": 4.4
+        },
+        {
+          "bounds": [
+            9.75,
+            10.25,
+            10.825,
+            11.325
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.2,
+          "id": "apron-pile-1000",
+          "tone": "timber",
+          "top": 4.1
+        },
+        {
+          "bounds": [
+            15.18,
+            15.62,
+            9.1,
+            11.6
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.3,
+          "id": "apron-head-1540",
+          "tone": "weathered",
+          "top": 4.4
+        },
+        {
+          "bounds": [
+            15.15,
+            15.65,
+            10.825,
+            11.325
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1.2,
+          "id": "apron-pile-1540",
+          "tone": "timber",
+          "top": 4.1
         },
         {
           "bounds": [
@@ -315,10 +852,547 @@
           "frame": {
             "operand": 1
           },
-          "h": 2,
+          "h": 0.2,
+          "hidden": true,
           "id": "cave-apron",
-          "tone": "grey",
+          "tone": "weathered",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            4,
+            4.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-0",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            4.5,
+            4.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-1",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            5,
+            5.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-2",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            5.5,
+            5.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-3",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            6,
+            6.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-4",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            6.5,
+            6.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-5",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            7,
+            7.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-6",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            7.5,
+            7.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-7",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            8,
+            8.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-8",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            8.5,
+            8.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-9",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            9,
+            9.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-10",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            9.5,
+            9.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-11",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            10,
+            10.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-12",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            10.5,
+            10.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-13",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            11,
+            11.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-14",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            11.5,
+            11.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-15",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            12,
+            12.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-16",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            12.5,
+            12.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-17",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            13,
+            13.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-18",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            13.5,
+            13.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-19",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            14,
+            14.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-20",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            14.5,
+            14.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-21",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            15,
+            15.49,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-22",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            15.5,
+            15.99,
+            7.8,
+            11.8
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.2,
+          "id": "cave-apron-board-23",
+          "solid": false,
+          "tone": "weathered",
+          "top": 4.9
+        },
+        {
+          "bounds": [
+            4,
+            16,
+            7.8,
+            9.1
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 1.8,
+          "id": "cave-apron-fill",
+          "tone": "sandstone",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            4,
+            16,
+            10.9,
+            11.25
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.3,
+          "id": "cave-apron-stringer",
+          "tone": "timber",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            4.38,
+            4.82,
+            9.1,
+            11.6
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.3,
+          "id": "cave-apron-head-460",
+          "tone": "weathered",
+          "top": 4.4
+        },
+        {
+          "bounds": [
+            4.35,
+            4.85,
+            10.825,
+            11.325
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 1.2,
+          "id": "cave-apron-pile-460",
+          "tone": "timber",
+          "top": 4.1
+        },
+        {
+          "bounds": [
+            9.78,
+            10.22,
+            9.1,
+            11.6
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.3,
+          "id": "cave-apron-head-1000",
+          "tone": "weathered",
+          "top": 4.4
+        },
+        {
+          "bounds": [
+            9.75,
+            10.25,
+            10.825,
+            11.325
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 1.2,
+          "id": "cave-apron-pile-1000",
+          "tone": "timber",
+          "top": 4.1
+        },
+        {
+          "bounds": [
+            15.18,
+            15.62,
+            9.1,
+            11.6
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 0.3,
+          "id": "cave-apron-head-1540",
+          "tone": "weathered",
+          "top": 4.4
+        },
+        {
+          "bounds": [
+            15.15,
+            15.65,
+            10.825,
+            11.325
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 1
+          },
+          "h": 1.95,
+          "id": "cave-apron-pile-1540",
+          "tone": "timber",
+          "top": 4.1
         },
         {
           "bounds": [
