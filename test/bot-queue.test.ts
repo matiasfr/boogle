@@ -91,6 +91,8 @@ test('direct and broker operations use the same classification', () => {
   assert.equal(botClass('look', ['--curves']), 'timed');
   assert.equal(botClass('playthrough', ['--long']), 'timed');
   assert.equal(botClass('playthrough', ['--to', 'wake']), 'shared');
+  assert.equal(botClass('playthrough', ['--real', '--to', 'wake']), 'timed');
+  assert.equal(botClass('playthrough', ['--players', '2', '--real', '--to', 'wake']), 'timed');
   assert.equal(botClass('net', []), 'shared');
   assert.equal(botClass('ws-run', []), 'shared');
   assert.equal(botClass('perf', ['--render']), 'exclusive');
