@@ -35,6 +35,18 @@ export function gorgeSections(north: boolean) {
 export async function dressGorge(owner: OwnedView) {
   const kit = await terrainKitGeometry();
   if (!owner.alive) return;
+  // The rock supplies the backing. Keep the outward kit facets and their bevels in the resident batch.
+  const face = kit.get('face_6')!.clone();
+  const index = face.getIndex()!,
+    normals = face.getAttribute('normal'),
+    exposed: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i),
+      b = index.getX(i + 1),
+      c = index.getX(i + 2);
+    if (Math.max(normals.getZ(a), normals.getZ(b), normals.getZ(c)) > 0.05) exposed.push(a, b, c);
+  }
+  face.setIndex(exposed);
   const parts: THREE.BufferGeometry[] = [];
   for (const north of [true, false]) {
     const sections = gorgeSections(north);
@@ -48,7 +60,7 @@ export async function dressGorge(owner: OwnedView) {
         ['brow', 'lip'],
       ] as const) {
         if (!north && lower === 'brow') continue;
-        const geom = kit.get('face_6')!.clone(),
+        const geom = face.clone(),
           pos = geom.getAttribute('position');
         const normal = new THREE.Vector3(-0.5162, 0, 0.8565).multiplyScalar(north ? 1 : -1);
         const surface = new THREE.Vector3();
@@ -77,6 +89,7 @@ export async function dressGorge(owner: OwnedView) {
     }
   }
   const geometry = mergeGeometries(parts);
+  face.dispose();
   const mesh = new THREE.Mesh(geometry, kitMaterial());
   mesh.name = 'gorge:near-cut-courses';
   owner.add(mesh);
