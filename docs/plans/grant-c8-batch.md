@@ -103,7 +103,7 @@ G33 (running uphill is faster, he liked it) and G35 (the free shop's "$0" never 
   17.03 to 17.12 m).
   The fix (`35f55a6a8`, 9 November) is `src/player/reach.ts`, `inReach()`: your feet may be `0.6 + 0.3 × distance`
   below the box. One jump peaks about 1.68 m up (7.6 m/s, gravity 18, the apex float), so at the apex your feet are
-  about 0.86 m under the box, inside the allowance from 0.9 m out. Standing on the ground is refused, which is all
+  1.20 to 1.29 m under the box, inside the allowance from 2.0 to 2.3 m out. Standing on the ground is refused, which is all
   the fix's eval tests (`dev/look/evals/secret-reach.ts`). `npm run level-check` (run 18 November) passes "lookout
   is out of reach: the lookout's secret needs the second jump", because it checks landing on the pad, not Open in
   mid-air.
