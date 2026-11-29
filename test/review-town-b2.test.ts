@@ -222,6 +222,7 @@ function holdInput(pick: () => Interactable | null) {
     isTouch: false,
     me,
     inputState: { canLock: false },
+    cancelCharge: () => (me.charging = false),
     releaseInputFn: null,
     lockRefused: noop,
     devInputBlocked: () => false,
@@ -235,6 +236,7 @@ function holdInput(pick: () => Interactable | null) {
     useUp,
   })();
   return {
+    charging: () => me.charging,
     grab: (type: string) => grabBtn.dispatchEvent(Object.assign(new Event(type), { pointerId: 1 })),
     throws: () => thrown,
   };
@@ -245,6 +247,34 @@ test('Grab with no interact target still throws on pointerup', () => {
   input.grab('pointerdown');
   input.grab('pointerup');
   input.grab('lostpointercapture');
+  assert.equal(input.throws(), 1);
+});
+
+test('losing Grab capture during a throw cancels the charge', () => {
+  const input = holdInput(() => null);
+  input.grab('pointerdown');
+  assert.equal(input.charging(), true);
+  input.grab('lostpointercapture');
+  assert.equal(input.charging(), false);
+  assert.equal(input.throws(), 0);
+});
+
+test('Grab interacts on the next press after losing capture during a throw', () => {
+  let interactions = 0;
+  let target: Interactable | null = null;
+  const input = holdInput(() => target);
+  input.grab('pointerdown');
+  input.grab('lostpointercapture');
+
+  target = { id: 'test', verb: 'Use', at: new Vector3(), run: () => interactions++ };
+  input.grab('pointerdown');
+  input.grab('pointerup');
+  assert.equal(interactions, 1);
+  assert.equal(input.throws(), 0);
+
+  target = null;
+  input.grab('pointerdown');
+  input.grab('pointerup');
   assert.equal(input.throws(), 1);
 });
 
