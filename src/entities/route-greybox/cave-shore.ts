@@ -9,12 +9,9 @@ import { westMassing } from './massing-west.ts';
 
 // Each bed follows its own solid, including the two overlapping chord ends.
 // Shallow fractures run along the beds, with darker stone on the underside.
-export async function hoodRock(owner: OwnedView) {
-  const pieces = await terrainKitGeometry();
-  if (!owner.alive) return;
+export function hoodRock(owner: OwnedView) {
   const positions: number[] = [];
   const colours: number[] = [];
-  const faces: THREE.Matrix4[] = [];
   function face(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, tone: string, light: number) {
     const colour = new THREE.Color(tone).multiplyScalar(light);
     for (const v of [a, b, c]) {
@@ -76,17 +73,6 @@ export async function hoodRock(owner: OwnedView) {
         }
       }
     }
-    if (wall) {
-      const side = p.id.endsWith('-sea') ? -1 : 1;
-      const count = Math.ceil(length / 6);
-      for (let i = 0; i < count; i++) {
-        const relief = new THREE.Matrix4()
-          .makeTranslation(-side * (half + 0.12), -top, ((i + 0.5) / count - 0.5) * length)
-          .multiply(new THREE.Matrix4().makeRotationY((-side * Math.PI) / 2))
-          .scale(new THREE.Vector3(length / count / 6, 0.78, 0.08));
-        faces.push(transform.clone().multiply(relief));
-      }
-    }
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -94,11 +80,32 @@ export async function hoodRock(owner: OwnedView) {
   geometry.computeVertexNormals();
   const vault = new THREE.Mesh(geometry, material('stone', { colour: '#ffffff', vertexColours: true }));
   vault.name = 'West sea cave bedded vault';
+  owner.add(vault);
+  geometry.dispose();
+}
+
+export async function hoodLining(owner: OwnedView) {
+  const pieces = await terrainKitGeometry();
+  if (!owner.alive) return;
+  const faces: THREE.Matrix4[] = [];
+  for (const p of westMassing()) {
+    if (!p.id.startsWith('west.hood-') || !(p.id.endsWith('-sea') || p.id.endsWith('-cliff')) || !p.scale) continue;
+    const [width, height, length] = p.scale;
+    const transform = new THREE.Matrix4().makeRotationY(p.rot![0]).setPosition(...p.pos);
+    const side = p.id.endsWith('-sea') ? -1 : 1;
+    const count = Math.ceil(length / 6);
+    for (let i = 0; i < count; i++) {
+      const relief = new THREE.Matrix4()
+        .makeTranslation(-side * (width / 2 + 0.12), -height / 2, ((i + 0.5) / count - 0.5) * length)
+        .multiply(new THREE.Matrix4().makeRotationY((-side * Math.PI) / 2))
+        .scale(new THREE.Vector3(length / count / 6, 0.78, 0.08));
+      faces.push(transform.clone().multiply(relief));
+    }
+  }
   const lining = new THREE.InstancedMesh(pieces.get('face_6')!, kitMaterial(), faces.length);
   faces.forEach((matrix, i) => lining.setMatrixAt(i, matrix));
   lining.name = 'West sea cave wet feet';
-  owner.add(vault, lining);
-  geometry.dispose();
+  owner.add(lining);
   return { update() {} };
 }
 
