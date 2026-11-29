@@ -201,7 +201,23 @@ export function steerPlayer() {
   const rvx = b.velocity.x - carry.x,
     rvz = b.velocity.z - carry.z;
   const braking = me.wish.x * rvx + me.wish.z * rvz < 0;
-  const accel = groundSteerTime > 0 || launchSteerTime > 0 ? (braking ? 115 : 70) : me.swimming ? 18 : AIR_ACCEL;
+  if (me.springAirTime > 0) {
+    if (me.swimming || inputState.seated || inputState.held || (supportedLaunch && b.velocity.y <= 0))
+      me.springAirTime = 0;
+    else me.springAirTime = Math.max(0, me.springAirTime - FIXED);
+  }
+  const accel =
+    me.springAirTime > 0
+      ? me.wish.lengthSq()
+        ? 2
+        : 0
+      : groundSteerTime > 0 || launchSteerTime > 0
+        ? braking
+          ? 115
+          : 70
+        : me.swimming
+          ? 18
+          : AIR_ACCEL;
   let dx = me.wish.x * speed - rvx,
     dz = me.wish.z * speed - rvz;
   const dl = Math.hypot(dx, dz),

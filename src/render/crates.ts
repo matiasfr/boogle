@@ -8,9 +8,9 @@ import { groundHeight } from '../island/terrain.ts';
 import { reducedMotion } from '../constants.ts';
 import { TRAILER } from './wagon-look.ts';
 
-export type Kind = 'wood' | 'stone' | 'fill';
+export type Kind = 'wood' | 'stone' | 'steel' | 'fill';
 // Brown for wood, grey for stone, a painted yellow for what the town sends back to the railhead.
-const COLORS: Record<Kind, string> = { wood: '#a8703a', stone: '#8f959c', fill: '#f0c23a' };
+const COLORS: Record<Kind, string> = { wood: '#a8703a', stone: '#8f959c', steel: '#849bae', fill: '#f0c23a' };
 const SIZE = 0.82;
 const HOP = { flight: 0.55, apex: 1.5 };
 
@@ -112,7 +112,7 @@ export const deck = (frame: THREE.Object3D, dipV: (v: number) => void, stage: TH
   stage,
   held: SLOTS.map(() => null),
 });
-const pool: Record<Kind, THREE.Mesh[]> = { wood: [], stone: [], fill: [] };
+const pool: Record<Kind, THREE.Mesh[]> = { wood: [], stone: [], fill: [], steel: [] };
 function take(kind: Kind) {
   const m = pool[kind].pop() ?? new THREE.Mesh(geo, mats[kind]);
   m.castShadow = true;

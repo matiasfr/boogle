@@ -87,6 +87,8 @@ function report(level: unknown, definitions: unknown = artifact) {
       ORIGIN,
       WORLD_LINES,
       ...route,
+      SPLASH_PLANK: gorgeLayout.SPLASH_PLANK,
+      SPLASH_RINGS: gorgeLayout.SPLASH_RINGS,
       artifact: definitions,
       ...validation,
       flood,
@@ -1253,8 +1255,12 @@ test('two nearby horn players each get three wall echoes', () => {
   let now = 0;
   const sounds: number[] = [];
   const chords: boolean[] = [];
-  let receive!: (message: unknown, from: string) => void;
-  const world = { lookup: () => 0, single: () => 0, get: () => ({ at: 0, kind: 8 }) };
+  const listeners: ((message: unknown, from: string) => void)[] = [];
+  const world = {
+    lookup: (_type: unknown, slot: number) => slot,
+    single: () => 0,
+    get: (_type: unknown, id: number) => (id === 32 ? { at: 0, kind: 8 } : undefined),
+  };
   const { createGorgeTownPlots } = sourceModule<{
     createGorgeTownPlots(owner: unknown): { update(dt: number): void };
   }>(fs.readFileSync('src/entities/route-greybox/gorge-town-plots.ts', 'utf8'), {
@@ -1262,7 +1268,10 @@ test('two nearby horn players each get three wall echoes', () => {
     createChoiceCues: () => () => 0,
     plotFence: () => () => {},
     townGreeting: () => () => {},
-    site: route.GORGE_HANGOUT,
+    GORGE_HANGOUT: route.GORGE_HANGOUT,
+    GORGE_HANGOUT_2: route.GORGE_HANGOUT_2,
+    freightStake: () => ({ hide() {}, update() {} }),
+    gorgeSplashBoard: () => () => {},
     gorgeAt: route.gorgeAt,
     me: {},
     performance: { now: () => now },
@@ -1275,7 +1284,7 @@ test('two nearby horn players each get three wall echoes', () => {
     gorgeHookRings: new Set(),
     createLimiter: () => ({ allow: () => true }),
     onRoomReady: (ready: (room: unknown) => void) =>
-      ready({ onMessage: (handler: typeof receive) => (receive = handler) }),
+      ready({ onMessage: (handler: (message: unknown, from: string) => void) => listeners.push(handler) }),
     railwayWorldRead: () => ({ ready: () => true, world: () => world, tick: () => 100, trade: () => ({}) }),
     Plot: {},
     Till: {},
@@ -1289,7 +1298,8 @@ test('two nearby horn players each get three wall echoes', () => {
   const view = createGorgeTownPlots({ add() {}, cleanup() {}, alive: true });
   view.update(0);
   for (now = 0; now <= 4000; now += 20) {
-    if (now === 0 || now === 1000) receive({ t: 'echo', id: 32 }, now === 0 ? 'alice' : 'bob');
+    if (now === 0 || now === 1000)
+      for (const receive of listeners) receive({ t: 'echo', id: 32 }, now === 0 ? 'alice' : 'bob');
     view.update(0.02);
   }
   assert.deepEqual(
@@ -1297,6 +1307,61 @@ test('two nearby horn players each get three wall echoes', () => {
     [1, 2, 1, 3, 2, 3],
   );
   assert.deepEqual(chords, [false, true]);
+});
+
+test('the completed Gorge plank launches only its rider and distinct ring entries sound together', () => {
+  const p = (a: number, c: number, y: number) => {
+    const at = route.gorgeAt(a, c, y);
+    return new THREE.Vector3(at.x, y, at.z);
+  };
+  const position = p(7, -25.5, 4.8);
+  const velocity = new THREE.Vector3(6, 0, 3.6);
+  const friend = { entered: true, avatar: { position: p(16, -19, 1.3) } };
+  const notes: number[] = [];
+  let solid = false,
+    hits = 0;
+  const { gorgeSplashBoard } = sourceModule<{ gorgeSplashBoard(owner: unknown): (built: boolean, dt: number) => void }>(
+    fs.readFileSync('src/entities/route-greybox/gorge-splash-board.ts', 'utf8'),
+    {
+      THREE,
+      ...gorgeLayout,
+      me: { body: { position, velocity } },
+      inputState: {},
+      remotes: new Map([['friend', friend]]),
+      instantiate: () => ({
+        solids: [],
+        setEnabled(on: boolean) {
+          solid = on;
+        },
+      }),
+      standWhenClear: (_: unknown, enable: () => void) => {
+        enable();
+        return true;
+      },
+      bell: (_x: number, _z: number, _range: number, _gain: number, note: number) => notes.push(note),
+      splash: () => hits++,
+    },
+  );
+  const update = gorgeSplashBoard({ add() {}, cleanup() {} });
+  update(false, 0.02);
+  assert.equal(solid, false);
+  assert.equal(velocity.y, 0);
+  update(true, 0.02);
+  assert.equal(solid, true);
+  assert.equal(velocity.y, 11);
+  position.copy(p(11, -21, 1.3));
+  update(true, 0.02);
+  position.y = 0.65;
+  update(true, 0.02);
+  friend.avatar.position.y = 0.65;
+  update(true, 1);
+  update(true, 0.02);
+  assert.deepEqual(notes, [660, 825, 495]);
+  position.copy(p(21, -24, 1.3));
+  update(true, 0.02);
+  position.y = 0.65;
+  update(true, 0.02);
+  assert.equal(hits, 2);
 });
 
 function canopyNetStep(porchOffset: number, mode: 'walking' | 'seated' | 'held' | 'gliding') {

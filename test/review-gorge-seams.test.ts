@@ -65,7 +65,12 @@ async function drawn(base: boolean) {
       ...emptyMassing,
       THREE,
       compiled,
-      gorgeSurfaces,
+      gorgeSurfaces: base
+        ? sourceModule<typeof import('../src/entities/route-greybox/gorge-surfaces.ts')>(
+            read('src/entities/route-greybox/gorge-surfaces.ts', true),
+            { THREE },
+          ).gorgeSurfaces
+        : gorgeSurfaces,
       mergeGeometries,
     },
   );
@@ -120,7 +125,7 @@ test('all six clipped slabs cover interior edge probes and oblique floor rays', 
   const surfaces = gorgeSurfaces(validation.loadLevelArtifact(gorge, definitions).placements);
   const counts: Record<string, number> = {};
   try {
-    for (const n of [20, 26, 27, 51, 73, 74]) {
+    for (const n of [20, 26, 27, 51, 69, 70]) {
       const id = `gorge.massing.${n}`,
         geometry = surfaces.get(id)!;
       const origin = new THREE.Vector3().fromArray(geometry.userData.gorgeOrigin as number[]);

@@ -53,3 +53,7 @@ Once the crossing opens, the Quarry log bin flies the works pennant while Q7 nee
 At Quarry and the Pier, the works panel sits above the map on the reader's side of the shelter post.
 
 Logs given at the Village ride line 2 to High Gorge. When the first incline frame is there, its train pours into the log bill on arrival. For the second incline section and the causeway at Bell Rock, the logs wait in the Gorge yard for a north–south kit car. A friend can feed the frame while the bundle travels. The train pours only what the bill still needs, and a full section waits for its barrier to open.
+
+### High Gorge’s second plot
+
+Sixteen steel delivered by train stake the square beyond the first purchase boards. From the concourse a player passes the first building, crosses the 2.6 m alley and reaches the two choices on the gangway side. The spare hook-perch keeps the existing raft as its landing and puts the stair along the outside wall. The [placeholder] Canyon Splash-Board opens a plank at the gangway lip. Running off the tip launches the player over the three floating rings. A ring entry makes a splash and rings its bell. Two distinct rings within three seconds add a chord. A miss ends in the same water, with the existing slipway leading back up.

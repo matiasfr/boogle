@@ -160,13 +160,13 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
     PAINT: { ground: '', ink: '', rim: '' },
   });
   const create = sourceFunction<(...args: unknown[]) => { update(w: unknown, visible: boolean): void }>(
-    'src/entities/ring-island/second-plot.ts',
-    'ringStake',
+    'src/entities/town/freight-stake.ts',
+    'freightStake',
     {
       THREE,
       paintBoard,
       growingLines,
-      town: () => ({ stone: 8, giftStone: 0 }),
+      town: () => ({ stone: 8, steel: 8, giftStone: 0 }),
       accounts: () => [],
       createPrefabBatch: () => ({ mesh: { setColorAt() {} } }),
       instantiate: (_key: string, _placement: unknown, options: { paintLabel?: typeof paintBoard }) => ({
@@ -177,7 +177,11 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
       }),
     },
   );
-  create({}, ground, () => new THREE.Vector3(), 0).update({}, true);
+  for (const hub of [1, 2]) {
+    countPainted = false;
+    create({}, ground, () => new THREE.Vector3(), 0, hub).update({}, true);
+    assert.ok(countPainted);
+  }
   assert.ok(countPainted);
 });
 

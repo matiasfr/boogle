@@ -5,12 +5,12 @@ import type { Placement } from '../../prefab/types.ts';
 const pairs = [
   [14, 26],
   [16, 26],
-  [26, 74],
+  [26, 70],
   [18, 27],
   [16, 27],
   [48, 51],
   [18, 20],
-  [26, 73],
+  [26, 69],
 ] as const;
 const id = (n: number) => `gorge.massing.${n}`;
 type Triangle = { points: THREE.Vector3[]; normal: THREE.Vector3 };
