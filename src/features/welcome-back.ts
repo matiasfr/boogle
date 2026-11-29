@@ -32,6 +32,7 @@ import {
 import { showCard, addWelcomeItem, rememberVisit, roomMemory, welcomeLines, nameList } from '../player/arrival.ts';
 
 const WAIT_MS = 4000; // the longest the card waits for the room's state before it says just hello
+const COVER_WAIT_MS = 60000; // backstop for a mount that never removes its splash
 const SHOW_MS = 3500; // on screen, plus LINE_MS for each change it lists
 const LINE_MS = 800;
 const SAVE_MS = 5000; // how often this visit is remembered while you play
@@ -199,11 +200,13 @@ const known = () => {
 // The wait for the room: done once the card is up. A first visit has none to wait for.
 defineKind('welcome-back', { lateUpdate: 44 });
 if (!shown) {
+  const splash = globalThis.document?.querySelector('.splash');
   const waiting: GameEntity = spawn({
     kind: 'welcome-back',
     lateUpdate({ now }) {
       if (!me.entered) return;
       if (!enteredAt) enteredAt = now;
+      if (splash?.isConnected && now - enteredAt < COVER_WAIT_MS) return; // wait through the fade
       const ready = known();
       if (ready || now - enteredAt > WAIT_MS) {
         shown = true;
