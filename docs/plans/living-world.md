@@ -78,6 +78,8 @@ The kit-change puff now takes its light from the sun and sky. Replaying its birt
 
 Only fresh and ordinary timber, landing dust and rail-conversion smoke were replayed for this comparison. The ambient stacks have step 3's looks. Rail-lay contacts, stone, leaves, the other dust and smoke callers, spray, air wisps, protected effects and glows beyond the teal reward motes were audited in source only in this pass.
 
+In the daylight follow-up, a soft grey puff trails the moving engine above the open wagon, visible against the blue sky. Inside the lit workshop, a darker puff crosses the lower edge of a white cloud between the rafters. Both keep their original colour and exposure. [Running train](living-world/running-smoke.png) · [Workshop flue](living-world/workshop-flue.png).
+
 </details>
 
 ## Step 5 review
@@ -112,9 +114,11 @@ From the west arrival landing the first pass spread the glints into broad lines.
 
 Decided. Accepted chops give immediate local feedback and the notch shows lasting progress.
 New. Pick the ordinary starter axe bite, the first deliberate tool contact after waking the layer. The research ranks it ahead of pennants.
-Default. Aim airborne chips into the existing 2.5-radian fan around the cut normal and enlarge them by 60%. Lower Detail halves airborne births, rounded up. Reduced motion omits all chips. Three smaller flakes settle as before. Reuse the existing sprite pool, light and floor. The change adds no draw or texture sample.
+Default. Aim airborne chips into the existing 2.5-radian fan around the cut normal and enlarge them by 60%. Lower Detail halves airborne births, rounded up. Three smaller flakes settle beside the trunk. With reduced motion, only those three appear, already at rest. Reuse the existing sprite pool, light and floor. The change adds no draw or texture sample.
 
 In the uncaptioned four-frame sequence the bare trunk gains a notch, several pale slivers burst out past the player and the lowest fall to the grass. The capture submits one starter chop in the awake room. [First chop](living-world/first-chop.jpg).
+
+At the lowest Detail setting, three large slivers fan out above three smaller flakes on the first accepted bite. [Low Detail, two frames](living-world/first-chop-low.png). With reduced motion the same chop originally left bare grass below the notch. After the fix, three pale flakes sit between the trunk and the player's feet. [Before](living-world/first-chop-reduced-before.png) · [After](living-world/first-chop-reduced.png).
 
 ## Step 9 review
 
