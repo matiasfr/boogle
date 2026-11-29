@@ -16,17 +16,61 @@ export function mountQuayEdges(owner: OwnedView) {
     boxes.push({ matrix: matrix.setPosition(x, y, -z), colour });
   }
   const timber = '#7a5430';
-  const boardTones = ['#91775c', '#8b735b', '#947d65', '#8e7760', '#89725d'];
-  for (const sign of [-1, 1]) {
-    // Cross-laid wharf boards span each four-metre deck between the approach ramp and buffers.
-    for (let i = 0; i < 80; i++) {
-      box(-19.75 + i * 0.5, 3.83, sign * 5.8, 0.484, 0.16, 4.02, boardTones[i % boardTones.length]!);
+  // Face the slab in two battered courses. The long front keys into both returns,
+  // with a shorter return where the ramp-side apron meets the east end.
+  const stone = ['#827e73', '#969083', '#888578'];
+  function course(x: number, z: number, dx: number, dz: number, y: number, h: number, depth: number) {
+    const length = Math.hypot(dx, dz);
+    const bays = Math.ceil(length / 3.6);
+    const yaw = Math.atan2(dz, dx);
+    for (let i = 0; i < bays; i++) {
+      const t = (i + 0.5) / bays;
+      box(x + dx * t, y, z + dz * t, length / bays - 0.035, h, depth, stone[i % stone.length]!, yaw);
     }
-    box(0, 3.58, sign * 7.8, 40, 0.48, 0.14, timber);
-    box(20, 3.58, sign * 5.8, 0.14, 0.48, 4, timber);
   }
-  box(0, 2.58, 18, 52, 0.62, 0.2, timber);
-  for (let x = -24; x <= 24; x += 6) box(x, 1.91, 18.12, 0.48, 1.98, 0.36, '#644a34');
+  for (const [y, h, depth] of [
+    [1.52, 1.12, 0.46],
+    [2.51, 0.86, 0.28],
+  ] as const) {
+    course(-26, 18, 52, 0, y, h, depth);
+    course(-26, 17.85, 0, -14, y, h, depth);
+    course(26, 17.85, 0, -5.85, y, h, depth);
+  }
+  // The freight apron steps back twice along its water-facing rim.
+  for (const [x, z, dx, dz] of [
+    [26, -7.8, 9, 0],
+    [35, -7.8, 0, -4.2],
+    [35, -12, 13, 0],
+    [48, -12, 0, -12],
+    [48, -24, 16, 0],
+  ] as const) {
+    course(x, z, dx, dz, 2.35, 0.66, 0.32);
+    course(x, z, dx, dz, 2.84, 0.3, 0.2);
+  }
+
+  // Permanent sleeper cribs behind the cave line's two removable stops.
+  // Keep the upper course outside the 2.6 m buffer width and the crossing at x=28 clear.
+  for (const track of [-2, 2]) {
+    for (const x of [23.9, 24.95]) box(x, 3.17, track - 0.17, 0.34, 0.38, 3.24, timber);
+    for (const side of [-1, 1]) box(24.28, 3.46, track - 0.17 + side * 1.51, 1.92, 0.2, 0.24, '#644a34');
+  }
+
+  // Road zero terminates on the raised yard. A second pair of cheeks cups its stop posts.
+  for (const side of [-1, 1]) {
+    box(0.12 + side * 1.31, 4.04, -9.47, 0.22, 0.28, 1.24, timber);
+  }
+  box(0.12, 4.03, -8.95, 2.44, 0.26, 0.24, '#644a34');
+
+  // Short rubbing timbers splay out at each outer platform corner, then return
+  // across the solid nose. The landward crossing and both ramp treads stay open.
+  for (const side of [-1, 1]) {
+    for (const end of [-1, 1]) {
+      box(end * 18.9, 3.55, side * 7.89, 2.2, 0.52, 0.2, timber, end * side * 0.08);
+      if (end === 1 && side === 1) {
+        box(20.08, 3.53, 5.83, 0.24, 0.48, 4.18, timber);
+      }
+    }
+  }
 
   // Low stacks beside the apron lip and the platform ends, clear of the crossing and yard.
   for (const [x, base, z] of [
@@ -73,8 +117,11 @@ export function mountQuayEdges(owner: OwnedView) {
     [-34, -7.8],
   ] as const) {
     const mid = (start + end) / 2;
-    box(22.05, 3.24, mid, 0.12, 0.4, end - start, '#694c35');
+    course(22, start, 0, end - start, 3.24, 0.44, 0.42);
     box(22.05, 3.67, mid, 0.12, 0.42, end - start, timber);
+    const corner = start === -66 ? start : end;
+    course(22, corner, -4.2, 0, 3.25, 0.46, 0.36);
+    box(19.9, 3.68, corner, 4.2, 0.4, 0.2, timber);
     for (let z = start + 0.2; z < end; z += 5) box(22.14, 3.46, z, 0.18, 0.86, 0.32, '#594533');
   }
   // Broken cinders collect along the margins of the cart approach, outside the worn wheel paths.
