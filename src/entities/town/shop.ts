@@ -13,7 +13,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NO_TARGETS, interactTarget, type Interactable } from '../../player/hands.ts';
 import { me } from '../../player/player.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
-import type { Got } from '../../render/reward-reveal.ts';
+import { withWearHint, WEAR_HINT_SEEN, type Got } from '../../render/reward-reveal.ts';
+import { createSeen } from '../railway/ability-arrival.ts';
 import { STOCK, cosmetic, type Stock } from '../../render/cosmetic-parts.ts';
 import { CLOTHES_SLOTS, type ClothesSlot, type WardrobeApi } from '../wardrobe/state.ts';
 import { playMark } from '../../proto/mark.ts';
@@ -199,9 +200,10 @@ export function createShop(owner: OwnedView, rooms: Rooms, env: ShopEnv, wardrob
   // ---------------------------------------------------------------- what you take: the "You got" card
   const gotMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.08 });
   /** It's yours now: the card, with the thing itself turning in it. */
+  const youGotWearable = withWearHint(env.youGot, () => createSeen(WEAR_HINT_SEEN));
   function got(id: string) {
     const g = cosmetic(id);
-    if (g) env.youGot({ name: g.name, line: g.line, model: new THREE.Mesh(merged(g.parts), gotMat) });
+    if (g) youGotWearable({ name: g.name, line: g.line, model: new THREE.Mesh(merged(g.parts), gotMat) });
   }
 
   // ---------------------------------------------------------------- the button
