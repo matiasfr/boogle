@@ -14,6 +14,33 @@ The original runs used origin/main at `db4b30888`. The occupied first-fall retak
 
 The harness clock passed. The server and both pages achieved 1.00×, with worst world-clock deficits of 0.066 and 0.129 game s. Both pages rendered, reported no graphics or page errors, and ended on tick 2138. The exclusive slot started at load 5.69 and the sampled load was 6.99–7.78 during capture, including the browser work. No other harness overlapped. A preliminary capture failed at a camera probe and was replaced by this run. Delivery at the works and first-fall timing were outside this capture.
 
+## Camp guest gift through delivery · 2026-11-29
+
+One `camp-guest` room on Music Man, with Friend on the left and Guest on the right of each desktop pair. Guest lifted the eight logs and reacquired the bin's “Give to works” prompt. The harness pressed it at tick 1902 while the seed's stocking cart was on its home leg, before the next pickup. The server and both Chromium WebGPU pages achieved 1.00×. The exclusive slot started at load 5.88 after 330 s in queue. The final load was 7.46 and both pages completed about 60 frames/s in the final sample. Peak world-clock deficits were 0.096 s for Friend and 0.113 s for Guest. The harness passed with no graphics or page errors.
+
+| Check | Friend | Guest |
+| --- | --- | --- |
+| Queued, ticks 1903–1904 | “On the way” / “8 logs queued.” Read 8 queued, 0 aboard and logs 0/24. | Same text and counts in the first pair. [Queued pair](camp-gift-queued-first.png) |
+| Aboard, ticks 2129–2137 | Rack sign gone. Hall showed 0 queued and 8 aboard. Read Q2 pin 1 and logs 0/24. | Same rack, hall and bill readout. [Rack cleared](camp-gift-rack-cleared.png) · [Hall aboard](camp-gift-aboard.png) |
+| Delivered, ticks 2482–2483 | Cart in DROP with pin cleared. Read 8 delivered, logs 8/24, 0 queued and 0 aboard. Hall showed “Thanks · Guest” and removed the cargo row. | Same readings, Thanks and cargo-row removal. The still cuts through the count on both pages. [Hall after delivery](camp-gift-delivered.png) |
+| Guest at 390 × 844, ticks 1908–1909 | Stayed at 600 × 390 and read 8 queued, 0 aboard. | “8 logs queued” fits. “On the way” clips at both viewport edges. The sign covers Friend's head. The matched view after pickup shows Friend's face. [Guest portrait pair, queued left](camp-gift-390.png) |
+
+- **P2.** At the staged close rack view, the 390 px viewport clips the heading and hides the player standing behind the rack. The count is readable.
+- **P3 proof gap.** The hall framing crops the bill in the clock-passing run. Delivery and zero cargo are backed by both page readouts, and the hall still shows the persistent Thanks and the missing cargo row. The painted 8/24 remains unverified in a readable still. The short wait after pickup bounds the observed clear to the sampled interval. The exact first painted frame on each page and the cause of the earlier Windows mismatch remain unverified. Friend's sign was present in the first Mac pair.
+
+All three attempts used Node 26.13.0 and the same bounded invocation, with the runner at the revisions below.
+
+```sh
+. "$HOME/.nvm/nvm.sh" && nvm use
+BOOGLE_BOT_MAX_LOAD=6 caffeinate -dimsu timeout 900 node dev/look/owed-proofs/run.ts camp camp-guest --single-attempt
+```
+
+1. `bf423c0a7` passed the clock. Guest lifted 8 logs, then the bin prompt was absent at the attempted press. The attempt ended before a gift.
+2. `0b3868efb` passed the clock and produced the five inspected 1200 px stills above. The delivery count was cut off by the hall camera.
+3. `24f2cc5ea` retook the sequence with the camera aimed at the full hall board. Both pages lost their live world tick after the aboard pair and before delivery. The harness clock failed and the retake was excluded.
+
+Not tested on a device.
+
 ## Ring Island Ring-Toss
 
 `BOOGLE_BOT_MAX_LOAD=6 timeout 900 node dev/look/owed-proofs/run.ts ring`
