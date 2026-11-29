@@ -1331,10 +1331,12 @@ test('the completed Gorge plank launches only its rider and distinct ring entrie
       ...gorgeLayout,
       me: { body: { position, velocity } },
       railwayGlideOpen: () => glideOpen,
-      WALKABLE_NY: 0.55,
-      forEachContact: (_body: unknown, visit: (x: number, y: number, z: number, other: object) => boolean) => {
-        if (support) visit(0, normalY, 0, support);
-      },
+      supportsBody: sourceFunction('src/prefab/instantiate.ts', 'supportsBody', {
+        WALKABLE_NY: 0.55,
+        forEachContact: (_body: unknown, visit: (x: number, y: number, z: number, other: object) => boolean) => {
+          if (support) visit(0, normalY, 0, support);
+        },
+      }),
       inputState: {},
       remotes: new Map([['friend', friend]]),
       instantiate: () => ({
