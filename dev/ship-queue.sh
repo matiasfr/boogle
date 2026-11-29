@@ -24,10 +24,20 @@
 # pending ship before the check, otherwise ship-branch's status.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-wt=$(cd "${1:?worktree path}" && pwd) || exit 1
+raw="${1:?worktree path}"
+shift
+# npm on Windows splits unquoted paths with spaces (e.g. "Claude work") across argv before bash sees them.
+while [ ! -d "$raw" ] && [ $# -gt 0 ] && [[ "$1" != --* ]]; do
+  raw="$raw $1"
+  shift
+done
+if [ ! -d "$raw" ]; then
+  echo "ship-queue: worktree directory not found: $raw" >&2
+  exit 1
+fi
+wt=$(cd "$raw" && pwd) || exit 1
 gitdir=$(git -C "$wt" rev-parse --absolute-git-dir) || exit 1
 log=$(mktemp "$gitdir/ship-queue.log.XXXXXXXX") || exit 1
-shift
 ship_queue() (
 wait=0 dry=0 reviewed='' known='' read='' mainknown=''
 while [ $# -gt 0 ]; do
