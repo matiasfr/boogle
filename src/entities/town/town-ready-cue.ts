@@ -48,11 +48,12 @@ export function townReadyCue(owner: OwnedView, at: Point, faceYaw: number) {
   root.add(arm, ring);
   root.position.set(at.x, at.y, at.z);
   root.visible = false;
-  const geometries = [spar.geometry, flag.geometry, ring.geometry];
+  // add() installs owned clones. These three source geometries belong to the cue.
+  const sources = [spar.geometry, flag.geometry, ring.geometry];
   owner.add(root);
   root.add(sign.root);
-  for (const geometry of geometries) geometry.dispose();
   owner.cleanup(() => {
+    for (const source of sources) source.dispose();
     coral.dispose();
     finial.dispose();
   });

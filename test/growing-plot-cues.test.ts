@@ -1,3 +1,4 @@
+import { growingPromptX } from '../src/ui/prompt-position.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { paintBoard, growingLines } from '../src/entities/town/plot-board.ts';
@@ -60,4 +61,11 @@ test('blocked board yields to a runnable target and appears by itself', () => {
     other = { at: { x: 2, z: 0 }, run() {} };
   assert.equal(pickInteract([board, other], 0, 0, 1, 0), other);
   assert.equal(pickInteract([board], 0, 0, 1, 0), board);
+});
+
+test('a growing plot chip fits at either edge of a 390 px viewport', () => {
+  assert.equal(growingPromptX(35, 350, 390), 187);
+  assert.equal(growingPromptX(380, 350, 390), 203);
+  assert.equal(growingPromptX(195, 350, 390), 195);
+  assert.equal(growingPromptX(15, 366, 390), 195);
 });
