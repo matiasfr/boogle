@@ -450,7 +450,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
         const stone = Math.min(p.stoneNeed, drawn((read?.stone ?? 0) - (p.previous?.stone ?? 0)));
         if (p.choices.length) {
           for (const c of p.choices) {
-            const growing = visible && !offered && p.k >= 2;
+            const growing = visible && !offered;
             // Empty hands can inspect a click target; occupied hands keep their touch action.
             c.action.growingPlot = growing;
             c.action.click = growing;
@@ -493,13 +493,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
                 'label',
                 offered
                   ? offerLines(title, c.kind, money, price)
-                  : p.k >= 2
-                    ? growingLines(deliveredWood, freight.wood, deliveredStone, freight.stone)
-                    : [
-                        title,
-                        `Timber ${wood} / ${p.woodNeed}`,
-                        ...(p.stoneNeed ? [`Stone ${stone} / ${p.stoneNeed}`] : []),
-                      ],
+                  : growingLines(deliveredWood, freight.wood, deliveredStone, freight.stone),
               );
             }
           }
@@ -552,7 +546,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
             batch.mesh.instanceColor!.needsUpdate = true;
             part.instance.setEnabled(visible && crate < count);
             crate++;
-          } else part.instance.setEnabled(visible && offered);
+          } else part.instance.setEnabled(visible && (offered || p.k === 0));
         }
       }
       for (const p of plots) {
