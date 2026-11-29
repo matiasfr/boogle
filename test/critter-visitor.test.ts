@@ -32,3 +32,37 @@ test('sampled paths and cue counts agree at 30, 60 and 120 FPS', () => {
   assert.deepEqual(sample(30), sample(60));
   assert.deepEqual(sample(120), sample(60));
 });
+
+test('the resting ray keeps its belly in the water at mid-pass', () => {
+  const belly = visitorPose(175, true).height - 0.55;
+  const highestCrest = 0.09 + 0.12 + 0.08 + 0.045;
+  assert.ok(belly <= highestCrest);
+});
+
+test('a brief disconnect preserves an established room pass', async (t) => {
+  let status = 'ready';
+  const room = { status: () => status, whole: () => true, tickNow: () => 175 };
+  type View = { mesh: { visible: boolean }; update(ctx: { elapsed: number }): void; dispose(): void };
+  let mount!: () => View;
+  const stub = (path: string, exports: object) => t.mock.module(path, { exports });
+  stub('../src/constants.ts', { SEA: 0, reducedMotion: true });
+  stub('../src/entities/railway/state.ts', { railwayWorldRead: () => room });
+  stub('../src/entity/entity.ts', { defineKind() {}, spawn: (view: View) => view });
+  stub('../src/place/wildlife.ts', {
+    wildlifeZone: (...args: [...unknown[], () => View]) => (mount = args.at(-1) as () => View),
+  });
+  stub('../src/render/wildlife-sfx.ts', { playWildlifeBurst() {} });
+  await import('../src/features/critter-visitor.ts');
+  const view = mount();
+  t.after(() => view.dispose());
+  view.update({ elapsed: 100 });
+  assert.ok(view.mesh.visible);
+  status = 'connecting';
+  view.update({ elapsed: 100.016 });
+  assert.ok(view.mesh.visible);
+});
+
+test('a frame hitch spanning the onset still plays the current surfacing once', () => {
+  const onset = visitorOnset();
+  assert.deepEqual([2399, 2411, 2412].map(onset), [false, true, false]);
+});

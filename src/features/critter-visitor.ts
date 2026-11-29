@@ -3,7 +3,7 @@ import { attribute, positionGeometry, positionLocal, sin, uniform, vec3 } from '
 import { reducedMotion, SEA } from '../constants.ts';
 import { railwayWorldRead } from '../entities/railway/state.ts';
 import { defineKind, spawn } from '../entity/entity.ts';
-import { crossing, visitorHz, visitorOnset, visitorPose } from '../place/visitor-path.ts';
+import { crossing, spraySeconds, visitorHz, visitorOnset, visitorPose } from '../place/visitor-path.ts';
 import { wildlifeZone } from '../place/wildlife.ts';
 import { addPart, mergeParts } from '../render/geometry-parts.ts';
 import { patchNode } from '../render/material-patch.ts';
@@ -47,6 +47,9 @@ function visitorGeometry() {
   return { geometry, bodyVertices };
 }
 
+// Keep the room-to-page clock offset when the visitor leaves residency.
+let roomTickOffset: number | undefined;
+
 wildlifeZone('crossing-visitor-zone', crossing.x, crossing.z, 450, 450, () => {
   const { geometry, bodyVertices } = visitorGeometry();
   const material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, flatShading: true });
@@ -80,9 +83,11 @@ wildlifeZone('crossing-visitor-zone', crossing.x, crossing.z, 450, 450, () => {
     update({ elapsed }) {
       const read = railwayWorldRead();
       const room = read?.status() === 'ready';
-      const tick = room ? read.tickNow() : elapsed * visitorHz;
+      const localTick = elapsed * visitorHz;
+      const tick = room ? read.tickNow() : localTick + (roomTickOffset ?? 0);
+      if (room) roomTickOffset = tick - localTick;
       const p = visitorPose(tick, reducedMotion);
-      const onset = (room ? roomOnset : localOnset)(tick);
+      const onset = (roomTickOffset !== undefined ? roomOnset : localOnset)(tick);
       mesh.visible = !reducedMotion || p.surfaced;
       mesh.position.set(p.x, SEA + p.height, p.z);
       if (onset && room === previousRoom && !reducedMotion)
@@ -90,8 +95,8 @@ wildlifeZone('crossing-visitor-zone', crossing.x, crossing.z, 450, 450, () => {
       previousRoom = room;
       mesh.rotation.y = p.yaw;
       beat.value = (p.seconds * Math.PI) / 2;
-      const droplets = !reducedMotion && p.seconds < 2;
-      spray.value = droplets ? Math.sin((Math.PI * p.seconds) / 2) : 0;
+      const droplets = !reducedMotion && p.seconds < spraySeconds;
+      spray.value = droplets ? Math.sin((Math.PI * p.seconds) / spraySeconds) : 0;
       geometry.setDrawRange(0, droplets ? Infinity : bodyVertices);
     },
     dispose() {
