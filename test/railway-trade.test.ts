@@ -918,6 +918,16 @@ test('the trade check refuses a corrupt or hostile save, each with its message',
   );
 });
 
+test('trade conservation refuses a Quarry gift tag on a minted Camp crate', () => {
+  const w = copy(ON.w);
+  const car = w.mut(Train, w.lookup(Train, LINE1_SLOT)!)!;
+  assert.equal(car.freightOrigin, CAMP + 1);
+  railwayCheck(w);
+  car.stoneGivers = '00';
+  assert.throws(() => railwayCheck(w), /stone conservation/);
+  assert.throws(() => checkTrade(w), /freight conservation|Quarry stone manifest/);
+});
+
 // ---------------------------------------------------------------- R2: the away credit and the staked plots
 /** The host's one credit for `away` ticks (world-host.ts credit()): the job's ticks, the marker, the yards' ticks. */
 const resumeAway = (w: World, away: number, marker: number, tick: number) =>
