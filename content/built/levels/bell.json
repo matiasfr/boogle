@@ -400,11 +400,131 @@
           "frame": {
             "operand": 0
           },
-          "h": 0.5,
+          "h": 0.18,
           "id": "lower-east",
-          "posts": true,
           "tone": "light",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            -20,
+            20,
+            6.05,
+            6.75
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.18,
+          "id": "lower-east-stringer",
+          "posts": true,
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.32,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -19.6,
+            -19.2,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-0",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -9.9,
+            -9.5,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-1",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -0.2,
+            0.2,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-2",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            9.5,
+            9.9,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-3",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            19.2,
+            19.6,
+            3.96,
+            8.84
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-east-crosshead-4",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
         },
         {
           "bounds": [
@@ -417,11 +537,131 @@
           "frame": {
             "operand": 0
           },
-          "h": 0.5,
+          "h": 0.18,
           "id": "lower-west",
-          "posts": true,
           "tone": "light",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            -28,
+            20,
+            -6.15,
+            -5.45
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.18,
+          "id": "lower-west-stringer",
+          "posts": true,
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.32,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -27.6,
+            -27.2,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-0",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -15.9,
+            -15.5,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-1",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            -4.2,
+            -3.8,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-2",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            7.5,
+            7.9,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-3",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
+        },
+        {
+          "bounds": [
+            19.2,
+            19.6,
+            -7.64,
+            -3.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.14,
+          "id": "lower-west-crosshead-4",
+          "tone": "dark",
+          "top": {
+            "a": 4.9,
+            "b": 0.18,
+            "compute": "sub"
+          }
         },
         {
           "bounds": [
@@ -954,7 +1194,11 @@
           "frame": {
             "operand": 3
           },
-          "h": 0.8,
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
           "id": "upper-in-n-bearer-0",
           "over": true,
           "tone": "dark",
@@ -1010,7 +1254,11 @@
           "frame": {
             "operand": 4
           },
-          "h": 0.8,
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
           "id": "upper-in-s-bearer-0",
           "over": true,
           "tone": "dark",
@@ -1066,7 +1314,11 @@
           "frame": {
             "operand": 5
           },
-          "h": 0.8,
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
           "id": "upper-in-n-bearer-1",
           "over": true,
           "tone": "dark",
@@ -1100,7 +1352,11 @@
           "frame": {
             "operand": 6
           },
-          "h": 0.8,
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
           "id": "upper-in-s-bearer-1",
           "over": true,
           "tone": "dark",
@@ -1134,7 +1390,11 @@
           "frame": {
             "operand": 7
           },
-          "h": 0.8,
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
           "id": "upper-out-n-bearer-2",
           "over": true,
           "tone": "dark",
@@ -1168,7 +1428,11 @@
           "frame": {
             "operand": 8
           },
-          "h": 0.8,
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
           "id": "upper-out-s-bearer-2",
           "over": true,
           "tone": "dark",
@@ -1202,7 +1466,11 @@
           "frame": {
             "operand": 9
           },
-          "h": 0.8,
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
           "id": "upper-out-n-bearer-3",
           "over": true,
           "tone": "dark",
@@ -1258,7 +1526,11 @@
           "frame": {
             "operand": 10
           },
-          "h": 0.8,
+          "h": {
+            "a": 15.44,
+            "b": 14,
+            "compute": "sub"
+          },
           "id": "upper-out-s-bearer-3",
           "over": true,
           "tone": "dark",

@@ -150,7 +150,7 @@ const platforms = bellChords.flatMap((c, i) =>
           -0.45,
           0.45,
           UPPER - 0.46,
-          UPPER - 0.46 - ROCK,
+          sub(UPPER - 0.46, ROCK),
           'dark',
         ),
         over: true,
@@ -166,11 +166,40 @@ const platforms = bellChords.flatMap((c, i) =>
 );
 
 function bell() {
+  // All timber below the walking surface fits inside the original half-metre slab.
+  // Existing pile centres and the slipway opening stay clear at swimmer height.
+  function lowerPlatform(id: string, start: number, left: number, right: number) {
+    const midCm = Math.round((left + right) * 50);
+    const bents = Math.ceil((20 - start) / 12);
+    const pieces = [
+      ne.box(id, start, 20, left, right, LOWER, 0.18, 'light'),
+      {
+        ...ne.box(id + '-stringer', start, 20, (midCm - 35) / 100, (midCm + 35) / 100, sub(LOWER, 0.32), 0.18, 'dark'),
+        posts: true,
+      },
+    ];
+    for (let i = 0; i <= bents; i++) {
+      const centreCm = start * 100 + 60 + (i * (1880 - start * 100)) / bents;
+      pieces.push(
+        ne.box(
+          id + '-crosshead-' + i,
+          (centreCm - 20) / 100,
+          (centreCm + 20) / 100,
+          (Math.round(left * 100) + 16) / 100,
+          (Math.round(right * 100) - 16) / 100,
+          sub(LOWER, 0.18),
+          0.14,
+          'dark',
+        ),
+      );
+    }
+    return pieces;
+  }
   const pieces: unknown[] = [
     // The lower level, in the cut (the cut is sea: everything here stands on posts).
     { ...ne.box('ns-bed', -60, 60, -BED, BED, NS_RAIL - 0.1, 0.4, 'dark'), posts: true },
-    { ...ne.box('lower-east', -20, 20, BED, 9, LOWER, 0.5, 'light'), posts: true },
-    { ...ne.box('lower-west', -28, 20, -PLAT, -BED, LOWER, 0.5, 'light'), posts: true },
+    ...lowerPlatform('lower-east', -20, BED, 9),
+    ...lowerPlatform('lower-west', -28, -PLAT, -BED),
     { ...ne.box('lower-deck', -26, 26, -24, -PLAT, LOWER, 0.5, 'grey'), posts: true },
     // Nobody is stranded: a swimmer in the cut climbs out here, at the west platform's north end.
     ne.ramp('slipway', -48, -1.4, -28, LOWER, -7.7, -5.3, 'light'),
