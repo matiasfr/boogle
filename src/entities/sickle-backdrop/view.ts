@@ -19,6 +19,7 @@ import { clipHalf, layout, parseMapPage, type XZ } from '../../sickle/map-data.t
 import { QUAY_RAMP_MOUTH, quayRampOutline } from '../../sickle/quay-ramp-mouth.ts';
 import { rockLayers } from '../../place/ground-material.ts';
 import { definitions } from '../../prefab/catalogue.ts';
+import { gorgeSections } from '../route-greybox/gorge-headlands.ts';
 import { addPart, mergeParts } from '../../render/geometry-parts.ts';
 import { freezeInPlace } from '../../render/instances.ts';
 import { WORLD_LINES } from '../../sim/railway-world-lines.ts';
@@ -126,7 +127,13 @@ export function createBackdrop() {
         batch.push(
           new THREE.Matrix4()
             .makeRotationY(yaw)
-            .scale(new THREE.Vector3(length / ((piece === 'rim_cap' ? 4 : 10) * count), heightScale, 0.5))
+            .scale(
+              new THREE.Vector3(
+                length / ((piece === 'rim_cap' ? 4 : piece === 'low_face' ? 5 : 10) * count),
+                heightScale,
+                0.5,
+              ),
+            )
             .setPosition(a[0] + dx * t + ORIGIN_X, y, a[1] + dz * t),
         );
       }
@@ -263,6 +270,66 @@ export function createBackdrop() {
         // approaching south stack's eastern waterline. The other edges use the bedded backing face.
         const cut = Math.hypot(b[0] - a[0], b[1] - a[1]) > 100;
         const waterline = land.id === 'stack-s' && (a[0] + b[0]) / 2 > -1030;
+        if (cut) {
+          // Draw the two exposed faces of each section directly from the resident solid.
+          const north = land.id === 'stack-n';
+          const sections = gorgeSections(north);
+          const xz = (v: THREE.Vector3): XZ => [v.x - ORIGIN_X, v.z];
+          // Sample the horizon's sandstone pigments up each face without changing its plane.
+          const facet = (left: THREE.Vector3, peak: THREE.Vector3, right: THREE.Vector3) => {
+            const slices = Math.max(1, Math.ceil(Math.abs(peak.y - left.y) / 4));
+            let a = left,
+              b = right;
+            for (let k = 1; k <= slices; k++) {
+              const c = left.clone().lerp(peak, k / slices),
+                d = right.clone().lerp(peak, k / slices);
+              triangle(xz(a), a.y, xz(c), c.y, xz(b), b.y);
+              if (k < slices) triangle(xz(b), b.y, xz(c), c.y, xz(d), d.y);
+              a = c;
+              b = d;
+            }
+          };
+          const strip = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => {
+            facet(a, b, c);
+            facet(d, c, b);
+          };
+          const wet = (low: THREE.Vector3, high: THREE.Vector3) =>
+            xz(low.clone().lerp(high, (-1 - low.y) / (high.y - low.y)));
+          for (let k = 1; k < sections.length; k++) {
+            const p = sections[k - 1]!,
+              q = sections[k]!;
+            strip(p.foot, p.brow, q.foot, q.brow);
+            strip(p.brow, p.lip, q.brow, q.lip);
+            strip(p.lip, p.crest, q.lip, q.crest);
+            strip(p.crest, p.heel, q.crest, q.heel);
+            strip(p.heel, p.foot.clone().setY(top), q.heel, q.foot.clone().setY(top));
+            if (north && (q.along < -35 || p.along > 70))
+              course(wet(p.foot, p.brow), wet(q.foot, q.brow), 'low_face', 60, -1, 1.4);
+            if (k % 2) course(xz(p.heel), xz(q.heel), 'rim_cap', 60, top, 1);
+          }
+          // The mouth below the south shoulder retains the original lining opening.
+          const foot = sections[0]!.foot.y;
+          if (hole) {
+            const left = at(a, b, hole[0]),
+              right = at(a, b, hole[1]);
+            quad(a, left, -10, foot);
+            quad(right, b, -10, foot);
+            course(a, left, 'low_face', 65, -1, 1.4);
+            course(right, b, 'low_face', 65, -1, 1.4);
+            quad(left, right, BORE.y1, foot);
+            quad(left, right, -10, BORE.y0);
+          }
+          // Join the surviving map arcs at either end of the physical cut.
+          const first = xz(sections[0]!.foot),
+            last = xz(sections.at(-1)!.foot);
+          if (north) {
+            quad(a, last, -10, top);
+            quad(first, b, -10, top);
+          } else {
+            quad(last, b, foot, top);
+          }
+          continue;
+        }
         const wall = (p: XZ, q: XZ, foot: number) => {
           if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6) return;
           const inset = (v: XZ): XZ => [v[0] + (land.c![0] - v[0]) * 0.012, v[1] + (land.c![1] - v[1]) * 0.012];
@@ -273,7 +340,8 @@ export function createBackdrop() {
             quad(p, backP, -10, top);
             quad(backQ, q, -10, top);
           }
-          if (cut || waterline) course(p, q, 'face_10', 85, foot, (top - foot) / 14.4);
+          if (waterline && hole) course(p, q, 'face_10', 85, foot, (top - foot) / 14.4);
+          else if (waterline) course(p, q, 'low_face', 60, -1, 2);
         };
         if (hole) {
           const p = at(a, b, hole[0]),
@@ -283,7 +351,7 @@ export function createBackdrop() {
           quad(p, q, BORE.y1, top);
           quad(p, q, -10, BORE.y0);
         } else wall(a, b, -2);
-        if (cut || waterline) course(a, b, 'rim_cap', 85, top, 1);
+        if (waterline) course(a, b, 'rim_cap', 85, top, 1);
         continue;
       }
       quad(a, b, -10, top);

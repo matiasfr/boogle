@@ -8,8 +8,7 @@ const GREY = '#9c9ea1',
   GREY_DARK = '#6f7275',
   GREY_LIGHT = '#b4b6b8',
   STAKE = '#d8c9a0',
-  // The parapets: the palest grey, so the zigzag reads against the wall's shade from an arriving train.
-  PALE = '#e4e5e6';
+  PARAPET = '#ad8965';
 
 const A = { x: 0.8565, z: 0.5162 };
 const WALL = 45;
@@ -20,7 +19,7 @@ const gorgeAt = (a: number, c: number, y: Scalar = 0) => ({ compute: 'point', fr
 function span(a: unknown, b: unknown, w: number, h: number, colour: string, solid = true) {
   return { compute: 'span', a, b, w, h, colour, solid };
 }
-function levelBox(a0: Scalar, a1: number, c0: number, c1: number, y0: Scalar, y1: Scalar, colour = GREY, solid = true) {
+function levelBox(a0: Scalar, a1: Scalar, c0: number, c1: Scalar, y0: Scalar, y1: Scalar, colour = GREY, solid = true) {
   return { compute: 'slab', frame: basis, bounds: [a0, a1, c0, c1], y0, y1, colour, solid };
 }
 
@@ -67,7 +66,7 @@ function placements() {
     out.push(span(gorgeAt(from, mid, y0), gorgeAt(to, mid, y1), STAIR.w, 0.4, k % 2 ? GREY : GREY_LIGHT));
     // A solid 1 m parapet on each open side (the wall closes the inner strip's other side).
     for (const edge of up ? [c0 + STAIR.w] : [c0, c0 + STAIR.w])
-      out.push(span(gorgeAt(from, edge, add(y0, 1)), gorgeAt(to, edge, add(y1, 1)), 0.2, 1, PALE));
+      out.push(span(gorgeAt(from, edge, add(y0, 1)), gorgeAt(to, edge, add(y1, 1)), 0.2, 1, PARAPET));
     // The landing this flight ends on: 3 m long, across both strips, with a parapet on its outer edges.
     const l0 = up ? STAIR.a1 : STAIR.a0 - 3,
       l1 = l0 + 3;
@@ -115,9 +114,8 @@ function placements() {
     ),
   );
   out.push(levelBox(-3, 6, -WALL - 12, -WALL, GORGE_RIM, STAIR_TOP, '#725940'));
-  // The stacks, as colliders under the silhouette's mesh: the wall at c ±45 and the 85 m top, boxes inside the map's
-  // outlines (a ±120, 200 m back from each wall). The south one stands over the incline's bore (greybox-leg2.md, step
-  // 4): its slab from the bore's roof up; the rest of it, round the bore, is leg2.ts's (the Gorge's incline pieces).
+  // The original stack bounds locate and scale both profiled hulls. The south hull begins
+  // above the bore lining. The incline level still supplies its sides and floor below.
   for (const side of [-1, 1])
     out.push({
       ...levelBox(
@@ -129,6 +127,7 @@ function placements() {
         GORGE_RIM,
       ),
       hidden: true,
+      prefab: side < 0 ? 'greybox.gorge-north' : 'greybox.gorge-south',
     });
   // The stand-in town (campaign-outline, "Towns at the hubs", 4): a flat pad, two box buildings with no interior, three
   // staked plots and (in leg-view.ts) one board.
@@ -178,6 +177,29 @@ function placements() {
   out.push(span(gorgeAt(-2, -6.3, GORGE_DECK), gorgeAt(-2, -1.8, 3.35), 4, 0.3, GREY_LIGHT));
   out.push(levelBox(-4, 0, -1.8, 5.8, 3.05, 3.35, GREY_LIGHT));
   out.push(levelBox(-4, 0, 10.3, 13.3, GORGE_DECK - 0.5, GORGE_DECK, GREY));
+  // Corbel each turn back into the wall. Every course is covered by the one above it.
+  // Append these seats so the existing platforms and clipped landings keep their ids.
+  for (let k = 1; k <= STAIR.flights; k++) {
+    const start = k % 2 ? STAIR.a1 : STAIR.a0 - 3;
+    const deck = add(GORGE_DECK, mul(k, STAIR.rise));
+    for (const [inset, reach, bottom, upper, colour] of [
+      [0, 5.98, 1.6, 0.4, '#9e7751'],
+      [0.16, 4.7, 3.2, 1.6, '#856449'],
+      [0.35, 3.1, 5.3, 3.2, '#a78258'],
+    ] as const) {
+      out.push(
+        levelBox(
+          add(start, inset),
+          sub(start + 3, inset),
+          STAIR.inner,
+          add(STAIR.inner, reach),
+          sub(deck, bottom),
+          sub(deck, upper),
+          colour,
+        ),
+      );
+    }
+  }
   return {
     place: 'gorge',
     placements: [],

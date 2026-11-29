@@ -7,6 +7,7 @@ import type { OwnedView } from '../../render/owned-view.ts';
 import { kitMaterial } from '../../prefab/builders/terrain-kit.ts';
 import { terrainKitGeometry } from '../terrain-kit/geometry.ts';
 import { gorgeAt } from './massing.ts';
+import { dressGorge } from './gorge-headlands.ts';
 import type { Placement } from '../../prefab/types.ts';
 
 /** Rock lining around the lower cut and a timber facing under the upper deck. */
@@ -182,6 +183,8 @@ async function rockShoulders(
 }
 
 export async function inclineShoulders(owner: OwnedView) {
+  await dressGorge(owner);
+  if (!owner.alive) return;
   const shoulders = [
     [39.7, 44.55, Math.atan2(0.5162, -0.8565)],
     [59.5, 44.55, Math.atan2(0.5162, -0.8565)],

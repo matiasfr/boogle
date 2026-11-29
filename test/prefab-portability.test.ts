@@ -32,6 +32,7 @@ import { prefabs as yoke } from '../src/content/prefabs/railway-yoke.ts';
 import { levels as yokeLevels } from '../src/content/levels/railway-yoke.ts';
 import { prefabs as seaLadder } from '../src/content/prefabs/sea-ladder.ts';
 import { prefabs as greybox } from '../src/content/prefabs/greybox.ts';
+import { prefabs as gorgeHeadlands } from '../src/content/prefabs/gorge-headlands.ts';
 import { prefabs as town } from '../src/content/prefabs/town.ts';
 import { prefabs as rock } from '../src/content/prefabs/bell-rock.ts';
 import { prefabs as canopyLands } from '../src/content/prefabs/canopy-lands.ts';
@@ -163,6 +164,7 @@ test('artifact serialization is independent of runtime native transcendental res
       compile(
         [
           ...greybox,
+          ...gorgeHeadlands,
           ...town,
           ...plotStakes,
           ...plotHouses,
@@ -412,7 +414,7 @@ test('room hull operands fail closed before runtime geometry', () => {
 });
 
 test('shared level operands round-trip without moving or dropping geometry', () => {
-  const outputs = compile(greybox, gorge);
+  const outputs = compile([...greybox, ...gorgeHeadlands], gorge);
   const definitions = validation.loadPrefabArtifact(JSON.parse(outputs.get('prefabs.json')!)).prefabs;
   const actual = validation.loadLevelArtifact(JSON.parse(outputs.get('levels/gorge.json')!), definitions);
   const expected = validation.loadLevelArtifact({ ...metadata, format: 'boogle-level', ...gorge[0] }, definitions);

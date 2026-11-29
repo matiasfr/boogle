@@ -3,6 +3,7 @@ import { gorgeSurfaces } from '../src/entities/route-greybox/gorge-surfaces.ts';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { stubPrefabBuilders } from './helpers/prefab-builder-stubs.ts';
 import { compiled, definitions } from '../src/prefab/catalogue.ts';
+import { PLAYER_R } from '../src/constants.ts';
 import { emptyMassing, prefabGolden, recordMatrices } from './helpers/prefab-golden.ts';
 // Owner-requested migration proof: execute the real draw boundary with recording physics, without a renderer.
 import test from 'node:test';
@@ -12,11 +13,36 @@ import * as THREE from 'three/webgpu';
 import { sourceFunction, sourceModule } from '../dev/level/source.ts';
 
 import type { Shape } from '../src/physics/engine.ts';
+
 import * as validation from '../src/prefab/validate.ts';
 import { names } from '../src/prefab/names.ts';
 import artifact from '../content/built/prefabs.json' with { type: 'json' };
 import workshop from '../content/built/levels/workshop.json' with { type: 'json' };
 import gorge from '../content/built/levels/gorge.json' with { type: 'json' };
+
+test('raised Gorge crests clear the whole old walkable rim', () => {
+  for (const side of [-1, 1]) {
+    const bank = definitions[side < 0 ? 'greybox.gorge-north' : 'greybox.gorge-south']!.colliders![0]!;
+    assert.ok(bank.shape === 'trimesh');
+    // Clip each triangle to the old top plane. Its nearest point to an old standing
+    // capsule lies at an original vertex or where an edge crosses the plane.
+    const point = (index: number) => new THREE.Vector3().fromArray(bank.vertices, index * 3);
+    let raised = 0;
+    for (let i = 0; i < bank.indices.length; i += 3) {
+      const corners = bank.indices.slice(i, i + 3).map(point);
+      if (corners.every((p) => p.y <= 0.5)) continue;
+      raised++;
+      const clear = (p: THREE.Vector3) =>
+        assert.ok((side * p.x - 0.5) * 200 >= PLAYER_R, 'crest crosses the old rim clearance');
+      for (const [j, p] of corners.entries()) {
+        if (p.y >= 0.5) clear(p);
+        const q = corners[(j + 1) % 3]!;
+        if ((p.y - 0.5) * (q.y - 0.5) < 0) clear(p.clone().lerp(q, (0.5 - p.y) / (q.y - p.y)));
+      }
+    }
+    assert.ok(raised > 0);
+  }
+});
 
 test('Gorge collider and placement values match the old massing', async (t) => {
   const matrices = recordMatrices();
