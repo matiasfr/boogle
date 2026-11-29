@@ -73,6 +73,8 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
         !railInt(t.wood) ||
         !railInt(t.stone) ||
         !railInt(t.steel) ||
+        !railInt(t.salt) ||
+        (t.salt > 0 && !TRADE.yards.some((y) => y.goods === 'salt' && y.town === t.slot)) ||
         (t.steel > 0 && !TRADE.yards.some((y) => y.goods === 'steel' && y.town === t.slot)) ||
         TRADE.yards.some((y: TradeYard) => y.town === t.slot && y.dir === 1 && t[y.goods] > 0 && !yardOpen(w, y)) ||
         !railInt(
@@ -158,7 +160,7 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
           bad('plot before arrival');
       }
       const received = ts[town]!;
-      if (p.at >= 0 && !deliveredForPlot(threshold, received.wood, received.stone, received.steel))
+      if (p.at >= 0 && !deliveredForPlot(threshold, received.wood, received.stone, received.steel, received.salt))
         bad('plot thresholds');
       paid += p.paid;
     }),

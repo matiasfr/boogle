@@ -48,7 +48,7 @@ export function createSignalAnswers(owner: OwnedView) {
     for (const s of sites) {
       if (s.answer.update(now)) {
         s.sounded = now;
-        const play = s.slot === 64 ? foghornNote : windChime;
+        const play = s.event === 'foghorn' ? foghornNote : windChime;
         play(s.at.x, s.at.z, 1, true);
       }
       const age = (now - s.sounded) / 1500;

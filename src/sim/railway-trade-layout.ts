@@ -22,12 +22,14 @@ export type TradeYard = {
    * the halt on its line its freight unloads at, and the Town field it counts in. */
   town: number;
   home: number;
-  goods: 'wood' | 'stone' | 'steel';
+  goods: 'wood' | 'stone' | 'steel' | 'salt';
   /** R2b: its full-load stop is made only once this is met ('pier': the pier's twelve footings set). */
-  after?: 'pier' | 'ring' | 'gorge';
+  after?: 'pier' | 'ring' | 'gorge' | 'quay';
   dir?: -1 | 1;
   pickupStop?: 'full-load' | 'existing-stand';
   reserveOriginFleet?: boolean;
+  /** Extra freight stops wait until this leg has all remaining kit at its frames. */
+  protectKitLeg?: number;
   gift?: 'quarryStone';
 };
 /** R3: a town's passenger route on one line, between its halts `a` and `b` (stop indices, `a` < `b`; `b: 'end'` is the
@@ -52,9 +54,11 @@ export const PLOT_KIND = {
   skittles: 13,
   ringtoss: 14,
   diving: 15,
+  crane: 16,
 } as const;
 export type TradePlot = {
   steel?: number;
+  salt?: number;
   wood: number;
   stone: number;
   base: number;
@@ -64,8 +68,8 @@ export type TradePlot = {
   spare?: boolean;
   choices?: readonly number[];
 };
-export const deliveredForPlot = (p: TradePlot, wood: number, stone: number, steel: number) =>
-  wood >= p.wood && stone >= p.stone && steel >= (p.steel ?? 0);
+export const deliveredForPlot = (p: TradePlot, wood: number, stone: number, steel: number, salt: number) =>
+  wood >= p.wood && stone >= p.stone && steel >= (p.steel ?? 0) && salt >= (p.salt ?? 0);
 
 export function validPlotKind(plot: TradePlot, kind: unknown, firstKind: number): kind is number {
   if (plot.spare && (!firstKind || firstKind === kind)) return false;
@@ -100,6 +104,19 @@ export const TRADE = {
       goods: 'steel',
       after: 'gorge',
       pickupStop: 'existing-stand',
+    },
+    {
+      line: 4,
+      stop: 2,
+      dir: 1,
+      everyTicks: 300,
+      cap: 8,
+      town: 4,
+      home: 3,
+      goods: 'salt',
+      protectKitLeg: 5, // White Wall
+      after: 'quay',
+      pickupStop: 'full-load',
     },
   ] as const satisfies readonly TradeYard[],
   freightCap: 8,
@@ -146,7 +163,19 @@ export const TRADE = {
       },
     ],
     [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'canopy', choices: [PLOT_KIND.net, PLOT_KIND.chime] }],
-    [{ wood: 0, stone: 0, base: 300, riders: 1, after: 'quay', choices: [PLOT_KIND.foghorn, PLOT_KIND.skittles] }],
+    [
+      { wood: 0, stone: 0, base: 300, riders: 1, after: 'quay', choices: [PLOT_KIND.foghorn, PLOT_KIND.skittles] },
+      {
+        wood: 0,
+        stone: 0,
+        salt: 16,
+        base: 300,
+        riders: 1,
+        after: 'quay',
+        spare: true,
+        choices: [PLOT_KIND.foghorn, PLOT_KIND.skittles, PLOT_KIND.crane],
+      },
+    ],
   ] as const satisfies readonly (readonly TradePlot[])[],
   stakedAtOnce: 2,
   houseOrder: 2,

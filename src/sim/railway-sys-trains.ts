@@ -199,7 +199,7 @@ function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick:
   const freight: ServiceStop = (k, dir) =>
     freightStop(w, slot, r, k, dir, joined) ||
     route(k, dir) ||
-    (k === home && (yard?.dir !== 1 || outwardAvailable(w, slot)));
+    (k === home && (yard?.dir !== 1 || outwardAvailable(w, slot, yard, true)));
   // Build and gift errands stay with their original consists.
   if (RAIL_TRAINS[slot]!.line !== LINE2) return freight;
   return (k, dir) =>

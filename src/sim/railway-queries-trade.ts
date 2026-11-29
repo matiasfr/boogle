@@ -45,7 +45,7 @@ import {
 } from './railway-queries.ts';
 import { gorgeStop, joinedCaveStop, lapSlots, runLine } from './railway-lap.ts';
 import { RAIL_LEGS } from './railway-route.ts';
-import { legDone, legKitSurplus, legKitWaiting, legRow } from './railway-queries-route.ts';
+import { heldKit, legDone, legHeldRoom, legKitSurplus, legKitWaiting, legRow } from './railway-queries-route.ts';
 
 export const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
@@ -56,6 +56,8 @@ export function yardOpen(w: World, yard: TradeYard) {
       return w.get(Works, worksId(w))!.pierSet >= WORKS.pier;
     case 'ring':
       return ringJoined(w);
+    case 'quay':
+      return legDone(w, 4);
     case 'gorge':
       return ringJoined(w) && legDone(w, 0);
     default:
@@ -117,8 +119,26 @@ function outwardBlocksBuild(w: World) {
     return !!next && (next.logs > row.rackLogs + row.heldLogs || next.rails > row.rackRails + row.heldRails);
   });
 }
-export function outwardAvailable(w: World, slot: number) {
-  return ringJoined(w) && emptyOutwardCar(w.get(Train, w.lookup(Train, slot)!)!) && !outwardBlocksBuild(w);
+// True while a discretionary stop would change the timetable of a future kit.
+export function outwardKitOwed(w: World, yard: TradeYard) {
+  const k = yard.protectKitLeg;
+  if (k === undefined || legDone(w, k)) return false;
+  const remaining = legHeldRoom(w, k),
+    held = heldKit(w, k),
+    rack = legRow(w, k);
+  return remaining.logs > rack.rackLogs + held.logs || remaining.rails > rack.rackRails + held.rails;
+}
+export function outwardAvailable(w: World, slot: number, yard?: TradeYard, extraStop = false) {
+  const car = w.get(Train, w.lookup(Train, slot)!)!;
+  if (!ringJoined(w) || (extraStop && yard && outwardKitOwed(w, yard))) return false;
+  const waitingKit =
+    yard?.protectKitLeg !== undefined &&
+    !car.wagon &&
+    !car.workStop &&
+    !car.foot &&
+    !car.steel &&
+    legKitWaiting(w, RAIL_TRAINS[slot]!.line, car);
+  return (emptyOutwardCar(car) || waitingKit) && !outwardBlocksBuild(w);
 }
 /** A yard's crates aboard its line's trains. */
 export function freightAboard(w: World, yard: number) {
@@ -142,6 +162,7 @@ export function plotsStakedOf(
   canopy = false,
   quay = false,
   steel = 0,
+  salt = 0,
 ): number[] {
   const arrivals = { ring: joined, gorge, canopy, quay };
   const out: number[] = [];
@@ -149,7 +170,7 @@ export function plotsStakedOf(
     if (out.length >= TRADE.stakedAtOnce) break;
     if ('after' in p && !arrivals[p.after]) continue;
     if ('spare' in p && !bought(0)) continue;
-    if (!bought(k) && deliveredForPlot(p, wood, stone, steel)) out.push(k);
+    if (!bought(k) && deliveredForPlot(p, wood, stone, steel, salt)) out.push(k);
   }
   return out;
 }
@@ -169,6 +190,7 @@ export function plotsStaked(w: World, town: number): number[] {
         legDone(w, 3),
         legDone(w, 4),
         t.steel,
+        t.salt,
       )
     : [];
 }
@@ -192,7 +214,7 @@ export function freightStop(
   if (y < 0) return false;
   const yard: TradeYard = TRADE.yards[y]!;
   if (k === 0 || k >= stopsOf(w, runLine(slot, joined)).length - 1) return false;
-  if (yard.dir === 1 && !outwardAvailable(w, slot)) return false;
+  if (yard.dir === 1 && !outwardAvailable(w, slot, yard, true)) return false;
   // Ring is already the outward stone train's delivery stop. Pick up the next load
   // on that stand (or a requested stand), keeping build feeders on their timetable.
   if (yard.pickupStop === 'existing-stand' || !yardOpen(w, yard)) return false;
