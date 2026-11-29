@@ -67,6 +67,7 @@ const lobbyNote = (text: string) => {
   const sub = document.getElementById('lobby-sub');
   if (sub) sub.textContent = text;
   document.getElementById('lobby')?.removeAttribute('hidden'); // a returning visit hides the card (src/player/hud.ts)
+  return sub;
 };
 // The backend three is drawing with: 'webgpu' once rendererReady resolves, null before (telemetry, the harness).
 let started = false;
@@ -193,7 +194,7 @@ export const guardGraphicsFrame = (frame: (now: number) => void) => (now: number
 
 export function graphicsFailed() {
   bootMark('graphics-failed');
-  lobbyNote(
+  const sub = lobbyNote(
     'gpu' in navigator
       ? "This device's graphics can't start WebGPU, which Boogle needs to draw the island."
       : 'Boogle needs WebGPU: open it in Chrome, Edge or Safari 26 (iPhone, iPad and Mac), or Firefox on Windows or a Mac.',
@@ -203,6 +204,9 @@ export function graphicsFailed() {
     enter.textContent = "Can't draw the island";
     enter.disabled = true;
   }
+  const notice = sub?.textContent;
+  return () =>
+    !!(enter?.disabled && enter.getClientRects().length && sub?.getClientRects().length && sub.textContent === notice);
 }
 
 bootMark('graphics-start');

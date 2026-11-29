@@ -76,7 +76,10 @@ test('playdata: bots=0 reaches older guests before and after rebuilding the inde
     assert.equal(all.length, 200);
     assert.ok(all.every((row: { meta: { bot: boolean } }) => row.meta.bot === true));
     const guests = await (await server.get('/playdata?limit=200&bots=0')).json();
-    assert.deepEqual(guests.map((row: { id: string }) => row.id), ['guest-001']);
+    assert.deepEqual(
+      guests.map((row: { id: string }) => row.id),
+      ['guest-001'],
+    );
   };
   try {
     assert.equal((await s.post(batch('guest-001'))).status, 204);
