@@ -366,3 +366,64 @@ test('Wave 1 phase-guide stage queries cover every stage and guide lines contain
   assert.equal(HOOTER_STAGE_LINES.idle.idle, true);
   assert.ok(HOOTER_STAGE_LINES.idle.talk.length === 3, 'Hooter keeps his three existing lines in idle');
 });
+
+test('stall instructions account for an unbroken slab', () => {
+  const w = createRailwayWorld();
+  Object.assign(w.mut(Works, w.single(Works))!, { breaker: 2, seams: SEAM_THROAT, lit: 1 });
+  const rw = w as unknown as ReadWorld;
+  const instructions = ROUNDHOUSE_HAND_LINES[roundhouseHandStage(rw)].talk.join(' ');
+  assert.ok(!/set them in the Roundhouse stall sockets/i.test(instructions) || /slab|seam/i.test(instructions));
+});
+
+test('stall guidance accounts for a footing already installed', () => {
+  const w = createRailwayWorld();
+  Object.assign(w.mut(Works, w.single(Works))!, { breaker: 2, seams: 3, lit: 1 });
+  w.mut(Shed, w.single(Shed))!.stall = 1;
+  const rw = w as unknown as ReadWorld;
+  for (const spec of [KILN_HAND_LINES[kilnHandStage(rw)], ROUNDHOUSE_HAND_LINES[roundhouseHandStage(rw)]]) {
+    assert.doesNotMatch([spec.bark, ...spec.talk].join(' '), /(?:bring|shoulder) two/i);
+  }
+});
+
+test('turn guidance accounts for a bridge already turned', () => {
+  const w = createRailwayWorld();
+  Object.assign(w.mut(Shed, w.single(Shed))!, {
+    stall: WORKS.stall,
+    cradleRails: WORKS.cradleRails,
+    fitted: 1,
+    table: 1,
+    tableRev: 1,
+  });
+  const spec = ROUNDHOUSE_HAND_LINES[roundhouseHandStage(w as unknown as ReadWorld)];
+  assert.doesNotMatch([spec.bark, ...spec.talk].join(' '), /(?:^|! )Turn the (?:table|turntable)/);
+});
+
+test('Hooter directs returning builders to the current High Gorge frame', () => {
+  const w = createRailwayWorld();
+  w.mut(Aperture, w.single(Aperture))!.joined = 1;
+  w.mut(Steel, w.single(Steel))!.lit = 2;
+  w.mut(Line, w.lookup(Line, LINE2)!)!.boiler = 2;
+  w.mut(
+    Leg,
+    w.lookup(
+      Leg,
+      RAIL_LEGS.findIndex((leg) => leg.id === 'stack'),
+    )!,
+  )!.laid = 1;
+  assert.doesNotMatch(
+    HOOTER_STAGE_LINES[hooterStage(w as unknown as ReadWorld)].talk.join(' '),
+    /start .*from the frame over there/i,
+  );
+});
+
+test('kiln hand describes a cold quarry before the breaker is taken', () => {
+  const stage = kilnHandStage(createRailwayWorld() as unknown as ReadWorld);
+  assert.doesNotMatch(KILN_HAND_LINES[stage].talk.join(' '), /warm bricks/i);
+});
+
+test('foreman marker check catches an escaped apostrophe in a player-facing literal', () => {
+  const source = String.raw`bark: 'owner\'s line'`;
+  const file = readFileSync(new URL('./railway-works-layout.test.ts', import.meta.url), 'utf8');
+  const pattern = file.match(/const debugMarker = \/(.+?)\/i;/)![1]!;
+  assert.match(source, new RegExp(pattern, 'i'));
+});
