@@ -201,15 +201,16 @@ export function searchLandings(list: readonly ReturnCandidate[]) {
         since = now;
         return { kind: 'hold' };
       }
-      if (now - since < 2.5 && !probes.settled(p)) return { kind: 'hold' };
       if (now - since < 2.5) {
+        if (!probes.settled(p)) return { kind: 'hold' };
         const deck = probes.deck?.(p);
         if (deck) {
           done = true;
           return { kind: 'land', at: deck, from: p, deck: true };
         }
-        const y = !p.halt || p.checked ? probes.standable(p) : null;
-        const at = y !== null ? { ...p, y } : probes.near(p, p.halt && !p.checked ? [3, 4.5, 6, 8] : [1.4, 3, 6]);
+        const uncheckedHalt = p.halt && !p.checked;
+        const y = uncheckedHalt ? null : probes.standable(p);
+        const at = y !== null ? { ...p, y } : probes.near(p, uncheckedHalt ? [3, 4.5, 6, 8] : [1.4, 3, 6]);
         if (at) {
           done = true;
           return { kind: 'land', at, from: p };

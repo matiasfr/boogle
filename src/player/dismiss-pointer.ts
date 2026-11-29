@@ -90,25 +90,18 @@ export function dismissPointer(active: () => boolean, ready: () => boolean, pres
     },
     { capture: true, signal },
   );
-  addEventListener(
-    'pointerup',
-    (e) => {
-      if (buttonPresses.delete(e.pointerId)) e.stopImmediatePropagation();
-      if (touch?.id !== e.pointerId) return;
-      const tap = !touch.moved;
-      reset();
-      if (active() && tap) dismiss(e);
-    },
-    { capture: true, signal },
-  );
-  addEventListener(
-    'pointercancel',
-    (e) => {
-      if (buttonPresses.delete(e.pointerId)) e.stopImmediatePropagation();
-      if (touch?.id === e.pointerId) reset();
-    },
-    { capture: true, signal },
-  );
+  for (const event of ['pointerup', 'pointercancel'] as const)
+    addEventListener(
+      event,
+      (e) => {
+        if (buttonPresses.delete(e.pointerId)) e.stopImmediatePropagation();
+        if (touch?.id !== e.pointerId) return;
+        const tap = !touch.moved;
+        reset();
+        if (event === 'pointerup' && active() && tap) dismiss(e);
+      },
+      { capture: true, signal },
+    );
   return reset;
 }
 
