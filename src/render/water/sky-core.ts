@@ -3,6 +3,7 @@
 import * as THREE from 'three/webgpu';
 import { Atmosphere, atmosphereCoefficients, H_TOP, OBS_H, RB, RT, SKY_SIZE, transmittance } from './atmosphere.ts';
 import { TSL, type N } from './tsl.ts';
+import { skyBakeOrientation } from './sky-orientation.ts';
 
 const { Fn, asin, clamp, cubeTexture, dot, exp, float, floor, fract, inversesqrt, max, mix, normalize } = TSL;
 const { positionWorldDirection, pow, select, smoothstep, sqrt, step, texture, uniform, uv, vec2, vec3, vec4 } = TSL;
@@ -103,8 +104,9 @@ export function createWaterSkyFor(renderer: THREE.WebGPURenderer, bakedArt?: Sky
   };
   const material = new THREE.MeshBasicNodeMaterial({ depthTest: false, depthWrite: false, fog: false });
   material.fragmentNode = Fn(() => {
-    // QuadMesh UV y runs down under WebGPU, matching the source cube face formula.
-    const c = uv().mul(2).sub(1);
+    // QuadMesh UV starts at the top. Cube rows start at the bottom on GL.
+    const { faceY, worldX } = skyBakeOrientation(renderer.coordinateSystem === THREE.WebGLCoordinateSystem);
+    const c = uv().mul(2).sub(1).mul(vec2(1, faceY));
     const direction = select(
       face.equal(0),
       vec3(1, c.y.negate(), c.x.negate()),
@@ -122,8 +124,8 @@ export function createWaterSkyFor(renderer: THREE.WebGPURenderer, bakedArt?: Sky
         ),
       ),
     );
-    // CubeTextureNode flips x for WebGPU cube conventions. Bake the same mirror so the public API uses world directions.
-    const d = normalize(vec3(direction.x.negate(), direction.yz)).toVar();
+    // Match CubeTextureNode's render-target lookup on the active backend.
+    const d = normalize(vec3(direction.x.mul(worldX), direction.yz)).toVar();
     if (bakedArt) return bakedArt(d, sunColor, cloudBrightness);
     const up = skyView(vec3(0, 1, 0)).toVar();
     // Explicit LOD for every sample; both hemispheres are evaluated in uniform flow.

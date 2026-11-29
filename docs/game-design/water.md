@@ -189,6 +189,8 @@ GOBI remains pending the actual pack and source-page licence verification.
 
 ## The sea (10 November 2026)
 
+The opt-in WebGL 2 view uses the same summer clouds, wet shore and distance-based underwater fog as WebGPU. At the shore structure, nearby posts remain distinct through the blue haze and distant posts fade into it. [Matched cameras and depth images](../plans/webgl-support.md#step-4-results)
+
 The owner's calls, verbatim:
 
 - 9 November, the target: Super Mario Sunshine's water and grading, "really efficient for mobile without issue"

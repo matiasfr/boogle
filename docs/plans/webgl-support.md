@@ -23,6 +23,28 @@ Scene canvas, 560 by 350 JPEG reductions, identical camera, target and 62-degree
 | Under the shore structure (780,-2,0) → (830,-3,0) | [GPU](webgl-support/water-gpu.jpg) | [GL](webgl-support/water-gl.jpg) | Both are submerged blue. Overhead geometry and piers have much less definition on GL. Depth reconstruction, scene depth resolution and baked lighting need isolation. |
 | Ring shore (1490,100,-720) → (1400,10,-850) | [GPU](webgl-support/ring-gpu.jpg) | [GL](webgl-support/ring-gl.jpg) | Same rock silhouette, beach, turquoise shallows and darker distant sea. A bright thin diagonal across the GL rock is much fainter on GPU. The shot does not isolate caustics or prove depth-copy accuracy. |
 
+### Step 4 results
+
+HOTBOX, RTX 3080, Chromium, ANGLE/D3D11 on forced GL. The pairs below use the three cameras above, fixed DPR, 62° FOV and a 960 × 600 viewport. WebGPU is on the left and GL on the right. The 1× lane used `?msaa=0`. The GL scene framebuffer reported 0 and 4 multisamples respectively. Water shader time was set to 20 s for the colour and caustic draws. Each lane used a fresh room and independent simulation clock.
+
+| View | 1× | 4× |
+| --- | --- | --- |
+| Home, with the GL particle sprite hidden to expose the sky | [Pair](webgl-support/step4-home-1x.jpg) | [Pair](webgl-support/step4-home-4x.jpg) |
+| Under the shore structure | [Pair](webgl-support/step4-water-1x.jpg) | [Pair](webgl-support/step4-water-4x.jpg) |
+| Ring shore, player beside the cutting so the terrain is resident | [Pair](webgl-support/step4-ring-1x.jpg) | [Pair](webgl-support/step4-ring-4x.jpg) |
+| Resolved scene depth at the posts, white near and black at 100 m | [Pair](webgl-support/step4-depth-1x.jpg) | [Pair](webgl-support/step4-depth-4x.jpg) |
+| Shallow receiver at (808,1,40) facing (808,-4,36), caustics on above and off below | [Pair](webgl-support/step4-receiver-1x.jpg) | [Pair](webgl-support/step4-receiver-4x.jpg) |
+
+**Sky.** The half-float cube and mip chain were populated. Before the fix the GL upper/lower mip luminances were 2.021/0.434 and the level-zero zenith was 1.870, all matching WebGPU. The off-axis horizon read 3.772 against WebGPU's 4.558. The bake wrote its side faces upside down on GL and mirrored world X although Three only mirrors render-target lookups on WebGPU. Correcting those two signs during the six bake draws matched all four probes at both sample counts, including the horizon at 4.558. The background and environment use this cube with the existing linear filtering and Neutral output.
+
+**Submerged view and shore.** The depth-only frames resolve the same posts at both sample counts. The old inverse projection treated GL window depth as clip depth, exaggerating distance and absorption. Three's `getViewPosition` maps GL depth to −1…1 and uses the screen-space Y convention already shared by colour and depth. The nearby piers, overhead crossbeams and fading far row are visible on both backends. Both show the focused light pattern on the receiver and the turquoise band against the sand at Ring. These views support keeping the ordinary depth-dependent wet edge.
+
+**Terrain and shadows.** Home's grassy slopes, trees, path and building shade remain readable against the restored sky. The shallow-receiver 1× GL comparison also hides the particle sprite. Toggling caustics flattens the light on the bed while preserving the posts.
+
+**Ring diagonal.** With the player distant, the line runs across the coarse Ring silhouette on both backends at 1× and is brighter on GL at 4×. It survives disabling caustics. With the player at Ring and the detailed shore drawn, the line disappears on both backends and both sample counts. The distant seam remains visible on this branch. [Distant Ring, 4× above and 1× below](webgl-support/step4-ring-distance.jpg)
+
+**Step 3 dependency.** At resident Home the existing GL particle sprite can cover the sky and far terrain in pink. Hiding that one draw reveals the clouds, foliage and buildings behind it. The two GL frames in each pair show the ordinary scene first and the isolated scene second. Recheck Home with the production particle draw enabled after integration. These captures cover desktop hardware at two sample counts. [1× isolation](webgl-support/step4-particles-1x.jpg) · [4× isolation](webgl-support/step4-particles-4x.jpg)
+
 ## What the pinned renderer actually implements
 
 Paths and line numbers below refer to the baseline. Three paths are relative to node_modules/three/src. package.json:104 permits ^0.187.0, package-lock.json:4534 installs exactly 0.187.0.
