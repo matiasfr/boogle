@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { acquireBotSlot, type BotClass } from '../look/bot-queue.ts';
 import { loadKind, loadLimit, machineLoad } from '../look/machine-load.ts';
+import { windowsChromiumProcesses } from '../look/windows-chromium.ts';
 import { jobs, jobName, longArgs, prompt, reviewPrompt, stateDir, scenarios, liveScenarios as LIVE } from './jobs.ts';
 import { longReport } from './long.ts';
 import { PERF_POLICY, compare, invalid, report, type Bench, type Entry } from './perf.ts';
@@ -115,6 +116,7 @@ async function holding<T>(
 /** Harness Chromium processes (Playwright's, not the owner's browser). With the slot held, any is an orphan or a launcher
  * that skips the queue, and it would share the GPU. */
 function harnessBrowsers() {
+  if (process.platform === 'win32') return windowsChromiumProcesses()?.filter((l) => !l.includes(' --type=')).length;
   const ps = spawnSync('ps', ['-Ao', 'command'], { encoding: 'utf8' }).stdout ?? '';
   return ps.split('\n').filter((l) => l.includes('/ms-playwright/') && !l.includes(' --type=')).length;
 }
@@ -137,7 +139,13 @@ function quietCheck() {
   const load = machineLoad();
   const browsers = harnessBrowsers();
   const limit = quietLimit();
-  const text = `load ${load.toFixed(1)}, quiet at most ${limit.toFixed(1)}${browsers ? `; ${browsers} other harness browser${browsers > 1 ? 's' : ''}` : ''}`;
+  const browserStatus =
+    browsers === undefined
+      ? '; harness browser count unavailable'
+      : browsers
+        ? `; ${browsers} other harness browser${browsers > 1 ? 's' : ''}`
+        : '';
+  const text = `load ${load.toFixed(1)}, quiet at most ${limit.toFixed(1)}${browserStatus}`;
   return { quiet: load <= limit && !browsers, text };
 }
 

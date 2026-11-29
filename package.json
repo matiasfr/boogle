@@ -17,7 +17,7 @@
     "lint": "node dev/lint/run.ts",
     "format": "prettier --write .",
     "test:net": "node dev/peer-test/ws-run.ts",
-    "load": "WS_LOAD=1 node dev/peer-test/ws-run.ts",
+    "load": "node dev/peer-test/ws-run.ts --load",
     "format:check": "prettier --check .",
     "typecheck": "tsc -p .",
     "check": "node dev/check.ts",

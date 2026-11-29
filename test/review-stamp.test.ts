@@ -170,6 +170,35 @@ test('test helpers and fixtures count, and so does a test reaching the sim throu
   assert.equal(reviewVerdicts([viaHelper], ROOT)[0]!.review, true);
 });
 
+test('client imports reaching review paths only indirectly are read unless the branch changes review source or fixtures', () => {
+  const repo = scratchRepo('review-stamp-client-');
+  try {
+    repo.write('src/features/hud.ts', "export { a } from '../world/query.ts';\n");
+    repo.write('src/world/query.ts', 'export const a = 1;\n');
+    const file = 'test/hud.test.ts';
+    const source = "import { a } from '../src/features/hud.ts';\n";
+    const edited = change(file, ['assert.equal(a, 1);'], ['assert.equal(a, 2);'], source);
+    const added = change(file, [], ['assert.equal(a, 2);'], source, { added: true });
+    for (const c of [edited, added]) {
+      assert.deepEqual(
+        reviewVerdicts([c], repo.dir).map(({ file, review }) => ({ file, review })),
+        [{ file, review: false }],
+      );
+      for (const companion of ['src/world/query.ts', 'test/fixtures/golden.json']) {
+        assert.equal(reviewVerdicts([c, change(companion, ['1'], ['2'], '')], repo.dir)[0]?.review, true);
+      }
+    }
+    const direct = { ...edited, text: "import { a } from '../src/world/query.ts';\n" };
+    const skip = change(file, [], ["test.skip('hud', () => {});"], source, { added: true });
+    const binary = { ...edited, patch: 'Binary files a/test/hud.test.ts and b/test/hud.test.ts differ\n', text: '' };
+    for (const c of [direct, skip, binary]) {
+      assert.equal(reviewVerdicts([c], repo.dir)[0]?.review, true);
+    }
+  } finally {
+    repo.remove();
+  }
+});
+
 // One stamp covers every classed file once anything needs review: a test line added after the review changes it.
 test('the stamp covers read files beside reviewed ones', () => {
   const repo = scratchRepo('review-stamp-');
