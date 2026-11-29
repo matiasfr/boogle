@@ -243,8 +243,11 @@ export function checkRoute(w: World) {
     if (route.grants & (1 << k) && !legDone(w, g.leg)) bad('grant before its leg');
   });
   RAIL_GATES.forEach((g, k) => {
-    if (!(route.gates & (1 << k))) return;
     const at = gateLeg(k);
+    if (!(route.gates & (1 << k))) {
+      if (at && legRow(w, at.leg).laid > at.section) bad('laid section behind closed gate');
+      return;
+    }
     if (!(route.grants & (1 << g.needs))) bad('gate before its grant');
     if (!at || !legReached(w, at.leg)) bad('gate before its leg');
     if (at && legRow(w, at.leg).laid < at.section) bad('gate before its section');
