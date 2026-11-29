@@ -51,7 +51,7 @@ export function mountQuayEdges(owner: OwnedView) {
   // Permanent sleeper cribs behind the cave line's two removable stops.
   // Keep the upper course outside the 2.6 m buffer width and the crossing at x=28 clear.
   for (const track of [-2, 2]) {
-    for (const x of [23.9, 24.95]) box(x, 3.17, track - 0.17, 0.34, 0.38, 3.24, timber);
+    for (const x of [23.9, 24.95]) box(x, 3.15, track - 0.17, 0.34, 0.42, 3.24, timber);
     for (const side of [-1, 1]) box(24.28, 3.46, track - 0.17 + side * 1.51, 1.92, 0.2, 0.24, '#644a34');
   }
 
@@ -61,16 +61,15 @@ export function mountQuayEdges(owner: OwnedView) {
   }
   box(0.12, 4.03, -8.95, 2.44, 0.26, 0.24, '#644a34');
 
-  // Short rubbing timbers splay out at each outer platform corner, then return
-  // across the solid nose. The landward crossing and both ramp treads stay open.
-  for (const side of [-1, 1]) {
-    for (const end of [-1, 1]) {
-      box(end * 18.9, 3.55, side * 7.89, 2.2, 0.52, 0.2, timber, end * side * 0.08);
-      if (end === 1 && side === 1) {
-        box(20.08, 3.53, 5.83, 0.24, 0.48, 4.18, timber);
-      }
-    }
+  // The seaward platform bears on a wider stone toe. Each end turns back
+  // against its solid cheek, leaving the approach ramp and crossing uncovered.
+  course(-20, 7.8, 40, 0, 3.17, 0.38, 0.64);
+  course(20.09, 7.8, 0, -4, 3.18, 0.4, 0.48);
+  for (const end of [-1, 1]) {
+    box(end * 16.9, 3.54, 7.8, 5.8, 0.36, 0.34, timber);
+    box(end * 19.91, 3.55, 7.71, 0.43, 0.36, 0.31, timber, (-end * Math.PI) / 4);
   }
+  box(20.03, 3.54, 5.71, 0.31, 0.36, 3.74, timber);
 
   // Low stacks beside the apron lip and the platform ends, clear of the crossing and yard.
   for (const [x, base, z] of [
