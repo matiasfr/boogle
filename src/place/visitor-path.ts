@@ -14,7 +14,14 @@ export function visitorPose(tick: number, rest = false) {
   const edge = Math.min(seconds, window - seconds);
   const depth = Math.min(seconds - window, period - seconds);
   const height = surfaced ? 0.95 * Math.min(1, edge / 3) : -2.8 * Math.min(1, depth / 5);
-  return { x, z, height: rest ? 0.95 : height, yaw: Math.atan2(-34 * Math.sin(angle), 65 * Math.cos(angle)), surfaced, seconds };
+  return {
+    x,
+    z,
+    height: rest ? 0.95 : height,
+    yaw: Math.atan2(-34 * Math.sin(angle), 65 * Math.cos(angle)),
+    surfaced,
+    seconds,
+  };
 }
 
 // Keep the high-water mark through backwards corrections. A seek samples the new pose silently.
