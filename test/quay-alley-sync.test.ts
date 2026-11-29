@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { Vector3 } from 'three';
 import { sourceModule } from '../dev/level/source.ts';
 import { createBuoyAlley } from '../src/entities/route-greybox/buoy-alley.ts';
 import type { QuayBall } from '../src/entities/route-greybox/quay-alley-sync.ts';
@@ -54,6 +55,31 @@ function tab(id: string) {
     },
   );
   return {
+    heldDisc() {
+      let receiveDisc!: (r: { peer: string }, pr: { frisbee: unknown }, time: number) => void;
+      const toy = sourceModule<typeof import('../src/entities/frisbee/state.ts')>(
+        readFileSync('src/entities/frisbee/state.ts', 'utf8'),
+        {
+          createOwnerSync,
+          Vector3,
+          addPresenceField() {},
+          onRemotePresence: (fn: typeof receiveDisc) => {
+            receiveDisc = fn;
+          },
+        },
+      );
+      toy.enableDisc(new Vector3());
+      const holder = { peer: 'holder', visible: true };
+      remotes.set(holder.peer, holder);
+      receiveDisc(holder, { frisbee: { ...wire, h: 1, v: [0, 0, 0] } }, now);
+      return {
+        disc: toy.disc,
+        step(ms: number) {
+          now += ms;
+          toy.updateDisc(now, 0);
+        },
+      };
+    },
     lane,
     presence,
     hear(peer: string, wire: unknown) {
@@ -261,4 +287,36 @@ test('a strike owner resuming within 600 ms retains its countdown', () => {
   b.step(599);
   assert.equal(b.presence(), null);
   assert.ok(b.lane.pins.every((pin) => !pin.down));
+});
+
+test('a short packet stall preserves a connected player holding the frisbee', () => {
+  const remote = tab('watcher').heldDisc();
+  remote.step(1);
+  assert.equal(remote.disc.held, true);
+  remote.step(601);
+  remote.step(601);
+  assert.equal(remote.disc.mine, false);
+  assert.equal(remote.disc.held, true);
+});
+
+test('spectators keep a pin knocked down as the previous owner leaves', () => {
+  const a = tab('a');
+  const b = tab('b');
+  for (const [watcher, other] of [
+    [a, 'b'],
+    [b, 'a'],
+  ] as const) {
+    watcher.lane.enable(true);
+    watcher.hear(other, null);
+    watcher.hear('c', { ...wire, pins: 0, v: [0, 0, 0] });
+    watcher.step(16);
+    watcher.leave('c');
+    watcher.step(16);
+    watcher.step(601);
+  }
+  a.step(16, 9.75);
+  assert.deepEqual(a.step(17, 9.85), { hits: 1, strike: false });
+  a.hear('b', b.presence());
+  a.step(16);
+  assert.equal(a.lane.pins[0]!.down, true);
 });
