@@ -47,3 +47,163 @@ The sheet uses run 2. At ticks **184–185**, Guest is still descending above Fr
 **Respawn.** The first staging attempt was intercepted by the terrain net and stayed on its original footprint. For the retained run, the harness staged Guest at y = −26 m just after the terrain net. The game's ordinary fall-through handler then chose a free placement 1.40 m from Friend. At **164–167** page 1 still shows the arriving player on the approach side of Friend while page 2 shows the new position. At **168–171**, **178–182** and **213–215** both show the same clear landing. Friend moved **0.00 m**. Guest moved **0.028 m** horizontally and dropped **0.750 m** by 5 s, with **0.785 m** maximum vertical excursion from the raised spawn. A naturally reached below-world trigger remains unseen.
 
 The first-fall retakes acquired the exclusive slot at loads 2.65, 5.06 and 5.83. The retained reload and respawn runs started at 4.88 and 4.07. The offsets identify screenshot requests and local pose samples. Display cadence and game performance were unmeasured.
+
+## Real-speed route looks
+
+The retained route batch ran on `bb4b1026d` plus the harness changes. It acquired one exclusive slot at one-minute
+load **5.78**, with no load-gate override. Cases opened serially in fresh local rooms with two independent Chromium
+profiles and Metal WebGPU. The harness sets the server and pages to 1×. The preload accelerates the seed driver's
+offline preparation by skipping its read-only ECS audit. The live host validates the prepared saves and runs the
+usual rules. The per-row loads below include the browser work.
+
+`BOOGLE_BOT_MAX_LOAD=6 timeout 2700 node --import ./test/helpers/rail-no-audit.ts dev/look/owed-proofs/run.ts route`
+
+### Port Quay platform to High Port
+
+[Two-player sheet](port-quay-walk.jpg). `walk quay` selects this case on its own. The `port-reached` start puts Friend
+on the outward platform. Page 1 uses Friend's follow camera. Page 2 uses a side view centered on Friend, with Guest
+standing at the start. Guest's nearby frame prompt stays on that page as its camera moves. Friend used keyboard
+movement with scripted camera steering and stopped for each still. Both placements finished before the walk began.
+
+| World ticks | Views | Load |
+| --- | --- | ---: |
+| 26009–26010 | Friend stands on the platform at 3.90 m. Guest's side view shows the High Gorge works board and the ramp beyond the crossing. | 8.44 |
+| 26035 | Friend reaches the near end of the planks at 3.35 m. Guest's view shows the planks spanning the formation. | 8.44 |
+| 26061–26062 | Friend reaches the far end of the planks, still at 3.35 m. Guest's view shows the apron and ramp ahead. | 8.89 |
+| 26099–26100 | Friend stands at the foot of the ramp at 3.02 m. Both views show a clear entrance. | 8.42 |
+| 26292–26293 | Friend stops against the cliff at 53.48 m, about 3.1 m short of the ramp-head target. Both views show the cliff in front of the player. | 7.22 |
+| 26308–26309 | Friend is back at the same obstruction after one forward jump. Sampled feet peaked at 54.63 m at tick 26295 before settling to 53.48 m. | 7.04 |
+
+**P2.** The intended plank crossing and ramp foot work without a jump. The cliff blocks the tested walk onto the
+55 m top. The forward jump left Friend at the same obstruction. This answers the
+[leftover's reachability question](../../agents/orchestrator-leftovers.md) for the continuous centerline attempt.
+Other lines around the cliff, an air jump, and the crossing with the Wall rails laid were outside this capture.
+
+The clock passed. The server and both pages achieved 1.00×, both world-clock deficits peaked at 0.039 game s, and both
+pages ended at tick 26319. Frame counters advanced, there were no graphics or page errors, and the slot stayed exclusive.
+
+### Canopy White Wall outward platform ramp
+
+[Two-player sheet](canopy-wall-ramp.jpg). `walk canopy` selects this case on its own. The `wall-closed` seed mounts the
+White Wall halt. Friend starts on the isle floor and follows the outward ramp's centerline with keyboard movement.
+Guest stands at the foot and provides a side view.
+
+| World ticks | Views | Load |
+| --- | --- | ---: |
+| 33515–33518 | Friend faces the ramp from the isle floor at 12.00 m. Both views show the platform above the ramp. | 10.30 |
+| 33528–33529 | Friend is on the slope at 13.09 m. Guest's view shows Friend partway up the run. | 10.30 |
+| 33541–33542 | Friend is on the 13.90 m deck. Guest's reverse angle shows Friend clear of the slope. | 10.30 |
+
+The ramp worked on this line without a jump, snag, slide back down, or turnback. The
+[leftover](../../agents/orchestrator-leftovers.md) was correct that the 2 m flood had left this walk unproven.
+The homeward platform, bay halt ramps and inter-station walk were outside this capture.
+
+The case opened at load 7.04 within the batch's exclusive slot. The server and both pages achieved 1.00×, with peak
+world-clock deficits of 0.040 and 0.220 game s. Both ended at tick 33552 with frame counters advancing and no graphics
+or page errors.
+
+### Boarding at the Port Quay departure deadline
+
+[Two-player sheet](port-quay-deadline-boarding.jpg). The boarding and clearance retakes and the Notch retake used the
+command below and acquired their exclusive slot at load **5.68**. `train board` selects this case on its own.
+The first batch's train cases stopped at a harness bug that selected the car from a different inspection result.
+The retake selects the train by its slot in a single inspection.
+
+`BOOGLE_BOT_MAX_LOAD=6 timeout 1800 node --import ./test/helpers/rail-no-audit.ts dev/look/owed-proofs/run.ts route-trains`
+
+The `train-port-quay` seed stages the normal approach from `port-reached`. The train stood at tick **26854**.
+Friend started at the edge of the platform and pressed forward and jump at **26895**, nine ticks before the
+base dwell expired. Guest stayed on the platform.
+
+| World ticks | Views | Load |
+| --- | --- | ---: |
+| 26860–26861 | Both pages show the train standing, its cab doors closed, and the nearby “Take logs” prompt. Guest's view includes the route board with West landing, Saltpan Halt and Port Quay. | 7.00 |
+| 26901–26902 | Friend is carried on the open player flatbed and sees “Request stop: Saltpan Halt,” above the kit board that partly covers the avatar. Guest sees Friend above the flatbed beside the cab and still sees “Take logs.” | 6.76 |
+| 26909–26910 | Both pages show the departing consist. Friend is still riding and sees “Sit.” Guest still sees the platform prompt. Both door angles remained at 0°. | 6.76 |
+
+The train departed at **26904**, exactly 50 ticks after arrival. This matches the
+[standing and departure checks](../../../src/sim/railway-trains.ts) and the spacing caveats in
+[Current rules](../../decisions-rail.md#current-rules). Boarding is physical here. The flatbed is open and the
+[engine cab doors](../../../src/entities/railway/train-view.ts) stay closed by design. We did not operate the lever,
+sit, or test another carriage. The bot's separate 800 ms carried criterion is in its
+[route controller](../../../dev/look/bots/railway-legs.ts).
+
+The 1× clock passed. The server and both pages achieved 1.00×, with peak world-clock deficits of 0.007 and 0.237
+game s. Both ended at tick 26920, with frame counters advancing, no graphics or page errors, and no harness overlap.
+
+### Port Quay departure with a player on the track
+
+[Two-player sheet](port-quay-occupied-track.jpg). This was the second case in `route-trains`. `train clearance` selects
+it on its own. The same approach and train stood at tick **26854**. Friend was staged on the departing rail,
+2.5 m beyond the last car's center, and gave no movement input. Guest remained beside the rack.
+
+| World ticks | Views | Load |
+| --- | --- | ---: |
+| 26860–26863 | Friend stands between the rails and sees the route board beside the car. There is no interaction prompt on Friend's page. Guest sees the cab and “Take logs.” | 6.61 |
+| 26895–26898 | Friend is still at the same position in the path of the train. The cab doors remain closed on both pages. The hold lamp is off. | 6.48 |
+| 26910–26914 | The train is moving homeward on both pages. Friend is pushed along the rail, about 1.32 m from the staged position by the after-still read on page 1, and is still off the car. Guest sees it start past the route board. | 6.48 |
+
+The accepted row was running at the first departure still. Its stamped 26910 was a replan. A separate Node replay of
+the same seed advanced the unoccupied train from standing to running at **26904** and reset the running leg at
+**26910** with nonzero starting speed. The rendered occupied run was already 0.73 m along its departure at the
+26910 read, consistent with the same release. The [live departure rule](../../../src/sim/railway-trains.ts)
+checks dwell, wake, spacing and the rail block ahead. It has no player-occupancy timeout. The
+[Canopy route bot](../../../dev/look/bots/railway-legs.ts) has a timeout for its own wait on a train clearing a
+platform. That timeout and a longer follow-up of the physical push were outside this capture.
+
+The case opened at load 6.76 inside the exclusive slot. The server and both pages achieved 1.00×, with peak
+world-clock deficits of 0.055 and 0.187 game s. The last reads were ticks 26925 and 26924. Both pages advanced
+completed frames without graphics or page errors.
+
+### Lantern Notch arrival and platform sightline
+
+[Two-player sheet](lantern-notch-arrival.jpg). This was the last case in `route-trains`. `train notch` selects it
+on its own. `train-lantern-notch` stages the ordinary outward approach on `notch-reached` with the lantern still
+available. Friend was placed once on the moving player car with its initial velocity and was carried through all
+retained shots. Page 1 uses the follow camera. Guest stays on the platform. Page 2 samples the other track's
+sightline with a camera 2.5 m above rail height, then switches to a standing-height platform view beside the
+landward end. The other-rail camera is a sightline check. Normal arrivals use the outward track. The homeward leg
+leaves over the crossover after the stand.
+
+| World ticks | Views | Load |
+| --- | --- | ---: |
+| 35819–35823 | About 79 m out at the start of the first capture. The cab and left pier fill the center of Friend's view. The other rail has a clear view of the opening, with the reticle on the pier and the lantern itself hidden. | 8.67 |
+| 35827–35832 | About 61 m out. Neither view shows the yellow lamp. The right view shows the crossover leading toward the near pier. | 8.67 |
+| 35837–35845 | About 39 m out. Friend sees Guest at the halt beyond the cab. The other rail still looks into the near pier at the lantern's bearing. | 8.67 |
+| 35853–35859 | About 17 m out. The platform board comes into view on Friend's page. The lamp remains behind the pier in the other-rail view. | 8.67 |
+| 35868–35874 | About 4.5 m out. Guest is alongside the car on page 1. The right view shows sparkles in the opening, with the lamp body still hidden. | 9.26 |
+| 35886–35891 | The train stood at tick 35885. Friend sees “Request stop: Canopy Town” and the cab still in front. The lamp first appears in the sampled clear platform sightline at eye (−1584.20, 9.50, −979.35) m, just past the near pier's right edge. | 9.26 |
+
+**P3.** This confirms the [leftover's occlusion](../../agents/orchestrator-leftovers.md) at the sampled near-pier
+sightlines. The lamp itself never came into view from the live outward rider or the other rail's sampled viewpoint.
+The yellow cap and post were visible from the forward part of the platform. The full walk to the lantern and the
+first clear point along that walk, pickup, and a live arrival along the homeward rail were outside this capture.
+
+The case opened at load 6.68 inside the same exclusive slot. The server and both pages achieved 1.00×, with peak
+world-clock deficits of 0.062 and 0.082 game s. Both ended at tick 35902 with completed frames advancing and no
+graphics or page errors. No other harness overlapped.
+
+### High Gorge four-rider arrival
+
+[Two-player sheet](high-gorge-rider-shuffle.jpg). `shuffle` selects this case on its own. The `gorge-reached` seed
+advanced by the usual host rules to 300 ticks before an outward train carrying exactly four riders reached High Gorge.
+Page 1 looks along the platform from the engine end. Page 2 looks across from the other end of the platform.
+
+| World ticks | Views | Load |
+| --- | --- | ---: |
+| 18952–18956 | Both pages frame the occupied coach and two riders waiting on the platform. Both replicas read four aboard. | 9.24 |
+| 18963–18967 | The train has stood since 18961. Both replicas now show two riders aboard. The two waiters have disappeared from their platform spots. | 9.24 |
+| 18972–18975 | Figures are moving inside the near end of the coach in both views. | 9.24 |
+| 18980–18983 | Both views show the blue- and red-hatted pair coming out at the near end, close together. | 9.24 |
+| 18990–18993 | The pair walk away side by side. The larger view on page 2 shows that they are out on the platform. | 9.24 |
+
+**P3.** The capture starts with four riders aboard and shows two visible exits. The
+[arrival and boarding rules](../../../src/sim/railway-sys-trade.ts) discharge the arriving riders and immediately
+board the waiting riders. The [view](../../../src/place/folk.ts) animates the net count difference. A separate replay of the seed records four alighting at tick 18961 and two aboard
+after the stand. The two waiting avatars disappear from the platform at the stand. A four-person visible exit through an empty platform and the leftover's
+exact head-clearance claim were outside this capture. The frames show the two visible riders close together and
+cannot resolve their closest approach or display cadence.
+
+The case opened at load 11.75 under the same exclusive slot. Both pages and the server achieved 1.00×. The
+world-clock deficits peaked at 0.040 and 0.116 game s. Both pages ended at tick 19004, with completed frames advancing
+and no graphics or page errors.
