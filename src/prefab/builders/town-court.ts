@@ -138,16 +138,23 @@ registerBuilder('town.choice-board', (params) => {
 });
 registerBuilder('town.horn-pad', () => {
   const root = new THREE.Group();
-  piece(root, new THREE.CylinderGeometry(0.55, 0.55, 0.12, 24), 0xc08a40, 0, 0.06, 0);
-  piece(root, new THREE.CylinderGeometry(0.41, 0.42, 0.02, 24), 0xe8bb62, 0, 0.12, 0);
+  const disc = new THREE.Group();
+  disc.name = 'pad-disc';
+  root.add(disc);
+  piece(disc, new THREE.CylinderGeometry(0.55, 0.55, 0.12, 24), 0xc08a40, 0, 0.06, 0);
+  piece(disc, new THREE.CylinderGeometry(0.41, 0.42, 0.02, 24), 0xe8bb62, 0, 0.12, 0);
   brassHorn(root, 2.2, -1.0);
   return root;
 });
 registerBuilder('town.ball-lever', () => {
   const root = new THREE.Group();
   piece(root, new THREE.BoxGeometry(0.44, 0.4, 0.44), 0x71553b, 0, 0.2, 0);
-  piece(root, new THREE.CylinderGeometry(0.04, 0.055, 0.36, 8), 0xc5984d, 0, 0.53, 0).rotation.z = -0.35;
-  piece(root, new THREE.SphereGeometry(0.1, 10, 7), 0xdd543d, 0.06, 0.7, 0);
+  const arm = new THREE.Group();
+  arm.name = 'lever-arm';
+  arm.position.set(-0.06, 0.36, 0);
+  root.add(arm);
+  piece(arm, new THREE.CylinderGeometry(0.04, 0.055, 0.36, 8), 0xc5984d, 0.06, 0.17, 0).rotation.z = -0.35;
+  piece(arm, new THREE.SphereGeometry(0.1, 10, 7), 0xdd543d, 0.12, 0.34, 0);
   return root;
 });
 registerBuilder('town.ball-court', (_params, _batch, placement) => {

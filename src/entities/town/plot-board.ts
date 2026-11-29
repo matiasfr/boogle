@@ -14,7 +14,9 @@ export function growingLines(
     ...(woodNeed ? [`[Placeholder: Timber ${wood} / ${woodNeed}]`] : []),
     ...(freightNeed ? [`[Placeholder: ${goods} ${freight} / ${freightNeed}]`] : []),
     woodNeed
-      ? '[Placeholder: Camp & Quarry · Pick 1 of 2]'
+      ? freightNeed
+        ? '[Placeholder: Camp & Quarry · Pick 1 of 2]'
+        : '[Placeholder: Camp trains · Pick 1 of 2]'
       : freight >= freightNeed
         ? '[Placeholder: Build Plot 1 first]'
         : `[Placeholder: ${goods === 'Stone' ? 'Quarry' : 'Ringworks'} trains · Pick 1 of 2 at 16]`,

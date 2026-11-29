@@ -6,7 +6,7 @@ import { cheerSite } from './play.ts';
 import { discPath, enters } from './disc-path.ts';
 import { createBoathouse } from './boathouse.ts';
 import { createBallTargets } from './ball-targets.ts';
-import { BALL_R, PLAYER_R } from '../../constants.ts';
+import { BALL_R, PLAYER_R, reducedMotion } from '../../constants.ts';
 import { townChoice, TOWN_PLOTS, townBuilding } from '../../place/town-plan.ts';
 import { toWorld } from '../../place/layout.ts';
 import { H } from '../../place/terrain.ts';
@@ -24,10 +24,16 @@ import { honkNotes } from '../../sim/social.ts';
 import { honkSound, chordSound } from '../../features/honk.ts';
 import { farGain } from '../../render/boing.ts';
 import { splash } from '../../render/splash.ts';
+import { lowerParticleDetail } from '../../render/particles.ts';
 import { defineKind, spawn } from '../../entity/entity.ts';
 import { createOwnedView } from '../../render/owned-view.ts';
 
 defineKind('town-hangout', { update: 12 });
+function hornSplash(x: number, y: number, z: number, droplets: number) {
+  if (reducedMotion) return;
+  const count = lowerParticleDetail() ? droplets / 2 : droplets;
+  splash(x + 1, z, (count - 10) / 55, y + 2.2);
+}
 export function spawnHangout(k: number, plotDone: (k: number) => boolean) {
   const owner = createOwnedView();
   const yaw = townBuilding(TOWN_PLOTS.order[k]!).yaw;
@@ -74,6 +80,7 @@ export function spawnHangout(k: number, plotDone: (k: number) => boolean) {
     );
     return {
       record,
+      disc: record.root.getObjectByName('pad-disc')!,
       x,
       y,
       z,
@@ -93,7 +100,7 @@ export function spawnHangout(k: number, plotDone: (k: number) => boolean) {
     () => shown === PLOT_KIND.horns,
     () => {
       chordSound(honkNotes(0, sharedSeconds(), 0), farGain(first.x, first.z, 80 ** 2) * 0.08);
-      splash(first.x + 1, first.z, 0.22, first.y + 2.2);
+      hornSplash(first.x, first.y, first.z, 22);
     },
   );
   return spawn({
@@ -138,8 +145,13 @@ export function spawnHangout(k: number, plotDone: (k: number) => boolean) {
         const previous = pad.occupants;
         pad.occupants = pad.next;
         pad.next = previous;
-        if (!onset || now - pad.last < 600) continue;
-        pad.last = now;
+        const sound = onset && now - pad.last >= 600;
+        if (sound) pad.last = now;
+        const age = (now - pad.last) / 1000;
+        const depth = pad.occupants.size ? 0.055 : 0;
+        const spring = age < 0.5 ? 0.045 * Math.cos(age * 26) * Math.exp(-age * 8) : 0;
+        pad.disc.position.y = reducedMotion ? 0 : -depth - spring;
+        if (!sound) continue;
         for (const hear of localTownPulls) hear(0);
         const seconds = sharedSeconds(),
           vol = farGain(pad.x, pad.z, 500) * 0.16;
@@ -152,7 +164,7 @@ export function spawnHangout(k: number, plotDone: (k: number) => boolean) {
             vol,
           );
         }
-        splash(pad.x + 1, pad.z, chord ? 0.45 : 0.12, pad.y + 2.2);
+        hornSplash(pad.x, pad.y, pad.z, chord ? 36 : 20);
       }
     },
   });

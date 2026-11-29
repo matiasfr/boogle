@@ -11,6 +11,10 @@ import { instantiate, liftOrWait } from '../../prefab/instantiate.ts';
 import { loadLevelArtifact } from '../../prefab/validate.ts';
 import { me } from '../../player/state.ts';
 import { bell } from '../../render/machine-sfx.ts';
+import { reducedMotion } from '../../constants.ts';
+import { confetti, knock, near } from '../../render/fanfare.ts';
+import { lowerParticleDetail } from '../../render/particles.ts';
+import { splash } from '../../render/splash.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { ball, respawnBall } from '../ball/state.ts';
 import { setToyGround } from '../../physics/toy-ground.ts';
@@ -31,6 +35,15 @@ export function createCourt(owner: OwnedView) {
   const [a, b] = TOWN_COURT.goals;
   const cheer = cheerSite(cheerAround);
   const sweep = discPath(owner);
+  let pulled = -Infinity;
+  function returnBall() {
+    respawnBall();
+    pulled = performance.now();
+    const { x, z } = ball.body.position;
+    knock(0.3, near(x, z) * 0.5);
+    // The splash pool emits 10 + 55 * strength droplets: 16 or 32.
+    if (!reducedMotion) splash(x, z, lowerParticleDetail() ? 6 / 55 : 0.4, surfaceHeight(x, z));
+  }
   const records = loadLevelArtifact(level, definitions).placements.map((p) => {
     const point = p.id === 'town.goal-a' ? a : p.id === 'town.goal-b' ? b : TOWN_COURT.lever;
     const x = ORIGIN.x + point.x,
@@ -43,13 +56,14 @@ export function createCourt(owner: OwnedView) {
         handlers: {
           'town.ball-return': () =>
             me.body && at.distanceTo(me.body.position) < 2.4
-              ? [{ id: 'town.ball-return', verb: 'Bring the ball back', at, run: respawnBall }]
+              ? [{ id: 'town.ball-return', verb: 'Bring the ball back', at, run: returnBall }]
               : [],
         },
       },
     );
   });
   const lever = records[2]!;
+  const arm = lever.root.getObjectByName('lever-arm')!;
   // The coarse land triangles start climbing the bowl beneath the outer chalk line.
   const vertex = new THREE.Vector3();
   for (const record of records)
@@ -91,6 +105,8 @@ export function createCourt(owner: OwnedView) {
     targets: lever.targets,
     update(now: number) {
       if (clearance.waiting.length) clearance.retry(me.body);
+      const pullAge = Math.max(0, (now - pulled) / 1000);
+      arm.rotation.z = !reducedMotion && pullAge < 0.5 ? -0.9 * Math.sin((Math.PI * pullAge) / 0.5) : 0;
       const path = sweep(now);
       for (const goal of goals) {
         goal.root.worldToLocal(current.copy(ball.pose.p));
@@ -107,9 +123,13 @@ export function createCourt(owner: OwnedView) {
           goal.last = now;
           cheer(now, goal.root.position.x, goal.root.position.z);
           bell(goal.root.position.x, goal.root.position.z);
+          if (!reducedMotion) {
+            const { x, y, z } = goal.root.position;
+            confetti(x, y + TOWN_COURT.height, z, lowerParticleDetail() ? 12 : 24);
+          }
         }
         const age = (now - goal.last) / 1000;
-        goal.string.rotation.x = age < 0.7 ? Math.sin(age * 24) * Math.exp(-age * 6) : 0;
+        goal.string.rotation.x = !reducedMotion && age < 0.7 ? Math.sin(age * 24) * Math.exp(-age * 6) : 0;
         previous.copy(current);
       }
       previousTime = ball.held || document.hidden ? NaN : now;
