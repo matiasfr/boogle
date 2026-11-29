@@ -18,8 +18,8 @@ import {
   rotundaPose,
   rotundaShows,
 } from '../../place/rotunda.ts';
-import { CONTACT, sphereInBox } from '../../place/site-clearance.ts';
-import { HEAD_OFFSET, PLAYER_R } from '../../constants.ts';
+import { CONTACT, playerInBoxes } from '../../place/site-clearance.ts';
+import { PLAYER_R } from '../../constants.ts';
 import { me } from '../../player/state.ts';
 import { remotes } from '../../netplay/net.ts';
 import { standWhenClear } from './frame-occupied.ts';
@@ -174,16 +174,7 @@ export function createRotundaView(
   type Entry = (typeof pieces)[number];
   /** Either of Buddy's spheres, the body's centre at `p`, overlaps a box of `entry`'s record by more than a rest. */
   function inside(entry: Entry, p: { x: number; y: number; z: number }) {
-    const root = entry.instance.root;
-    root.updateWorldMatrix(true, false);
-    return entry.colliders.some(
-      (box) =>
-        box.shape === 'box' &&
-        [0, HEAD_OFFSET].some((up) => {
-          root.worldToLocal(point.set(p.x, p.y + up, p.z));
-          return sphereInBox(point.x, point.y, point.z, box.at, box.half);
-        }),
-    );
+    return playerInBoxes(entry.instance.root, entry.colliders, p, point);
   }
   /** Whether `coming` (a bay's pieces not yet on) may switch on now, lifting this tab's player onto one when their feet
    * are within STEP_UP of its top and the lifted pose clears every solid on or coming on (never into a roof). */

@@ -10,7 +10,7 @@ import { onStart } from '../loop.ts';
 import { me } from '../player/player.ts';
 import { glyph } from '../player/glyphs.ts';
 import { reducedMotion } from '../constants.ts';
-import { onMenuKey, setPadGrab, touchHold, wrapAction } from '../player/controls.ts';
+import { onMenuKey, padGrab, setPadGrab, touchHold, wrapAction } from '../player/controls.ts';
 import { uiSound } from '../ui/ui-sound.ts';
 import { garage, type GarageSnap } from '../entities/railway/garage-state.ts';
 import {
@@ -50,6 +50,7 @@ let els: {
 let shownKey = '';
 let railKey = '';
 let wasOpen = false;
+let grab: ReturnType<typeof setPadGrab> = null;
 /** Garage step 4: the pad and keys stand on the chip row (up from the first category) or on the parts; `chip` is the
  * chip they stand on there. Local to this tab. */
 let onChips = false,
@@ -235,12 +236,15 @@ function refresh() {
     root.hidden = !open;
     document.body.classList.toggle('garage-open', open);
     if (open) {
-      setPadGrab((slot) => (slot === 'b' ? leave() : NAV[slot]?.()), ['b', 'up', 'down', 'left', 'right'], {
+      grab = setPadGrab((slot) => (slot === 'b' ? leave() : NAV[slot]?.()), ['b', 'up', 'down', 'left', 'right'], {
         stick: true,
       });
       shownKey = railKey = '';
       onChips = false;
-    } else setPadGrab(null);
+    } else {
+      if (grab && padGrab() === grab) setPadGrab(null);
+      grab = null;
+    }
   }
   if (!snap?.open || !api) return;
   const all = partsOf(snap.facts);
@@ -349,6 +353,7 @@ function refresh() {
   els.btn.setAttribute('aria-label', act === 'install' ? 'Hold to install' : text);
 }
 
+garage.onClose = refresh;
 defineKind('garage', { update: 40 });
 spawn({
   kind: 'garage',

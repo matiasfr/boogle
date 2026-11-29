@@ -13,7 +13,8 @@ import { STEEL } from '../../sim/railway-ring-layout.ts';
 import { steelPool } from '../../sim/railway-works-layout.ts';
 import { LINE2 } from '../../sim/railway-lines.ts';
 import { line, shed } from '../../sim/railway-rows.ts';
-import { HEAD_OFFSET, PLAYER_R } from '../../constants.ts';
+import { PLAYER_R } from '../../constants.ts';
+import { playerInBoxes } from '../../place/site-clearance.ts';
 import { me } from '../../player/state.ts';
 
 const bay = bayFrame(ROTUNDA_HOME, -2);
@@ -78,19 +79,7 @@ export function createBoilerInstall(adapter: RailwayAdapter, owner: OwnedView) {
   function clearPlayer(entry: (typeof entries)[number]) {
     const body = me.body;
     if (!body) return;
-    entry.instance.root.updateWorldMatrix(true, false);
-    const overlaps = entry.colliders.some(
-      (box) =>
-        box.shape === 'box' &&
-        [0, HEAD_OFFSET].some((up) => {
-          entry.instance.root.worldToLocal(point.set(body.position.x, body.position.y + up, body.position.z));
-          const dx = Math.max(0, Math.abs(point.x - box.at[0]) - box.half[0]);
-          const dy = Math.max(0, Math.abs(point.y - box.at[1]) - box.half[1]);
-          const dz = Math.max(0, Math.abs(point.z - box.at[2]) - box.half[2]);
-          return dx * dx + dy * dy + dz * dz < (PLAYER_R - 0.01) ** 2;
-        }),
-    );
-    if (!overlaps) return;
+    if (!playerInBoxes(entry.instance.root, entry.colliders, body.position, point, 0.01)) return;
     if (entry.store) point.set(TOKEN.x + 2.25, H(TOKEN.x + 2.25, TOKEN.z) + PLAYER_R + 0.025, TOKEN.z);
     else point.set(bay.door.x - bay.u.x * 2 + ORIGIN.x, ROTUNDA_HOME.y + PLAYER_R + 0.025, bay.door.z - bay.u.z * 2);
     owner.root.localToWorld(point);

@@ -384,8 +384,18 @@ export function createGarageView(
     !facts.tableBusy &&
     !facts.held &&
     !bringing &&
-      !!facts.postOpen;
-  const size = () => SIZES[activePart() === 'blast' ? 'medium' : 'large'];
+    !!facts.postOpen;
+  const liftingGear = {
+    blast: {
+      size: SIZES.medium,
+      rest: pipeStandRest,
+      mid: ENGINE_BOILER.chimney.z,
+      top: ENGINE_BOILER.chimney.y + 0.25,
+    },
+    barrel: { size: SIZES.large, rest: standRest, mid: hookMid, top: ENGINE_BOILER.top },
+  };
+  const activeRig = () => liftingGear[activePart() === 'blast' ? 'blast' : 'barrel'];
+  const size = () => activeRig().size;
   function showPart() {
     const blast = activePart() === 'blast';
     liftedPipe.visible = blast;
@@ -573,7 +583,7 @@ export function createGarageView(
     seatP.copy(seatPos());
     seatP.y = tableTop;
     const u = smooth(clamp01(lift));
-    const from = activePart() === 'blast' ? pipeStandRest : standRest;
+    const from = activeRig().rest;
     partGroup.position.lerpVectors(from, seatP, u);
     partGroup.position.y += Math.sin(u * Math.PI) * 0.9 + u * MOMENT.hang - drop * MOMENT.hang;
     partGroup.rotation.y = standYaw + wrap(yaw - standYaw) * u;
@@ -589,7 +599,7 @@ export function createGarageView(
     const held = partGroup.visible;
     const p = held ? partGroup.position : standRest,
       at = held ? partGroup.rotation.y : standYaw;
-    const mid = activePart() === 'blast' ? ENGINE_BOILER.chimney.z : hookMid;
+    const { mid, top: hookTop } = activeRig();
     const hx = p.x + Math.sin(at) * mid,
       hz = p.z + Math.cos(at) * mid;
     const pointing = held || phase === 'moment';
@@ -606,7 +616,7 @@ export function createGarageView(
     armPivot.rotation.y = armYaw;
     trolley.position.set(hx, geo.ground + row.mast - 0.3, hz);
     const top = trolley.position.y - 0.08,
-      bottom = p.y + (activePart() === 'blast' ? ENGINE_BOILER.chimney.y + 0.25 : ENGINE_BOILER.top);
+      bottom = p.y + hookTop;
     chain.scale.y = Math.max(0.1, top - bottom);
     chain.position.set(hx, bottom + chain.scale.y / 2, hz);
     // The trolley and chain show once the arm is over the hook.
@@ -1010,8 +1020,11 @@ export function createGarageView(
     // The seat's ghost shows where the chosen part goes, and stays under a part that hangs for the server's answer:
     // it is not on yet.
     showPart();
+    const standing =
+      openT > 0 && phase === 'idle' ? parts().find((p) => p.id === sel && p.cat === cat)?.standing : null;
     const want =
       openT > 0 &&
+      standing !== 'trade-building' &&
       (sel === 'long' || sel === 'blast' || sel === 'big' || sel === 'quick') &&
       (phase === 'moment'
         ? !hit
@@ -1058,15 +1071,14 @@ export function createGarageView(
     // The white flash is the join: 60 ms on the part only.
     flash.visible = phase === 'moment' && ms < MOMENT.hit && ms > MOMENT.hit - 40;
     placeJib(dt, snapped);
-    showSelection(dt);
+    showSelection(dt, open ? standing : null);
   }
 
   /** The chosen part's frame and, for a car the copy does not carry, its ghost. Only while the garage is open and
    * nothing is going on: a hold or a moment has the picture to itself. */
-  function showSelection(dt: number) {
-    const standing = open && phase === 'idle' ? parts().find((p) => p.id === sel && p.cat === cat)?.standing : null;
+  function showSelection(dt: number, standing: Part['standing'] | null | undefined) {
     // A replaced part is not on the train and has no place to go.
-    const shown = standing && standing !== 'replaced';
+    const shown = standing && standing !== 'replaced' && standing !== 'trade-building';
     selection.show(
       dt,
       shown ? `${cat}/${sel}` : null,
@@ -1083,6 +1095,7 @@ export function createGarageView(
     // The garage's own hold goes on the next frame (releaseHold, from update), once whatever took the input meanwhile
     // has said so: a reward card that came up while the garage was open keeps it.
     closeModal();
+    if (garage.api === api) garage.onClose?.();
     // Someone else's install plays on in the world when this tab leaves the garage.
     if (phase === 'moment' && real && !mine) return;
     if (phase !== 'idle') {
