@@ -38,6 +38,18 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
   const velocity = new THREE.Vector3();
   const local = new THREE.Vector3();
   const { body } = sync;
+  function placeHeldRing() {
+    const socket = me.avatar?.userData.handSocket;
+    if (!socket) {
+      handPosition(ring.position);
+      return;
+    }
+    socket.getWorldPosition(ring.position);
+    // The palm grips the near rim. Peers receive this centre in the usual ring pose.
+    const radius = ring.geometry.parameters.radius;
+    ring.position.x -= Math.sin(me.yaw) * radius;
+    ring.position.z -= Math.cos(me.yaw) * radius;
+  }
   function storePose() {
     local.copy(ring.position).sub(peg).toArray(body.p);
     velocity.toArray(body.v);
@@ -60,7 +72,7 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
     verb: '[Placeholder: Pick up ring]',
     run() {
       if (body.m === 1) return;
-      ring.position.copy(handPosition());
+      placeHeldRing();
       velocity.set(0, 0, 0);
       storePose();
       sync.claim(1);
@@ -104,7 +116,7 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
         if (!sync.mine) return;
         if (peg.distanceTo(me.body.position) > 18) reset();
         else {
-          ring.position.copy(handPosition());
+          placeHeldRing();
           targets.push(toss);
         }
       } else if (body.m === 2 && sync.mine) {

@@ -17,7 +17,7 @@ import { SEA } from '../../constants.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { definitions } from '../../prefab/catalogue.ts';
 import { loadLevelArtifact } from '../../prefab/validate.ts';
-import type { Placement, Vec3 } from '../../prefab/types.ts';
+import type { Vec3 } from '../../prefab/types.ts';
 import level from '../../../content/built/levels/lookout.json' with { type: 'json' };
 import './telescope.css';
 
@@ -189,10 +189,8 @@ export async function createLookoutView() {
   // A line of orange buoys out from the end of the pier, bobbing, straight at Ring Island. Plain as a pointing finger.
   // Each is a slot in two instanced draws (the cones, the white tops); the lookout bobs them every frame.
   const moorings = placements.filter((p) => p.prefab === 'lookout.buoy');
-  const cones = createPrefabBatch('lookout.buoy', moorings.length, owner),
-    tops = createPrefabBatch('lookout.buoy-top', moorings.length, owner);
-  const buoys = cones.mesh,
-    buoyTops = tops.mesh;
+  const buoys = createPrefabBatch('lookout.buoy', moorings.length, owner).mesh,
+    buoyTops = createPrefabBatch('lookout.buoy-top', moorings.length, owner).mesh;
   const topUp = point('lookout.buoy', 'top')[1];
   const buoyAt: { x: number; y: number; z: number }[] = [];
   {
@@ -202,16 +200,11 @@ export async function createLookoutView() {
       dx = ring.x - x0,
       dz = ring.z - z0,
       d = Math.hypot(dx, dz);
-    moorings.forEach((p, k) => {
+    moorings.forEach((p) => {
       const { gaps, gap } = p.params ?? {};
       if (typeof gaps !== 'number' || typeof gap !== 'number') throw new Error(`lookout: ${p.id} has no mooring`);
       const u = gaps * gap;
-      const q = { x: x0 + (dx / d) * u, y: p.pos[1], z: z0 + (dz / d) * u };
-      buoyAt.push(q);
-      const at: Placement = { id: p.id, prefab: p.prefab, pos: [q.x, q.y, q.z] };
-      const top: Placement = { id: `${p.id}/top`, prefab: 'lookout.buoy-top', pos: [q.x, q.y + topUp, q.z] };
-      instantiate(p.prefab, at, { owner, batch: { target: cones, index: k } }).setEnabled(true);
-      instantiate(top.prefab, top, { owner, batch: { target: tops, index: k } }).setEnabled(true);
+      buoyAt.push({ x: x0 + (dx / d) * u, y: p.pos[1], z: z0 + (dz / d) * u });
     });
   }
   const bo = new THREE.Object3D();
