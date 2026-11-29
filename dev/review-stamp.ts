@@ -21,7 +21,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseSync } from 'oxc-parser';
 import { importClosure, isDocs, relativeLoads } from './ci/change-class.ts';
+import { walk } from './scan/parse.ts';
 
 /** Lockstep, wire and server source: the one review list (dev/ci/unit-select.ts and dev/ship-queue.sh read it here). */
 export const REVIEW_PATHS = ['src/sim', 'src/net', 'src/world', 'src/ecs', 'server/src'] as const;
@@ -78,8 +80,32 @@ const SKIP_OPTION = /\{\s*(?:skip|todo)\s*:[^{}]*\}\s*,\s*/g;
 const SKIP_CALL = /(?<![\w$.])(?:t|test|it|describe)\.(?:skip|todo)\s*\(/;
 const SKIP_ENABLED = /(?:^|[{,]\s*)(?:skip|todo)\s*:(?!\s*false\s*(?:[,}]|$))/;
 const COMMENTS_OR_STRINGS = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g;
-const withoutCommentsOrStrings = (code: string) =>
-  code.replace(COMMENTS_OR_STRINGS, (token) => token.replace(/[^\n]/g, ' '));
+const blank = (token: string) => token.replace(/[^\n]/g, ' ');
+function withoutCommentsOrStrings(code: string, file: string) {
+  if (code.includes('`')) {
+    const { program, comments, errors } = parseSync(file, code);
+    if (errors.length === 0) {
+      const ranges: { start: number; end: number }[] = [...comments];
+      walk(program, (node) => {
+        // The quasis are literal text. Walk the expressions separately, including nested templates.
+        if (
+          node.type === 'TemplateElement' ||
+          (node.type === 'Literal' && (typeof node.value === 'string' || 'regex' in node))
+        )
+          ranges.push(node);
+      });
+      let masked = '';
+      let cursor = 0;
+      for (const { start, end } of ranges.sort((a, b) => a.start - b.start)) {
+        masked += code.slice(cursor, start) + blank(code.slice(start, end));
+        cursor = end;
+      }
+      return masked + code.slice(cursor);
+    }
+  }
+  // An isolated diff line need not parse as a complete program.
+  return code.replace(COMMENTS_OR_STRINGS, blank);
+}
 const unskipped = (line: string) => line.replace(SKIP_OPTION, '');
 // A numeric `{ timeout: N }, ` test option (inline or on its own line): adding, raising or removing alone is `read`.
 const TIMEOUT_OPTION = /\{\s*timeout\s*:\s*[\d_]+\s*\}\s*,\s*/g;
@@ -126,17 +152,18 @@ function assertionChange(c: FileChange, pool: Record<'+' | '-', Map<string, numb
     const bare = unskipped(minus.line);
     const plus = bare !== minus.line && left.find((l) => l.sign === '+' && l.line === bare);
     // A guard or other surrounding code may affect assertions, so only ignore a direct skip deletion.
-    if (plus || withoutCommentsOrStrings(minus.line).search(SKIP_CALL) === 0) {
+    if (plus || withoutCommentsOrStrings(minus.line, c.file).search(SKIP_CALL) === 0) {
       left.splice(left.indexOf(minus), 1);
       if (plus) left.splice(left.indexOf(plus), 1);
       kinds.add('skip removed');
     }
   }
   const source = c.text.split('\n');
-  const maskedSource = withoutCommentsOrStrings(c.text).split('\n');
+  const maskedSource = withoutCommentsOrStrings(c.text, c.file).split('\n');
   const added = left.find(({ sign, line, newLine }) => {
     if (sign !== '+') return false;
-    const code = source[newLine - 1]?.trim() === line ? maskedSource[newLine - 1]! : withoutCommentsOrStrings(line);
+    const code =
+      source[newLine - 1]?.trim() === line ? maskedSource[newLine - 1]! : withoutCommentsOrStrings(line, c.file);
     return unskipped(code) !== code || SKIP_CALL.test(code);
   });
   if (added) return `adds a skip: ${added.line.slice(0, 80)}`;
@@ -212,6 +239,7 @@ export function reviewVerdicts(changes: readonly FileChange[], root?: string): V
             .filter(({ sign }) => sign === '+')
             .map(({ line }) => line)
             .join('\n'),
+          c.file,
         );
         const skip = code
           .split('\n')

@@ -159,6 +159,18 @@ test('inline skip text in comments and strings is not a skip call', () => {
   }
 });
 
+test('skip detection keeps nested template expressions executable and masks their literal text', () => {
+  const file = 'test/railway.test.ts';
+  for (const [line, rule] of [
+    ['const text = `outer ${t.skip()}`;', /adds a skip/],
+    ['const text = `outer ${ { value: `inner ${t.skip()}` } } tail`;', /adds a skip/],
+    ['const text = `outer \\${t.skip()} ${ { value: `inner t.skip()` } } tail t.skip()`;', /assertion change/],
+  ] as const) {
+    const [v] = reviewVerdicts([change(file, [], [line], `${line}\n${SIM_TEST}`)]);
+    assert.match(v!.rule, rule, line);
+  }
+});
+
 test('an import whose module changed needs review (a fake swapped in for the real server)', () => {
   const [v] = reviewVerdicts([
     change(

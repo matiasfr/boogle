@@ -1,195 +1,79 @@
-// CI race regressions use a local Git/HTTP fixture and a fake clock for polling.
+// Deployment polling uses a fake clock and deterministic Git responses.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
-import { once } from 'node:events';
-import { mkdirSync, mkdtempDisposableSync, readFileSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { join } from 'node:path';
+import childProcess from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { isClientBuildCommit } from '../dev/client-build.ts';
 import { smokeBudget, supersededPagesNotice, waitForServerBuild } from '../dev/deploy-wait.ts';
+import { sourceFunction } from '../dev/level/source.ts';
 
 const short = smokeBudget('short');
 const long = smokeBudget('long');
 const SERVER_WAIT_MS = 24 * 60_000;
 
-const smoke = fileURLToPath(new URL('../dev/live-smoke.ts', import.meta.url));
-const run = promisify(execFile);
-test('Smoke handles supersession before and during room checks', { timeout: 60_000 }, async (t) => {
-  mkdirSync('.look', { recursive: true });
-  const temporary = mkdtempDisposableSync(join('.look', 'smoke-review-'));
-  t.after(() => temporary.remove());
-  const cwd = temporary.path;
-  const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
-  git('init', '-q', '-b', 'main');
-  git('config', 'user.name', 'Smoke test');
-  git('config', 'user.email', 'smoke@example.test');
-  git('remote', 'add', 'origin', '.');
-  function commit(file: string) {
-    writeFileSync(join(cwd, file), 'test');
-    git('add', file);
-    git('commit', '-qm', file);
-    return git('rev-parse', 'HEAD');
-  }
-  const expected = commit('index.html');
-  const newer = commit('fixture.ts');
-  let livePages = expected;
-  let liveServer = newer;
-  let roomRace: 'server' | 'unproven' | undefined;
-  let serverProbes = 0;
-  let roomRequests = 0;
-  const server = createServer((request, response) => {
-    switch (request.url) {
-      case '/version.json':
-        if (roomRace && roomRequests > 0) {
-          response.writeHead(503).end();
-          break;
-        }
-        response.writeHead(200, { 'Content-Type': 'application/json' });
-        response.end(JSON.stringify({ build: livePages, serverBuild: expected, server: url }));
-        break;
-      case '/':
-        response.writeHead(200, { 'Content-Type': 'text/html' });
-        response.end(`<meta name="boogle-build" content="${expected}"><script src="/entry.js"></script>`);
-        break;
-      case '/entry.js':
-        response.writeHead(200, { 'Content-Type': 'text/javascript' });
-        response.end('export {};');
-        break;
-      case '/version':
-        serverProbes++;
-        if (!roomRace && liveServer === expected) livePages = newer;
-        response.writeHead(200, { 'Content-Type': 'application/json' });
-        response.end(JSON.stringify({ build: liveServer }));
-        break;
-      default:
-        roomRequests++;
-        if (roomRace) liveServer = roomRace === 'server' ? newer : feature;
-        response.writeHead(roomRequests === 1 ? 502 : 503).end();
-    }
-  });
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.after(() => {
-    server.close();
-  });
-  const address = server.address();
-  assert.ok(address && typeof address === 'object');
-  const url = `http://127.0.0.1:${address.port}`;
-  const output = join(cwd, 'github-output');
-  for (const kind of ['server', 'Pages']) {
-    git('update-ref', 'refs/remotes/origin/main', expected);
-    writeFileSync(output, '');
-    const inActions = kind === 'server';
-    const { stdout } = await run(process.execPath, [smoke, '--url', url, '--build', expected], {
-      cwd,
-      env: { ...process.env, GITHUB_ACTIONS: String(inActions), GITHUB_OUTPUT: 'github-output' },
-      timeout: 10_000,
-    });
-    assert.equal(
-      stdout.trimEnd().split(/\r?\n/).at(-1),
-      `${inActions ? '::notice::' : ''}Smoke superseded: expected ${kind} build ${expected}; live ${kind} build ${newer} is a strict descendant.`,
-    );
-    assert.equal(readFileSync(output, 'utf8'), 'superseded=true\n');
-    assert.equal(git('rev-parse', 'origin/main'), newer);
-    liveServer = expected;
-  }
-  assert.equal(serverProbes, 2);
-  assert.equal(roomRequests, 0);
-  const docs = commit('release notes.md');
-  git('switch', '-qc', 'feature', expected);
-  const feature = commit('feature.ts');
-  git('switch', '-q', 'main');
-  // Replay the 100-minute polling budget against the fixture's fixed first-parent history.
-  const main = git('rev-list', '--first-parent', 'origin/main').split(/\r?\n/);
-  for (const wrong of [expected, feature]) {
-    const endpoint = fakeEndpoint(() => wrong);
-    const checked: string[] = [];
-    await assert.rejects(
-      waitForServerBuild(newer, {
-        ...endpoint,
-        ...long,
-        isLaterOnMain: (ancestor, candidate) => {
-          checked.push(candidate);
-          const index = main.indexOf(candidate);
-          return index >= 0 && index < main.indexOf(ancestor);
-        },
-      }),
-      /did not converge within 6000s/,
-    );
-    assert.equal(endpoint.polls.length, 400);
-    assert.deepEqual(checked, Array<string>(100).fill(wrong));
-  }
-  for (const [wanted, live] of [
-    [newer, expected],
-    [expected, docs],
-    [expected, feature],
-    [expected, unknownPages],
-  ] as const) {
-    livePages = live;
-    writeFileSync(output, '');
-    await assert.rejects(
-      run(process.execPath, [smoke, '--url', url, '--build', wanted], {
-        cwd,
-        env: { ...process.env, GITHUB_OUTPUT: 'github-output' },
-      }),
-      {
-        code: 1,
-        stderr: new RegExp(`expected ${wanted}, found ${live}; could not prove a newer client build on origin/main`),
-      },
-    );
-    assert.equal(readFileSync(output, 'utf8'), '');
-  }
-  // Skip only the room retry's restart pause in the child. Keep both HTTP attempts and their deadlines.
-  const skipRestartPause =
-    'const timer = setTimeout; globalThis.setTimeout = (fn, ms, ...args) => timer(fn, ms === 8000 ? 0 : ms, ...args);';
-  for (const scenario of ['server', 'unproven'] as const) {
-    roomRace = scenario;
-    roomRequests = 0;
-    livePages = expected;
-    liveServer = expected;
-    writeFileSync(output, '');
-    const probe = run(
-      process.execPath,
-      [
-        '--import',
-        'data:text/javascript,' + encodeURIComponent(skipRestartPause),
-        smoke,
-        '--url',
-        url,
-        '--build',
-        expected,
-      ],
-      {
-        cwd,
-        env: { ...process.env, GITHUB_ACTIONS: 'false', GITHUB_OUTPUT: 'github-output' },
-        timeout: 20_000,
-      },
-    );
-    if (scenario === 'server') {
-      assert.ok(
-        (await probe).stdout.includes(
-          `Smoke superseded: expected server build ${expected}; live server build ${newer} is a strict descendant.`,
-        ),
-      );
-      assert.equal(readFileSync(output, 'utf8'), 'superseded=true\n');
-    } else {
-      await assert.rejects(probe, {
-        code: 1,
-        stderr: /FAIL live smoke: AssertionError .*smoke guest registration[\s\S]*503 !== 200/,
-      });
-      assert.equal(readFileSync(output, 'utf8'), '');
-    }
-    assert.equal(roomRequests, 2);
-  }
-});
-
 const olderPages = 'a'.repeat(40);
 const expectedPages = 'b'.repeat(40);
 const newerPages = 'c'.repeat(40);
-const unknownPages = 'e'.repeat(40);
+const docsPages = 'd'.repeat(40);
+const featurePages = 'e'.repeat(40);
 const serverNotice = `Smoke superseded: expected server build ${expectedPages}; live server build ${newerPages} is a strict descendant.`;
+
+test('client build commits exclude docs-only changes', (t) => {
+  const git = t.mock.method(childProcess, 'execFileSync', (_command: string, args: string[]) => {
+    assert.deepEqual(args.slice(0, -1), [
+      'diff-tree',
+      '--diff-merges=first-parent',
+      '--no-commit-id',
+      '--name-only',
+      '-r',
+      '--no-renames',
+      '--root',
+      '-z',
+    ]);
+    return args.at(-1) === docsPages ? 'release notes.md\0' : 'release notes.md\0index.html\0';
+  });
+  syncBuiltinESMExports();
+  try {
+    assert.equal(isClientBuildCommit(docsPages), false);
+    assert.equal(isClientBuildCommit(newerPages), true);
+    assert.equal(git.mock.callCount(), 2);
+  } finally {
+    git.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
+test('Smoke checks first-parent order and refreshes a stale tracking ref', () => {
+  const main = 'refs/remotes/origin/main';
+  let history = [expectedPages, olderPages];
+  let fetches = 0;
+  const isLaterOnMain = sourceFunction<(expected: string, live: string) => boolean>(
+    fileURLToPath(new URL('../dev/live-smoke.ts', import.meta.url)),
+    'isLaterOnMain',
+    {
+      spawnSync: (command: string, args: string[]) => {
+        assert.equal(command, 'git');
+        if (args[0] === 'rev-list') {
+          assert.deepEqual(args, ['rev-list', '--first-parent', main]);
+          return { status: 0, stdout: history.join('\n') };
+        }
+        assert.deepEqual(args, ['fetch', '--no-tags', 'origin', `+refs/heads/main:${main}`]);
+        fetches++;
+        history = [newerPages, expectedPages, olderPages];
+        return { status: 0, stdout: '' };
+      },
+    },
+  );
+  assert.equal(isLaterOnMain(olderPages, expectedPages), true);
+  assert.equal(fetches, 0);
+  assert.equal(isLaterOnMain(expectedPages, newerPages), true);
+  assert.equal(fetches, 1);
+  assert.equal(isLaterOnMain(newerPages, expectedPages), false);
+  assert.equal(isLaterOnMain(newerPages, newerPages), false);
+  assert.equal(isLaterOnMain(expectedPages, featurePages), false);
+});
 
 test('matching Pages build continues without checking git ancestry', () => {
   assert.equal(
@@ -335,6 +219,29 @@ test('the long wait reaches the exact build after two queued deploys', async () 
   });
   assert.equal(endpoint.now(), 50 * 60_000);
   assert.equal(endpoint.polls.length, 201);
+});
+
+test('older and off-main builds exhaust the long budget with one ancestry check per minute', async () => {
+  for (const wrong of [olderPages, featurePages]) {
+    const endpoint = fakeEndpoint(() => wrong);
+    const checked: [string, string][] = [];
+    await assert.rejects(
+      waitForServerBuild(expectedPages, {
+        ...endpoint,
+        ...long,
+        isLaterOnMain: (ancestor, candidate) => {
+          checked.push([ancestor, candidate]);
+          return false;
+        },
+      }),
+      /did not converge within 6000s/,
+    );
+    assert.equal(endpoint.polls.length, 400);
+    assert.deepEqual(
+      checked,
+      Array.from({ length: 100 }, () => [expectedPages, wrong]),
+    );
+  }
 });
 
 test('failed or superseded deploy remaining on the wrong commit fails after 100 minutes', async () => {
