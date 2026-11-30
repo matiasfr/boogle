@@ -193,11 +193,379 @@
           "frame": {
             "operand": 0
           },
-          "h": 2,
+          "h": 0.2,
           "id": "platform-a",
-          "posts": true,
-          "tone": "light",
+          "prefab": "greybox.boarded-deck",
+          "tone": "weathered",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            0,
+            40,
+            4.08,
+            4.5
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.42,
+          "id": "platform-a-stringer-left",
+          "tone": "timber",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            0,
+            40,
+            7.1,
+            7.52
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.42,
+          "id": "platform-a-stringer-right",
+          "tone": "timber",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            0.55,
+            1.15,
+            3.89,
+            7.71
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-cap-85",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            0,
+            1.7,
+            4.04,
+            4.54
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-crib-left-85",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            0,
+            1.7,
+            7.06,
+            7.56
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-crib-right-85",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            0.47,
+            1.23,
+            3.95,
+            7.65
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-sill-85",
+          "tone": "timber",
+          "top": 3.52
+        },
+        {
+          "bounds": [
+            0.61,
+            1.09,
+            4.05,
+            4.53
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.14,
+          "id": "platform-a-pile-left-85",
+          "tone": "timber",
+          "top": 3.14
+        },
+        {
+          "bounds": [
+            0.61,
+            1.09,
+            7.07,
+            7.55
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.14,
+          "id": "platform-a-pile-right-85",
+          "tone": "timber",
+          "top": 3.14
+        },
+        {
+          "bounds": [
+            9.7,
+            10.3,
+            3.89,
+            7.71
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-cap-1000",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            9.76,
+            10.24,
+            4.05,
+            4.53
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-a-pile-left-1000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            9.76,
+            10.24,
+            7.07,
+            7.55
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-a-pile-right-1000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            19.7,
+            20.3,
+            3.89,
+            7.71
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-cap-2000",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            19.76,
+            20.24,
+            4.05,
+            4.53
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-a-pile-left-2000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            19.76,
+            20.24,
+            7.07,
+            7.55
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-a-pile-right-2000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            29.7,
+            30.3,
+            3.89,
+            7.71
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-cap-3000",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            29.76,
+            30.24,
+            4.05,
+            4.53
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-a-pile-left-3000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            29.76,
+            30.24,
+            7.07,
+            7.55
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-a-pile-right-3000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            38.85,
+            39.45,
+            3.89,
+            7.71
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-cap-3915",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            38.3,
+            40,
+            4.04,
+            4.54
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-crib-left-3915",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            38.3,
+            40,
+            7.06,
+            7.56
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-crib-right-3915",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            38.77,
+            39.53,
+            3.95,
+            7.65
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-a-sill-3915",
+          "tone": "timber",
+          "top": 3.52
+        },
+        {
+          "bounds": [
+            38.91,
+            39.39,
+            4.05,
+            4.53
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.14,
+          "id": "platform-a-pile-left-3915",
+          "tone": "timber",
+          "top": 3.14
+        },
+        {
+          "bounds": [
+            38.91,
+            39.39,
+            7.07,
+            7.55
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.14,
+          "id": "platform-a-pile-right-3915",
+          "tone": "timber",
+          "top": 3.14
         },
         {
           "bounds": [
@@ -210,11 +578,379 @@
           "frame": {
             "operand": 0
           },
-          "h": 2,
+          "h": 0.2,
           "id": "platform-b",
-          "posts": true,
-          "tone": "light",
+          "prefab": "greybox.boarded-deck",
+          "tone": "weathered",
           "top": 4.9
+        },
+        {
+          "bounds": [
+            2,
+            40,
+            -7.52,
+            -7.1
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.42,
+          "id": "platform-b-stringer-left",
+          "tone": "timber",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            2,
+            40,
+            -4.5,
+            -4.08
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.42,
+          "id": "platform-b-stringer-right",
+          "tone": "timber",
+          "top": 4.7
+        },
+        {
+          "bounds": [
+            2.55,
+            3.15,
+            -7.71,
+            -3.89
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-cap-285",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            2,
+            3.7,
+            -7.56,
+            -7.06
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-crib-left-285",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            2,
+            3.7,
+            -4.54,
+            -4.04
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-crib-right-285",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            2.47,
+            3.23,
+            -7.65,
+            -3.95
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-sill-285",
+          "tone": "timber",
+          "top": 3.52
+        },
+        {
+          "bounds": [
+            2.61,
+            3.09,
+            -7.55,
+            -7.07
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.14,
+          "id": "platform-b-pile-left-285",
+          "tone": "timber",
+          "top": 3.14
+        },
+        {
+          "bounds": [
+            2.61,
+            3.09,
+            -4.53,
+            -4.05
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.14,
+          "id": "platform-b-pile-right-285",
+          "tone": "timber",
+          "top": 3.14
+        },
+        {
+          "bounds": [
+            9.7,
+            10.3,
+            -7.71,
+            -3.89
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-cap-1000",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            9.76,
+            10.24,
+            -7.55,
+            -7.07
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-b-pile-left-1000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            9.76,
+            10.24,
+            -4.53,
+            -4.05
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-b-pile-right-1000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            19.7,
+            20.3,
+            -7.71,
+            -3.89
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-cap-2000",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            19.76,
+            20.24,
+            -7.55,
+            -7.07
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-b-pile-left-2000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            19.76,
+            20.24,
+            -4.53,
+            -4.05
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-b-pile-right-2000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            29.7,
+            30.3,
+            -7.71,
+            -3.89
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-cap-3000",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            29.76,
+            30.24,
+            -7.55,
+            -7.07
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-b-pile-left-3000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            29.76,
+            30.24,
+            -4.53,
+            -4.05
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.9,
+          "id": "platform-b-pile-right-3000",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            38.85,
+            39.45,
+            -7.71,
+            -3.89
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-cap-3915",
+          "tone": "timber",
+          "top": 4.28
+        },
+        {
+          "bounds": [
+            38.3,
+            40,
+            -7.56,
+            -7.06
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-crib-left-3915",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            38.3,
+            40,
+            -4.54,
+            -4.04
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-crib-right-3915",
+          "tone": "timber",
+          "top": 3.9
+        },
+        {
+          "bounds": [
+            38.77,
+            39.53,
+            -7.65,
+            -3.95
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 0.38,
+          "id": "platform-b-sill-3915",
+          "tone": "timber",
+          "top": 3.52
+        },
+        {
+          "bounds": [
+            38.91,
+            39.39,
+            -7.55,
+            -7.07
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.14,
+          "id": "platform-b-pile-left-3915",
+          "tone": "timber",
+          "top": 3.14
+        },
+        {
+          "bounds": [
+            38.91,
+            39.39,
+            -4.53,
+            -4.05
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 11.14,
+          "id": "platform-b-pile-right-3915",
+          "tone": "timber",
+          "top": 3.14
         },
         {
           "bounds": [

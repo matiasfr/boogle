@@ -712,6 +712,34 @@ test('the West landing supports the cave frame and rack at their catalog heights
   }
 });
 
+test('both West boarding edges carry a walker, with a swimmer-sized passage through each timber bay', () => {
+  const colliders = ground(westRaw);
+  const along = new THREE.Vector3(-0.6155, 0, -0.7881).normalize();
+  const across = new THREE.Vector3(-along.z, 0, along.x);
+  const point = (s: number, t: number, y: number) =>
+    new THREE.Vector3(801, y, 10).addScaledVector(along, s).addScaledVector(across, t);
+  for (const [side, start, left] of [
+    ['a', 0, 3.8],
+    ['b', 2, -7.8],
+  ] as const) {
+    const deck = colliders.filter((c) => c.placement.id === 'west.platform-' + side);
+    assert.equal(deck.length, 1);
+    const surface = deck[0]!.volume.triangles;
+    for (const s of [start + 0.01, 20, 39.99])
+      for (const t of [left + 0.01, left + 3.99])
+        assert.ok(Math.abs((placed.heightAt(surface, point(s, t, 0)) ?? 0) - 4.9) < 1e-6);
+    const supports = colliders.filter((c) => c.placement.id.startsWith('west.platform-' + side)).map(shapeOf);
+    for (const s of [5, 15, 25, 35]) {
+      for (let t = -1; t <= 5; t += 0.25) {
+        const swimmer = point(s, left + t, 2);
+        assert.ok(!supports.some((shape) => physics.capsuleOverlaps(swimmer, PLAYER_R, HEAD_OFFSET, shape)));
+      }
+    }
+    for (const s of [start + 0.85, 10, 20, 30, 39.15])
+      for (const t of [0.49, 3.51]) assert.ok(supports.some((shape) => holds(shape, point(s, left + t, 0))));
+  }
+});
+
 // Run the view's actual draw and solid transitions, recording the sign and physics boundaries.
 async function reachedView(s = 1300, lat = 0, canopyLaid = 3, stackLayAt?: THREE.Vector3, wallLaid = 6) {
   const p = row.rowWorld(route.ROW_LINE.bay, s, lat, { x: 0, z: 0 });
