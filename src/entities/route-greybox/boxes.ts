@@ -1,4 +1,6 @@
 import * as THREE from 'three/webgpu';
+import { attribute, materialColor, mix, positionGeometry, smoothstep } from 'three/tsl';
+import { patchNode } from '../../render/material-patch.ts';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { standWhenClear } from '../railway/frame-occupied.ts';
 import { massingClearance } from './massing-clearance.ts';
@@ -54,6 +56,21 @@ export function span(
   };
 }
 
+// Walking slabs from content/levels/gorge.ts, including the later platform extensions.
+const sandstoneSlabs = new Set([
+  ...[0, 1, 2, 3, 4].map((i) => `gorge.platform-n.${i}`),
+  ...[
+    10, 12, 14, 16, 18, 20, 21, 26, 27, 28, 29, 31, 34, 37, 40, 42, 45, 48, 135, 141, 142, 148, 149, 150, 151, 152, 153,
+  ].map((i) => `gorge.massing.${i}`),
+]);
+
+/** Unit-box height runs from -0.5 to 0.5, even on a pitched flight. */
+function treadMaterial(source: THREE.MeshStandardNodeMaterial, height: THREE.Node<'float'>) {
+  return patchNode(source.clone(), 'colorNode', (previous) =>
+    (previous ?? materialColor).mul(mix(0.62, 1, smoothstep(0.24, 0.43, height))),
+  );
+}
+
 /** Draw all visible records in one shared batch, preserving body and instance insertion order. */
 export async function drawGreyBoxes(owner: OwnedView, placements: readonly Placement[]) {
   const slots = (p: Placement) => {
@@ -84,8 +101,12 @@ export async function drawGreyBoxes(owner: OwnedView, placements: readonly Place
     const pieces: THREE.BufferGeometry[] = [];
     const origin = new THREE.Vector3().fromArray(trimmed.values().next().value!.userData.gorgeOrigin as number[]);
     const remaining = placements.reduce((n, p) => n + (trimmed.has(p.id) ? 0 : slots(p)), 0);
-    // Keep unrelated boxes instanced: their GPU geometry and matrices stay bit-identical.
-    const untouched = new THREE.InstancedMesh(batch.mesh.geometry, batch.mesh.material, remaining);
+    const stone = batch.mesh.material as THREE.MeshStandardNodeMaterial;
+    const boxGeometry = batch.mesh.geometry.clone();
+    const wear = new THREE.InstancedBufferAttribute(new Float32Array(remaining), 1);
+    boxGeometry.setAttribute('treadWear', wear);
+    const boxMaterial = treadMaterial(stone, mix(0.5, positionGeometry.y, attribute('treadWear', 'float')));
+    const untouched = new THREE.InstancedMesh(boxGeometry, boxMaterial, remaining);
     untouched.name = 'gorge:untrimmed-surfaces';
     untouched.receiveShadow = batch.mesh.receiveShadow;
     untouched.castShadow = batch.mesh.castShadow;
@@ -98,14 +119,25 @@ export async function drawGreyBoxes(owner: OwnedView, placements: readonly Place
         const colour = new THREE.Color();
         batch.mesh.getColorAt(slot++, colour);
         const source = trimmed.get(p.id);
+        const sandstone = sandstoneSlabs.has(p.id);
+        if (sandstone) colour.set('#b69b7d');
         if (!source) {
+          wear.setX(untrimmedSlot, sandstone ? 1 : 0);
           untouched.setMatrixAt(untrimmedSlot, matrix);
           untouched.setColorAt(untrimmedSlot++, colour);
           continue;
         }
         const geometry = source.clone();
-        const colours = new Float32Array(geometry.getAttribute('position').count * 3);
-        for (let i = 0; i < colours.length; i += 3) colours.set(colour.toArray(), i);
+        const positions = geometry.getAttribute('position');
+        const colours = new Float32Array(positions.count * 3);
+        const heights = new Float32Array(positions.count).fill(0.5);
+        const local = new THREE.Vector3();
+        const inverse = matrix.invert();
+        for (let i = 0; i < positions.count; i++) {
+          colour.toArray(colours, i * 3);
+          if (sandstone) heights[i] = local.fromBufferAttribute(positions, i).add(origin).applyMatrix4(inverse).y;
+        }
+        geometry.setAttribute('treadHeight', new THREE.BufferAttribute(heights, 1));
         geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
         pieces.push(geometry);
       }
@@ -113,9 +145,11 @@ export async function drawGreyBoxes(owner: OwnedView, placements: readonly Place
     untouched.computeBoundingBox();
     untouched.computeBoundingSphere();
     owner.add(untouched);
+    boxGeometry.dispose();
+    owner.cleanup(() => boxMaterial.dispose());
     const geometry = mergeGeometries(pieces);
     if (!geometry) throw new Error('Gorge clipped surfaces have incompatible attributes');
-    const mat = (batch.mesh.material as THREE.MeshStandardNodeMaterial).clone();
+    const mat = treadMaterial(stone, attribute('treadHeight', 'float'));
     mat.vertexColors = true;
     const mesh = new THREE.Mesh(geometry, mat);
     mesh.name = 'gorge:trimmed-surfaces';
