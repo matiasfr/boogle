@@ -23,3 +23,5 @@ Run the revised jump-in-page eval, room-replace scenario, unit and server suites
 The room-replace scenario now brings Dee back in the same browser after missing the replacement. Check the cleared per-room marker, named notice and stage landing in its after-away still. test/world-reset.test.ts covers the two restore histories: the original wardrobe on a device that stayed away and a cleared wardrobe on a device that visited the replacement. The server suite and net checkpoint already exercise the pin and restore; retain fresh evidence at sprint end.
 
 Implementation choice: keep the existing Jump in page label only where the room has seed metadata, to preserve its header and return route. The legacy menu subset is no longer used to render a player selector. No gameplay or stage changes.
+
+End verification fixed interrupted browser cleanup. A per-room pending birth survives tab closure until boot clears local progress and finishes pruning profile claims.
