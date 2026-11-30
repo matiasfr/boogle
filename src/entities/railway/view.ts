@@ -56,13 +56,22 @@ export async function createRailwayView(adapter: RailwayAdapter) {
   intakeFlag.scale.set(0.8, 0.55, 0.8);
   intakeFlag.visible = false;
   let intakeDistance = Infinity;
-  function markIntake(frame: StationRun) {
+  let logDistance = Infinity;
+  const logIntake = { rack: new THREE.Vector3(), pennant: new THREE.Vector3() };
+  function markIntake(frame: StationRun, takesLogs: boolean) {
     const p = me.body?.position;
     if (!p) return;
     const distance = Math.hypot(frame.x - p.x, frame.z - p.z);
+    const x = frame.x + Math.sin(frame.yaw);
+    const z = frame.z + Math.cos(frame.yaw);
+    if (takesLogs && distance < logDistance) {
+      logDistance = distance;
+      logIntake.rack.set(frame.x, frame.y, frame.z);
+      logIntake.pennant.set(x, frame.y + 6 * intakeFlag.scale.y, z);
+    }
     if (distance >= intakeDistance) return;
     intakeDistance = distance;
-    intakeFlag.position.set(frame.x + Math.sin(frame.yaw), frame.y, frame.z + Math.cos(frame.yaw));
+    intakeFlag.position.set(x, frame.y, z);
     intakeFlag.rotation.y = Math.atan2(p.x - frame.x, p.z - frame.z);
     intakeFlag.visible = true;
   }
@@ -108,7 +117,9 @@ export async function createRailwayView(adapter: RailwayAdapter) {
   );
   owner.cleanup(onRouteSceneryMounted(arrival.sceneryRebuilt));
   owner.cleanup(onRingSceneryMounted(arrival.sceneryRebuilt));
-  const sources = await createRailwaySources(adapter, owner);
+  const sources = await createRailwaySources(adapter, owner, () =>
+    Number.isFinite(logDistance) ? logIntake : undefined,
+  );
   // The reward owns the one reveal queue; line two's devices show through it too.
   const reward = await createRailwayReward(
     adapter,
@@ -619,7 +630,7 @@ export async function createRailwayView(adapter: RailwayAdapter) {
       guide?.update(dt); // after the hoist, which waves the three
       works?.update(dt);
       intakeFlag.visible = false;
-      intakeDistance = Infinity;
+      intakeDistance = logDistance = Infinity;
       line2.update(dt, markIntake);
       hook.update(dt, now);
       glide.update(dt, now);
@@ -641,7 +652,7 @@ export async function createRailwayView(adapter: RailwayAdapter) {
         const bill = LINE1_STATIONS[activeNow()]!.bill;
         const wantsLogs = (mine?.carry ?? 0) > 0 && stationJob.stock < bill[0];
         const wantsStone = (mine?.stone ?? 0) > 0 && stationJob.stoneStock < bill[1];
-        if (wantsLogs || wantsStone) markIntake(station);
+        if (wantsLogs || wantsStone) markIntake(station, wantsLogs);
         if (unload <= 0 && Math.hypot(p.x - station.x, p.z - station.z) <= layout.TUNE.reachStation) {
           if (beam.state === 'held' && beam.holder === adapter.read.pid && activeNow() === 2) {
             if (adapter.beamDeposit(beam.revision)) unload = layout.TUNE.unloadS;

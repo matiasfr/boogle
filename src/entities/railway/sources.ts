@@ -60,7 +60,11 @@ const inner = () => (me.avatar?.userData as AvatarData | undefined)?.inner;
 const sourceIndex = new Map(RAILWAY_SOURCES.map((source, index) => [source[0], index]));
 const works = worksPreview();
 
-export async function createRailwaySources(adapter: RailwayAdapter, owner: OwnedView) {
+export async function createRailwaySources(
+  adapter: RailwayAdapter,
+  owner: OwnedView,
+  logIntake: () => Interactable['directionTo'],
+) {
   const [
     { TREE_SOURCES },
     { safeTreeFall },
@@ -878,9 +882,11 @@ export async function createRailwaySources(adapter: RailwayAdapter, owner: Owned
           dz = p.z - tree.z;
         // A box test first: few of the hundreds of trees are ever within reach.
         if (dx > 3.2 || dx < -3.2 || dz > 3.2 || dz < -3.2 || Math.hypot(dx, dz) > 3.2) continue;
+        const full = !tree.great && freeCarry(LOGS) === 0;
         result.push({
           id: `place-tree${tree.index}`,
-          verb: !tree.great && freeCarry(LOGS) === 0 ? KIND_FULL[LOGS]! : 'Chop',
+          directionTo: full ? logIntake() : undefined,
+          verb: full ? KIND_FULL[LOGS]! : 'Chop',
           at: tree.at,
           click: true,
           run: () => start(tree),
