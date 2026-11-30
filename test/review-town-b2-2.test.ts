@@ -1,3 +1,3 @@
-import { townPurchasesAndToys } from './helpers/review-town-b2.ts';
+import { townFullHoldPurchases } from './helpers/review-town-b2.ts';
 
-townPurchasesAndToys();
+townFullHoldPurchases();

@@ -166,7 +166,7 @@ const railsHeld = (w: World) => {
   return c;
 };
 
-export function line2ForgeAndQuarryShard() {
+export function line2ForgeAndFunding() {
   test('forge refuses logs before the path, lights at exactly 56 and pours conserved rails to its rack', () => {
     const s = createRailway();
     railSession(s, 'a', 1);
@@ -331,6 +331,33 @@ export function line2ForgeAndQuarryShard() {
     assert.equal(LINE2_STATIONS.length, 7, 'Q1-Q7 (v27)');
   });
 
+  test('the forge pack: no chest before its bill, one pack for two openers, every back 16 through load and late join', () => {
+    const w = pathOpen();
+    assert.equal(act(w, 'a', 'rail.pack'), 0, 'no chest before the forge has a log');
+    logs(w, 'a', 'F', 16);
+    assert.equal(act(w, 'a', 'rail.pack'), 0, 'no chest before the 24-log bill');
+    logs(w, 'a', 'F', 8);
+    assert.equal(forge(w.w).used, LINE2_FORGE.bills[0]);
+    assert.equal(capacityOf(w.w, LOGS), 8);
+    assert.equal(chopTo(w, 'b', 99), 8, 'eight logs on a back before the pack');
+    assert.equal(act(w, 'a', 'rail.pack'), 1);
+    assert.equal(act(w, 'b', 'rail.pack'), 0, 'one pack for two openers');
+    assert.equal(capacityOf(w.w, LOGS), 16);
+    assert.equal(capacityOf(w.w, RAILS), 8, 'the pack lifts logs only');
+    assert.equal(chopTo(w, 'b', 99), 16, 'and sixteen with it, for the one who did not open it');
+    assert.equal(chopTo(w, 'b', 99), 16, 'never more');
+    // Sixteen logs on a back survive a save and load, and a player who joins later carries sixteen too.
+    restoreIn(w);
+    assert.equal(rail(w.w).pack, true);
+    assert.equal(account(w.w, 'b')!.carry, 16);
+    railSession(w.w, 'c', 1);
+    assert.equal(chopTo(w, 'c', 99), 16, 'a late joiner carries sixteen');
+    assert.equal(act(w, 'b', 'rail.deposit', { station: 'F', n: 16 }), 16, 'a whole back unloads at once');
+    assert.equal(railCounts(w.w).total, 3790 + railCounts(w.w).produced);
+  });
+}
+
+export function line2DepotAndResume() {
   test('taking depot logs and dropping them elsewhere never makes the depot exceed its stretch bill', () => {
     const w = toQ2();
     for (const pid of ['a', 'b']) {
@@ -430,31 +457,52 @@ export function line2ForgeAndQuarryShard() {
 
   /** Chop until pid's back holds n (or its back is full). */
 
-  test('the forge pack: no chest before its bill, one pack for two openers, every back 16 through load and late join', () => {
-    const w = pathOpen();
-    assert.equal(act(w, 'a', 'rail.pack'), 0, 'no chest before the forge has a log');
-    logs(w, 'a', 'F', 16);
-    assert.equal(act(w, 'a', 'rail.pack'), 0, 'no chest before the 24-log bill');
-    logs(w, 'a', 'F', 8);
-    assert.equal(forge(w.w).used, LINE2_FORGE.bills[0]);
-    assert.equal(capacityOf(w.w, LOGS), 8);
-    assert.equal(chopTo(w, 'b', 99), 8, 'eight logs on a back before the pack');
-    assert.equal(act(w, 'a', 'rail.pack'), 1);
-    assert.equal(act(w, 'b', 'rail.pack'), 0, 'one pack for two openers');
-    assert.equal(capacityOf(w.w, LOGS), 16);
-    assert.equal(capacityOf(w.w, RAILS), 8, 'the pack lifts logs only');
-    assert.equal(chopTo(w, 'b', 99), 16, 'and sixteen with it, for the one who did not open it');
-    assert.equal(chopTo(w, 'b', 99), 16, 'never more');
-    // Sixteen logs on a back survive a save and load, and a player who joins later carries sixteen too.
+  test('first-climb glider: shared, idempotent and persistent at Q2; opens no later job', () => {
+    const w = railwayAtHook();
+    restoreIn(w); // A room saved after the hook or after the old summit visit, before a glider take.
+    assert.equal(line2Completed(w.w), 2);
+    const oldSummit = w.w.snapshot();
+    oldSummit.c[Rail.kind]![1 + Rail.names.indexOf('sea')]![0] = 1;
+    const oldRoom = createRailwayWorld();
+    oldRoom.load(oldSummit, railwayCheck);
+    assert.equal(rail(oldRoom).sea, true, 'the old first-climb Q2 sea pull also loads unchanged');
+    assert.equal(line2Completed(oldRoom), 2);
+    assert.equal(qjob(oldRoom, 4).start, -1, 'an old Q2 sea pull never laid Q5 early');
+    assert.equal(act(w, 'a', 'rail.glide'), 1);
+    assert.equal(act(w, 'b', 'rail.glide'), 0);
     restoreIn(w);
-    assert.equal(rail(w.w).pack, true);
-    assert.equal(account(w.w, 'b')!.carry, 16);
-    railSession(w.w, 'c', 1);
-    assert.equal(chopTo(w, 'c', 99), 16, 'a late joiner carries sixteen');
-    assert.equal(act(w, 'b', 'rail.deposit', { station: 'F', n: 16 }), 16, 'a whole back unloads at once');
-    assert.equal(railCounts(w.w).total, 3790 + railCounts(w.w).produced);
+    assert.equal(rail(w.w).glide, true);
+    railSession(w.w, 'late', 1);
+    assert.equal(rail(w.w).glide, true, 'late join inherits the shared flag');
+    assert.equal(act(w, 'late', 'rail.glide'), 0);
+    assert.equal(act(w, 'a', 'rail.seaSwitch'), 0);
+    assert.equal(act(w, 'a', 'rail.lever'), 0);
+    assert.equal(act(w, 'a', 'rail.boilerTake', { revision: 0 }), 0);
+    for (const id of [0, 1]) assert.equal(act(w, 'a', 'rail.strike', { id }), 0);
+    assert.equal(act(w, 'a', 'rail.kiln'), 0);
+    assert.equal(act(w, 'a', 'rail.footTake', { rack: 0 }), 0);
+    chop(w, 'a');
+    assert.ok(act(w, 'b', 'rail.forgeTake') > 0, 'the early refusal is tested with rails in hand');
+    for (const station of ['Q4', 'Q5', 'Q6']) {
+      assert.equal(act(w, 'a', 'rail.deposit', { station, n: 8, kind: 0 }), 0);
+      assert.equal(act(w, 'b', 'rail.deposit', { station, n: 8, kind: 2 }), 0);
+    }
+    assert.equal(qj(w.w, 4).start, -1);
   });
 
+  test('an old Q5 glider save retains both abilities and its open gate', () => {
+    const w = railwayAtQ5('q5-done');
+    assert.equal(act(w, 'a', 'rail.glide'), 1);
+    const before = hash(w.w);
+    restoreIn(w);
+    assert.equal(hash(w.w), before);
+    assert.equal(rail(w.w).glide && rail(w.w).hook && rail(w.w).sea, true);
+    assert.equal(act(w, 'b', 'rail.glide'), 0);
+    assert.equal(act(w, 'b', 'rail.seaSwitch'), 0);
+  });
+}
+
+export function line2QuarryGate() {
   test('Q4: behind the quarry gate; its cart brings logs and moves rails off the forge rack, never minting one', () => {
     const w = railwayAtQ4();
     assert.equal(line2Active(w.w), 3);
@@ -517,9 +565,7 @@ export function line2ForgeAndQuarryShard() {
     assert.equal(railCounts(w.w).total, 3790 + railCounts(w.w).produced);
     restoreIn(w);
   });
-}
 
-export function line2SeaAndGliderShard() {
   test('a previously pulled sea switch survives load and Q5 still refuses both materials until Q4', () => {
     const early = railwayAtQ4();
     assert.equal(line2Completed(early.w), 3);
@@ -554,6 +600,23 @@ export function line2SeaAndGliderShard() {
     );
   });
 
+  test("the away credit runs Q4's cart too: shelf rails come off the poured rack, logs up to the bill", () => {
+    const w = railwayAtQ4();
+    const produced = railCounts(w.w).produced;
+    railResume(w.w, 0, 30, w.t, 1000000);
+    assert.equal(rail(w.w).depot, 24, "the load under way (Q2's) covers the logs the stretch needs");
+    assert.equal(rail(w.w).depotRails, 16, 'and its rails, moved from the forge');
+    assert.equal(railCounts(w.w).produced, produced, 'nothing minted: rails are moved, not made');
+    railsHeld(w);
+    const was = hash(w.w);
+    railResume(w.w, 0, 30, w.t, 1000000);
+    assert.equal(hash(w.w), was, 'once per marker');
+    restoreIn(w);
+    assert.equal(invariant(w.w), null);
+  });
+}
+
+export function line2SeaGate() {
   test('Q5: behind the sea gate; one cart trip brings all 24 of its rails, never minted', () => {
     const w = railwayAtQ5('q4-done');
     assert.equal(line2Active(w.w), 4);
@@ -658,64 +721,5 @@ export function line2SeaAndGliderShard() {
     railResume(w.w, 0, 40, w.t, 1000000);
     assert.equal(hash(w.w), was, 'once per marker');
     restoreIn(w);
-  });
-
-  test("the away credit runs Q4's cart too: shelf rails come off the poured rack, logs up to the bill", () => {
-    const w = railwayAtQ4();
-    const produced = railCounts(w.w).produced;
-    railResume(w.w, 0, 30, w.t, 1000000);
-    assert.equal(rail(w.w).depot, 24, "the load under way (Q2's) covers the logs the stretch needs");
-    assert.equal(rail(w.w).depotRails, 16, 'and its rails, moved from the forge');
-    assert.equal(railCounts(w.w).produced, produced, 'nothing minted: rails are moved, not made');
-    railsHeld(w);
-    const was = hash(w.w);
-    railResume(w.w, 0, 30, w.t, 1000000);
-    assert.equal(hash(w.w), was, 'once per marker');
-    restoreIn(w);
-    assert.equal(invariant(w.w), null);
-  });
-
-  test('first-climb glider: shared, idempotent and persistent at Q2; opens no later job', () => {
-    const w = railwayAtHook();
-    restoreIn(w); // A room saved after the hook or after the old summit visit, before a glider take.
-    assert.equal(line2Completed(w.w), 2);
-    const oldSummit = w.w.snapshot();
-    oldSummit.c[Rail.kind]![1 + Rail.names.indexOf('sea')]![0] = 1;
-    const oldRoom = createRailwayWorld();
-    oldRoom.load(oldSummit, railwayCheck);
-    assert.equal(rail(oldRoom).sea, true, 'the old first-climb Q2 sea pull also loads unchanged');
-    assert.equal(line2Completed(oldRoom), 2);
-    assert.equal(qjob(oldRoom, 4).start, -1, 'an old Q2 sea pull never laid Q5 early');
-    assert.equal(act(w, 'a', 'rail.glide'), 1);
-    assert.equal(act(w, 'b', 'rail.glide'), 0);
-    restoreIn(w);
-    assert.equal(rail(w.w).glide, true);
-    railSession(w.w, 'late', 1);
-    assert.equal(rail(w.w).glide, true, 'late join inherits the shared flag');
-    assert.equal(act(w, 'late', 'rail.glide'), 0);
-    assert.equal(act(w, 'a', 'rail.seaSwitch'), 0);
-    assert.equal(act(w, 'a', 'rail.lever'), 0);
-    assert.equal(act(w, 'a', 'rail.boilerTake', { revision: 0 }), 0);
-    for (const id of [0, 1]) assert.equal(act(w, 'a', 'rail.strike', { id }), 0);
-    assert.equal(act(w, 'a', 'rail.kiln'), 0);
-    assert.equal(act(w, 'a', 'rail.footTake', { rack: 0 }), 0);
-    chop(w, 'a');
-    assert.ok(act(w, 'b', 'rail.forgeTake') > 0, 'the early refusal is tested with rails in hand');
-    for (const station of ['Q4', 'Q5', 'Q6']) {
-      assert.equal(act(w, 'a', 'rail.deposit', { station, n: 8, kind: 0 }), 0);
-      assert.equal(act(w, 'b', 'rail.deposit', { station, n: 8, kind: 2 }), 0);
-    }
-    assert.equal(qj(w.w, 4).start, -1);
-  });
-
-  test('an old Q5 glider save retains both abilities and its open gate', () => {
-    const w = railwayAtQ5('q5-done');
-    assert.equal(act(w, 'a', 'rail.glide'), 1);
-    const before = hash(w.w);
-    restoreIn(w);
-    assert.equal(hash(w.w), before);
-    assert.equal(rail(w.w).glide && rail(w.w).hook && rail(w.w).sea, true);
-    assert.equal(act(w, 'b', 'rail.glide'), 0);
-    assert.equal(act(w, 'b', 'rail.seaSwitch'), 0);
   });
 }

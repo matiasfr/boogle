@@ -203,54 +203,25 @@ export function townBoardControls() {
     assert.ok(!view.targets().some((target) => target.id === 'town.plot.0.1' && target.run));
   });
 
-  test('Grab release cancels a Boathouse hold early and buys once on a full hold', () => {
-    const seed = buildSeedWorld('house-built');
-    const town = seed.w.mut(Town, seed.w.lookup(Town, 0)!)!;
-    for (const [index, material, minimum] of [
-      [0, 'wood', 40],
-      [1, 'stone', 16],
-    ] as const) {
-      const extra = Math.max(0, minimum - town[material]);
-      town[material] += extra;
-      seed.w.mut(Yard, seed.w.lookup(Yard, index)!)!.made += extra;
-    }
-    const till = seed.w.mut(Till, seed.w.single(Till))!;
-    till.boogles += 5000;
-    till.landed += 5000;
-    const room = railRoom(seed);
+  test('the toy shown during a hold matches the selected board', () => {
+    const room = railRoom(buildSeedWorld('house-ready'));
     const c = room.join('alice', 'alice', 2);
     room.ready();
-    let buys = 0;
-    const { view, read, position } = plotsView({
-      ...c.adapter,
-      buy(...args) {
-        buys++;
-        return c.adapter.buy(...args);
-      },
-    });
-    const board = plan.townChoice(2).boards[1]!;
-    position.x = board.x + 1000;
-    position.z = board.z;
+    const { view, read, position, toyGhosts } = plotsView(c.adapter);
+    position.z -= 0.1; // just nearer the seeds, facing the horns
     view.update(read(), 0);
-    const target = view.targets().find((t) => t.id === 'town.plot.2.3');
-    assert.ok(target?.run);
-    const input = holdInput(() => target);
-    for (const release of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      input.grab('pointerdown');
-      view.update(read(), 0.08);
-      input.grab(release);
-      for (let i = 0; i < 70; i++) view.update(read(), 1 / 60);
-      assert.equal(buys, 0, `${release} after 80 ms queued a purchase`);
-      assert.equal(input.throws(), 0, `${release} threw the held item`);
-    }
-    input.grab('pointerdown');
-    view.update(read(), 1.1);
-    view.update(read(), 1.1);
-    input.grab('pointerup');
-    room.run(3);
-    assert.equal(buys, 1);
-    assert.equal(plot(room.serverWorld(), 2).kind, 3);
-    assert.equal(input.throws(), 0);
+    const target = pickInteract(view.targets(), position.x, position.z, 0, 1);
+    assert.equal(target?.id, 'town.plot.0.2');
+    assert.deepEqual(
+      toyGhosts.map((g) => g.visible),
+      [false, true, false, false, false, false, false],
+    );
+    target!.run!();
+    view.update(read(), 0.5);
+    assert.deepEqual(
+      toyGhosts.map((g) => g.visible),
+      [false, true, false, false, false, false, false],
+    );
   });
 
   test('Grab with no interact target still throws on pointerup', () => {
@@ -318,61 +289,55 @@ export function townBoardControls() {
   });
 }
 
-export function townPurchasesAndToys() {
-  test('touch can throw a held ball beside a growing choice board', () => {
-    const room = railRoom(buildSeedWorld('yard-ready'));
+export function townFullHoldPurchases() {
+  test('Grab release cancels a Boathouse hold early and buys once on a full hold', () => {
+    const seed = buildSeedWorld('house-built');
+    const town = seed.w.mut(Town, seed.w.lookup(Town, 0)!)!;
+    for (const [index, material, minimum] of [
+      [0, 'wood', 40],
+      [1, 'stone', 16],
+    ] as const) {
+      const extra = Math.max(0, minimum - town[material]);
+      town[material] += extra;
+      seed.w.mut(Yard, seed.w.lookup(Yard, index)!)!.made += extra;
+    }
+    const till = seed.w.mut(Till, seed.w.single(Till))!;
+    till.boogles += 5000;
+    till.landed += 5000;
+    const room = railRoom(seed);
     const c = room.join('alice', 'alice', 2);
     room.ready();
-    const heldId = () => 'ball';
-    const { view, read, position } = plotsView(c.adapter, heldId);
+    let buys = 0;
+    const { view, read, position } = plotsView({
+      ...c.adapter,
+      buy(...args) {
+        buys++;
+        return c.adapter.buy(...args);
+      },
+    });
     const board = plan.townChoice(2).boards[1]!;
     position.x = board.x + 1000;
     position.z = board.z;
-    const town = c.adapter.read.world().get(Town, c.adapter.read.world().lookup(Town, 0)!)!;
-    view.update({ ...read(), wood: town.wood, stone: town.stone });
-    const pressTarget = sourceFunction<() => Interactable | null>('src/player/hands.ts', 'pressTarget', {
-      heldId,
-      pickNow: (by: string) =>
-        pickInteract(
-          view.targets().filter((t) => !!t.click === (by === 'click')),
-          position.x,
-          position.z,
-          0,
-          1,
-        ),
-    });
-    let used = false;
-    const touch = sourceFunction<() => void>('src/player/hands.ts', 'touchDown', {
-      me: { charging: false },
-      pressTarget,
-      interact: () => false,
-      useDown: () => {
-        used = true;
-      },
-    });
-    touch();
-    assert.equal(used, true, 'the blocked preview consumed the touch action');
-  });
-
-  test('the toy shown during a hold matches the selected board', () => {
-    const room = railRoom(buildSeedWorld('house-ready'));
-    const c = room.join('alice', 'alice', 2);
-    room.ready();
-    const { view, read, position, toyGhosts } = plotsView(c.adapter);
-    position.z -= 0.1; // just nearer the seeds, facing the horns
     view.update(read(), 0);
-    const target = pickInteract(view.targets(), position.x, position.z, 0, 1);
-    assert.equal(target?.id, 'town.plot.0.2');
-    assert.deepEqual(
-      toyGhosts.map((g) => g.visible),
-      [false, true, false, false, false, false, false],
-    );
-    target!.run!();
-    view.update(read(), 0.5);
-    assert.deepEqual(
-      toyGhosts.map((g) => g.visible),
-      [false, true, false, false, false, false, false],
-    );
+    const target = view.targets().find((t) => t.id === 'town.plot.2.3');
+    assert.ok(target?.run);
+    const input = holdInput(() => target);
+    for (const release of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      input.grab('pointerdown');
+      view.update(read(), 0.08);
+      input.grab(release);
+      for (let i = 0; i < 70; i++) view.update(read(), 1 / 60);
+      assert.equal(buys, 0, `${release} after 80 ms queued a purchase`);
+      assert.equal(input.throws(), 0, `${release} threw the held item`);
+    }
+    input.grab('pointerdown');
+    view.update(read(), 1.1);
+    view.update(read(), 1.1);
+    input.grab('pointerup');
+    room.run(3);
+    assert.equal(buys, 1);
+    assert.equal(plot(room.serverWorld(), 2).kind, 3);
+    assert.equal(input.throws(), 0);
   });
 
   test('each fourth-plot board buys its pictured activity through a full hold', () => {
@@ -412,7 +377,9 @@ export function townPurchasesAndToys() {
       assert.equal(plot(room.serverWorld(), 3).kind, kind);
     }
   });
+}
 
+export function townPurchaseRecovery() {
   test('review B2: a buy lost with the socket leaves the board pressable again once the plot is still unbought', () => {
     const room = railRoom(buildSeedWorld('house-ready'));
     const c = room.join('alice', 'alice', 3);
@@ -490,6 +457,43 @@ export function townPurchasesAndToys() {
     view.update(read(), 0);
     assert.equal(view.targets()[0]?.blocked, undefined);
     assert.ok(view.targets()[0]?.run);
+  });
+}
+
+export function townBallControls() {
+  test('touch can throw a held ball beside a growing choice board', () => {
+    const room = railRoom(buildSeedWorld('yard-ready'));
+    const c = room.join('alice', 'alice', 2);
+    room.ready();
+    const heldId = () => 'ball';
+    const { view, read, position } = plotsView(c.adapter, heldId);
+    const board = plan.townChoice(2).boards[1]!;
+    position.x = board.x + 1000;
+    position.z = board.z;
+    const town = c.adapter.read.world().get(Town, c.adapter.read.world().lookup(Town, 0)!)!;
+    view.update({ ...read(), wood: town.wood, stone: town.stone });
+    const pressTarget = sourceFunction<() => Interactable | null>('src/player/hands.ts', 'pressTarget', {
+      heldId,
+      pickNow: (by: string) =>
+        pickInteract(
+          view.targets().filter((t) => !!t.click === (by === 'click')),
+          position.x,
+          position.z,
+          0,
+          1,
+        ),
+    });
+    let used = false;
+    const touch = sourceFunction<() => void>('src/player/hands.ts', 'touchDown', {
+      me: { charging: false },
+      pressTarget,
+      interact: () => false,
+      useDown: () => {
+        used = true;
+      },
+    });
+    touch();
+    assert.equal(used, true, 'the blocked preview consumed the touch action');
   });
 
   function watchTarget(
