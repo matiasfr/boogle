@@ -13,4 +13,8 @@ These are assembly counts. The timber batch has 42 boxes. The existing station b
 
 The strict geometry scan exercised the actual truss instance matrices through the updated Home capture fixture. It found zero likely visible overlaps and zero new findings across 6,816 pieces. Five downward physics rays across the two roof faces and ridge hit within 0.03 mm of the expected upper surface. A player dropped from 27 m settled on the roof in both viewports.
 
+The unserved walk took eight rails from the forge, entered and exited each of the four front bays, passed through the goods door in both directions and crossed the apron. An initial return caught on the slab lip. Two 0.115 m threshold rises inside the width of the door resolved it. The player returned with all eight rails. The station drew 106 box instances unserved and 91 served. The difference matches the fifteen retiring kerb pieces. In the served run the player walked up the ramp, jumped aboard the passenger car, jumped back across the boarding edge, and returned down the ramp to the apron. The ramp meets the last course of flags with no kerb showing through. [Apron in both service states](home-hall-b.apron.jpg).
+
+The branch passed the ship check, including lint, typecheck, the level check and 348 tests with zero skips. The review-stamp command reported that this branch needs no independent review stamp.
+
 Headless Chromium WebGPU at both sizes, not tested on a device.
