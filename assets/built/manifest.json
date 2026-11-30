@@ -108,15 +108,19 @@
   },
   "engine-bullet": {
     "source": "engine-bullet.py",
-    "sourceHash": "b0a5efcbd6563078",
-    "outHash": "6f8d0208701b0436",
-    "rawBytes": 82408,
-    "bytes": 18592,
-    "triangles": 1310,
+    "sourceHash": "031ad4aa69830a18",
+    "outHash": "228f6efed7d0c690",
+    "rawBytes": 205276,
+    "bytes": 44812,
+    "triangles": 6620,
     "nodes": [
-      "engine_body",
-      "engine_door",
-      "engine_stool"
+      "bogie_0",
+      "bogie_1",
+      "canopy",
+      "door_left",
+      "door_right",
+      "interior",
+      "shell"
     ],
     "animations": [],
     "textures": []

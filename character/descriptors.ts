@@ -82,7 +82,7 @@ export const descriptors: Record<string, AssetDescriptor> = {
   'engine-bullet': {
     label: 'Bullet power car',
     category: 'kit',
-    rootNote: 'Frame-centred rail origin. The right door mirrors to port. Skirts enclose the two original axles.',
+    rootNote: 'High-speed power car. Twin skirted bogies, sliding doors, forward cockpit and two repaintable regions.',
     motion: { kind: 'none', source: 'assets/src/engine-bullet.py' },
   },
   engine: {
