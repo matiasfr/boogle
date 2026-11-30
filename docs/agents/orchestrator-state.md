@@ -10,14 +10,14 @@ The one record of who is running what, and what the eight-job limit is counted f
 
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
-| Fix & tests: `saveAccountPin` cross-tab sign-in race (`src/player/account.ts`) + 128-pile reload/late-join & mid-chop yield host coverage | Persistent player accounts | codex/accounts-pin-race-and-capacities-tests | the heartbeat, Codex Astra high | 2026-11-30 00:00 | auto-merging (`ship/matias-franco-20b891a`) |
-| Fixes & tests: leaf `toeShove` sideways bound, pier halt test constant imports & `src/adapters/mushrooms.ts` unit tests | The greybox route | codex/leaf-toeshove-and-adapters-tests | follow-up wake, Codex Sol medium | 2026-11-30 00:31 | shipping in CI (`ship/matias-franco-c802018`) |
-| Tooling: split `dev/look/bots/railway.ts` into segment modules (`dev/look/bots/railway/`) | The greybox route | codex/railway-bot-segment-split | the heartbeat, Codex Sol medium | 2026-11-30 01:09 | building on HOTBOX |
-| Docs: split `docs/game-design/place.md` into focused feature docs (`docs/game-design/place/`) | The greybox route | codex/place-doc-split | the heartbeat, Codex Sol medium | 2026-11-30 01:09 | building on HOTBOX |
-| CI/Tooling: pre-deploy boot failure alert (`.github/workflows/deploy.yml`), `ship-check` new-test selection & dead `--regenerate` cleanup | The greybox route | codex/deploy-boot-alert-and-unit-select | the heartbeat, Codex Sol medium | 2026-11-30 01:09 | building on HOTBOX |
-| Fix: Home Round 390 px build prompt vs touch-camera hint overlap (`src/player/hud.ts`, `src/features/prompt.*`) | Home's town as the Round | codex/home-phone-build-prompt-overlap | the heartbeat, Codex Astra medium | 2026-11-30 01:09 | building on HOTBOX |
-| Fix: Bell Rock ramp/bay-bed, forge step & Home station z-fighting cleanup (`src/content/levels/leg2.ts`, `dev/level/zfight-baseline.json`) | Terrain clean-up | codex/bell-and-station-zfight-cleanup | the heartbeat, Codex Astra medium | 2026-11-30 01:10 | building on HOTBOX |
-| Proofs: Grant C8 friend glider card, Canopy ramps/station walk & real-speed Gorge/deck reload (`docs/reports/owed-proofs/`) | Grant: the P3 batch (C8) | codex/grant-c8-friend-glider-and-canopy-proofs | the heartbeat, Codex Astra medium | 2026-11-30 01:10 | building on HOTBOX |
+| Fix: Bell Rock ramp/bay-bed, forge step & Home station z-fighting cleanup (`src/content/levels/leg2.ts`, `content/built/levels/bell.json`) | Terrain clean-up | codex/bell-and-station-zfight-cleanup | the heartbeat, Codex Astra medium | 2026-11-30 01:10 | shipping in CI (`ship/matias-franco-bcd7bc0`) |
+| Proofs: Grant C8 friend glider card, Canopy ramps/station walk & real-speed Gorge/deck reload (`docs/reports/owed-proofs/`) | Grant: the P3 batch (C8) | codex/grant-c8-friend-glider-and-canopy-proofs | the heartbeat, Codex Astra medium | 2026-11-30 01:10 | shipping in CI (`ship/matias-franco-9786b8b`) |
+| CI: partition slow `test/railway-install.test.ts` & `test/railway-loader.test.ts` into balanced shard files | The greybox route | codex/split-slow-unit-tests-install-loader | follow-up wake, Codex Sol medium | 2026-11-30 01:40 | building on HOTBOX |
+| CI: partition slow `test/railway-trade.test.ts` & `test/railway-lap.test.ts` into balanced shard files | The greybox route | codex/split-slow-unit-tests-trade-lap | follow-up wake, Codex Sol medium | 2026-11-30 01:41 | building on HOTBOX |
+| Fix: grade Ring Island footbridge abutment b landing (`src/entities/ring-island/ground.ts`) | Terrain clean-up | codex/ring-island-abutment-b-landing | follow-up wake, Codex Astra medium | 2026-11-30 01:41 | building on HOTBOX |
+| Tooling/Docs: fix stale `atlas --check` citations/links & remove dead `double-jump-action.ts` eval | The greybox route | codex/atlas-citations-and-dead-eval-cleanup | follow-up wake, Codex Sol medium | 2026-11-30 01:41 | shipping in CI (`ship/matias-franco-b15534f`) |
+| Fix: High Gorge massing z-fighting cleanup (`src/content/levels/gorge.ts`, `content/built/levels/gorge.json`) | Terrain clean-up | codex/gorge-massing-zfight-cleanup | follow-up wake, Codex Astra medium | 2026-11-30 01:41 | building on HOTBOX |
+| Proofs: Home court low-Detail/friend ring, Critters 2P friend scatter & High Gorge/Quay Lane C (`docs/reports/owed-proofs/`) | Critters and life for the new environments | codex/town-toys-and-critters-proofs | follow-up wake, Codex Astra medium | 2026-11-30 01:41 | building on HOTBOX |
 
 ## Where the work stands
 
