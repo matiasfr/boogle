@@ -610,6 +610,17 @@ Far Head has no painted tread in its flood square. The flood checks returns to t
 | Far Head from sea | 291 | 295 | 867,857 | 1,134,321 |
 | Summit | 347 | 348 | 1,031,530 | 1,163,970 |
 
+### Gorge mouth and Far Head shadow trim
+
+The terrain supplies the cast shadow for embedded face courses at the long gorge walls, mouth and Far Head. Their colour geometry and colliders keep every placement. On HOTBOX, the full WebGPU census measured:
+
+| Sea camera | Draws before → after | Triangles before → after | Triangles saved |
+| --- | ---: | ---: | ---: |
+| Gorge mouth | 508 → 501 | 1,248,623 → 1,145,443 | 103,180 |
+| Far Head | 315 → 313 | 1,212,740 → 1,079,508 | 133,232 |
+
+At Far Head this removes one full pass of the step 6 faces. Their colour pass still costs 133,232 triangles, 63,232 above the 70,000 guide on its own. The matched sea views retain the gorge opening, the headland outline and the visible joints between courses. [Comparison sheet](cliff-kit-everywhere/gorge-mouth-far-head-trim.jpg).
+
 ## Step 7 as built
 
 The [matched village, river and first-pad views](cliff-kit-everywhere/needle-bell-before-after.jpg) show shallow, bevelled courses cut into the five original drum envelopes. The upper lips catch more light toward the summit. From the river the beds read as the gorge walls' and Far Head's sandstone. The courses stay attached in all three views. The shore hop shares the pigment. Place progression passes for the existing 26 pads and 10 secrets.

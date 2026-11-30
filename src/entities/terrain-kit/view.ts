@@ -37,7 +37,15 @@ async function build(owner: ReturnType<typeof createOwnedView>) {
     const placements = loadLevelArtifact(level, definitions).placements;
     const counts = new Map<PrefabKey, number>();
     for (const p of placements) counts.set(p.prefab, (counts.get(p.prefab) ?? 0) + 1);
-    const area = new Map([...counts].map(([key, n]) => [key, createPrefabBatch(key, n, owner)]));
+    // The ground casts the cliff's shadow. Skip the duplicate caster for courses seated in
+    // these banks, while the exposed rim caps and waterline rocks still cast their own shadows.
+    const embeddedBanks = ['cliff-kit-gorge-walls', 'cliff-kit-gorge-mouth', 'cliff-kit-far-head'].includes(level.place);
+    const area = new Map([...counts].map(([key, n]) => {
+      const batch = createPrefabBatch(key, n, owner);
+      if (embeddedBanks && (key.startsWith('terrain.face-') || key.startsWith('terrain.sea-face-')))
+        batch.mesh.castShadow = false;
+      return [key, batch] as const;
+    }));
     const used = new Map<PrefabKey, number>();
     const things = placements.map((p) => {
       const index = used.get(p.prefab) ?? 0;
