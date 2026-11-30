@@ -17,21 +17,29 @@ A proposal, his to change. It adds no step to the game: each engine takes a spee
 | Era | Engine | Asset id | Where it would sit | Character |
 | --- | --- | --- | --- | --- |
 | 1 | The stubby steam toy | `engine` (on main) | The first train, 14 m/s | Kept as it is |
-| 2 | Diesel | `engine-diesel` | The 20 m/s step, “the first upgrade” | A chunky mid-century hood diesel: a short rounded nose, a long engine hood with louvres and roof fans, one big headlight |
+| 2 | Diesel | `engine-diesel` | The 20 m/s step, “the first upgrade” | A proper modern diesel (his words, round 2): a full-width body with the cab at the front behind a raked windscreen, a long engine room with grilles and roof fans, bogies under each end. Round 1’s mid-century hood diesel on engine A’s cab is retired |
 | 3 | Electric | `engine-electric` | The 25 m/s step | A smooth 1960s electric streamliner: a rounded cab front with a wrap-round windscreen, a small folded pantograph as an ornament, a clean skirted body |
 | 4 | Bullet | `engine-bullet` | The 30 m/s step | A stubby bullet train power car: a long sloped nose that starts ahead of the cab, a faired body with the wheels skirted, a nose light |
 | Cargo | Modern cargo | `engine-cargo` | The cargo trains’ own engine | A big modern freight diesel-electric: a wide flat-fronted cab, a tall boxy hood, handrails and walkways, ditch lights |
 
-## What every engine keeps
+## What an engine is free to change, and what it keeps
 
-These hold the game’s rules still, so a new body is a view-only swap later.
+**Round 2, from his words on the first diesel** (owner, 30 November 2026, shown it beside engine A): "This just looks like the same engine with the same housing. I really want it to look like a proper modern diesel engine. The location of the little guys can completely change. And even the body could be a little bit different in terms of the size and everything. Let's make something that looks really nice and also could have different colors". Round 1’s rules kept engine A’s cab, frame, part names and red, and that is what made the diesel read as the same engine. They are replaced by these.
 
-1. **The origin, frame and coupling** of `assets/src/engine.py` and `engine.json`: on the rail, mid-frame, the frame ±0.8 m by ±1.5 m at scale 1.25. A nose may reach ahead of the frame by up to what its era needs; the recipe states the overhang, and the back end and coupling do not move.
-2. **The walk-in cab, fitted to Buddy**: the same floor height, door openings, headroom, stool and standing room, in the same place (`engine.json`’s `cab` and `stool`, `ENGINE_CAB` in the game). Buddy walks in, sits and looks out ahead in every era.
-3. **The part names**: `engine_body`, `engine_door`, `engine_stool`, and one node per thing the game swaps or moves, each one mesh with vertex colours and the game’s own materials. Steam’s `engine_rods`, `engine_boiler` and `engine_lashing` are dropped where an era has none.
-4. **One family**: the stubby toy proportions of engine A, broad toy-like surfaces, chunky readable shapes, no small detail ([lo-fi is character](../agents/owner-calls.md#lo-fi)). The body stays Boogle red (`e8392a`) with dark running gear, so it reads as the same train growing up; each era adds one accent of its own.
-5. **Wheels**: the axles stay where they are. An era that hides its wheels (the bullet’s skirts) or wants bogies says so in its recipe notes; how the game’s wheel batch is drawn or hidden is a wiring question for later.
-6. **Budgets**: 256 KB a model, as engine A.
+**Free to change, in every era:**
+
+1. **The whole body.** Each engine is designed as its own locomotive from the rails up: its own length, height, width, nose, roof line and running gear. It should look like a proper engine of its kind first, and like a Boogle toy second. Engine A’s cab box, frame and buffer beams are not reused.
+2. **Where the riders are.** The driver’s place and any place for Buddy and the little guys go wherever that kind of engine has them: a cab at the front behind a windscreen, a cab at each end, a nose cockpit, a walkway and a rear cab. Buddy must still be able to get in through a door, stand or sit, and see out; that is the only cab rule.
+3. **The size.** It may be longer, taller or wider than engine A, as its kind wants. The recipe states its length, height and width beside engine A’s, and says whether it still fits the Roundhouse’s turntable deck, a works bay and a platform’s stopping place (read their sizes from the code; a miss is reported, not designed around).
+4. **The colours.** Every engine is built to be painted: the main body colour is one named region the game can repaint, with a second region for the stripe or accent. Each is shown in at least four liveries, Boogle red among them.
+
+**Kept:**
+
+1. **The rail.** The origin on the rail line, the track gauge, and the coupling height at the back, so it stands on Boogle’s track and pulls Boogle’s cars.
+2. **The look of the game.** Broad toy-like surfaces, chunky readable shapes and few small details ([lo-fi is character](../agents/owner-calls.md#lo-fi)), in the game’s own materials. A real locomotive’s proportions may be shortened to suit, but not back to engine A’s.
+3. **Buildable as data.** One parametric recipe and one GLB an engine, one node per thing the game would move or swap (doors, wheels or bogies if they turn, a pantograph), vertex colours, 256 KB.
+
+Round 1’s “view-only swap” no longer holds. A body with a different size and different seats changes the engine’s collider, seats, door and coupling length in the shared rules, so wiring an era into the game is a rules job with a world bump, done after he has picked looks.
 
 ## How round 1 runs
 
@@ -50,10 +58,12 @@ Not started, and each is its own step: wiring an era’s body to its speed step 
 | 1 | New engines, not just boilers, up to modern cargo and bullet styles | Decided (owner, 30 November) |
 | 2 | Four new engines for round 1: diesel, electric, bullet, modern cargo | Default (the orchestrator’s reading of “up to modern cargo and bullet train styles”) |
 | 3 | Each era takes a speed step the ladder already has; no new step, price or rule | Default; nothing is wired until he picks |
-| 4 | The cab, frame, origin and part names of engine A are kept in every era | Default |
-| 5 | The body stays Boogle red in every era | Default; his to change on the first sheet |
+| 4 | The cab, frame, origin and part names of engine A are kept in every era | Overruled (owner, 30 November, on the first diesel): each engine is its own body, and the riders’ place and the size may change |
+| 5 | The body stays Boogle red in every era | Overruled the same day: engines can have different colours; each is built to be repainted and shown in four liveries |
+| 6 | The diesel is a proper modern diesel, not a mid-century one | Decided (owner, 30 November) |
+| 7 | Wiring an era is a rules job with a world bump, after he picks | Default; follows from 4 |
 
 ## Open questions
 
 1. **Are these the right four?** Recommended: **yes for round 1**; a late-steam express or a second diesel can be added when he has seen them.
-2. **Does the train stay red through every era?** Recommended: **yes**, with one accent an era. The first sheet shows it.
+2. **Does the train stay red through every era?** **Answered, 30 November: no.** Engines “could have different colors”; each is built to be repainted and shown in four liveries.
