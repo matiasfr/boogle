@@ -195,7 +195,7 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
   const stands = new Map(junctions().map((j) => [j.id, j.stand!]));
   const stand = (id: string) => stands.get(id)!;
   const j1 = stand('J1');
-  add(box(j1.x, ground(j1) + 0.18, j1.z, 0.48, 0.36, 0.8, yaw), POST, true);
+  add(box(j1.x, ground(j1) + 0.18, j1.z, 0.5, 0.36, 0.79, yaw), POST, true);
   // Each bay's road is yard track (./home-yard.ts); the bays are the Roundhouse's to draw. The little guys walk round
   // the arc the rotunda stands in from arrival, built or a ruin (five bays: the site's second stage), by footprints.
   for (const bay of home.ROTUNDA_HOME.order.slice(0, home.ROTUNDA_HOME.stages[2])) {

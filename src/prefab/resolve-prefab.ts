@@ -11,7 +11,13 @@ function roofSolids(w: number, d: number, high: number, rise: number): ColliderD
     half: [(w + 0.8) / 2, 0.08, Math.hypot(eave, rise) / 2],
     rot: [0, side * pitch, 0],
   }));
-  return [...slopes, { shape: 'box', at: [0, high + rise + 0.43, 0], half: [(w + 1) / 2, 0.13, 0.22] }];
+  // Keep the attic too shallow to enclose a standing player when the complete roof appears.
+  const coreHalfHeight = (0.36 + rise / 2) / 2;
+  return [
+    ...slopes,
+    { shape: 'box', at: [0, high + coreHalfHeight, 0], half: [w / 2, coreHalfHeight, eave / 2] },
+    { shape: 'box', at: [0, high + rise + 0.43, 0], half: [(w + 1) / 2, 0.13, 0.22] },
+  ];
 }
 function object(value: unknown): JsonObject {
   if (!value || typeof value !== 'object' || Array.isArray(value))

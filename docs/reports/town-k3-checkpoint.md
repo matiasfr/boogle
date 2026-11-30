@@ -74,6 +74,20 @@ would overstate their penetration by 0.4 m. No roof or collision code was change
 Sources: `src/place/building-plans.ts`, `src/render/box-plan.ts`, `src/content/prefabs/town-plot-house.ts`,
 `src/content/prefabs/rooms.ts`, `src/prefab/resolve-prefab.ts`, `src/entities/town/rooms.ts`.
 
+### November 29 roof and seam follow-up
+
+The closed plot house and the hall now support feet at +6.76 m, the shop at +7.06 m and the museum at +8.36 m.
+Rapier rays at each ridge and four points across its slopes agreed with the drawn surfaces within 0.001 mm.
+Player-shape sweeps cleared the open doorways. The indoor ceilings retain their original heights. In staged
+clearance probes the shell waited with a body inside the attic, lifted a body 10 cm below the ridge straight
+up, and enabled immediately with the body outside. Live multiplayer construction and saved-pose returns
+were not exercised. [The hall landing](owed-proofs/home-round-roof-colliders.jpg) shows both feet on the timber.
+
+Replaying the K3 census identified nine of its original 15 pairs by exact ID on the November 29 base.
+The surviving contacts were yard timbers, the J1 lever base and two halt deck joints. Trimming their meeting
+faces and those of the shared house boards and beams reduced the world census from 148 to 26 likely-visible
+groups and from 43 to 10 new groups. None of the historical 15 remain in the new findings.
+
 ## Round performance - provisional, reported only
 
 Both runs used `npm run perf -- --hardware --render --seconds 5 --view home-green --size 1200x800`, with
