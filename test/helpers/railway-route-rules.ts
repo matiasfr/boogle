@@ -154,8 +154,11 @@ export function lapServiceShard() {
   });
 }
 
+const BASE_SHARDS: readonly number[] = [0, 1, 2, 3, 6, 7, 8, 9];
+
 // Partition registration only. Keep the cases' bodies and options independent of the file that runs them.
 export function routeRulesShard(shard: number) {
+  const slot = BASE_SHARDS.indexOf(shard);
   let caseIndex = 0;
   function test(name: string, optionsOrFn: TestOptions | TestFn, fn?: TestFn) {
     // The ending partition also builds trade-fitted for its re-pick case.
@@ -166,7 +169,7 @@ export function routeRulesShard(shard: number) {
     } else if (name.startsWith('lost ask fuzz ')) {
       // The opt-in schedule cases share one distribution between producers and consumer.
       if (shard !== 0) return;
-    } else if (caseIndex++ % 4 !== shard) return;
+    } else if (caseIndex++ % BASE_SHARDS.length !== slot) return;
     if (typeof optionsOrFn === 'function') void nodeTest(name, optionsOrFn);
     else void nodeTest(name, optionsOrFn, fn);
   }
