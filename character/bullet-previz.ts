@@ -1,23 +1,26 @@
 import * as THREE from 'three/webgpu';
 import { material } from '../src/render/materials.ts';
 import { ENGINE_WHEELS } from '../src/entities/railway/engine.ts';
-import spec from '../assets/src/engine-bullet.json' with { type: 'json' };
+import original from '../assets/src/engine-bullet.json' with { type: 'json' };
+import european from '../assets/src/engine-bullet-c.json' with { type: 'json' };
 import type { KitPart } from './engine-previz.ts';
 import type { Figure } from './car-previz.ts';
 import { SEATED_HIPS, PLAYER_R } from './car-previz-parts.ts';
 
 /** Actual production meshes displayed in rail coordinates. All adjustments belong to the stage. */
-export async function bulletPreviz(kit: KitPart, figure?: Figure) {
+export async function bulletPreviz(kit: KitPart, figure?: Figure, assetId = 'engine-bullet') {
+  const spec = assetId === 'engine-bullet-c' ? european : original;
   const view = new URLSearchParams(location.search).get('engineView') ?? 'turn';
   const group = new THREE.Group();
   const paint = material('paintedToy').clone();
+  if (assetId === 'engine-bullet-c') paint.flatShading = false;
   paint.vertexColors = true;
   paint.color.set(0xffffff);
   const iron = material('paintedToy').clone();
   iron.color.set('#353842');
   const glazing = paint.clone();
   glazing.transparent = true;
-  glazing.opacity = view === 'seated' ? 0.36 : 0.73;
+  glazing.opacity = view === 'seated' ? 0.36 : assetId === 'engine-bullet-c' ? 0.97 : 0.73;
   glazing.depthWrite = false;
   const livery = new URLSearchParams(location.search).get('livery') ?? 'pearl';
   const palette = Object.entries(spec.liveries).find(([id]) => id === livery)?.[1] ?? spec.liveries.pearl;
@@ -32,7 +35,7 @@ export async function bulletPreviz(kit: KitPart, figure?: Figure) {
     node.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.material = part === 'canopy' ? glazing : asset === 'place-kit' ? iron : paint;
-        if (asset === 'engine-bullet' && ['shell', 'door_left', 'door_right'].includes(part) && livery !== 'pearl') {
+        if (asset === assetId && ['shell', 'door_left', 'door_right'].includes(part) && livery !== 'pearl') {
           const geo = o.geometry.clone();
           owned.push(geo);
           const colors = geo.getAttribute('color');
@@ -64,7 +67,7 @@ export async function bulletPreviz(kit: KitPart, figure?: Figure) {
   const compare = view === 'compare';
   const seated = view === 'seated';
   const cab = seated || view === 'standing';
-  for (const asset of compare ? ['engine-bullet', 'engine'] : ['engine-bullet']) {
+  for (const asset of compare ? [assetId, 'engine'] : [assetId]) {
     const holder = new THREE.Group();
     group.add(holder);
     const steam = asset === 'engine';

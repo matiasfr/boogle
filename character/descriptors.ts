@@ -79,6 +79,12 @@ export const descriptors: Record<string, AssetDescriptor> = {
     rootNote: 'Rigid shells; game pivots and cargo positions unchanged. Train wheels/rods remain game-owned.',
     motion: { kind: 'none', source: 'assets/src/boiler-cart.py; rigid assembly motion belongs to Place' },
   },
+  'engine-bullet-c': {
+    label: 'European express C',
+    category: 'kit',
+    rootNote: 'Continuous smoke-blue windscreen, sliding crew doors and a low shovel nose.',
+    motion: { kind: 'none', source: 'assets/src/engine-bullet-c.py' },
+  },
   'engine-bullet': {
     label: 'Bullet power car',
     category: 'kit',
@@ -106,7 +112,8 @@ export const descriptors: Record<string, AssetDescriptor> = {
   'engine-cargo': {
     label: 'Modern cargo engine',
     category: 'kit',
-    rootNote: 'Six-axle hood unit. Use cargoView=turn, standing, seated or pair. Liveries: boogle, coast, orchard, alpine.',
+    rootNote:
+      'Six-axle hood unit. Use cargoView=turn, standing, seated or pair. Liveries: boogle, coast, orchard, alpine.',
     motion: { kind: 'none', source: 'assets/src/engine-cargo.py' },
   },
   'engine-electric': {

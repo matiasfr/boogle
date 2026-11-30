@@ -1,0 +1,17 @@
+{
+  "budgetKB": 256,
+  "paintRegions": { "body": "f4f2e9", "stripe": "ce322c" },
+  "liveries": { "pearl": ["f4f2e9","ce322c"], "boogle": ["e8392a","ffcc72"], "lagoon": ["aecbc8","006c70"] },
+  "rear": -5.45,
+  "tip": 5.74,
+  "noseStart": 0.05,
+  "halfWidth": 1.28,
+  "roof": 3.04,
+  "sill": 0.25,
+  "floor": 0.77,
+  "seat": [0.0,1.29,1.22],
+  "door": [-1.45,-0.45],
+  "bogies": [-3.75,2.25],
+  "rearCoupling": [0,0.52,-5.91],
+  "notes": "Length x width x height 11.65 x 2.56 x 3.04 m; A 4.675 x 2.31 x 3.30. Fits 15.70 x 3.20 turntable and 3.60 x 4.60 door; exceeds works depth by 0.65 m. At the retained Home line 1 coupling (16.20 m) tip reaches 27.85 m, 7.08 m past deck end. Gauge 1 m."
+}
