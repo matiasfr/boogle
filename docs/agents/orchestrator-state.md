@@ -10,14 +10,14 @@ The one record of who is running what, and what the eight-job limit is counted f
 
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
-| CI: partition slow `test/railway-leg2-standin.test.ts`, `test/railway-m12.test.ts` & `test/railway-steel-review.test.ts` into paired shard files | The greybox route | codex/split-slow-unit-tests-standin-m12-steelrev | the heartbeat, Codex Sol medium | 2026-11-30 03:03 | shipping on 14-shard CI (`ship/matias-franco-42fdddc`, reviewed `04ff6e998097`) |
-| CI: split slow `test/railway-leg5-rules-2.test.ts`, `test/railway-loader-2.test.ts` & `test/railway-lap-2.test.ts` into paired shards | The greybox route | codex/split-slow-unit-tests-lap2-loader2-leg5 | the heartbeat, Codex Sol medium | 2026-11-30 05:06 | shipping on 14-shard CI (`ship/matias-franco-0b3bd2f`, reviewed `3596d782c799`) |
 | CI: split slow `test/railway-golden-12.test.ts`, `test/railway-r3b2-review-2.test.ts` & `test/railway-leg4-rules.test.ts` into balanced shards | The greybox route | codex/split-slow-unit-tests-golden12-r3b2-leg4 | follow-up wake, Codex Sol medium | 2026-11-30 05:31 | shipping on 14-shard CI (`ship/matias-franco-2ac7890`, reviewed `47d660ebec73`) |
 | CI: split slow `test/recheck2-greybox-leg2.test.ts`, `test/town-facts.test.ts` & `test/railway-works.test.ts` into paired shards | The greybox route | codex/split-slow-unit-tests-recheck2-townfacts-works | follow-up wake, Codex Sol medium | 2026-11-30 05:32 | shipping on 14-shard CI (`ship/matias-franco-7f866c9`, reviewed `9f91c06823b8`) |
 | CI: split slow `test/railway-leg6-rules.test.ts`, `test/railway-trade.test.ts` & `test/railway-trade-2.test.ts` into balanced shards | The greybox route | codex/split-slow-unit-tests-leg6-trade-trade2 | follow-up wake, Codex Sol medium | 2026-11-30 05:57 | building on HOTBOX |
 | CI: split slow `test/railway-install.test.ts`, `test/railway-gift-2.test.ts` & `test/railway-leg2-rules*.test.ts` into balanced shards | The greybox route | codex/split-slow-unit-tests-install-gift2-leg2rules | follow-up wake, Codex Sol medium | 2026-11-30 05:57 | building on HOTBOX |
 | CI: partition slow `test/review-greybox-leg2.test.ts`, `test/railway-ring-traveller.test.ts` & `test/railway-ring.test.ts` into paired shards | The greybox route | codex/split-slow-unit-tests-leg2rev-traveller-ring | follow-up wake, Codex Sol medium | 2026-11-30 05:57 | building on HOTBOX |
 | CI: partition slow `test/railway-adapter*.test.ts`, `test/railway-train.test.ts` & `test/railway-running-side.test.ts` into balanced shards | The greybox route | codex/split-slow-unit-tests-adapter-train-running | follow-up wake, Codex Sol medium | 2026-11-30 05:57 | building on HOTBOX |
+| CI: split slow `test/railway-leg5-rules.test.ts` (shard 0), `test/railway-leg3-hold.test.ts` & `test/recheck3-greybox-leg2.test.ts` into balanced shards | The greybox route | codex/split-slow-unit-tests-leg5-leg3hold-recheck3 | the heartbeat, Codex Sol medium | 2026-11-30 06:05 | building on HOTBOX |
+| CI: split slow `test/railway-trains*.test.ts`, `test/review-town-b2*.test.ts` & `test/railway-line2*.test.ts` into balanced shards | The greybox route | codex/split-slow-unit-tests-trains-townb2-line2 | the heartbeat, Codex Sol medium | 2026-11-30 06:06 | building on HOTBOX |
 
 ## Where the work stands
 
