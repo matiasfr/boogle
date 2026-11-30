@@ -559,6 +559,34 @@ export function giftTrainKitsShard() {
       railwayCheck(s.w);
     });
 
+  const wall = unaudited(buildSeedWorld('wall-deep'));
+  test('a gift completing the Wall bill observes the barrier', () => {
+    const k = RAIL_LEGS.findIndex((l) => l.id === 'wall');
+    for (const open of [false, true])
+      for (const railGift of [false, true]) {
+        const s = unaudited(wall);
+        const row = s.w.mut(Leg, legId(s.w, k))!,
+          bill = RAIL_LEGS[k]!.sections[row.laid]!;
+        row.logs = bill.logs - (railGift ? 0 : 1);
+        row.rails = bill.rails - (railGift ? 1 : 0);
+        if (open) s.w.mut(Route, routeId(s.w))!.gates |= 1 << bill.gate!;
+        const line = RAIL_LEGS[k]!.line,
+          slot = LINE_SLOTS[line]![0]!;
+        const car = s.w.mut(Train, s.w.lookup(Train, slot)!)!;
+        car.logs = car.gift = railGift ? 0 : 1;
+        car.rails = car.giftRails = railGift ? 1 : 0;
+        car.giftBill = railGift ? giftBillId(s.w, k) : 0;
+        car.legKit = true;
+        car.at = legKitDrop(s.w, line, k);
+        legKitArrive(s.w, slot, s.t);
+        assert.equal(legRow(s.w, k).logs, bill.logs);
+        assert.equal(legRow(s.w, k).rails, bill.rails);
+        assert.equal(legRow(s.w, k).start, open ? s.t : -1);
+      }
+  });
+}
+
+export function giftTrainKitReservationsShard() {
   const finalSection = unaudited(buildSeedWorld('gorge-mid'));
   fillSteelLogs(finalSection);
   laySection(finalSection);
@@ -768,31 +796,6 @@ export function giftTrainKitsShard() {
     assert.equal(rail(s.w).rack, 4 + hand);
     assert.equal(giftAboard(s.w, LINE2), 0);
     railwayCheck(s.w);
-  });
-  const wall = unaudited(buildSeedWorld('wall-deep'));
-  test('a gift completing the Wall bill observes the barrier', () => {
-    const k = RAIL_LEGS.findIndex((l) => l.id === 'wall');
-    for (const open of [false, true])
-      for (const railGift of [false, true]) {
-        const s = unaudited(wall);
-        const row = s.w.mut(Leg, legId(s.w, k))!,
-          bill = RAIL_LEGS[k]!.sections[row.laid]!;
-        row.logs = bill.logs - (railGift ? 0 : 1);
-        row.rails = bill.rails - (railGift ? 1 : 0);
-        if (open) s.w.mut(Route, routeId(s.w))!.gates |= 1 << bill.gate!;
-        const line = RAIL_LEGS[k]!.line,
-          slot = LINE_SLOTS[line]![0]!;
-        const car = s.w.mut(Train, s.w.lookup(Train, slot)!)!;
-        car.logs = car.gift = railGift ? 0 : 1;
-        car.rails = car.giftRails = railGift ? 1 : 0;
-        car.giftBill = railGift ? giftBillId(s.w, k) : 0;
-        car.legKit = true;
-        car.at = legKitDrop(s.w, line, k);
-        legKitArrive(s.w, slot, s.t);
-        assert.equal(legRow(s.w, k).logs, bill.logs);
-        assert.equal(legRow(s.w, k).rails, bill.rails);
-        assert.equal(legRow(s.w, k).start, open ? s.t : -1);
-      }
   });
   const closed = unaudited(buildSeedWorld('leaf-raised'));
   test('Home keeps the logs before the first gift leg opens', () => {

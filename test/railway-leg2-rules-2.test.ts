@@ -1,4 +1,4 @@
-// Partition 1/2 of the leg2 rules cases.
+// Standard Canopy service.
 import { leg2RulesShard } from './helpers/railway-leg2-rules.ts';
 
 leg2RulesShard(1);
