@@ -4,7 +4,7 @@
 
 ### Guidance after removing the objective
 
-In production, station phase guides read accepted room state. Jump in opens a separate seeded room when available under Pause → More → Jump in with Dev enabled or inside a jump room. Removing the Jump in rows was postponed on 30 November ([alpha wrap-up](../../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort)).
+In production, station phase guides read accepted room state. Testers can advance that room from Dev > Room. Pause has no stage picker. A seeded test room shows its origin and a way back to the shared island under More ([Dev menu](../dev-menu.md#jump-in)).
 
 When Far Head casts the boiler, the forge whistle sounds over the pedestal shot. The camera then holds for two seconds on the old train at Camp. A dashed gold boiler stands in its saddles until the fit. At the pedestal, Station 6’s drawing shows the matching boiler on the train. The first bridge’s paired lamps brighten in sequence from Home toward Camp while the boiler waits or travels.
 
