@@ -202,7 +202,7 @@ function bell() {
     // Keep the collision rail at its original width. Its drawn outer face overhangs the ramp by 4 cm.
     { ...ne.ramp('ramp-parapet-solid', -5.6, LOWER + 1, -26, UPPER + 1, -21.2, -21, 'pale'), h: 1, hidden: true },
     { ...ne.ramp('ramp-parapet', -5.6, LOWER + 1, -26, UPPER + 1, -21.2, -20.96, 'pale'), h: 1, solid: false },
-    { ...ne.box('ramp-landing', -30, -26, -24, -21, UPPER, 0.4, 'grey'), posts: true },
+    { ...ne.box('ramp-landing', -30, -26, -24.04, -20.96, UPPER, 0.4, 'grey'), posts: true },
     // The bay beds and platforms follow the eased row.
     ...bellBed(),
     // The bay row climbs onto the rock east of the in half's bed (t 70 to 94; the row's grade knots are at t 79.793,
@@ -434,7 +434,7 @@ function west() {
           { ...sl.box('platform-a', 0, 40, BED, PLAT, top, 2, 'light'), posts: true },
           // B starts at s 2: from s 0 its root corner stood 1 m inside the `cave` row's corridor, which leaves this root.
           { ...sl.box('platform-b', 2, 40, -PLAT, -BED, top, 2, 'light'), posts: true },
-          sl.ramp('end-ramp', 0, top, -4, WEST_SHELF, BED, PLAT, 'grey'),
+          sl.ramp('end-ramp', 0, top, -4, WEST_SHELF, BED + 0.04, PLAT - 0.04, 'grey'),
           ...apron(sl, 'apron'),
           { ...cave.box('cave-bed', 0, 60, -BED, BED, 3.9, 1, 'dark'), posts: true },
           { ...cave.box('cave-home', 0, 40, BED, PLAT, top, 1, 'light'), posts: true },
