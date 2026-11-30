@@ -256,6 +256,9 @@ export async function createRailwayArrival(
     teleport(body, pad.x, H(pad.x, pad.z) + PLAYER_R + 0.4, pad.z);
     body.velocity.set(0, 0, 0);
     cam.yaw = me.yaw = pad.yaw;
+    // Sight past the hall's front upright from the portrait follow camera.
+    if (!pad.frameWorks && camera.aspect < 1)
+      cam.yaw += 0.12 * (1 - THREE.MathUtils.smoothstep(camera.aspect, 0.55, 1));
     cam.pitch = -0.14;
   };
   // Preserve Place's nearby-ground search and nearest existing path fallback, with only this view's laid deck.
