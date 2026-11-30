@@ -17,6 +17,9 @@ import type { RailwayWorldHost } from '../src/host/world-host.ts';
 import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
 import { findStart } from '../../src/world/boogler-brain.ts';
 import { loadBooglerLand } from '../src/host/land.ts';
+import { railwayAtTrains } from '../../test/helpers/rail.ts';
+import { HALL, SOUTH_POST } from '../../src/place/home-station.ts';
+import { railwayCheck } from '../../src/sim/railway-check.ts';
 import { buildSeedDoc } from '../src/seeds/build.ts';
 
 type Msg = Record<string, any>;
@@ -912,5 +915,60 @@ test('admin: reset backs the save up and starts the room fresh; restore brings t
     assert.equal((await admin(`/${room}/restore?backup=nope`)).status, 404);
   } finally {
     await svc.close({ save: false });
+  }
+});
+
+test('replacing a live railway socket releases its transient seat hold', { timeout: 300000 }, async () => {
+  const { svc, base, dataDir } = await start({ SERVER_ROOMS: '*' });
+  const id = railwayRoomId('replacement');
+  try {
+    const first = connect(base, id, 'visitor');
+    await first.next(is('welcome'));
+    const world = svc.roomHost()!.room(id)!.world as RailwayWorldHost;
+    await world.whenReady();
+    const seed = railwayAtTrains('trains-on');
+    world.sync.world.tick = seed.t;
+    world.rules.railway.world().load(seed.w.snapshot(), railwayCheck);
+    world.rules.railway.touchAll();
+    first.send({ t: 'm', d: { t: 'r:open' } });
+    const session = (await first.next(isWorld('r:session'))).d;
+    const position = [1000 + SOUTH_POST.x, HALL.floor + 1, SOUTH_POST.z];
+    const mirror = createRailwayMirror();
+    let cursor = 0;
+    for (let i = 0; i < 160 && !mirror.seats.visit(0); i++) {
+      first.send({ t: 'p', s: i + 1, d: { p: position, v: 1 } });
+      await sleep(100);
+      for (const packet of first.msgs.slice(cursor)) if (isWorld('s')(packet)) mirror.mirror.apply(packet.d);
+      cursor = first.msgs.length;
+    }
+    const visit = mirror.seats.visit(0);
+    assert.ok(visit);
+    first.send({
+      t: 'm',
+      d: {
+        t: 'r:edit',
+        e: {
+          op: 'seat.hold',
+          slot: visit.slot,
+          line: 0,
+          stop: 1,
+          visit: visit.visit,
+          epoch: session.epoch,
+          request: session.next,
+          ms: 1000,
+          at: position.map((n) => Math.round(n * 100)),
+        },
+      },
+    });
+    await first.next((m) => isWorld('s')(m) && m.d.ack?.[1] === session.next);
+    assert.equal(world.rules.seats.seats.holds.size, 1);
+    const second = connect(base, id, 'visitor');
+    await second.next(is('welcome'));
+    assert.equal(await first.closed, 4009);
+    assert.equal(world.rules.seats.seats.holds.size, 0);
+    second.ws.close();
+  } finally {
+    await svc.close({ save: false });
+    await fs.rm(dataDir, { recursive: true, force: true });
   }
 });

@@ -4,6 +4,7 @@ import { railwayAtTrains, buildSeedWorld, railTick } from './helpers/rail.ts';
 import { directStop, projectHome, homeStand } from '../src/sim/home-departure.ts';
 import { CARGO_SLOT, LINE2, RAIL_LINES, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
 import { train } from '../src/sim/railway-rows.ts';
+import { railLinePoint } from '../src/sim/railway-line-path.ts';
 import { runningLine } from '../src/sim/railway-queries-trains.ts';
 import { TRAIN_PHASE } from '../src/sim/railway-train.ts';
 import { ROW_LINE } from '../src/sim/railway-route.ts';
@@ -59,4 +60,12 @@ test('a bounded forecast selects the actual first passenger departure without mo
     }
   }
   assert.equal(seen.size, 2);
+});
+
+test('the host track sample used for early boarding supplies the deck elevation at Camp', () => {
+  const camp = RAIL_LINES[0]!.halts[1]!;
+  // An ordinary stationary passenger reference, independent of the rider and of either position message.
+  const point = railLinePoint(0, camp.s);
+  assert.ok('y' in point && typeof point.y === 'number' && Number.isFinite(point.y));
+  assert.ok(Math.abs(point.y - camp.platforms[0]!.y) <= 180, 'deck and boarding platform are within reach');
 });

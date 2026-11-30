@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture } from './helpers/rail-tune.ts';
-import { railwayAtTrains } from '../../test/helpers/rail.ts';
+import { RAILWAY_SOURCES } from '../../src/sim/railway-layout.ts';
+import { railwayAtTrains, trees } from '../../test/helpers/rail.ts';
 import { railwayCheck } from '../../src/sim/railway-check.ts';
 import { SOUTH_POST, HALL } from '../../src/place/home-station.ts';
 import { benchPlaces } from '../../src/sim/seats.ts';
@@ -83,3 +84,43 @@ test(
     assert.equal(f.host.rules.seats.seats.holds.size, 0);
   },
 );
+
+test('a friend chopping wood does not withdraw the advertised Home departure', { timeout: 300000 }, async (t) => {
+  const post = { x: 1000 + SOUTH_POST.x, y: HALL.floor + 1, z: SOUTH_POST.z };
+  let clock = () => 0;
+  const f = await fixture(t, { positions: () => [{ ...post, pid: 'guest', at: clock() }] });
+  clock = f.now;
+  const seed = railwayAtTrains('trains-on');
+  f.host.sync.world.tick = seed.t;
+  const api = f.host.rules.railway;
+  api.world().load(seed.w.snapshot(), railwayCheck);
+  api.touchAll();
+  const guest = f.join('guest', false, () => post);
+  const source = RAILWAY_SOURCES[trees(api.world()).findIndex((tree) => tree.left > 0)]!;
+  f.join('woodcutter', false, () => ({ x: source[1] / 100, y: 24, z: source[2] / 100 }));
+  for (let i = 0; i < 100 && !guest.mirror.seats.visit(0); i++) f.run(1, 100);
+  const visit = guest.mirror.seats.visit(0)!;
+  assert.ok(visit && visit.due > f.host.sync.world.tick + 1);
+  const account = api.account('woodcutter')!;
+  const request = account.request + 1;
+  f.host.deliver(
+    {
+      t: 'r:edit',
+      e: {
+        op: 'rail.chop',
+        id: source[0],
+        yaw: 0,
+        collapsed: false,
+        at: [source[1], 2400, source[2]],
+        epoch: account.epoch,
+        request,
+        ms: 1000,
+      },
+    },
+    'woodcutter',
+  );
+  assert.equal(api.outcome('woodcutter', account.epoch, request)?.status, 'accepted');
+  assert.ok(guest.adapter.act('seat.hold', { line: 0, slot: visit.slot, visit: visit.visit, stop: 1 }));
+  f.run(3);
+  assert.equal(guest.mirror.seats.hold('guest')?.visit, visit.visit);
+});
