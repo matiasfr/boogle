@@ -120,6 +120,7 @@ registerBuilder('town.quay-crane', () => {
 });
 registerBuilder('town.choice-board', (params) => {
   const board = new THREE.Group();
+  if (typeof params.faceHeight === 'number') board.position.y = params.faceHeight - 1.35;
   const root = new THREE.Group();
   root.name = 'choice-topper';
   board.add(root);

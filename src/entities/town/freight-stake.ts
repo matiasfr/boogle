@@ -56,7 +56,7 @@ export function freightStake(
     {
       owner,
       texts: { progress: [''] },
-      labelSize: hub === 4 ? { w: 4.8, h: 2 } : undefined,
+      labelSize: hub === 4 ? { w: 4.8, h: 2 } : hub === 3 ? { w: 1.7, h: 1 } : undefined,
       paintLabel: (face, lines) => paintBoard(face, lines, 'stone'),
     },
   );
