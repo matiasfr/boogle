@@ -73,6 +73,12 @@ Reconnect one client across the join. Compare table selections, bay doors, line/
 
 **Room safety, mixed builds and performance.** Only the host spends or changes a fit. Visuals follow authoritative acceptance, and an unknown result is reconciled on reconnect. The existing fresh-world namespace policy isolates incompatible catalog meanings. Reuse the local rise and guarded solids. Check their cost at both sites with the fourth copy visible. Zero open design questions block Step 1. Its sequencing dependency is the preceding serial rules work.
 
+## Sprint build progress
+
+- [x] Step 1 rules and save constraints implemented. Verification and namespace bump belong to sprint-end.
+- [ ] Step 2 Roundhouse presentation.
+- [ ] Step 3 two-client proof at sprint-end.
+
 ## Verification checklist for implementation
 
 - [ ] Step 1 owns the sole namespace bump. Both prerequisite orders, joined adoption, mixed-fleet service, load rejection, checkpoint/replay and host race tests pass. Run targeted tests, repository checks and the affected server suite on the rebased revision.

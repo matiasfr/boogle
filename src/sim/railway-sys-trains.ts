@@ -91,7 +91,7 @@ import { LINE_TIMING } from './railway-line.ts';
 import type { LineTiming } from './railway-line-schedule.ts';
 import type { Act, Tick } from './railway-sys-core.ts';
 import { freightArrives, freightLoads, ridersArrive, ridersBoard } from './railway-sys-trade.ts';
-import { lapSlots, runLine } from './railway-lap.ts';
+import { joinedCaveStop, lapSlots, runLine } from './railway-lap.ts';
 import { deckHeld, footCap, footCarrier, freightStop, outwardAvailable, yardLive } from './railway-queries-trade.ts';
 import { TRADE, type TradePct, type TradeYard } from './railway-trade-layout.ts';
 import { boilerAdopt, lightSteel, steelArrives, steelLoads, steelService } from './railway-sys-steel.ts';
@@ -349,7 +349,11 @@ function trainIO(
       }
       // Each line takes its fit standing at the Village, after any wagon rollout and coupling. A running leg
       // retains its own boiler row; the platform beat must not overlap the wagon's rollout.
-      if (r.at === 0) boilerAdopt(w, trainId(w, slot), runLine(slot, joined));
+      const origin = RAIL_TRAINS[slot]!.line;
+      const running = runLine(slot, joined);
+      const caveFit = origin !== running && w.get(Line, lineId(w, origin))!.rev > 0;
+      if (r.at === (caveFit ? joinedCaveStop(origin, 0) : 0))
+        boilerAdopt(w, trainId(w, slot), caveFit ? origin : running);
       if (!line2(slot)) {
         if (legKitLoad(w, slot, tick) === 'hold' || legRailheadHold(w, slot, tick) === 'hold') return 'hold';
         // The cart's hold is line 1's alone (its trains meet the cart); the greybox route's lines never wait for it.

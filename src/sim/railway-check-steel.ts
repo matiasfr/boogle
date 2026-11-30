@@ -116,7 +116,12 @@ export function checkSteel(w: World, tick: number) {
   if (
     ts.some((r, slot) => {
       const line = runningLine(w, slot);
-      // A cave slot keeps its standard cruise until its first Village stand.
+      const origin = RAIL_TRAINS[slot]!.line;
+      if (isTradeLine(origin) && (r.boiler === 4 || r.boiler === 5)) {
+        const fit = ls[origin]!;
+        return fit.rev === 0 || (fit.rev === 1 && fit.boiler !== r.boiler);
+      }
+      // A reflected standard slot keeps its cruise until adoption.
       if (line !== RAIL_TRAINS[slot]!.line && r.boiler === 1) return false;
       return !allowed(line, r.boiler) || (line <= LINE2 && r.boiler > ls[line]!.boiler);
     })

@@ -52,6 +52,7 @@ import {
   trainSpacing,
 } from '../../src/sim/railway-trains.ts';
 import { trainStops } from '../../src/sim/railway-queries-trains.ts';
+import { joinedCaveStop } from '../../src/sim/railway-lap.ts';
 import { apply } from '../../src/sim/railway-drive.ts';
 import { BRING_TICKS, INSTALL_STEEL, WORKS, steelPool } from '../../src/sim/railway-works-layout.ts';
 import { RAIL_GATES, RAIL_LEGS, ROW_LINE } from '../../src/sim/railway-route.ts';
@@ -772,6 +773,56 @@ export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
     assert.equal(bring(s, line), 1, `line ${line} brought`);
     advance(s, BRING_TICKS);
   }
+  tradeTest('the cave-first re-pick survives the Wall opening and a checkpoint', () => {
+    const cave = ROW_LINE.cave;
+    const s = legStagesOn(tradeReady(), 'bay-mid', 'cave-first-open');
+    assert.equal(bring(s, cave), 0);
+    const k = RAIL_LEGS.findIndex((leg) => leg.id === 'cave');
+    laySection(s, k);
+    brought(s, cave);
+    const before = shed(s.w).spent;
+    assert.equal(fit(s, cave, 6), 1);
+    advance(s, WORKS.upgradeTicks);
+    assert.equal(fit(s, cave, 5), 0);
+    laySection(s, k);
+    assert.equal(fit(s, cave, 5), 0);
+    laySection(s, k);
+    assert.equal(fit(s, cave, 5), 1);
+    assert.equal(fit(s, cave, 6, 'b', { revision: 1 }), 0);
+    legStagesOn(s, 'bay-reached', 'canopy-reached');
+    const loaded = restore(s.w);
+    assert.equal(invariant(loaded), null);
+    assert.equal(lineRow(loaded, cave).rev, 2);
+    assert.equal(shed(loaded).spent, before + 1);
+  });
+
+  portQuayTest('a paid cave slot adopts at West landing after joining, including a first fit on the lap', () => {
+    const cave = ROW_LINE.cave;
+    for (const payEarly of [true, false]) {
+      const s = railwayAtGarage('quay-garage');
+      const before = shed(s.w).spent;
+      assert.equal(bring(s, cave, 'a', { site: 1 }), 1);
+      advance(s, BRING_TICKS);
+      if (payEarly) {
+        assert.equal(fit(s, cave, 5, 'a', { site: 1 }), 1);
+        advance(s, WORKS.upgradeTicks);
+        assert.equal(fit(s, cave, 6, 'a', { site: 1 }), 0);
+      }
+      legStagesOn(s, 'port-reached', 'wall-closed');
+      assert.equal(fit(s, cave, 6, 'a', { site: 1 }), 1);
+      const loaded = copy(s);
+      const slots = LINE_SLOTS[cave]!;
+      for (let i = 0; !slots.some((j) => train(loaded.w, j).boiler === 5); i++) {
+        assert.ok(i < 16000, 'a cave engine reached West landing');
+        advance(loaded, 1);
+      }
+      const adopted = slots.map((j) => train(loaded.w, j)).find((r) => r.boiler === 5)!;
+      assert.equal(adopted.at, joinedCaveStop(cave, 0));
+      assert.equal(shed(loaded.w).spent, before + 1);
+      assert.equal(invariant(loaded.w), null);
+    }
+  });
+
   /** An op on a hand-made or fuzzed world (no load check after it), as the server would apply it. */
   function raw(w: World, op: string, fields: Record<string, unknown>, t: number, pid = 'a') {
     const a = account(w, pid)!;
@@ -1125,7 +1176,7 @@ export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
         `${stage} install`,
       );
     }
-    // The cave line, line 1 and junk lines never come to the table.
+    // Cave is still closed at bay-mid. Line 1 and junk lines never come to the table.
     const s = tradeReady();
     for (const bad of [ROW_LINE.cave, 0, 5, -1, 1.5, '2', null, Number.NaN])
       assert.equal(bring(s, bad), 0, `line ${String(bad)}`);

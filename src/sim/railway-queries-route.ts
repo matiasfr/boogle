@@ -32,6 +32,7 @@ import {
   RAIL_GATES,
   RAIL_LEGS,
   RAIL_YARDS,
+  ROW_LINE,
   TRADE_LEG,
   TRADE_OPENS,
   isTradeLine,
@@ -172,7 +173,9 @@ export const tradeBuildDone = (w: World, line: number) =>
   SERVED_LEGS[line]!.every((k) => !legReached(w, k) || legDone(w, k));
 /** A saved second fit may predate either ending leg. */
 export const tradeRepickReached = (w: World, line: number) =>
-  SERVED_LEGS[line]!.every((k) => RAIL_LEGS[k]!.area === 9 || legDone(w, k));
+  line === ROW_LINE.cave
+    ? legDone(w, TRADE_LEG[line]!)
+    : SERVED_LEGS[line]!.every((k) => RAIL_LEGS[k]!.area === 9 || legDone(w, k));
 /** Why a line cannot change its boiler. The garage reads the same saved lays and revision as an install. */
 export function tradeSwapRefusal(w: World, line: number, revision: number) {
   if (revision > 0 && !tradeBuildDone(w, line)) return 'trade-building';
