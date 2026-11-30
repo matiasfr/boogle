@@ -491,7 +491,9 @@ export async function createRailwayTrains(
     role === 'wagon' ? wagonCar : role === 'steel' || role === 'cargo' ? tr.steel! : tr.carByRole(role);
   /** The tail car's role: line 2's steel car, a trade line's Strong flatbed (garage step 4). */
   const tailRole = (tr: (typeof trains)[number]): CarRole => (tr.line === LINE2 ? 'steel' : 'cargo');
-  const wearsLong = (tr: (typeof trains)[number], row: number) => rowLong(tr.line, row);
+  // A cave engine may still wear its inherited Village boiler until it reaches West landing.
+  const wearsLong = (tr: (typeof trains)[number], row: number) =>
+    rowLong(tr.line === ROW_LINE.cave && (row === 2 || row === 3) ? LINE2 : tr.line, row);
   const wearsTail = (tr: (typeof trains)[number], row: number) => rowTail(tr.line, row);
   // Cache available role-to-car collections once. A line without a steel car never selects a steel layout.
   const carLayouts = new Map(

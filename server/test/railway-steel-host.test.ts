@@ -89,6 +89,38 @@ test('pool host: an install at Port Quay spends Home’s bay through r:edit', { 
   }
 });
 const install = (revision: unknown = 1, line = 1, part = 2) => ({ op: 'rail.install', site: 0, line, part, revision });
+test('the cave boiler fits once at Home and survives a restart with both copies selected', { timeout: 300000 }, async () => {
+  const cave = ROW_LINE.cave;
+  const r = await host('cave-boiler', railwayAtGarage('quay-garage'), { s: 'a', peer: 'b' });
+  try {
+    const mirror = r.connect('viewer');
+    const home = spot(SHED_TABLE);
+    const quay = spot(QUAY_TABLE);
+    const fit = install(0, cave, 6);
+    const spent = shed(r.w).spent;
+    assert.equal(await r.action(bring(cave, 0), home), 'accepted');
+    assert.equal(await r.action({ ...bring(cave, 0), site: 1 }, quay), 'accepted');
+    await r.ticks(BRING_TICKS);
+    for (const [request, at] of [
+      [install(0, cave, 5), home],
+      [{ ...fit, site: 1 }, quay],
+      [{ ...fit, site: 2 }, home],
+      [fit, away(SHED_TABLE)],
+    ] as const) assert.equal(await r.action(request, at), 'rejected');
+    assert.deepEqual(await r.race([[fit, home, 's'], [fit, home, 'peer']]), ['accepted', 'noop']);
+    await r.ticks(3);
+    const facts = (w: typeof r.w) => [shed(w).tableLine, shed(w).quayLine, shed(w).spent, line(w, cave).rev, line(w, cave).boiler];
+    const expected = [cave, cave, spent + 1, 1, 5];
+    assert.deepEqual(facts(mirror()!), expected);
+    await r.ticks(WORKS.upgradeTicks);
+    assert.equal(await r.action(install(1, cave, 6), home), 'noop');
+    await r.restart();
+    assert.deepEqual(facts(r.w), expected);
+  } finally {
+    await r.done();
+  }
+});
+
 test('pool host: an unfunded fit at the quay leaves the bay and line untouched', async () => {
   const r = await host('quay-short', railwayAtLegs('port-reached'));
   try {

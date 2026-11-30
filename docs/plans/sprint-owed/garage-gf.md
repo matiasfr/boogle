@@ -10,4 +10,8 @@
 
 **Two-client proof owed.** Leave the second camera at West landing for adoption and delivery of the second kit. Record both independent post selections, the change in each door and the fitted train. Reconnect across the join and record slot, pose, velocity, facing, rider service, train spacing and headway through the first circuit. Check dismount and audio.
 
+**Handover detail.** A paid cave slot leaving the shed after the join starts at the Village with the standard 20 m/s profile, then couples the flatbed at West landing. A cave engine already wearing an inherited longer Village boiler keeps its barrel until adoption. The purchase uses the landed-first shared-pool spend order, including Ring Island stock under the concurrent pool change. The sixth shell follows the plan's five-shell prerequisite, independent of available steel.
+
+**Runnable proofs for sprint-end.** The install tests exercise invalid revisions and checkpoint preservation, measure the two deliveries on matched seeds, and check Saltpan calls and block spacing on the joined fleet. The lap test samples the reflected Strong and standard motion curves. The steel host test races Home fits and rejects Quick and Quay fittings before reloading the durable purchase. These checks are written and unrun.
+
 **Fixtures and checks.** The sprint owns the shared WORLD_NS bump and regeneration of railway seed and host action/replay goldens. Standard-only seed motion should stay stable. Check steel/garage install, leg-4, lap, service-health, save and host tests, plus the full server and network suites. No tests or fixtures ran during implementation.

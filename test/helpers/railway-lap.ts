@@ -133,11 +133,14 @@ export function railwayLapRules(shard: 0 | 1 | 2) {
       for (let k = 1; k < old.length; k++) {
         const at = track ? k : k - 1,
           to = track ? k - 1 : k;
-        const r = { ...trainIdle(slot), phase: TRAIN_PHASE.RUN, track, at, to, from: old[at]!, dest: old[to]!, v0: 17 };
-        const joined = { ...r, ...lapRow(r) };
-        for (let t = 0; t <= trainArrives(r, cave); t++) {
-          assert.equal(trainAlong(joined, LINE2, t), LAP_S0 - trainAlong(r, cave, t));
-          assert.equal(trainSpeed(joined, LINE2, t), trainSpeed(r, cave, t));
+        for (const boiler of [0, 5]) {
+          const r = { ...trainIdle(slot), phase: TRAIN_PHASE.RUN, track, at, to, boiler, from: old[at]!, dest: old[to]!, v0: 17 };
+          const joined = { ...r, ...lapRow(r) };
+          assert.equal(joined.boiler, boiler || 1);
+          for (let t = 0; t <= trainArrives(r, cave); t++) {
+            assert.equal(trainAlong(joined, LINE2, t), LAP_S0 - trainAlong(r, cave, t));
+            assert.equal(trainSpeed(joined, LINE2, t), trainSpeed(r, cave, t));
+          }
         }
       }
   });

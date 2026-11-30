@@ -359,13 +359,16 @@ function trainIO(
         }
         if (due >= 0) return 'hold';
       }
-      // Each line takes its fit standing at the Village, after any wagon rollout and coupling. A running leg
-      // retains its own boiler row; the platform beat must not overlap the wagon's rollout.
+      // Slot origin selects the fitting depot. Routing and passenger calls still use the running line.
       const origin = RAIL_TRAINS[slot]!.line;
       const running = runLine(slot, joined);
       const caveFit = origin !== running && w.get(Line, lineId(w, origin))!.rev > 0;
       if (r.at === (caveFit ? joinedCaveStop(origin, 0) : 0))
         boilerAdopt(w, trainId(w, slot), caveFit ? origin : running);
+      else if (caveFit && r.at === 0 && r.boiler === 0)
+        // A cave slot first leaves the shed at the joined Village. Match the reflected standard
+        // cruise until it can take the paid flatbed at West landing.
+        w.mut(Train, trainId(w, slot))!.boiler = 1;
       if (!line2(slot)) {
         if (legKitLoad(w, slot, tick) === 'hold' || legRailheadHold(w, slot, tick) === 'hold') return 'hold';
         // The cart's hold is line 1's alone (its trains meet the cart); the greybox route's lines never wait for it.
