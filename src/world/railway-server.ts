@@ -260,6 +260,7 @@ export function railValid(w: World, e: RailAction, actor: Actor, tick = 0): bool
       if (e.train !== undefined)
         return (
           railInt(e.train, RAIL_TRAINS.length - 1) &&
+          !RAIL_TRAINS[e.train]!.cargo &&
           runningLine(w, e.train) === h.line &&
           nearTrain(w, e.train, tick, actor) &&
           actor.cadence(e.op)

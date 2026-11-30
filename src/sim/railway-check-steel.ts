@@ -20,6 +20,7 @@ import { cart, lines, rail, shed, steel, steelClock, trains } from './railway-ro
 import { aboard, ringJoined } from './railway-queries.ts';
 import { INSTALL_STEEL } from './railway-works-layout.ts';
 import { runningLine } from './railway-queries-trains.ts';
+import { tableOpen } from './railway-queries-works.ts';
 import { garageLineOpen, legDone, tradeRepickReached, tradeOpen } from './railway-queries-route.ts';
 
 const bad = (what: string): never => {
@@ -117,7 +118,7 @@ export function checkSteel(w: World, tick: number) {
         !allowed(line, l.boiler) ||
         !railInt(l.cargo, tick, -1) ||
         !railInt(l.cargoSite, 1) ||
-        (l.cargo < 0 ? l.cargoSite !== 0 : line !== LINE2 || bay < 1) ||
+        (l.cargo < 0 ? l.cargoSite !== 0 : line !== LINE2 || bay < 1 || !tableOpen(w, l.cargoSite)) ||
         (line <= LINE2 && (l.boiler >= 1 !== shed(w).ready >= 0 || (l.boiler >= 1 && shed(w).table !== 1))) ||
         (line === LINE2 && l.boiler >= 2 && bay < 1) ||
         (l.boiler === 3 && !legDone(w, 0)),
@@ -128,8 +129,7 @@ export function checkSteel(w: World, tick: number) {
     ts.some((r, slot) => {
       const line = runningLine(w, slot);
       const origin = RAIL_TRAINS[slot]!.line;
-      if (origin === ROW_LINE.cave && r.boiler >= 4)
-        return r.boiler !== 5 || ls[origin]!.boiler !== 5;
+      if (origin === ROW_LINE.cave && r.boiler >= 4) return r.boiler !== 5 || ls[origin]!.boiler !== 5;
       // A reflected standard slot keeps its cruise until adoption.
       if (line !== RAIL_TRAINS[slot]!.line && r.boiler === 1) return false;
       return !allowed(line, r.boiler) || (line <= LINE2 && r.boiler > ls[line]!.boiler);
