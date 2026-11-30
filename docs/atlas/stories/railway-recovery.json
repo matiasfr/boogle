@@ -6,7 +6,7 @@
   "steps": [
     {
       "hl": ["server"],
-      "text": "Playable line 1 uses rail-v09 rooms, disjoint from every classic v09 room. No old-build admission fences or save migrations are maintained. The isolated t1v01 spine and T1 personal claim keys remain.",
+      "text": "Production railway rooms use rail- plus the current world namespace, separate from classic rooms. The old t1v01 rooms were retired. T1 personal claim keys remain.",
       "cite": [
         {
           "file": "src/world/namespace.ts"
@@ -27,7 +27,8 @@
           "file": "server/src/host/railway-requests.ts"
         },
         {
-          "file": "src/world/rules/railway.ts"
+          "file": "src/world/railway-server.ts",
+          "symbol": "railValid"
         }
       ]
     },
@@ -78,7 +79,7 @@
           "file": "src/entities/railway/supply-view.ts"
         },
         {
-          "file": "src/adapters/railway.ts"
+          "file": "src/entities/railway/view.ts"
         },
         {
           "file": "src/railway-profile-browser.ts"

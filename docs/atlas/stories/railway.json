@@ -6,10 +6,10 @@
   "steps": [
     {
       "hl": ["you.features"],
-      "text": "The same eight back slots hold logs and stone. Accepted tree and rock harvests fill them; Local swings and flights never spend or create supply.",
+      "text": "Accepted tree and rock harvests add logs and stone to your back within its current capacity. Local swings and flights never spend or create supply.",
       "cite": [
         {
-          "file": "src/adapters/railway.ts"
+          "file": "src/world/railway-server.ts"
         },
         {
           "file": "src/entities/railway/sources.ts"
@@ -18,7 +18,7 @@
     },
     {
       "go": [["you.features", "you.world"]],
-      "text": "The host validates identity, reach and cadence, then durably stores an ordered request before publishing its acceptance.",
+      "text": "The host validates identity, reach and cadence and applies requests in order. When a command requires a durable save, its receipt waits for the save.",
       "cite": [
         {
           "file": "server/src/host/world-host.ts"
@@ -30,22 +30,22 @@
     },
     {
       "hl": ["you.world", "fr.world"],
-      "text": "Both worlds fund stations in order: T1 needs 24 logs; T2 needs 32 logs and 8 stone; T3 needs 40 logs and one beam. Each funded job captures its timing. Retrying cannot spend twice.",
+      "text": "The server funds stations in order. T1 needs 24 logs, T2 needs 32 logs and 8 stone, and T3 needs 32 logs and one beam. Each funded job captures its timing. Retrying cannot spend twice.",
       "cite": [
         {
           "file": "src/sim/railway-line-layout.ts"
         },
         {
-          "file": "src/sim/railway-line.ts"
+          "file": "src/sim/railway-sys-line1.ts"
         }
       ]
     },
     {
       "hl": ["you.world", "you.features"],
-      "text": "Only T3’s accepted 40 logs expose the shared proper axe. Twelve proper hits on the great tree produce one revision-fenced beam. An empty back claims it; optional help never creates another item.",
+      "text": "The lit forge makes the shared proper axe. At T3, twelve proper hits on the great tree produce one revision-fenced beam. An empty back claims it. The beam and logs can arrive in either order.",
       "cite": [
         {
-          "file": "src/sim/railway-line.ts"
+          "file": "src/sim/railway-sys-line1.ts"
         },
         {
           "file": "src/entities/railway/line-cargo.ts"
@@ -84,13 +84,16 @@
     },
     {
       "hl": ["you.world", "fr.world"],
-      "text": "After Q5 the server casts one revision-fenced boiler. Its accepted fit enables two train schedules. The line-2 kit moves forge rails and counted depot logs aboard, then unloads atomically at Far Head for Q6; every mirror derives pose from the train row and room tick.",
+      "text": "After Q5 the server casts one revision-fenced boiler. Fitting it starts both trains. The line-2 kit unloads forge rails and depot logs together at Far Head for Q6. Mirrors derive train pose from the train row and room tick.",
       "cite": [
         {
           "file": "src/sim/railway-train.ts"
         },
         {
-          "file": "src/sim/railway-systems.ts"
+          "file": "src/sim/railway-sys-line2.ts"
+        },
+        {
+          "file": "src/sim/railway-sys-trains.ts"
         },
         {
           "file": "src/world/railway-server.ts"
