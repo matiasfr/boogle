@@ -185,11 +185,11 @@ function auditSteelPairs(seed: { w: World; t: number }) {
 }
 
 // Keep the longer route replays spread across the trade files.
-export function outwardTrade(shard: 'yards' | 'gorge-and-cave-first') {
+export function outwardTrade(shard: 'canopy' | 'port' | 'gorge-and-cave-first') {
   for (const [town, slot, first, beforeStage, stage, partition] of [
     [2, 32, 8, 'ring-joined', 'gorge-reached', 'gorge-and-cave-first'],
-    [3, 48, 10, 'gorge-reached', 'canopy-reached', 'yards'],
-    [4, 64, 12, 'cave-mid', 'port-reached', 'yards'],
+    [3, 48, 10, 'gorge-reached', 'canopy-reached', 'canopy'],
+    [4, 64, 12, 'cave-mid', 'port-reached', 'port'],
     [4, 64, 12, 'cave-first-open', 'cave-first-reached', 'gorge-and-cave-first'],
   ] as const) {
     if (shard !== partition) continue;
@@ -394,10 +394,9 @@ export function outwardTrade(shard: 'yards' | 'gorge-and-cave-first') {
   }
 }
 
-export function railwayTradeRules() {
+function tradeRouteFixtures() {
   // Replay the shared freight and rider fixtures once, before registering their cases.
   const ON = buildSeedWorld('trains-on');
-  const FREIGHT = buildSeedWorld('freight-running');
   /** The footing wagon running (a later stage for the per-tick world check). */
   const WAGON = buildSeedWorld('wagon-on');
   /** The pier's twelve footings set (R2b's stone stop is on). */
@@ -407,6 +406,11 @@ export function railwayTradeRules() {
   /** The ring's bents footed, then the leaf raised: footings (the counterweight's) still owed. */
   const GAP = buildSeedWorld('gap-footed');
   const LEAF = buildSeedWorld('leaf-raised');
+  return { ON, WAGON, CROSSED, DECK, GAP, LEAF };
+}
+
+export function railwayTradeRules() {
+  const { ON, WAGON, CROSSED, DECK, GAP, LEAF } = tradeRouteFixtures();
 
   test('Ring joins before staking; a completed Ring plot sends its extra rider to the far queue only', async (t) => {
     const before = { w: copy(LEAF.w), t: LEAF.t };
@@ -969,6 +973,11 @@ export function railwayTradeRules() {
     Object.assign(w.mut(Aperture, w.single(Aperture))!, { set: WORKS.ring, cw: WORKS.counterweight });
     assert.equal(freightStop(w, slot, train(w, slot), TRADE.yards[QUARRY]!.stop, -1), true);
   });
+}
+
+export function railwayTradeRiders() {
+  const { ON, WAGON, CROSSED, DECK, GAP, LEAF } = tradeRouteFixtures();
+  const FREIGHT = buildSeedWorld('freight-running');
 
   // ---------------------------------------------------------------- R3's played route
   /** From a world at `wagon-on`, play every footing as it arrives, as a room would: the pier's off its rack into the
@@ -1422,13 +1431,18 @@ export function railwayTradeRules() {
   });
 }
 
-export function railwayTradeYards() {
+export function railwayTradeYards(shard: 'canopy' | 'port-and-stock') {
+  if (shard === 'canopy') {
+    outwardTrade('canopy');
+    return;
+  }
+
   const ON = buildSeedWorld('trains-on');
   const FREIGHT = buildSeedWorld('freight-running');
   /** Woken, the trains still asleep. */
   const ASLEEP = buildSeedWorld('awake');
 
-  outwardTrade('yards');
+  outwardTrade('port');
 
   test('a fresh railway starts with both yards full, nothing aboard or delivered, an empty strongbox and nobody waiting', () => {
     const w = createRailwayWorld();
