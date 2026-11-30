@@ -31,14 +31,32 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
   group.add(electric);
   const owned: THREE.BufferGeometry[] = [];
   const swatches = Object.values(spec.paintRegions).map((hex) => new THREE.Color('#' + hex));
-  const key = new URLSearchParams(location.search).get('livery') ?? 'Alpine';
-  const livery = Object.entries(spec.liveries).find(([id]) => id === key)?.[1] ?? spec.liveries.Alpine;
+  const key = new URLSearchParams(location.search).get('livery') ?? 'Silver';
+  const livery = Object.entries(spec.liveries).find(([id]) => id === key)?.[1] ?? spec.liveries.Silver;
   const finish = livery.map((hex) => new THREE.Color('#' + hex));
-  const doors = ['left_front', 'right_front', 'left_rear', 'right_rear'].map((s) => 'door_' + s);
-  for (const node of ['equipment', 'body', 'accent', 'pantograph', 'bogie_front', 'bogie_rear', ...doors]) {
-    if (cabView && node === 'door_left_front') continue;
+  const glass = painted.clone();
+  glass.transparent = true;
+  glass.opacity = 0.96;
+  glass.depthWrite = false;
+  const doors = ['left', 'right'].map((s) => 'door_' + s);
+  for (const node of [
+    'equipment',
+    'body',
+    'accent',
+    'glass',
+    'lights',
+    'pantograph',
+    'bogie_front',
+    'bogie_rear',
+    ...doors,
+  ]) {
+    if (cabView && node === 'door_left') continue;
     const piece = await part('engine-electric', 'electric_' + node, electric);
-    if (livery === spec.liveries.Alpine || !(node === 'body' || node === 'accent' || doors.includes(node))) continue;
+    if (node === 'glass')
+      piece.traverse((o) => {
+        if (o instanceof THREE.Mesh) o.material = glass;
+      });
+    if (livery === spec.liveries.Silver || !(node === 'body' || node === 'accent' || doors.includes(node))) continue;
     piece.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       const g = o.geometry.clone();
@@ -69,7 +87,7 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
       (await part('engine', 'engine_door', steam)).scale.x = side;
       for (const end of [-1, 1]) {
         const wheel = await part('place-kit', 'wheel', steam, true);
-        wheel.position.set(side * 0.5, ENGINE_WHEELS.r, end * ENGINE_WHEELS.z);
+        wheel.position.set(side * 0.5, ENGINE_WHEELS.r + 0.15, end * ENGINE_WHEELS.z);
         wheel.scale.set(1, ENGINE_WHEELS.r, ENGINE_WHEELS.r);
       }
     }
@@ -91,6 +109,7 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
     dispose() {
       diesel?.dispose();
       rider?.dispose();
+      glass.dispose();
       painted.dispose();
       iron.dispose();
       owned.forEach((g) => g.dispose());

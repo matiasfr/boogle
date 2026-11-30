@@ -1,26 +1,35 @@
-# Electric streamliner, round 3
+# Electric wedge
 
-Select **Electric streamliner** in the asset viewer. Its default is Alpine teal. The [four liveries](../engine-eras/electric/liveries.png) use one GLB, including the doors, on the same camera. The viewer accepts `livery=Alpine`, `Boogle`, `Night Mail` or `Wisteria`. Add `electricView=pair`, `standing` or `seated` for [engine A alongside](../engine-eras/electric/pair.png) or [Buddy in the front cab](../engine-eras/electric/cab.png). The viewer's Spin control orbits the engine. [Four angles](../engine-eras/electric/turntable.png).
+The selected wedge replaces the twin-cab model in the asset viewer. The [match](../engine-eras/electric/match.png) puts the picked concept beside the WebGPU model. The same raked windscreen meets the long window band, and the stripe runs down the cheek into the lamps. The near lamp sits more horizontally, the drop in the stripe is steeper and the glazing is flatter and lighter. The model has the raised single-arm collector requested for the electric.
 
-The [front, side and three-quarter sketch](../engine-eras/electric/reference.png) set the angular windscreen and raised collector before modelling. The [previz](../engine-eras/electric/previz.png) places it in the [railway still](../cutscenes-for-everyone/boiler-show-train.png). The Siemens Vectron suggested the upright faceted cab, the Bombardier TRAXX the flat equipment sides. The [round 2 design](../engine-eras/electric/round-2/turntable.png) retains the superseded lights and livery for comparison.
+## Size and clearance
 
-Set `electricView=diesel` for the [matched Coastliner comparison](../engine-eras/electric/diesel.png). The upright glass, slim ice-white lamps and raised collector make the electric read as the newer engine. Its short crash nose leaves the long, low silhouette for the bullet.
+| Dimension | Metres |
+| --- | ---: |
+| Length over nose and rear drawbar | 10.140 |
+| Width over door handles | 2.492 |
+| Rail to painted roof | 2.760 |
+| Rail to fixed supports with collector removed | 2.930 |
+| Rail to raised collector | 3.742 |
 
-| Rail-local envelope, metres | Length over ends | Rail to highest point | Width including steps |
-| --- | ---: | ---: | ---: |
-| Electric | 8.70 | 4.380 | 2.500 |
-| Fitted engine A | 4.675 | 3.295 | 2.310 |
+Gauge is 1.00 m. The rear drawbar centre is 0.52 m above rail. Both front crew doors cover a 1.00 m opening, with the seat facing the screen. Each door, each bogie and the collector has a separate node.
 
-The crash fairing reaches 0.33 m beyond its underframe at each end. Coupler tips add 0.02 m, at 0.52 m above rail to match the train drawbar. Four axles run on the 1 m gauge. The four side doors, two bogies and pantograph have independent nodes. The main enamel and accent have named regions and corresponding vertex swatches on the moving doors.
+- **Home Roundhouse turntable.** Fits centred on the 15.70 by 3.20 m deck with 0.354 m per side. See [bridge](../../../src/entities/railway/table-bridge.ts) and [Home layout](../../../src/place/home-station.ts).
+- **Works bay.** Fits the 11 m depth and 3.60 by 4.60 m opening. Length allowance is 0.86 m, overhead clearance with collector raised is 0.858 m. See [rotunda](../../../src/place/rotunda.ts).
+- **Home line 1 stop.** Misses. Holding the coupling end at s16.20 (stop s14, 1.60 m half-flatbed, 0.60 m gap) places the nose at s26.34, 5.57 m past the platform end at s20.77. The doorway spans s22.46 to s23.46 and also misses the deck. This is a dimensional check. See [island](../../../src/place/home-station.ts) and [cars](../../../src/entities/railway/cars.ts).
 
-| Existing space | Dimensional fit |
-| --- | --- |
-| Home Roundhouse bridge | Fits the 15.70 × 3.20 m deck. Home table radius is 8 m and the deck ends 0.15 m inside each rim. See [bridge](../../../src/entities/railway/table-bridge.ts) and [Home layout](../../../src/place/home-station.ts). |
-| Works bay | Fits a 3.60 m wide, 4.60 m high door and an 11 m deep bay. Raised-collector clearance is 0.22 m. See [rotunda dimensions](../../../src/place/rotunda.ts). |
-| Home road 1 island at its present stop | Miss. The stop is at s14.00. Keeping the 0.60 m gap after the 1.60 m half-flatbed puts the electric's rear at s16.20 and its forward end at s24.90. The 18 m deck ends at s20.77. The rear doors meet the deck and the forward doors are past it. The steps clear the platform edge laterally by 0.40 m. See [car spacing](../../../src/entities/railway/cars.ts), [train stops](../../../src/sim/railway-train.ts) and [Home island](../../../src/place/home-station.ts). |
+## What was opened
 
-The [inspection sheet](../engine-eras/electric/inspection.png) shows front, side, back and three-quarter in clay, part colour, wire and Workbench material. Node 26.13.0, Blender 5.3.0. Meshopt GLB hash `47855578ec33d01e`, 65,284 bytes, 4,954 triangles, ten named meshes. No invalid normals, degenerates or detected coplanar pairs. The wraparound screen is a front-facing skin so the occupant can see out. Colour is judged from the WebGPU stage. The source image, blockout, earlier media, GLB and full-resolution stage settings are in `.look/electric3` with the round 3 captures and in `.look/electric` for the original game still.
+The [concept](../engine-eras/electric/concept.png) and [three-view](../engine-eras/electric/three-view.png) agree on the nose, belt, side door and flush lamps. The sheet makes the rear blunter and supplies its glazing. The original sets the nose facets. I opened the four-angle blockout before adding the side windows and collector.
 
-The first front view exposed gaps where the LED lenses crossed the cheek facets. Splitting each lens at the facet edges restored continuous strips. The second repair brought the crash fairing forward and wrapped the glazing around each cab corner. The [head-on view](../engine-eras/electric/head.png) shows the raised diamond clearly. The underframe equipment boxes still merge into the chassis shadow at game distance.
+The [turn](../engine-eras/electric/turn.png) and [face](../engine-eras/electric/face.png) show the skirt over the wheels and both framed cheek lights. The [raking clay view](../engine-eras/electric/raking.png) shows the facets in the silver cheeks. The [comparison with A](../engine-eras/electric/side.png) and [Coastliner comparison](../engine-eras/electric/coastliner.png) show the electric's low roof and taller contact strip. [Seated Buddy](../engine-eras/electric/seated.png) clears the lintel and looks ahead, with the near crew door removed. [Four liveries](../engine-eras/electric/liveries.png) use the same body and accent regions. The viewer defaults to Silver and also accepts Boogle, Night Mail and Wisteria.
 
-The sprint end owes the asset viewer pair, the cab and four paint schemes. The game has no electric placement or rule changes. Boarding, bogie movement and stopping on a live line await wiring. Not tested on a device.
+The first repair lengthened the cheek lamp along its plane, sharpened the stripe kick, lined the cab and brought the seat into the doorway sightline. The next turn revealed floor and ceiling corners outside the tapered shell. The second repair trimmed those parts and opened up the comparison camera.
+
+The [inspection](../engine-eras/electric/inspection.png) covers all 16 views. Blender 5.3.0 reimported 1,564 assembled triangles. The GLB stores 1,312 triangles, including one shared 252-triangle bogie mesh used twice. It is 33,132 bytes. Normals are valid and there are zero degenerate triangles. The inspector flags three internal front-bogie/equipment triangle pairs behind the skirt. Body, door, glass and paint boundaries are intentionally open panel skins. No gameplay fixture or rule changes. Not tested on a device.
+
+## Reference prompt
+
+The built-in imagegen tool received the picked PNG as the identity and geometry reference, with this prompt:
+
+> Image 1 is the identity and geometry reference. Draw this exact wedge train in three orthographic elevations: front, side, back at one scale on one ground line, flat light, no perspective. Preserve the compact chamfered wedge nose, one continuous wraparound windscreen with a dark border extending into the framed window band, rounded crew door frame, silver-white shell, dark wheel skirt, red stripe dipping toward two narrow inset light bars on nose cheeks. Only change: replace rooftop exhaust and grille with a single raised electric pantograph on a low base; rest of roof clean. Neutral plain background, no labels.

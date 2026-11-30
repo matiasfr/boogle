@@ -114,7 +114,7 @@ export const descriptors: Record<string, AssetDescriptor> = {
     label: 'Electric streamliner',
     category: 'kit',
     rootNote:
-      'Modern twin-cab electric. electricView=diesel, pair, standing or seated. livery=Alpine, Boogle, Night Mail or Wisteria.',
+      'Chamfered wedge electric. electricView=diesel, pair, standing or seated. livery=Silver, Boogle, Night Mail or Wisteria.',
     motion: { kind: 'none', source: 'assets/src/engine-electric.py; raised pantograph' },
   },
   'passenger-car': {
