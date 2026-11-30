@@ -331,18 +331,11 @@ export function outwardTrade(shard: 'canopy' | 'port' | 'gorge-and-cave-first') 
         const seed = buildSeedWorld(stage);
         if (stage === 'port-reached' && kind === first) {
           await t.test(
-            'two requested Saltpan loads before building the Wall, including a capped resume during the first trip',
+            'two automatic Saltpan loads before building the Wall, including a capped resume during the first trip',
             () => {
               const live = { w: copy(seed.w), t: seed.t };
               const salt = () => towns(live.w)[4]!.salt;
               assert.equal(salt(), 0);
-              advance(live, 3000);
-              assert.equal(salt() + freightAboard(live.w, 4), 0);
-              assert.equal(yard(live.w, 4).stock, 8);
-              const source = TRADE.yards[4];
-              const id = RAIL_HALTS.findIndex((h) => h.line === source.line && h.stop === source.stop);
-              const call = () => assert.equal(act(live, 'a', 'rail.call', { id, dir: source.dir }), 1);
-              call();
               while (!freightAboard(live.w, 4) && live.t < seed.t + 16000) advance(live, 1);
               assert.equal(freightAboard(live.w, 4), 8);
               const carrier = trains(live.w).find((r) => r.freightOrigin === 5)!;
@@ -358,7 +351,6 @@ export function outwardTrade(shard: 'canopy' | 'port' | 'gorge-and-cave-first') 
               railResume(live.w, 36000, 999, live.t, railAwayCredit(36000));
               assert.equal(live.w.hash(), hash);
               for (const target of [8, 16]) {
-                if (target === 16) call();
                 while (salt() < target && live.t < seed.t + 32000) advance(live, 1);
                 assert.equal(salt(), target);
                 checkTrade(live.w, live.t);

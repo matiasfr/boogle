@@ -8,7 +8,6 @@ export function growingLines(
   freightNeed: number,
   thanks = '',
   goods: 'Stone' | 'Steel' | 'Salt' | 'Copper' = 'Stone',
-  kitOwed = false,
 ) {
   return [
     header,
@@ -22,9 +21,9 @@ export function growingLines(
         ? '[Placeholder: Build Plot 1 first]'
         : goods === 'Copper'
           ? '[Placeholder: High Gorge trains bring copper]'
-          : kitOwed
-            ? '[Placeholder: Wall kit first · Call at Saltpan & Quay]'
-            : `[Placeholder: ${goods === 'Salt' ? 'Saltpan' : goods === 'Stone' ? 'Quarry' : 'Ringworks'} trains · Pick 1 of 2 at 16]`,
+          : goods === 'Salt'
+            ? 'Saltpan trains bring salt'
+            : `[Placeholder: ${goods === 'Stone' ? 'Quarry' : 'Ringworks'} trains · Pick 1 of 2 at 16]`,
     ...(thanks ? [thanks] : []),
   ];
 }

@@ -26,7 +26,7 @@ import { buildSeedWorld, type SeedStage } from '../../src/sim/railway-seeds.ts';
 import { account, plot, rocks, till, town, trains } from '../../src/sim/railway-rows.ts';
 import { RAIL_ROCKS } from '../../src/sim/railway-works-layout.ts';
 import { HALT_YARDS } from '../../src/sim/railway-yard-layout.ts';
-import { plotBuilt, tillRate } from '../../src/sim/railway-queries-trade.ts';
+import { plotBuilt, plotsStaked, tillRate } from '../../src/sim/railway-queries-trade.ts';
 import { TRADE, TRADE_PCT } from '../../src/sim/railway-trade-layout.ts';
 import { townHas, townRead } from '../../src/sim/town-facts.ts';
 import { RAIL_PREDICTED } from '../../src/world/railway-predict.ts';
@@ -149,6 +149,26 @@ async function fixture(stage: SeedStage) {
     },
   };
 }
+
+test('an idle Quay room saves and reloads on both sides of the second plot stake', { timeout: 300000 }, async () => {
+  const f = await fixture('port-reached');
+  try {
+    const at = [QUAY_BOARD.x, QUAY_BOARD.y, QUAY_BOARD.z].map((v) => Math.round(v * 100));
+    assert.equal(f.send({ id: 64, kind: 12 }, 'alice', at).result?.status, 'accepted');
+    for (const [ticks, salt, offers] of [[1090, 8, []], [2942, 16, [1]]] as const) {
+      await f.step(ticks);
+      assert.equal(town(f.w, 4).salt, salt);
+      assert.deepEqual(plotsStaked(f.w, 4), offers);
+      railwayCheck(f.w, f.h.sync.world.tick);
+      await f.restart();
+      assert.equal(town(f.w, 4).salt, salt);
+      assert.deepEqual(plotsStaked(f.w, 4), offers);
+      railwayCheck(f.w, f.h.sync.world.tick);
+    }
+  } finally {
+    await f.close();
+  }
+});
 
 test('buy host: malformed ids and a player with no railway session cannot spend', async () => {
   const f = await fixture('house-ready');
