@@ -10,14 +10,14 @@ import { SEATED_HIPS, PLAYER_R } from './car-previz-parts.ts';
 export async function bulletPreviz(kit: KitPart, figure?: Figure) {
   const view = new URLSearchParams(location.search).get('engineView') ?? 'turn';
   const group = new THREE.Group();
-  const paint = material('paintedToy', { normals: 'authored' }).clone();
+  const paint = material('paintedToy').clone();
   paint.vertexColors = true;
   paint.color.set(0xffffff);
   const iron = material('paintedToy').clone();
   iron.color.set('#353842');
   const glazing = paint.clone();
   glazing.transparent = true;
-  glazing.opacity = view === 'seated' ? 0.28 : 0.9;
+  glazing.opacity = view === 'seated' ? 0.36 : 0.73;
   glazing.depthWrite = false;
   const livery = new URLSearchParams(location.search).get('livery') ?? 'pearl';
   const palette = Object.entries(spec.liveries).find(([id]) => id === livery)?.[1] ?? spec.liveries.pearl;
@@ -26,7 +26,7 @@ export async function bulletPreviz(kit: KitPart, figure?: Figure) {
     target: new THREE.Color('#' + palette[i]),
   }));
   const owned: THREE.BufferGeometry[] = [];
-  const deck = new THREE.CylinderGeometry(5.2, 5.24, 0.18, 48);
+  const deck = new THREE.CylinderGeometry(6.7, 6.74, 0.18, 48);
   const stagePart = async (parent: THREE.Object3D, asset: string, part: string) => {
     const node = await kit(asset, part);
     node.traverse((o) => {
@@ -53,6 +53,14 @@ export async function bulletPreviz(kit: KitPart, figure?: Figure) {
     parent.add(node);
     return node;
   };
+  const family =
+    view === 'coastliner' && figure
+      ? await (await import('./diesel-stage.ts')).dieselStage(null, kit, figure)
+      : undefined;
+  if (family) {
+    family.group.position.set(-2.15, 0.18, 0.55);
+    group.add(family.group);
+  }
   const compare = view === 'compare';
   const seated = view === 'seated';
   const cab = seated || view === 'standing';
@@ -60,11 +68,12 @@ export async function bulletPreviz(kit: KitPart, figure?: Figure) {
     const holder = new THREE.Group();
     group.add(holder);
     const steam = asset === 'engine';
-    holder.position.z = compare ? (steam ? -5.6 : 2.4) : 0;
+    holder.position.z = compare ? (steam ? -6.0 : 4.3) : 0;
     holder.position.y = 0.18;
-    if (!compare) {
+    if (family) holder.position.x = 2.15;
+    if (!compare && !family) {
       const table = new THREE.Mesh(deck, iron);
-      table.position.y = -0.09;
+      table.position.set(0, -0.09, -1.33);
       holder.add(table);
     }
     if (!steam) {
@@ -105,6 +114,7 @@ export async function bulletPreviz(kit: KitPart, figure?: Figure) {
     advance() {},
     dispose() {
       buddy?.dispose();
+      family?.dispose();
       owned.forEach((geo) => geo.dispose());
       glazing.dispose();
       paint.dispose();
