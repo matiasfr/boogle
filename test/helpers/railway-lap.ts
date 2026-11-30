@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import nodeTest, { type TestFn } from 'node:test';
 import { LAP_S0, LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from '../../src/sim/railway-lines.ts';
 import { lapRow, runLine, gorgeStop, lapRequests } from '../../src/sim/railway-lap.ts';
 import { LEG_TUNE, RAIL_GATES, ROW_LINE } from '../../src/sim/railway-route.ts';
@@ -45,7 +45,12 @@ import { rowLeverCall } from '../../src/entities/railway/lever-place.ts';
 import { createReturnSearch, returnCandidates, haltLandings } from '../../src/place/return-spot.ts';
 import { SEED_STAGES } from '../../src/sim/railway-seeds.ts';
 
-export function railwayLapRules() {
+export function railwayLapRules(shard: 0 | 1) {
+  const testFor = (partition: typeof shard) => (name: string, fn: TestFn) => {
+    if (partition === shard) void nodeTest(name, fn);
+  };
+  const test = testFor(0);
+  const replayTest = testFor(1);
   const cave = ROW_LINE.cave;
   const slot = RAIL_TRAINS.findIndex((t) => t.line === cave);
   const before = [4, 2, 2, 3, 3, 5],
@@ -54,7 +59,7 @@ export function railwayLapRules() {
   const old = stops(cave, before),
     through = stops(LINE2, after);
 
-  test('fast-forward from the lap to the next listed Wall stage keeps time moving forward', () => {
+  replayTest('fast-forward from the lap to the next listed Wall stage keeps time moving forward', () => {
     const index = SEED_STAGES.indexOf('lap-ride');
     const lapTick = buildSeedWorld('lap-ride').t;
     assert.ok(buildSeedWorld(SEED_STAGES[index - 1]!).t <= lapTick);
@@ -84,7 +89,7 @@ export function railwayLapRules() {
     assert.equal(act(s, 'a', 'rail.call', { id: gorge, dir: 1 }), 1);
   });
 
-  test('the lap shows the crossing after a three-second arrival', () => {
+  replayTest('the lap shows the crossing after a three-second arrival', () => {
     const s = buildSeedWorld('lap-ride');
     const gorge = through[gorgeStop]!;
     const crossing = RAIL_TRAINS.findIndex((_, k) => {
@@ -233,7 +238,7 @@ export function railwayLapRules() {
     return saved;
   }
 
-  test('the Wall seed captures the sixth lay before the through ride', () => {
+  replayTest('the Wall seed captures the sixth lay before the through ride', () => {
     const joining = aboutToJoin();
     advance(joining, 2);
     const closed = buildSeedWorld('wall-closed');
@@ -427,7 +432,7 @@ export function railwayLapRules() {
     }
     assert.fail('return search did not land at Port Quay');
   });
-  test('the arrived passenger coach passes the Gorge without a request or a copper load', () => {
+  replayTest('the arrived passenger coach passes the Gorge without a request or a copper load', () => {
     const s = unaudited(buildSeedWorld('arrived'));
     const copper = s.w.lookup(Yard, 5)!;
     let passed = false;

@@ -1,4 +1,4 @@
-// Partition 0/2 of the leg5 rules cases.
+// Wall rules and cave relay.
 import { leg5RulesShard } from './helpers/railway-leg5-rules.ts';
 
 leg5RulesShard(0);

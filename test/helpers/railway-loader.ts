@@ -43,24 +43,29 @@ import { railwayAtWorks } from '../../src/sim/railway-seed-works.ts';
 import { railwayAtRing } from '../../src/sim/railway-seed-ring.ts';
 import golden from '../fixtures/railway-golden.json' with { type: 'json' };
 
-export function loaderShard(shard: 0 | 1 | 2) {
+export function loaderShard(shard: 0 | 1 | 2 | 3) {
   const testFor = (partition: typeof shard) => (name: string, fn: TestFn) => {
     if (partition === shard) void nodeTest(name, fn);
   };
   const yardTest = testFor(0);
   const transferTest = testFor(1);
   const kitTest = testFor(2);
+  const wagonReloadTest = testFor(3);
 
   // Keep accepted fixture construction outside the individual unit-test budget, as golden shards do. yard-wagon and
   // yard-deck are built here as buildSeedWorld builds them (src/sim/railway-seeds.ts), on one yard-built world instead of
   // two: the Works and ring builders restore their source and never write it.
-  const YARD_BUILT = buildSeedWorld('yard-built'),
-    YARD = railwayAtWorks('wagon-on', YARD_BUILT);
+  let YARD: Seed;
   let DECK: Seed;
   let WAGON: Seed;
   let KIT_BASES: Record<'ring-joined' | 'steel-lit', Seed>;
-  if (shard === 0) DECK = railwayAtRing('deck-laid', YARD_BUILT);
-  if (shard === 1) WAGON = buildSeedWorld('wagon-on');
+  if (shard === 3) {
+    WAGON = buildSeedWorld('wagon-on');
+  } else {
+    const yardBuilt = buildSeedWorld('yard-built');
+    YARD = railwayAtWorks('wagon-on', yardBuilt);
+    if (shard === 0) DECK = railwayAtRing('deck-laid', yardBuilt);
+  }
   if (shard === 2)
     KIT_BASES = {
       'ring-joined': buildSeedWorld('ring-joined'),
@@ -161,7 +166,7 @@ export function loaderShard(shard: 0 | 1 | 2) {
     t.diagnostic(`ring eighteen set with instant carrying: ${(s.t - start) / 10} s`);
   });
 
-  transferTest(
+  wagonReloadTest(
     'L1: existing owed/aboard footings stay put when the yard completes; deterministic mid-load reload',
     () => {
       const s = copy(WAGON);
