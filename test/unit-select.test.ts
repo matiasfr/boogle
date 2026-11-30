@@ -21,7 +21,7 @@ import {
   unitPlan,
   unitTests,
 } from '../dev/ci/unit-select.ts';
-import { CI_UNIT_SHARDS, unitShards } from '../dev/ci/unit-shards.ts';
+import { CI_UNIT_SHARDS, defaultUnitWeight, unitShards } from '../dev/ci/unit-shards.ts';
 import { isMetaUrl, literal, walk } from '../dev/scan/parse.ts';
 import { REVIEW_PATHS } from '../dev/review-paths.ts';
 
@@ -154,6 +154,35 @@ test('a heavy alphabetically last file can start in the first wave of three work
     const finish = [0, 0, 0];
     for (const file of shard) finish[finish.indexOf(Math.min(...finish))]! += seconds(file);
     assert.ok(Math.max(...finish) <= 8);
+  }
+});
+
+test('unmeasured numbered split files inherit shared family weight across shards', () => {
+  const measured: Record<string, number> = {
+    'test/alpha.test.ts': 240,
+    'test/alpha-1.test.ts': 240,
+    'test/beta.test.ts': 180,
+  };
+  const files = [
+    'test/alpha.test.ts',
+    'test/alpha-1.test.ts',
+    'test/alpha-2.test.ts',
+    'test/alpha-3.test.ts',
+    'test/beta.test.ts',
+    'test/beta-2.test.ts',
+    'test/fresh.test.ts',
+  ];
+  const weight = defaultUnitWeight(files, (f) => measured[f]);
+  assert.equal(weight('test/alpha.test.ts'), 240);
+  assert.equal(weight('test/alpha-2.test.ts'), 120);
+  assert.equal(weight('test/alpha-3.test.ts'), 120);
+  assert.equal(weight('test/beta-2.test.ts'), 90);
+  assert.equal(weight('test/fresh.test.ts'), 1);
+  // With 3 workers per shard and real costs, every shard finishes within 240s when unmeasured splits inherit weight.
+  for (const shard of unitShards(files, 2, weight)) {
+    const finish = [0, 0, 0];
+    for (const file of shard) finish[finish.indexOf(Math.min(...finish))]! += weight(file);
+    assert.ok(Math.max(...finish) <= 240);
   }
 });
 
