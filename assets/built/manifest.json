@@ -108,7 +108,7 @@
   },
   "engine-diesel": {
     "source": "engine-diesel.py",
-    "sourceHash": "55792ab7d601ef03",
+    "sourceHash": "bb6574315e917f7d",
     "outHash": "ea167f585b3ace5b",
     "rawBytes": 134136,
     "bytes": 30480,
