@@ -2,21 +2,21 @@
 
 | Term | Meaning |
 |---|---|
-| Adapter | The render and input side of a lockstep system; reacts through `onApplied`, `onAfterTick`, `onSnapshot`. |
+| Adapter | The client side of a system, connecting its input or presentation to its rules or replicated state. |
 | Cell | One 1.25 m square of the world grid, `(i, j)` at x = i × 1.25 − 255, z = 255 − j × 1.25. |
-| Edit | A small op (`gift.toss`, `pile.take` ...) a client submits; the host stamps and broadcasts it. |
+| Edit | Historically, a replayed lockstep op. The live railway submits authenticated commands such as `r:edit` and receives receipts and replicas. |
 | Epoch | The ball ownership counter; the highest claim wins. |
-| Host | The server that runs the lockstep world, stamps edits and saves snapshots for every room. |
-| Host field | Host-kind state published in the lead's presence (`addHostField`). |
-| Lead | The tab the server picks to run Host-kind fields (the Boogler); it does not host the lockstep world. |
+| Host | The server that runs the room clock and shared rules, accepts commands, publishes replicas and saves checkpoints. |
+| Host field | Historical term for state published in the lead tab's presence. |
+| Lead | Historical term for a tab the server picked to publish Host fields. Lead election retired at v44. |
 | Key item | A catalog item the Boogler refuses (ball). |
-| Local / Owner / Host / Lockstep | The four sync kinds (DESIGN.md). |
+| Local / Owner / Host / Lockstep | Local and Owner are current sync kinds. Host and Lockstep were earlier kinds. Server is the current kind for shared authoritative outcomes (DESIGN.md). |
 | Perch | A spot that always gets its item back (the frisbee on the lighthouse deck). |
 | POI | Point of interest: a folder in `src/pois/` with a site and content. |
 | Presence | Each player's small JSON state, sent 20 times a second, latest wins. |
 | Room transport | `src/net/ws-room.ts`: joins a server-hosted room over WebSocket; reconnects after disconnection. Game presence and peer lifecycle live in `src/netplay/net.ts`. |
-| Rules module | The lockstep half of a system in `src/world/rules/`. |
-| Snapshot | The serialized world (every registered state, tick, seed, versions), for joiners and saves. |
+| Rules module | A module for world rules or saved state in `src/world/rules/`. |
+| Snapshot | The serialized server world at a tick, with its registered saved states. Joiners receive replicas. |
 | Stamp | A terrain shape a POI applies to the ground. |
 | Tick | 100 ms of lockstep time. |
 | Wary | The Boogler's state after 3 unforgiven launches: he runs from you. |
