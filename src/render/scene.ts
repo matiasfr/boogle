@@ -243,8 +243,8 @@ export function graphicsFailed() {
   bootMark('graphics-failed');
   const sub = lobbyNote(
     'gpu' in navigator
-      ? "This device's graphics can't start WebGPU, which Boogle needs to draw the island."
-      : 'Boogle needs WebGPU: open it in Chrome, Edge or Safari 26 (iPhone, iPad and Mac), or Firefox on Windows or a Mac.',
+      ? "This browser couldn't start 3D graphics for the island. Try reloading, or copy the room link below into Chrome, Edge, or Safari."
+      : "This browser can't draw the island here. Copy the room link below into Chrome, Edge, Safari 26 (iPhone, iPad, or Mac), or Firefox on Windows or Apple Silicon Mac.",
   );
   const enter = document.getElementById('enter') as HTMLButtonElement | null;
   if (enter) {
