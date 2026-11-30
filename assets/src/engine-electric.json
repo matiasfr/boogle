@@ -1,7 +1,45 @@
 {
-  "provenance": "Original Boogle toy. The Swiss Re 4/4 I suggests the rounded forehead and Japanese EF58 the sweep of the nose. Ivory enamel belt is this era's accent.",
+  "provenance": "Original twin-cab electric. EF58 supplied the swept nose and Swiss Re 4/4 I the rounded cab forehead. Appearance reference only.",
   "budgetKB": 256,
-  "ivory": "ffe4ab",
-  "noseOverhang": 0.12,
-  "notes": "Nose reaches 0.12 m ahead of the +2.00 m frame, lamp faces reach 0.148 m, inside A's buffers. Both axles use A's kit wheels. Skirts conceal their upper halves. Folded collector is fixed. Cab and coupling dimensions depend on engine.json."
+  "halfWidth": 1.18,
+  "noseShoulder": 2.66,
+  "noseLength": 1.6,
+  "floor": 1.05,
+  "door": [
+    1.3,
+    2.4
+  ],
+  "seat": [
+    -0.39,
+    1.54,
+    2.05
+  ],
+  "bogieCentre": 2.57,
+  "bogieWheelbase": 1.23,
+  "gauge": 1.0,
+  "couplingHeight": 0.52,
+  "paintRegions": {
+    "body": "126759",
+    "accent": "ffe6b5"
+  },
+  "liveries": {
+    "Alpine": [
+      "126759",
+      "ffe6b5"
+    ],
+    "Boogle": [
+      "e8392a",
+      "fff1d1"
+    ],
+    "Night Mail": [
+      "243f69",
+      "f1ad50"
+    ],
+    "Wisteria": [
+      "765183",
+      "d7edda"
+    ]
+  },
+  "notes": "Mid-length rail origin. Body tips at +/-4.26 m, 0.26 m ahead of the underframe ends. Rear coupling centre is at rail +0.52 m. Source swatches in COLOR_0 independently select body and accent including their patches on each sliding door. Both bogies pivot about their own bolster; collector is a separate rigid roof fitting.",
+  "dimensions": "L x H x W, metres: 8.70 x 3.78 x 2.50 over couplers, collector and steps. Engine A is 4.675 x 3.295 x 2.31. Home turntable deck 15.70 x 3.20 fits. Works door 3.60 x 4.60 and 11.0 m bay depth fit. Home road 1 stop at s14, coupling end at s16.20, nose end at s24.90: exceeds deck end s20.77 by 4.13 m. Rear door is alongside the deck; forward door misses."
 }

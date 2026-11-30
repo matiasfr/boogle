@@ -1,6 +1,7 @@
-// Inspection-only assembly of the electric and A, both using the shipped wheel and cab dimensions.
+// Round 2. Stage the electric in its own cab and wheel frame beside the original fitted engine.
+import spec from '../assets/src/engine-electric.json' with { type: 'json' };
 import * as THREE from 'three/webgpu';
-import { ENGINE_CAB, ENGINE_STOOL, ENGINE_WHEELS } from '../src/entities/railway/engine.ts';
+import { ENGINE_WHEELS } from '../src/entities/railway/engine.ts';
 import { material } from '../src/render/materials.ts';
 import type { KitPart } from './engine-previz.ts';
 import { SEATED_HIPS, PLAYER_R } from './car-previz-parts.ts';
@@ -24,32 +25,56 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
     target.add(piece);
     return piece;
   }
-  async function engine(id: string, x: number) {
-    const body = new THREE.Group();
-    body.position.x = x;
-    group.add(body);
-    for (const name of ['engine_body', 'engine_stool']) await part(id, name, body);
+  const electric = new THREE.Group();
+  electric.position.x = view === 'pair' ? -2 : 0;
+  group.add(electric);
+  const owned: THREE.BufferGeometry[] = [];
+  const swatches = Object.values(spec.paintRegions).map((hex) => new THREE.Color('#' + hex));
+  const key = new URLSearchParams(location.search).get('livery') ?? 'Alpine';
+  const livery = Object.entries(spec.liveries).find(([id]) => id === key)?.[1] ?? spec.liveries.Alpine;
+  const finish = livery.map((hex) => new THREE.Color('#' + hex));
+  const doors = ['left_front', 'right_front', 'left_rear', 'right_rear'].map((s) => 'door_' + s);
+  for (const node of ['equipment', 'body', 'accent', 'pantograph', 'bogie_front', 'bogie_rear', ...doors]) {
+    if (cabView && node === 'door_left_front') continue;
+    const piece = await part('engine-electric', 'electric_' + node, electric);
+    if (livery === spec.liveries.Alpine || !(node === 'body' || node === 'accent' || doors.includes(node))) continue;
+    piece.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const g = o.geometry.clone();
+      owned.push(g);
+      const colors = g.getAttribute('color');
+      for (let i = 0; i < colors.count; i++) {
+        const index = swatches.findIndex(
+          (c) =>
+            Math.abs(c.r - colors.getX(i)) + Math.abs(c.g - colors.getY(i)) + Math.abs(c.b - colors.getZ(i)) < 0.035,
+        );
+        const next = finish[index];
+        if (next) colors.setXYZ(i, next.r, next.g, next.b);
+      }
+      o.geometry = g;
+    });
+  }
+  if (view === 'pair') {
+    const steam = new THREE.Group();
+    steam.position.x = 2;
+    group.add(steam);
+    for (const name of ['body', 'stool', 'rods', 'boiler', 'lashing']) await part('engine', 'engine_' + name, steam);
     for (const side of [-1, 1]) {
-      if (!cabView || side !== -1) (await part(id, 'engine_door', body)).scale.x = side;
-      for (const sign of [-1, 1]) {
-        const wheel = await part('place-kit', 'wheel', body, true);
-        wheel.position.set(side * 0.5, ENGINE_WHEELS.r, sign * ENGINE_WHEELS.z);
+      (await part('engine', 'engine_door', steam)).scale.x = side;
+      for (const end of [-1, 1]) {
+        const wheel = await part('place-kit', 'wheel', steam, true);
+        wheel.position.set(side * 0.5, ENGINE_WHEELS.r, end * ENGINE_WHEELS.z);
         wheel.scale.set(1, ENGINE_WHEELS.r, ENGINE_WHEELS.r);
       }
     }
-    if (id === 'engine') {
-      for (const name of ['engine_boiler', 'engine_rods', 'engine_lashing']) await part(id, name, body);
-    }
   }
-  await engine('engine-electric', view === 'pair' ? -2 : 0);
-  if (view === 'pair') await engine('engine', 2);
   if (rider) {
     const seated = view === 'seated';
     // The played seated pose uses the same capsule offset as car-previz's riders.
     rider.group.position.set(
-      seated ? ENGINE_STOOL.x : 0.28,
-      seated ? ENGINE_STOOL.seat + SEATED_HIPS - PLAYER_R - 0.55 : ENGINE_CAB.floor,
-      ENGINE_STOOL.z + (seated ? 0.13 : 0),
+      seated ? spec.seat[0]! : 0.28,
+      seated ? spec.seat[1]! + SEATED_HIPS - PLAYER_R - 0.55 : spec.floor,
+      seated ? spec.seat[2]! + 0.13 : 1.85,
     );
     group.add(rider.group);
   }
@@ -61,6 +86,7 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
       rider?.dispose();
       painted.dispose();
       iron.dispose();
+      owned.forEach((g) => g.dispose());
     },
   };
 }

@@ -155,6 +155,28 @@
     "animations": [],
     "textures": []
   },
+  "engine-electric": {
+    "source": "engine-electric.py",
+    "sourceHash": "ce5230145fdecf01",
+    "outHash": "4718440772e5ffc4",
+    "rawBytes": 333788,
+    "bytes": 64132,
+    "triangles": 4604,
+    "nodes": [
+      "electric_accent",
+      "electric_body",
+      "electric_bogie_front",
+      "electric_bogie_rear",
+      "electric_door_left_front",
+      "electric_door_left_rear",
+      "electric_door_right_front",
+      "electric_door_right_rear",
+      "electric_equipment",
+      "electric_pantograph"
+    ],
+    "animations": [],
+    "textures": []
+  },
   "feeder-roller": {
     "source": "feeder-roller.py",
     "sourceHash": "33c90b849d25aa5b",
@@ -478,20 +500,5 @@
       "wing_paint_platform",
       "wing_paint_truck"
     ]
-  },
-  "engine-electric": {
-    "source": "engine-electric.py",
-    "sourceHash": "7de4df8a97099094",
-    "outHash": "62a356d0b05e7817",
-    "rawBytes": 178988,
-    "bytes": 36508,
-    "triangles": 2422,
-    "nodes": [
-      "engine_body",
-      "engine_door",
-      "engine_stool"
-    ],
-    "animations": [],
-    "textures": []
   }
 }

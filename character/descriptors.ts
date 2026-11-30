@@ -112,7 +112,7 @@ export const descriptors: Record<string, AssetDescriptor> = {
     label: 'Electric streamliner',
     category: 'kit',
     rootNote:
-      'Round 1. The whole asset includes both doors and kit wheels. electricView=pair, standing or seated stages the comparison and cab.',
+      'Twin-cab express. electricView=pair, standing or seated. livery=Alpine, Boogle, Night Mail or Wisteria.',
     motion: { kind: 'none', source: 'assets/src/engine-electric.py; fixed folded pantograph' },
   },
   'passenger-car': {
