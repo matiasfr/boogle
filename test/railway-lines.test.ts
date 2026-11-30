@@ -72,8 +72,10 @@ test("railLinePoint reads the catalog's 10 m samples, line 2's running on throug
   const line2 = RAIL_LINES[1]!.path;
   assert.deepEqual(line2.slice(line2.length - RING_PATH.length - LINE2_ON.length), [...RING_PATH, ...LINE2_ON]);
   RAIL_LINES.slice(0, 2).forEach((l, line) => {
-    for (let k = 0; k < l.path.length / 2; k++)
-      assert.deepEqual(railLinePoint(line, k * 1000), { x: l.path[k * 2], z: l.path[k * 2 + 1] });
+    for (let k = 0; k < l.path.length / 2; k++) {
+      const { x, z } = railLinePoint(line, k * 1000);
+      assert.deepEqual([x, z], [l.path[k * 2], l.path[k * 2 + 1]]);
+    }
   });
 });
 
