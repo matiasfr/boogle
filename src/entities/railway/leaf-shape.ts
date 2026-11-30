@@ -2,6 +2,7 @@
 // should rest for the pawl and the counterweight, and how it gets there. Raised on the pawl; once braced each hung
 // footing dips it a quarter; the last one (or the pawl knocked out with all four hung) swings it down, 2.5 s, ease-in.
 
+import { PLAYER_R } from '../../constants.ts';
 import { WORKS } from '../../sim/railway-works-layout.ts';
 import { RING_FORMATION } from '../../sim/railway-ring-layout.ts';
 
@@ -112,7 +113,7 @@ export const TOE_CLEAR_DEG = 60;
 export const TOE_SPEED = 6;
 export function toeShove(u: number, above: number, deg: number, falling: boolean, lat: number): number {
   if (!falling || deg > TOE_CLEAR_DEG) return 0;
-  if (lat < RING_FORMATION.left / 100 || lat > RING_FORMATION.right / 100) return 0;
+  if (lat < RING_FORMATION.left / 100 - PLAYER_R || lat > RING_FORMATION.right / 100 + PLAYER_R) return 0;
   if (u <= TOE_U - TOE_MARGIN || u >= TOE_U + 1 || above < -0.5 || above > 3) return 0;
   return TOE_SPEED;
 }

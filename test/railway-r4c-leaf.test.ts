@@ -51,13 +51,15 @@ const {
 } = shape;
 
 const DT = 1 / 60;
-test('the landing toe only shoves across the leaf deck', () => {
+test('the landing toe shoves a body whose collider overlaps either deck edge', () => {
   for (const [edge, outward] of [
     [RING_FORMATION.left / 100, -1],
     [RING_FORMATION.right / 100, 1],
   ] as const) {
     assert.equal(toeShove(259.5, 0, 20, true, edge), TOE_SPEED);
-    assert.equal(toeShove(259.5, 0, 20, true, edge + outward * 0.01), 0);
+    assert.equal(toeShove(259.5, 0, 20, true, edge + outward * (PLAYER_R / 2)), TOE_SPEED);
+    assert.equal(toeShove(259.5, 0, 20, true, edge + outward * PLAYER_R), TOE_SPEED);
+    assert.equal(toeShove(259.5, 0, 20, true, edge + outward * (PLAYER_R + 0.01)), 0);
   }
 });
 

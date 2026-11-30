@@ -41,7 +41,7 @@ import {
 import { TRAIN_STOPS, trainStopsOf } from '../src/sim/railway-train.ts';
 import { LOCO, TRAILER, TRAIN_CARS, TRAIN_OFFSETS, consistOf } from '../src/entities/railway/cars.ts';
 import { ENGINE, ENGINE_LONG_AHEAD } from '../src/entities/railway/engine.ts';
-import { MACHINE_GAP } from '../src/entities/railway/machine-model.ts';
+import { MACHINE_GAP } from '../src/entities/railway/machine-layout.ts';
 import {
   WORKS,
   WORKS_SEAMS,

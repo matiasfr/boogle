@@ -1,9 +1,10 @@
 // Pure mesh assembly: no scene, physics, loop or game state. Both the stage and Place use these materials.
 import * as THREE from 'three/webgpu';
 import { material } from '../../render/materials.ts';
+import { MACHINE_GAP } from './machine-layout.ts';
 import { panelMechanism, type RailBatch } from './machine-panels.ts';
 
-export const MACHINE_GAP = 3.7;
+export { MACHINE_GAP } from './machine-layout.ts';
 export const MACHINE_DECK = 0.7;
 export const MACHINE_CHAIRS = [-0.55, 0.55] as const;
 /** Chair seat top above the deck top (m): Buddy sits with his feet on the deck, his seated pose (Driving_Loop) hips this high. assets/src/track-layer.py CHAIR_SEAT. */
