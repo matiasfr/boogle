@@ -119,6 +119,7 @@ function materialPrint(m: THREE.Material) {
 type View = {
   update(dt: number, now: number): void;
   targets(): { id: string; verb: string; at: THREE.Vector3 }[];
+  ledges(): Record<string, number>;
   inspect(): unknown;
 };
 
@@ -242,14 +243,23 @@ export const secretsSource = (file = 'src/entities/finds/secrets-view.ts') =>
     .replace(/\bimport\((['"])([^'"]+)\1\)/g, (_, q: string, p: string) => `__lazy(${q}${p}${q})`);
 
 /** Builds the view over the bindings and reads back everything it placed. */
-export async function captureSecrets() {
+export async function captureSecrets(
+  checkReach?: (bump: number | undefined, open: number | undefined, ledge: number | undefined) => void,
+) {
   const c = await secretsBindings();
   const matrices = recordMatrices();
   try {
     const owner = c.createOwnedView();
+    const reachCalls: { at: V3; radius: number; ledge: number | undefined }[] = [];
     const { createSecretsView } = sourceModule<{
       createSecretsView(owner: unknown, store: unknown): Promise<View>;
-    }>(secretsSource(), c.bindings);
+    }>(secretsSource(), {
+      ...c.bindings,
+      inReach: (p: V3, at: V3, radius: number, ledge?: number) => {
+        reachCalls.push({ at, radius, ledge });
+        return inReach(p, at, radius, ledge);
+      },
+    });
     const view = await createSecretsView(owner, c.store);
     const meshes = () => {
       owner.root.updateMatrixWorld(true);
@@ -293,6 +303,10 @@ export async function captureSecrets() {
     c.me.body = { position: new THREE.Vector3(first.x + 2, first.y, first.z) };
     view.update(1 / 60, 4400);
     const targets = view.targets().map((t) => ({ id: t.id, verb: t.verb, at: [t.at.x, t.at.y, t.at.z] }));
+    const firstReach = (radius: number) =>
+      reachCalls.find(({ at, radius: r }) => r === radius && at.x === first.x && at.y === first.y && at.z === first.z)
+        ?.ledge;
+    checkReach?.(firstReach(1.25), firstReach(3.4), view.ledges().firstpull);
     return { built, colliders, bodies: c.bodies.length, placed, frame, targets, inspect: view.inspect() };
   } finally {
     matrices.restore();
