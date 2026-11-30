@@ -67,7 +67,7 @@
   "Continue in room x · prototype y" under Jump in instead) ([src/features/home-app.ts](../../src/features/home-app.ts)).
   Hidden tabs skip the game frame callback, including compute and drawing; the existing background world clock remains.
   A lost GPU device or WebGL context, thrown game frame or 60 consecutive GPU-checked failing draw submissions stops local frame work and shows
-  "The graphics stopped. Reload to keep playing in this room." in a dialog above any open menus. Reload stays available after context restoration.
+  "The graphics stopped. Reload to keep playing in this room." in a dialog above any open menus. The dialog includes the current room link. Reload stays available after context restoration.
   It never automatically reloads or resets the room. Reload uses the same URL and existing server-owned progress;
   it does not promise to restore unsaved personal state. The renderer's own lost-device guard is retained.
   Visibility transitions and failures record cause, visibility, time since transition and draw counts in session marks.
