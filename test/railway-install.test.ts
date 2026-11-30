@@ -1,4 +1,4 @@
-// Partition 1/4: boiler and handover fleet.
+// Boiler installs and adoption.
 import { installShard } from './helpers/railway-install.ts';
 
 installShard(0);

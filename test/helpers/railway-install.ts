@@ -92,7 +92,7 @@ import {
   steelHome,
 } from './rail.ts';
 
-export function installShard(shard: 0 | 1 | 2 | 3) {
+export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
   const testFor = (partition: typeof shard) => (name: string, optionsOrFn: TestOptions | TestFn, fn?: TestFn) => {
     if (partition !== shard) return;
     if (typeof optionsOrFn === 'function') void nodeTest(name, optionsOrFn);
@@ -102,6 +102,7 @@ export function installShard(shard: 0 | 1 | 2 | 3) {
   const tradeTest = testFor(1);
   const fleetTest = testFor(2);
   const portQuayTest = testFor(3);
+  const handoverTest = testFor(4);
 
   const [A, B, C] = LINE_SLOTS[LINE2] as [number, number, number];
   const ISLAND = 5;
@@ -124,7 +125,7 @@ export function installShard(shard: 0 | 1 | 2 | 3) {
   let GORGE: Seed;
   let FULL_HOME: Seed;
   let FULL_GORGE: Seed;
-  if (shard === 0 || shard === 2) {
+  if (shard === 0 || shard === 2 || shard === 4) {
     HOME = steelHome(railwayAtRing('ring-joined'));
     if (shard === 0) FULL_HOME = landed(HOME, STEEL.total);
   }
@@ -587,7 +588,7 @@ export function installShard(shard: 0 | 1 | 2 | 3) {
     ['standard', 0xb011e7, TRAIN_HEAD_PCT],
     ['standard', 0x0fa575, 0],
   ] as const)
-    (fleet === 'handover' ? test : fleetTest)(
+    (fleet === 'handover' ? handoverTest : fleetTest)(
       `${fleet} fleet ${seed.toString(16)} at ${headPct}%: ${FUZZ} ticks hold the blocks, service health and the 52.5 s mean`,
       (t) => {
         const r = fleetRun(fleet, seed, headPct);

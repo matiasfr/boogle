@@ -1,4 +1,4 @@
-// Partition 2/4 of the railway gift cases.
+// Gifted logs delivered by train, surpluses and Wall deliveries.
 import { giftTrainKitsShard } from './helpers/railway-gift.ts';
 
 giftTrainKitsShard();

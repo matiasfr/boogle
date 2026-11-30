@@ -37,7 +37,7 @@ import { steelPool } from '../../src/sim/railway-works-layout.ts';
 import { STEEL } from '../../src/sim/railway-ring-layout.ts';
 import { legKitDrop, tradeOpen } from '../../src/sim/railway-queries-route.ts';
 
-export function leg2RulesShard(shard: 0 | 1) {
+export function leg2RulesShard(shard: 0 | 1 | 2 | 3) {
   const CANOPY_LEG = RAIL_LEGS.findIndex((l) => l.id === 'bell-canopy');
 
   const INCLINE = RAIL_LEGS.findIndex((l) => l.id === 'incline'),
@@ -584,13 +584,13 @@ export function leg2RulesShard(shard: 0 | 1) {
     };
   }
   const SEED_LIST = [0xc0ffee, 0x777, 0x5eed, 0xbadd] as const;
-  for (const [label, canopy, strong] of [
-    ['leg 2 standard', false, false],
-    ['leg 2 mixed', false, true],
-    ['Canopy standard', true, false],
-    ['Canopy mixed', true, true],
+  for (const [partition, label, canopy, strong] of [
+    [0, 'leg 2 standard', false, false],
+    [1, 'Canopy standard', true, false],
+    [2, 'leg 2 mixed', false, true],
+    [3, 'Canopy mixed', true, true],
   ] as const) {
-    if (canopy !== (shard === 1)) continue;
+    if (partition !== shard) continue;
     test(`${label} service health at 75% headway`, { timeout: 1800000 }, (t) => {
       const failures: string[] = [];
       for (const seed of SEED_LIST) {
@@ -611,7 +611,7 @@ export function leg2RulesShard(shard: 0 | 1) {
     });
   }
 
-  if (shard === 1) {
+  if (shard === 3) {
     // Matched random demand on the same mixed-fleet save. The control keeps the original
     // Strong hold at Bell Rock for the departure tick only, restoring its dwell clock afterward.
     test('mixed bay riders: early departures and the delay to the second full rack', (t) => {
@@ -669,8 +669,9 @@ export function leg2RulesShard(shard: 0 | 1) {
       }
       assert.ok(released > 0);
     });
-    return;
   }
+
+  if (shard !== 2) return;
 
   test('replay: the same leg 2 ops from the same seed give the same hash, through a save', () => {
     const run = () => {
