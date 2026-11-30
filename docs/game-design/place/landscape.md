@@ -116,4 +116,4 @@ shoulders or the onscreen buttons zoom up to 2×. Interact, Escape, pad B/Menu o
 takes local input while the world continues. The cut is immediate and nothing drifts, so reduced motion needs no variant.
 Local only: no shared state or friend-following; construction and remote poses remain the scene's owners. Tuning is
 `telescopeTuning` in `src/entities/lookout/view.ts`. The [brief](../../brainstorms/telescope.md) remains proposed;
-recurrence/fun needs the owner's playtest. `?proto=place` keeps its own copy until D1.
+recurrence/fun needs the owner's playtest. The retired `?proto=place` address opens the current game.
