@@ -257,11 +257,14 @@ test('the couplings batch holds every train of the fleet, and the seated rider a
   // Review: guard the fleet against every consist, including coach, wagon and steel car.
   // Each slot is bounded independently even though only one wagon is fitted at a time. v62 (greybox leg 2): the ns and
   // bay lines' four train rows.
-  assert.equal(RAIL_TRAINS.length, 17);
-  assert.equal(couplingCapacity(RAIL_TRAINS.length), 85);
+  assert.equal(RAIL_TRAINS.length, 18);
+  assert.equal(couplingCapacity(RAIL_TRAINS.length), 90);
   for (const wagon of [false, true])
     for (const steel of [false, true]) {
-      const need = RAIL_TRAINS.reduce((n, { line }) => n + consistOf({ line, wagon, steel }).length - 1, 0);
+      const need = RAIL_TRAINS.reduce(
+        (n, { line, cargo: workTrain }) => n + consistOf({ line, wagon, steel, workTrain }).length - 1,
+        0,
+      );
       assert.ok(couplingCapacity(RAIL_TRAINS.length) >= need, `need ${need} coupling links`);
     }
   const view = fs.readFileSync('src/entities/railway/train-view.ts', 'utf8');

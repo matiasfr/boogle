@@ -38,7 +38,8 @@ import {
   WorksClock,
 } from '../../src/sim/railway-components.ts';
 import { BOILER_MAX, reqAdd } from '../../src/sim/railway-train.ts';
-import { LINE2, RAIL_TRAINS } from '../../src/sim/railway-lines.ts';
+import { CARGO_SLOT, LINE2, QUARRY_SIDING, RAIL_TRAINS } from '../../src/sim/railway-lines.ts';
+import { WORKS } from '../../src/sim/railway-works-layout.ts';
 import { ROW_LINE } from '../../src/sim/railway-route.ts';
 import { LINE_SLOTS } from '../../src/sim/railway-trains.ts';
 import { stopsOf } from '../../src/sim/railway-queries.ts';
@@ -366,7 +367,40 @@ export const BAD_WORLDS: readonly BadWorld[] = [
     site: 'trains fleet',
     message: 'railway: fleet',
     stage: X,
-    break: (w) => set(w, Train, { phase: 0 }, LINE_SLOTS[LINE2]!.at(-1)!),
+    break: (w) =>
+      set(
+        w,
+        Train,
+        { phase: 0 },
+        LINE_SLOTS[LINE2]!.findLast((slot) => !RAIL_TRAINS[slot]!.cargo)!,
+      ),
+  },
+  {
+    site: 'uncommissioned cargo train in service',
+    stage: X,
+    message: 'railway: cargo train',
+    break: (w) => set(w, Train, { phase: 0 }, CARGO_SLOT),
+  },
+  {
+    site: 'cargo train approaching the siding before its entry',
+    stage: J,
+    message: 'railway: siding approach',
+    break: (w) => {
+      set(w, Line, { cargo: 0 }, LINE2);
+      set(
+        w,
+        Train,
+        {
+          phase: 1,
+          arrived: WORKS.upgradeTicks + WORKS.rollTicks,
+          track: 1,
+          to: 1,
+          dest: QUARRY_SIDING.stand,
+          from: QUARRY_SIDING.entry,
+        },
+        CARGO_SLOT,
+      );
+    },
   },
   {
     site: 'trains rider ask',

@@ -1,4 +1,3 @@
-import { consistOf, roleIndex } from '../src/entities/railway/cars.ts';
 import { compiled, definitions } from '../src/prefab/catalogue.ts';
 import { prefabGolden } from './helpers/prefab-golden.ts';
 // Owner-requested step-8 goldens: execute the old seat construction blocks with recording services.
@@ -10,7 +9,7 @@ import * as THREE from 'three/webgpu';
 import { sourceFunction, sourceModule } from '../dev/level/source.ts';
 import { PLAYER_R } from '../src/constants.ts';
 import { RAIL_TRAINS } from '../src/sim/railway-lines.ts';
-import { SEAT_ID } from '../src/sim/seats.ts';
+import { benchPlaces, playerCarId, SEAT_ID } from '../src/sim/seats.ts';
 import type { Seat } from '../src/entities/railway/seat.ts';
 import type { Platform } from '../src/physics/platforms.ts';
 import type { Body } from '../src/physics/engine.ts';
@@ -96,17 +95,20 @@ function captureSeats() {
       instantiate,
     },
   );
-  const cars = RAIL_TRAINS.map((_, slot) => {
+  const cars = RAIL_TRAINS.map(({ cargo: workTrain }, slot) => {
     const passenger = car(`railway:train${slot}-1`);
     block(
       'src/entities/railway/train-view.ts',
-      "    {\n      const car = carByRole('player');",
+      "if (workTrain) {\n      const front = carByRole('player');",
       '    // The fitted boiler:',
       {
         owner,
         slot,
-        consist: consistOf({ line: 1, wagon: false, steel: false }),
-        roleIndex,
+        workTrain,
+        benchPlaces,
+        playerCarId,
+        seatMarker: () => new THREE.Group(),
+        wagon: { cargoFittings: () => new THREE.Group() },
         carByRole: () => passenger,
         PLAYER_R,
         PASSENGER_CAR_UPGRADED: false,
@@ -212,7 +214,7 @@ test('bench and stools follow their moving parent; contention retains the other 
       id: `machine-deck-${index}`,
       alt: [`machine-deck-${alternate}`],
     });
-  assert.equal(h.bodies.size, 18);
+  assert.equal(h.bodies.size, 1 + RAIL_TRAINS.length);
   h.owner.dispose();
   h.owner.dispose();
   assert.equal(h.registered.length, 0);
