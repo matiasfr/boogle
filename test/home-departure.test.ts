@@ -5,6 +5,9 @@ import { directStop, projectHome, homeStand } from '../src/sim/home-departure.ts
 import { CARGO_SLOT, LINE2, RAIL_LINES, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
 import { train } from '../src/sim/railway-rows.ts';
 import { railLinePoint } from '../src/sim/railway-line-path.ts';
+import { carPath } from '../src/entities/railway/car-path.ts';
+import { TRAILER } from '../src/entities/railway/cars.ts';
+import { LINES, railY } from '../src/place/layout.ts';
 import { runningLine } from '../src/sim/railway-queries-trains.ts';
 import { TRAIN_PHASE } from '../src/sim/railway-train.ts';
 import { ROW_LINE } from '../src/sim/railway-route.ts';
@@ -62,6 +65,16 @@ test('a bounded forecast selects the actual first passenger departure without mo
   assert.equal(seen.size, 2);
 });
 
+test('host deck profiles stay within five centimetres of the passenger deck along every running line', () => {
+  RAIL_LINES.forEach((l, k) => {
+    const y = carPath(k, k, true)?.y ?? ((s) => railY(LINES.north, s));
+    for (let cm = 0; cm <= (l.path.length / 2 - 1) * 1000; cm += 200) {
+      const s = cm / 100;
+      const deck = 50 * (y(s - 1.1) + y(s + 1.1)) + 100 * TRAILER.top;
+      assert.ok(Math.abs(railLinePoint(k, cm).y - deck) <= 5, `line ${k} at ${cm} cm`);
+    }
+  });
+});
 test('the host track sample used for early boarding supplies the deck elevation at Camp', () => {
   const camp = RAIL_LINES[0]!.halts[1]!;
   // An ordinary stationary passenger reference, independent of the rider and of either position message.

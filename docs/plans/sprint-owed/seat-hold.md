@@ -28,3 +28,4 @@ The review benchmark used 400 warm-up ticks and 10,000 measured ticks on wall-cl
 | Fixed | On | 1.10 | 2.77 | 4.16 | 35.04 | 0 |
 
 Both enabled runs matched all 36 departing slots and first-published ETAs exactly. Fixed overhead was 1.81 ms at p95 and 2.63 ms at p99. The reviewer previously measured 1.95/2.42 ms off and 17.2/41.3 ms on (p95/p99). This benchmark exercises one occupied room. Concurrent active rooms, repeated service changes, GC stalls and cold starts remain unmeasured; a simulation step already in progress can exceed its slice budget.
+Verification: 70/70 targeted tests passed. The final height and replay recheck passed 6/6, including the extra all-lines profile test. Each of the before/after benchmark runs passed. No fixtures were regenerated.
