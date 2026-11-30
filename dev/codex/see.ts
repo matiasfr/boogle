@@ -137,11 +137,9 @@ async function startNet(): Promise<import('../look/lib.ts').Stack> {
   const { createService, loadConfig } = (await import(
     pathToFileURL(path.resolve('server/src/server.ts')).href
   )) as typeof import('../../server/src/server.ts');
-  const { freePort } = (await import(
-    pathToFileURL(path.resolve('dev/look/lib.ts')).href
-  )) as typeof import('../look/lib.ts');
   const dataDir = fs.mkdtempSync(path.join(dir, 'boogle-net-'));
-  const port = await freePort();
+  // Bind an OS-assigned port on first start, then preserve the endpoint used by reconnecting pages.
+  let port = 0;
   let service: ReturnType<typeof createService> | undefined;
   const control = createServer((req, res) => {
     void (async () => {
@@ -157,7 +155,14 @@ async function startNet(): Promise<import('../look/lib.ts').Stack> {
             { log: () => {} },
           ),
         );
-        await service.listen(port);
+        try {
+          port = await service.listen(port);
+        } catch (error) {
+          const failed = service;
+          service = undefined;
+          await failed.close({ save: false });
+          throw error;
+        }
       } else {
         await service?.close({ save: req.url === '/save' });
         service = undefined;

@@ -7,13 +7,14 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
+import { stripVTControlCharacters } from 'node:util';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { createService, loadConfig } from '../../server/src/server.ts';
 import { installWarp, SKIP_DRAWS } from './warp.ts';
 import type { WarpHandle } from './warp.ts';
 import { startWarpServer } from './server-process.ts';
 import { checkInstall } from './install-check.ts';
-import { acquireBotSlot } from './bot-queue.ts';
+import { acquireBotSlot, type BotClass } from './bot-queue.ts';
 import { wgslPortabilityScript } from './wgsl-portability.ts';
 
 const require = createRequire(import.meta.url);
@@ -64,11 +65,14 @@ export const VIEWS: Record<string, Pose> = {
 };
 
 export const freePort = () =>
-  new Promise<number>((res) => {
-    const s = net.createServer().listen(0, '127.0.0.1', () => {
-      const p = (s.address() as net.AddressInfo).port;
-      s.close(() => res(p));
-    });
+  new Promise<number>((res, reject) => {
+    const s = net
+      .createServer()
+      .listen(0, '127.0.0.1', () => {
+        const p = (s.address() as net.AddressInfo).port;
+        s.close(() => res(p));
+      })
+      .once('error', reject);
   });
 
 // A checkout whose node_modules links to another's (before-after's old commit) loads its packages from the link's real
@@ -96,6 +100,68 @@ export default async (env: unknown) =>
 `,
   );
   return ['--config', wrapper];
+}
+
+async function startVite(dir: string, dataDir: string, sigPort: number) {
+  const config = linkedModulesConfig(dir);
+  for (let attempt = 1; ; attempt++) {
+    const port = await freePort();
+    const base = `http://127.0.0.1:${port}/`;
+    const vite = spawn(
+      process.execPath,
+      [
+        path.join(dir, 'node_modules/vite/bin/vite.js'),
+        ...config,
+        '--port',
+        String(port),
+        '--strictPort',
+        '--host',
+        '127.0.0.1',
+      ],
+      {
+        cwd: dir,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: {
+          ...process.env,
+          VITE_BOOGLE_SERVER: `http://127.0.0.1:${sigPort}`,
+          BOOGLE_VITE_CACHE_DIR: path.join(dataDir, 'vite'),
+        },
+      },
+    );
+    let exited = false;
+    let viteError = '';
+    let stdout = '';
+    let listening = false;
+    vite.stdout.on('data', (data) => {
+      if (listening) return;
+      stdout = (stdout + String(data)).slice(-4000);
+      // An HTTP response alone could be from the process that won the port.
+      listening = stripVTControlCharacters(stdout).includes(base);
+    });
+    vite.stderr.on('data', (data) => (viteError = (viteError + String(data)).slice(-4000)));
+    vite.on('error', (error) => (viteError = error.message));
+    const closed = new Promise<void>((resolve) => {
+      vite.once('close', () => {
+        exited = true;
+        resolve();
+      });
+    });
+    const close = async () => {
+      if (!exited && !vite.killed) vite.kill('SIGTERM');
+      await closed;
+    };
+    for (let t = 0; t < 150 && !exited; t++) {
+      if (listening) {
+        const response = await fetch(base, { signal: AbortSignal.timeout(1000) }).catch(() => undefined);
+        if (response?.ok && !exited) return { base, close };
+      }
+      await sleep(200);
+    }
+    const exitedBeforeListening = exited && !listening;
+    await close();
+    if (attempt < 3 && exitedBeforeListening && /EADDRINUSE|Port \d+ is already in use/i.test(viteError)) continue;
+    throw new Error(`vite did not start${viteError ? ': ' + viteError.trim() : ''}`);
+  }
 }
 
 // Starts Vite on a free port and our server in-process, hosting every room (so rooms work offline), with its saves in
@@ -139,54 +205,23 @@ export async function startStack({
         }),
       );
   const sigPort = child ? child.port : await server!.listen(0);
-  const port = await freePort();
-  const vite = spawn(
-    process.execPath,
-    [
-      path.join(dir, 'node_modules/vite/bin/vite.js'),
-      ...linkedModulesConfig(dir),
-      ...['--port', String(port), '--strictPort', '--host', '127.0.0.1'],
-    ],
-    {
-      cwd: dir,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        VITE_BOOGLE_SERVER: `http://127.0.0.1:${sigPort}`,
-        BOOGLE_VITE_CACHE_DIR: path.join(dataDir, 'vite'),
-      },
-    },
-  );
-  let viteError = '';
-  vite.stderr.on('data', (data) => (viteError = (viteError + String(data)).slice(-4000)));
-  vite.on('error', (error) => (viteError = error.message));
-  const base = `http://127.0.0.1:${port}/`;
-  let up = false;
-  for (let t = 0; t < 150 && !up; t++) {
-    if (vite.exitCode !== null || vite.signalCode !== null) break;
-    try {
-      up = (await fetch(base)).ok;
-    } catch {
-      await sleep(200);
-    }
-  }
-  if (!up) {
-    vite.kill('SIGTERM');
+  const closeServer = async () => {
     await child?.close();
     await server?.close({ save: false });
     fs.rmSync(dataDir, { recursive: true, force: true });
-    throw new Error(`vite did not start${viteError ? ': ' + viteError.trim() : ''}`);
-  }
+  };
+  const vite = await startVite(dir, dataDir, sigPort).catch(async (error) => {
+    await closeServer();
+    throw error;
+  });
   return {
-    base,
+    base: vite.base,
     dataDir,
     serverUrl: `http://127.0.0.1:${sigPort}`,
     clockUrl: child?.clockUrl,
     async close() {
-      if (!vite.killed) vite.kill('SIGTERM');
-      await child?.close();
-      await server?.close({ save: false });
-      fs.rmSync(dataDir, { recursive: true, force: true });
+      await vite.close();
+      await closeServer();
     },
   };
 }
@@ -213,7 +248,8 @@ export const browserChannel = () => {
 export const launch = async ({
   hardware = false,
   sharedLease = false,
-}: { hardware?: boolean; sharedLease?: boolean } = {}): Promise<Browser> => {
+  kind,
+}: { hardware?: boolean; sharedLease?: boolean; kind?: BotClass } = {}): Promise<Browser> => {
   // precise-memory-info: performance.memory in exact bytes, for the allocation counts in hitches.
   const args = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info'];
   const software = !!process.env.LOOK_SOFTWARE_GL && !hardware;
@@ -228,7 +264,7 @@ export const launch = async ({
   const lease = sharedLease
     ? { release() {} }
     : await acquireBotSlot(undefined, undefined, undefined, {
-        kind: hardware ? 'exclusive' : undefined,
+        kind: hardware ? 'exclusive' : kind,
       });
   try {
     const browser: Browser = await chromium.launch({ args, headless: !hardware, ...browserChannel() });

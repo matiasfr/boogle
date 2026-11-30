@@ -104,6 +104,11 @@ test('direct and broker operations use the same classification', () => {
   assert.equal(botClass('net', []), 'shared');
   assert.equal(botClass('ws-run', []), 'shared');
   assert.equal(botClass('ws-run', ['--load']), 'timed');
+  assert.equal(botClass('scenario', ['smoke']), 'timed');
+  assert.equal(botClass('scenarios', []), 'timed');
+  assert.equal(botClass('boot-time', []), 'timed');
+  assert.equal(botClass('cold-launch', []), 'timed');
+  assert.equal(botClass('cold-launch', ['--jump']), 'exclusive');
   assert.equal(botClass('perf', ['--render']), 'exclusive');
   assert.equal(botClass('perf', ['--hardware']), 'exclusive');
   assert.equal(botClass('hitches', []), 'exclusive');
@@ -205,9 +210,16 @@ test('an overdue long job can start ahead of a short job and a yielding higher-r
   const yielding = { ...ticket(3, true, now - 5 * 60_000), rank: 2, kind: 'timed' as const };
   const waiting = [overdue, short, yielding];
   const eligible = waiting.filter((me) =>
-    mayStart(me, waiting.filter((t) => t !== me && ahead(t, me, true, now)), 1),
+    mayStart(
+      me,
+      waiting.filter((t) => t !== me && ahead(t, me, true, now)),
+      1,
+    ),
   );
-  assert.deepEqual(eligible.map((t) => t.file), [overdue.file]);
+  assert.deepEqual(
+    eligible.map((t) => t.file),
+    [overdue.file],
+  );
 });
 
 test('a short job queued after a long one takes the freed slot first', { timeout: 15_000 }, async () => {

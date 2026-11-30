@@ -3,7 +3,8 @@
 // dev/look/counts.ts). `--hardware` opens a visible browser and samples real frames for 5 seconds;
 // `--seconds N` (1–30), `--view NAME`, `--size 1210x702` and `--query 'k=v'` select the sample (default: the production
 // entry). Counts stay timing-free. `--rail-seed <stage>` starts the room from an accepted railway server save, as look's
-// (dev/look/rail-seed.ts). A view in PLACES below also stands the body somewhere and starts from its seed, so what is
+// (dev/look/rail-seed.ts). `--cam x,y,z --look x,y,z` fixes the camera; `--at x,y,z` stands the body nearby to load
+// scenery. A view in PLACES below also stands the body somewhere and starts from its seed, so what is
 // resident by distance is there: `npm run perf -- --view canopy` (add `--hardware` for frame time on this GPU).
 // Render: draw calls, triangles, shadow-pass calls, geometries and shader stages (vertex and fragment, deduplicated) for the island as you enter it.
 // Counts come from renderer.info and are exact; headless software rendering makes
@@ -20,6 +21,23 @@ import type { Stack } from './lib.ts';
 import { startRun, finishRun, runOpen } from './verdict.ts';
 
 const argv = process.argv.slice(2);
+if (argv.includes('--help')) {
+  console.log(`npm run perf -- [--render|--sim] [--hardware] [--seconds N] [--size WxH] [--query 'k=v']
+  [--view NAME] [--cam x,y,z --look x,y,z] [--at x,y,z]
+  [--rail-seed STAGE | --url URL] [--json FILE] [--verdict FILE]
+  --cam and --look set a fixed camera in world metres. --at moves the player to load nearby scenery.
+  Named places include roundhouse, wall (High Gorge), and home-green (Home Round).`);
+  process.exit(0);
+}
+function coordinates(flag: string): number[] | undefined {
+  const index = argv.indexOf(flag);
+  if (index < 0) return;
+  const parts = argv[index + 1]?.split(',') ?? [];
+  const values = parts.map(Number);
+  if (parts.length !== 3 || parts.some((part) => !part.trim()) || values.some((value) => !Number.isFinite(value)))
+    throw new Error(`${flag} needs three finite coordinates (x,y,z)`);
+  return values;
+}
 const url = argv.includes('--url') ? argv[argv.indexOf('--url') + 1] : null;
 const hardware = argv.includes('--hardware');
 const doRender = !argv.includes('--sim');
@@ -62,7 +80,7 @@ const place = viewName ? PLACES[viewName] : undefined;
 const railSeed = railSeedArg ?? place?.seed;
 // The stand: a staging teleport repeated until the areas near it settle (as dev/look/evals/leg2-counts.ts), then a
 // few seconds for the body to land and the trains to pose.
-const STAND = ([x, y, z]: number[]) => `
+const STAND = ([x, y, z]: number[], requireArea: boolean) => `
   const { me } = await import('/src/player/player.ts');
   const { teleport } = await import('/src/physics/engine.ts');
   const { routeAreas, routeAreasPending } = await import('/src/entities/route-greybox/state.ts');
@@ -73,11 +91,12 @@ const STAND = ([x, y, z]: number[]) => `
     await wait(100);
   }
   const near = () => [...routeAreas.values()].some((a) => a.mounted && Math.hypot(a.x - ${x}, a.z - ${z}) < 400);
-  for (let k = 0; routeAreasPending(${x}, ${z}) || !near(); k++) {
+  for (let k = 0; ; k++) {
     if (k > 600) throw new Error('perf stand: the route areas near the stand never mounted');
     teleport(me.body, ${x}, ${y}, ${z});
     me.body.velocity.set(0, 0, 0);
     await wait(100);
+    if (!routeAreasPending(${x}, ${z}) && (!${requireArea} || near())) break;
   }
   await wait(4000);
   return { at: [me.body.position.x, me.body.position.y, me.body.position.z].map((v) => Math.round(v * 10) / 10),
@@ -184,6 +203,13 @@ try {
   if (!Number.isFinite(seconds) || seconds < 1 || seconds > 30) throw new Error('--seconds must be 1–30');
   if (argv.includes('--view') && (!viewName || !(VIEWS[viewName] ?? PLACES[viewName])))
     throw new Error('Unknown --view; use ' + [...Object.keys(VIEWS), ...Object.keys(PLACES)].join(', '));
+  const cam = coordinates('--cam');
+  const look = coordinates('--look');
+  if (!!cam !== !!look) throw new Error('--cam and --look must be used together');
+  const at = coordinates('--at');
+  const stand = at ?? place?.stand;
+  if (argv.includes('--rail-seed') && (!railSeedArg || railSeedArg.startsWith('--')))
+    throw new Error('--rail-seed needs a stage');
   if (railSeed && url) throw new Error('--rail-seed needs a local stack, not --url');
   stack = await startStack({ url });
   browser = await launch({ hardware });
@@ -203,15 +229,21 @@ try {
     ...(room ? { room, out: path.resolve('.look/perf') } : {}),
     ...(size ? { size } : {}),
   });
-  if (place) console.log(`stood at ${viewName} (${railSeed}):`, JSON.stringify(await g.eval(STAND(place.stand))));
+  if (stand)
+    console.log(
+      `stood at ${at ? at.join(',') : viewName} (${railSeed ?? 'fresh room'}):`,
+      JSON.stringify(await g.eval(STAND(stand, !at))),
+    );
   if (doRender) {
-    if (jsonOut || viewName) {
-      const { cam, look, fov } = place ?? VIEWS[viewName ?? 'overview']!;
-      const pose = `${JSON.stringify(cam)}, ${JSON.stringify(look)}, ${fov ?? null}`;
-      await g.eval(`window.__debugCam.set(${pose});`);
+    const custom = cam && look ? { cam, look } : undefined;
+    const pose = custom ?? place ?? (jsonOut || viewName ? VIEWS[viewName ?? 'overview'] : undefined);
+    if (pose) {
+      await g.view(pose);
       await sleep(6000);
     }
-    const measuredView = viewName ?? (jsonOut ? 'overview' : 'player camera');
+    const measuredView = custom
+      ? `cam ${custom.cam.join(',')} look ${custom.look.join(',')}`
+      : (viewName ?? (jsonOut ? 'overview' : 'player camera'));
     // Capture the settled scene before the shadow toggle can temporarily drop meshes from the frame.
     if (place) console.log('still', await g.still(`perf-${viewName}`));
     const row = { ...(await g.eval(STATS)), measuredView, railSeed: railSeed ?? null };

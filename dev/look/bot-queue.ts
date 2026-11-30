@@ -39,7 +39,12 @@ type Ticket = {
   shared?: boolean;
 };
 export function botClass(operation: string, args: readonly string[], long = args.includes('--long')): BotClass {
-  if (args.includes('--hardware') || ['perf', 'hitches', 'bench', 'cold-start'].includes(operation)) return 'exclusive';
+  if (
+    args.includes('--hardware') ||
+    ['perf', 'hitches', 'bench', 'cold-start'].includes(operation) ||
+    (operation === 'cold-launch' && args.includes('--jump'))
+  )
+    return 'exclusive';
   const players = args.lastIndexOf('--players');
   const twoPlayers = players >= 0 && Number(args[players + 1]) === 2;
   if (
@@ -47,7 +52,7 @@ export function botClass(operation: string, args: readonly string[], long = args
     twoPlayers ||
     (operation === 'ws-run' && args.includes('--load')) ||
     ['--real', '--video', '--curves', '--curves-vs', '--target'].some((flag) => args.includes(flag)) ||
-    ['boot-time', 'cold-launch', 'clip'].includes(operation)
+    ['scenario', 'scenarios', 'boot-time', 'cold-launch', 'clip'].includes(operation)
   )
     return 'timed';
   return 'shared';

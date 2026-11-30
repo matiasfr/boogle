@@ -30,6 +30,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Browser, Page } from 'playwright';
 import { startStack, launch, Game, VIEWS, sleep, reportGfxErrors, root } from '../look/lib.ts';
+import { botClass } from '../look/bot-queue.ts';
 import { finishRun, startRun } from '../look/verdict.ts';
 import type { GameOpts, Stack } from '../look/lib.ts';
 
@@ -117,7 +118,7 @@ startRun(path.join(outputRoot, 'verdict.json'), { checkout: root });
 try {
   if (toRun.length) {
     stack = await startStack({ url });
-    browser = await launch();
+    browser = await launch({ kind: botClass('scenario', process.argv.slice(2)) });
   }
   // Both are set whenever the loop below has a scenario to run.
   const st = stack as Stack;
