@@ -117,7 +117,7 @@ optional later-stage seed in step 5.
    marked placeholder saying what the line must do (for example `[owner's line: says hello and points at the table]`).
    Files: `src/entities/town/residents.ts`, `town-lines.ts`. Proof: `--rail-seed house-built`, player at the door:
    `…` from 20 m, Talk within reach, the placeholder card open.
-4. **[x] The train set. View-only.** (Built: a 1.8 × 2.8 m board at 1:250, laid stretches only; [place](../game-design/place.md#the-town-you-can-go-into).) `src/entities/town/model-railway.ts`: a baseboard of about 3 × 2 m in the front room,
+4. **[x] The train set. View-only.** (Built: a 1.8 × 2.8 m board at 1:250, laid stretches only; [place](../game-design/place/town.md#the-town-you-can-go-into).) `src/entities/town/model-railway.ts`: a baseboard of about 3 × 2 m in the front room,
    laid stretches of line 1 and line 2 on their real curves, fitted to the lines' extent; a halt board at each laid
    halt; the trains from the shared sample; the newest stretch bright for a while after its completion tick (the same
    for every player). The reader is lifted from `view.ts` and shared with the museum (suggestion 4). Proof: an eval

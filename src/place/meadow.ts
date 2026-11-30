@@ -1,4 +1,4 @@
-// The meadow on Home's ground (docs/game-design/place.md, "The meadow"; owner, 14 November 2026: "I love the meadow").
+// The meadow on Home's ground (docs/game-design/place/meadow.md, "The meadow"; owner, 14 November 2026: "I love the meadow").
 // This file is what the ground's material needs before the land is built: the meadow's maps as textures, the lawn's
 // tint (four of the lawn's own greens in large soft patches, everywhere grass is drawn) and the far flowers, which are
 // colour specks painted in the lawn where the planted ones (meadow-flowers.ts) have thinned out. One lawn layer for

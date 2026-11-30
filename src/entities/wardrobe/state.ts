@@ -1,4 +1,4 @@
-// The wardrobe: what you own and what you wear (docs/plans/place-retirement.md, T4; docs/game-design/place.md,
+// The wardrobe: what you own and what you wear (docs/plans/place-retirement.md, T4; docs/game-design/place/finds.md,
 // "The wardrobe"). Ownership is Personal Local, a localStorage store per world and player that a world bump prunes;
 // what you wear (and what you're trying on) is Owner presence `wardrobe`, so others see it. The pet slot's stowaway
 // (C2) isn't worn but follows you: it is saved with what you wear, and its presence is `stowaway`, a riding flag only.

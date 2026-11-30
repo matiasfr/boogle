@@ -30,7 +30,7 @@ const northHead = { x: LINES.north.xs[0]!, z: LINES.north.zs[0]! };
 const eastHead = { x: LINES.east.xs[0]!, z: LINES.east.zs[0]! };
 /** The walk across the apron between the two buffer ends. */
 export const APRON_CONNECTOR = Math.hypot(northHead.x - eastHead.x, northHead.z - eastHead.z);
-/** The boiler's carry: "546 m home, about 98 s" (docs/game-design/place.md, The run 7). */
+/** The boiler's carry: "546 m home, about 98 s" (docs/game-design/place/run.md, The run 7). */
 export const BOILER_MPS = EAST.head / 98;
 
 export function workRides(ride: MapData['ride']): WorkRide[] {

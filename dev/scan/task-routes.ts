@@ -177,7 +177,7 @@ export const TASK_ROUTES: Record<string, Route[]> = {
       readIf: [
         {
           when: 'Changing earned place hats or clothes',
-          refs: ['docs/game-design/place.md#the-run', 'docs/game-design/player.md#the-buddy-and-the-follow-camera'],
+          refs: ['docs/game-design/place/run.md#the-run', 'docs/game-design/player.md#the-buddy-and-the-follow-camera'],
         },
         {
           when: 'Changing clothes presence',
@@ -418,7 +418,7 @@ export const TASK_ROUTES: Record<string, Route[]> = {
         'docs/agents/context.md#design-work-rules',
         'docs/decisions.md#decided',
       ],
-      readIf: [decisionTopics, { when: 'Changing the place prototype', refs: ['docs/game-design/place.md#the-run'] }],
+      readIf: [decisionTopics, { when: 'Changing the place prototype', refs: ['docs/game-design/place/run.md#the-run'] }],
       sync: 'Choose per state; lockstep number changes need a separate proto room',
       checks: `${look}; one gut question and one line on the change; nothing waits for a playtest`,
       lookalikes: ['src/proto/flags.ts', 'src/entities'],

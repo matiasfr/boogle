@@ -1,4 +1,4 @@
-// The secrets on the production railway (docs/plans/place-retirement.md, F2; docs/game-design/place.md, "Secrets" and
+// The secrets on the production railway (docs/plans/place-retirement.md, F2; docs/game-design/place/finds.md, "Secrets" and
 // "Secrets in the live game"): ported from Place's tech.ts "what's hidden" and the data in tech-layout.ts (SECRETS).
 // Each is a box with a cosmetic only it gives, on a path you've walked, with something that makes you look twice. Walk
 // into it (1.25 m) or Open it, and its show and card are the station boxes' (../../render/crate-show.ts, the railway's

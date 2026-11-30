@@ -8,7 +8,7 @@ _Note added 6 November 2026: the owner moved the main-game target to roughly six
 
 **Use hook, then glider in this slice; reserve double jump for a later area's upgrade.** The [3 November run](../../playtests.md#2026-11-03-round-4-two-players-the-default-url) had ten minutes from double jump to hook, but only 49 seconds from hook to glider. The owner wants double jump later; Grant accepted the early version for the slice. These are unresolved pacing calls, not an approved reversal of [round 4's order](../../plans/round-4.md#the-run).
 
-The newer [bot measurement](../../game-design/place.md#measured) is 23:54 including its tour, with the pier at 20:51.53. It does not remeasure the human ability intervals. Nearby trees cut path-to-depot from 9:09 to 2:49, so relying on hauling to space unlocks is especially fragile. Do not restore long carries, increase bills or add timers to make room for three abilities.
+The newer [bot measurement](../../game-design/place/measured.md#measured) is 23:54 including its tour, with the pier at 20:51.53. It does not remeasure the human ability intervals. Nearby trees cut path-to-depot from 9:09 to 2:49, so relying on hauling to space unlocks is especially fragile. Do not restore long carries, increase bills or add timers to make room for three abilities.
 
 **What spreads them is separate access and use, not slower pickups.** Following the [movement research's teaching pattern](../../research/movement-abilities.md#5-teach-on-a-little-great-plateau): place a reachable hook pickup and safe first pull by the first depot connection; use it on the quarry lever and an optional familiar side route; make the tower a later return after the quarry connection, with the glider still its summit reward and the sea gate still its consequence. A whole construction/exploration beat separates hook practice from the ascent. Preserve the tower platforms visible from the start.
 
@@ -16,7 +16,7 @@ That requires **physically separating the hook lesson from the tower entrance**.
 
 ## What moving double jump breaks
 
-The [as-built technology](../../game-design/place.md#ancient-technology-round-4-exploring) and [`tech-layout.ts`](../../../src/place/tech-layout.ts) establish these dependencies:
+The [as-built technology](../../game-design/place/abilities.md#ancient-technology-round-4-exploring) and [`tech-layout.ts`](../../../src/place/tech-layout.ts) establish these dependencies:
 
 - **Hook pickup and quarry lever:** both sit 2.2 m above their approaches, beyond the intended single jump. Give the hook a base-movement approach and the lever a reachable hook landing. Otherwise removing double jump blocks the main line before the glider/sea gate.
 - **Early lesson and secrets:** the pillar block and lookout shelf teach/reward double jump; finders' bay can hand out their missed prizes at the hook. Keep them optional future revisits and defer their recovery trigger, so the later ability still opens something. The running `double-jump-challenge` job was visible in local job status; reconcile its result before relocation, without duplicating or discarding its work.

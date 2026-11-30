@@ -1,4 +1,4 @@
-// Putting your back down in one press (docs/brainstorms/station-deposit.md build 0, docs/game-design/place.md "Setting
+// Putting your back down in one press (docs/brainstorms/station-deposit.md build 0, docs/game-design/place/production-t1.md "Setting
 // the load down"). Composed on the client from the ops that exist: `rail.drop` for every pile (it takes up to 8 a pile,
 // so a full back of 16 is two), then whatever the press was for. The host applies them in order; nothing new is on the
 // wire. Used by hold Drop (sources.ts) and by shouldering a footing, the great beam or the boiler with a loaded back.

@@ -6,7 +6,7 @@ Splitting up beats staying together, with an optional toy only two can make. Bil
 
 ## Design calls
 
-**The split change: rails ride the cart.** Reasons, from the code and `place.md#measured`:
+**The split change: rails ride the cart.** Reasons, from the code and [Place measurements](../game-design/place/measured.md#measured):
 - A chop stack by the tree can't pay. Each log costs `1/chop + 1/haul` of a person's time, so two people both cycling move `2/(1/c + 1/h)`, and a chopper plus a porter move `min(c, h)`, which is never more.
 - Only a vehicle's batch beats that. Trains can't carry it alone: they arrive at 26:37 of 29:32, with 27 s of carrying left.
 - The cart runs from 14:19 and covers Q2 to Q5, the long stretch the round's notes already call empty. Its logs are free, so the bottleneck there is the walk home for rails. Q5 takes 238 s solo, and a second walker still needs a 196 s round trip.

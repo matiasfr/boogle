@@ -229,7 +229,8 @@ function topicOfSection(heading: string): TopicId {
 export function topicOfCall(where: string, call: string): { topic: TopicId; via: 'doc' | 'keyword' } {
   for (const m of where.matchAll(/\]\(([^)#\s]+)/g)) {
     const doc = m[1]!.replace(/^(\.\.\/)+/, '').replace(/^docs\//, '');
-    if (CALL_DOC_TOPIC[doc]) return { topic: CALL_DOC_TOPIC[doc], via: 'doc' };
+    const topic = CALL_DOC_TOPIC[doc.startsWith('game-design/place/') ? 'game-design/place.md' : doc];
+    if (topic) return { topic, via: 'doc' };
   }
   for (const [re, topic] of CALL_KEYWORDS) if (re.test(where)) return { topic, via: 'keyword' };
   if (RAIL_WHERE.test(where)) return { topic: 'rail', via: 'keyword' };

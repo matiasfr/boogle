@@ -200,7 +200,7 @@ remain readable; new water shows turquoise depth/caustics with visibly softer ed
 blue legacy water. This uses the actual mobile quality settings and viewport, **not a touch-device browser**:
 the readback was `coarsePointer=false`. **A real iPhone is untested**, as are Safari, physical gamepad/touch,
 Retina/mobile thermal performance and real-time feel. Frozen daylight/night effects and swim/plunge
-tradeoffs are stated above and in the owning [Place design section](../../game-design/place.md#how-its-built).
+tradeoffs are stated above and in the owning [Place design section](../../game-design/place/architecture.md#how-its-built).
 
 Changed docs were passed through `npx prettier --write`; final `npm run check` **passed** lint, types,
 **297 tests**, registry, levels, assets and build (latest log: `.look/water-final-check.log`).

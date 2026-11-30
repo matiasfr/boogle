@@ -66,7 +66,7 @@ placements.push({ id: 'town.footing', prefab: 'greybox.box', pos: [0, 0.15, 0], 
 /** Whether The Boogler's stone statue stands on the footing. Off (owner, 15 November): the statue shows what he looks
  * like before he is met, so an unfinished statue under a sheet in a scaffold stands there instead, with the builders'
  * notice. The statue's record and builder are kept. Planned and not built: this becomes "the room has met The
- * Boogler" (docs/game-design/place.md, "Planned, not built"); no meeting logic exists yet. */
+ * Boogler" (docs/game-design/place/town.md, "Planned, not built"); no meeting logic exists yet. */
 export const BOOGLER_STATUE_UNVEILED: boolean = false;
 // Either stands at the same place under the same id; its plinth's foot is the footing's top.
 placements.push(

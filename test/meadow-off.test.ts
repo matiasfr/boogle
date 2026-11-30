@@ -1,4 +1,4 @@
-// The meadow is Home's default ground dressing (docs/game-design/place.md, "The meadow"), and `?meadow=0` turns it
+// The meadow is Home's default ground dressing (docs/game-design/place/meadow.md, "The meadow"), and `?meadow=0` turns it
 // off for comparison: with that flag the ground material must not evaluate the meadow's modules, and the seam they
 // join through must add nothing to its graph, so "off" is the ground before the meadow. test/meadow-on.test.ts holds
 // the default. Asked for by the meadow's review (14 November): a still cannot show a module that loaded and did

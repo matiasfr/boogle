@@ -186,7 +186,7 @@ requirements hidden in this slice.
 
 ### Pacing: measure the repeated job, not a two-hour script
 
-[Place's measurements](../../game-design/place.md#measured) report 78 s walking out, line 1 open at 200 s, forge/turntable at
+[Place's measurements](../../game-design/place/measured.md#measured) report 78 s walking out, line 1 open at 200 s, forge/turntable at
 280 s, line 2 at 398 s and first stone at 437 s. Those are a scripted run, not the owner's completion time. The recorded
 19/22/42-second station-work beats help locate the station-3 increase; they do not establish sustained enjoyment.
 

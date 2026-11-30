@@ -9,7 +9,7 @@
 // inside the copy's boxes, and whether it saw the moment (phase `moment`, not `mine`). It fails (a console error)
 // unless the friend was carried round with the deck, never dropped into the pit and ends on the deck's top.
 // `--query deckcase=jump`: the friend jumps in place twice during the fast part of the turn; it fails unless they end
-// on the deck or in the pit (a jump off a turning deck lands "into the shallow pit as before", place.md), never thrown
+// on the deck or in the pit (a jump off a turning deck lands "into the shallow pit as before", place/garage.md), never thrown
 // past the kerb. `--query deckcase=pitend`: the friend waits in the pit beside the deck's end and steps under where
 // the deck will stop while it turns; it fails unless, when the deck stops, they are moved out at their own height
 // (agent-calls, 18 November), still in the pit, never lifted onto the kerb. `--query deckcase=walkoff`: the friend
