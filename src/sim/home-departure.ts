@@ -37,7 +37,7 @@ export function projectHome(w: World, start: number, step: (w: World, tick: numb
       return Math.ceil((2 * (stops.at(-1)! - stops[0]!)) / 100) + stops.length * 150 + 1200;
     }),
   );
-  const slots = RAIL_TRAINS.flatMap((_, slot) => (waiting.includes(runningLine(w, slot)) ? [slot] : []));
+  const slots = RAIL_TRAINS.flatMap((t, slot) => (!t.cargo && waiting.includes(runningLine(w, slot)) ? [slot] : []));
   return {
     advance(budget: number, found: (line: number, slot: number, due: number) => void) {
       while (budget-- > 0 && waiting.length && tick < start + bound) {
