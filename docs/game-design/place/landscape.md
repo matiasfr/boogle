@@ -41,7 +41,7 @@ and the spur's are cut. The points move by themselves (turnouts step 6): they li
 (a homeward train within 60 m sets Home's for the offset track, the shunt on the spur sets J1's, the cart on or near
 the leg sets J2's and J3's) and rest for the through road with nothing near, easing over in 0.4 s with a clank; a tie
 bar joins the blades' tips and a rod runs to the lever, whose brass arm leans away from the track for the through road
-and toward it for the other. Home's three levers are the station's boxes; nobody throws them by hand. At the table's rim (turnouts step 5) the deck, the spur and every stall road share one rail height; each road's
+and toward it for the other. Home's three levers are the station's boxes; nobody throws them by hand. Further turnout work is postponed under the [alpha wrap-up](../../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort). At the table's rim (turnouts step 5) the deck, the spur and every stall road share one rail height; each road's
 rails stop 3 cm outside the rim and the deck's 3 cm inside it, so a resting deck meets a road across a 6 cm gap square
 to it, and each road's rail ends lie on a timber across the pit's stone kerb (its first sleeper, stretched down). Each ruin's floor and near wall stop 0.3 m short of the built
 stall's eave. The garage's stand, jib, lever post and crew stand on the yard's ground beside the table (they hung

@@ -184,7 +184,7 @@ rail tops, and a band of timber planks 2.4 m wide runs between the landings acro
 for the wheels. The platforms proper now start 6.6 m further north; a standing train's tail stops short of the ramps,
 also with the fourth car. Nothing marks it but the timber (no sign, prompt or control), as at the Quarry's and Far
 Head's crossings. The kerb jump out of the bed still works and stays the short way; trains run over the planks at line
-speed and still shove whoever is on them (the fender is the next step, not built). Local scenery and static colliders:
+speed and still shove whoever is on them. Local scenery and static colliders:
 no state, no sync. Serves DESIGN.md 7 and 11. Not tested on a device.
 
 **The steel works, a greybox (12 November 2026; [ring-island-build2](../../plans/ring-island-build2.md), V1).** On the
@@ -195,7 +195,7 @@ the open deck between the tarp and the shed. Once the rivet is struck a bill sig
 stacks put them on your back ("Your back is full" when it is); **Feed the works** at the doorway puts your logs and
 rails into the bill, and with an empty or wrong back shows blocked with "Bring logs or rails". When the bill is full the
 server lights the works: the sign reads "lit  steel n/12" and orange steel blocks appear on the rack, up to six, for
-the next train's kit car. Every label here is a placeholder. No sound or effect yet. **The objective line (18
+the next train's kit car. The sign is headed "STEEL WORKS". **The objective line (18
 November 2026; owner: "Name the step").** From the rivet until line 2 wears the longer boiler, the play record's
 objective line (not drawn on screen, as everywhere) names the steel loop's step instead of the stack line's section:
 nothing in the yard or the bill yet, "Light Ring Island's steel works. Ride line 2 to the island; the train brings its

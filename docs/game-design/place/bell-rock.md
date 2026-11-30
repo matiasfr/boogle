@@ -66,5 +66,4 @@ in-half platform: "LINE TO HOME (WEST LANDING) / BUILT FROM HOME". **The West la
 platforms, bed, end ramp and apron, where the bay cut's first kit appears on the rack. The bay and cave rack decks
 stand on three timber bents each, with the dry fill set back beneath the boards. Each built halt of the two
 lines has a request lever on its outward platform and each head a second on its homeward platform, and a plain
-departure board listing the line's open stops. Leg 2's objective texts go to the play record only. All copy is
-placeholder. Not tested on a device.
+departure board listing the line's open stops. Not tested on a device.

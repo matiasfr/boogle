@@ -18,12 +18,10 @@ NOTCH / LATER" until the Wall opens the job, then "UNDER CONSTRUCTION" until the
 town plot. On arrival, twin boards on the ramp side of the meadow offer the room a porch bounce net with three glide hoops or a wind chime that other built signal towns answer. [Canopy Town's first choice](../trade.md#canopy-towns-first-choice)
 
 Bell Rock's Canopy stall rises at the last lay. Bell Rock's bay halt, which leg 3 turns into a through
-halt, gains a homeward lever on its homeward platform. Leg 3's objective texts ("Open the barrier to Canopy", "Build
-the line to Canopy Town", "Take the glider cloth", "Ride home: the next line isn't built yet") go to the play record
-only. All copy is placeholder. Not tested on a device.
+halt, gains a homeward lever on its homeward platform. The play record's objective text for the cloth is "Take the glider cloth". Not tested on a device.
 
 **Lantern Notch and the Original Island.** After the Wall, the glider cloth opens Canopy's barrier. The bay rails
 curve between the trunks, cross the sea and stop short of the arch. A lantern lights at the foot of the arch once
 the line is laid. Taking it opens the way to build the causeway from Bell Rock's lower platform. The island's two
 platforms lead down to the beach. Two low rock faces sit beneath the landward deck ends, with open water between the causeway bents. The post at the end reads "End of the line" and offers "Ring in", blocked with "Wait for a train first" until a train reaches the halt.
-The first accepted ring-in records the room's arrival and changes the board to "Arrived!". Each player who sees that live change gets the local thanks card once free.
+Once a train reaches the halt the play record's objective changes from "Ride to the Original Island" to "Meet at the post". The first accepted ring-in records the room's arrival and changes the board to "Arrived!". Each entered player who sees that live change gets the local thanks card once free. A reload or a late join starts from the room's already-arrived state.
