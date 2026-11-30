@@ -436,7 +436,7 @@ function generatedCounts() {
  * `yaw` (along the deck), and with `bent` that bent's `bent-d` (along the deck) and `bent-under` (the underside there);
  * `on` is a point `d` along the deck from a, `side` to its right and `dy` over its top). */
 function summitFrames(g: IslandGround, centre: { x: number; z: number }) {
-  const { way, bridgeLeg } = summitPath(g, centre),
+  const { way: walk, bridgeLeg } = summitPath(g, centre),
     { a, b } = summitBridge(g),
     B = SUMMIT_BRIDGE;
   const span = Math.hypot(b.x - a.x, b.z - a.z),
@@ -447,6 +447,8 @@ function summitFrames(g: IslandGround, centre: { x: number; z: number }) {
     y: a.y + ((b.y - a.y) * d) / span + dy,
     z: a.z + az * d + ax * side,
   });
+  // The summit-side landing supplies the ground between b and the first summit trail beam.
+  const way = walk.filter((_, i) => i !== bridgeLeg + 1);
   // The path's beams: 6 m lengths a leg, none on the approach's last leg (the trail and the landing) or the deck.
   const legs = way
     .slice(0, -1)
@@ -978,7 +980,14 @@ export function createRingIslandView(g: IslandGround, cones: readonly Cone[], ce
     }
     const lift = 0.03; // the ground's own (below)
     const { vertices: v } = g.patch;
-    for (const k of g.patch.landing) surface.push(v[k * 3]!, v[k * 3 + 1]! + lift, v[k * 3 + 2]!);
+    for (const k of g.patch.landing) {
+      const x = v[k * 3]!,
+        z = v[k * 3 + 2]!;
+      // The summit landing owns its cells. Ease the ground's draw offset to zero at the timber.
+      const beyondB = (x - b.x) * ax + (z - b.z) * az;
+      const offset = beyondB < -span / 2 ? lift : lift * THREE.MathUtils.clamp(beyondB / LANDING.length, 0, 1);
+      surface.push(x, v[k * 3 + 1]! + offset, z);
+    }
     const trailGeo = new THREE.BufferGeometry();
     trailGeo.setAttribute('position', new THREE.Float32BufferAttribute(surface, 3));
     trailGeo.computeVertexNormals();

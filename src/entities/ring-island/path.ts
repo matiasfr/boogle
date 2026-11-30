@@ -8,6 +8,7 @@ export const SUMMIT_BRIDGE = {
   sCm: 126000,
   off: 14,
   approach: 8,
+  landingLength: 4,
   width: 3,
   thick: 0.3,
   parapet: 1.05,
@@ -101,6 +102,10 @@ export function summitPath(g: IslandGround, centre: { x: number; z: number }) {
     [approach.x, approach.z],
     [a.x, a.z],
     [b.x, b.z],
+    [
+      b.x + ((a.x - approach.x) / SUMMIT_BRIDGE.approach) * SUMMIT_BRIDGE.landingLength,
+      b.z + ((a.z - approach.z) / SUMMIT_BRIDGE.approach) * SUMMIT_BRIDGE.landingLength,
+    ],
     [1395, -930],
     [1360, -975],
     [1372, -1035],
@@ -133,8 +138,8 @@ export function summitPathFacts(g: IslandGround, centre: { x: number; z: number 
       // capped footprint begins.
       const toA = i === bridgeLeg - 1;
       for (let k = 0; k <= Math.ceil(span / 0.5); k++) {
-        const d = Math.min(k * 0.5, toA ? span - 1e-6 : span),
-          onLanding = toA && d >= span - SUMMIT_BRIDGE.approach / 2 - 1e-8;
+        const d = Math.max(i === bridgeLeg + 1 ? 1e-6 : 0, Math.min(k * 0.5, toA ? span - 1e-6 : span)),
+          onLanding = i === bridgeLeg + 1 || (toA && d >= span - SUMMIT_BRIDGE.landingLength - 1e-8);
         const x = ax + (dx * d) / span,
           z = az + (dz * d) / span;
         const heights = offsets.map((off) => g.islandH(x + (dz * off) / span, z - (dx * off) / span));

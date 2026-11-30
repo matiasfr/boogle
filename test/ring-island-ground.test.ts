@@ -26,6 +26,7 @@ const span = Math.hypot(b.x - a.x, b.z - a.z);
 function underFootbridge(x: number, z: number) {
   const along = ((x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z)) / span;
   const side = ((z - a.z) * (b.x - a.x) - (x - a.x) * (b.z - a.z)) / span;
+  if (along >= span - 4 && along <= span + LANDING.length) return Math.abs(side) <= (along > span ? 1.5 : 2);
   return along >= -LANDING.length && along <= 4 && Math.abs(side) <= (along < 0 ? LANDING.half : 2);
 }
 

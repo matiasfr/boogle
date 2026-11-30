@@ -19,7 +19,7 @@ platform to the summit lookout crosses the cutting on a footbridge square to the
 timber deck 28 m long and 3 m wide between the rims, rising 1.8 m toward the summit side, 9.5 m over the rails, with
 orange steel parapets 1.05 m high (low enough to hop), a concrete abutment under each end and two dark steel bents
 standing just outside the track bed. It is plain blocks for now, all of it solid, with no sign or prompt; the path
-turns onto the deck's line 8 m before it, and the whole walk is 330 m. The rims are unfenced: a fall lands on the
+turns onto the deck's line 8 m before it, and the whole walk is about 333 m. On the summit side, four metres of graded trail carry the deck’s level end into the hillside’s cross-fall before the turn. The rims are unfenced: a fall lands on the
 track bed, which walks out at both ends. The summit-side rim, which hides its drop from uphill, is marked by a sparse
 line of 19 pale rocks 1.5 m behind the edge, about one every 3.5 m for the 78 m where the path runs near it, with a
 gap 12 m wide at the bridge; they are under 0.85 m high, solid, and easy to step round or hop. The halt's fingerpost
