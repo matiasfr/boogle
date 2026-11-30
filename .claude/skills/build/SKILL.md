@@ -162,6 +162,13 @@ that writes the plan carries it out, so it can change the plan when a step turns
    Cosmetic views, UI widgets, particle callers, Three.js mesh/colour checks and dev/CLI tooling get no new standalone
    unit tests — verify them with stills, `npm run level-check`, or existing suites instead (29 November: 5 of 6
    reviews in one hour flagged test-diet violations, including one P2 fix round on cosmetic critter tests).
+21. **A view is also drawn with no renderer.** The level tools (`dev/level/*-geometry.ts`, behind `npm run level-check`
+   and the level tests in `ship-check`) rebuild route, yard and station views from source with stand-in batches and
+   materials: a batch there can have no `instanceMatrix`, and no shader ever compiles. A surface change that adds a
+   per-instance attribute or a TSL node returns early when the instance data is missing and builds its nodes when the
+   material first compiles, not while the boxes are drawn. Run `node dev/ship-check.ts` on the rebased tip before you
+   report (30 November: the surface pass's span grain and tread wear each failed the level tests in the ship queue
+   after a clean report, a fix round each).
 
 Report: the plan as built and where it changed, files changed, check results, the paths of the stills you looked at
 with your one-line gut check, what is unverified, and "not tested on a device" where it applies.
