@@ -228,6 +228,18 @@ export async function splitRockToCrossing({ bot, checkpoint }: WorksRoute, from:
     await checkpoint('upgrade installed');
     await until(() => trains().some((r) => r.wagon), 'line 2 couples the footing wagon');
     await checkpoint('wagon coupled');
+    // From the upgrade post the walk to the Village platform crosses the departing wagon's track.
+    // Let its tail leave the crossing before walking over to call the next train.
+    const village = view().halts[HALT.village2]!;
+    await until(() => {
+      const wagonTrain = view().trains.find((t) => t.wagon);
+      return (
+        wagonTrain &&
+        wagonTrain.to !== village.stop &&
+        wagonTrain.cars.every((car) => Math.hypot(car.x - village.x, car.z - village.z) > 25)
+      );
+    }, 'the coupled wagon clears the Village crossing');
+    await walk(village.x, village.z, 0.5);
   }
   // 8. Ride the wagon's train to the pier; set twelve footings from the pier rack into the sea.
   await ride(HALT.village2, 3);
