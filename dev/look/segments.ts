@@ -168,16 +168,18 @@ export function railSegmentOptions(args: string[]) {
   if (to === 'deep-span' && from !== 'wall-deep') throw new Error('--to deep-span requires --from wall-deep');
   if (from === 'wall-deep' && to && to !== 'deep-span') throw new Error('--from wall-deep plays to deep-span');
   if (from === 'crossing-done' && to !== 'Q7') throw new Error('--from crossing-done plays to Q7');
-  if (to === 'Q7' && from !== 'crossing-done') throw new Error('--to Q7 requires --from crossing-done');
+  if (to === 'Q7' && from && from !== 'crossing-done' && from !== 'wagon-on')
+    throw new Error('--to Q7 requires a Pier route');
   if (from === 'works-arrive' && to !== 'wagon' && to !== 'crossing')
     throw new Error('--from works-arrive plays to wagon or crossing');
-  if (from === 'wagon-on' && to !== 'crossing') throw new Error('--from wagon-on plays to crossing');
+  if (from === 'wagon-on' && to !== 'crossing' && to !== 'Q7')
+    throw new Error('--from wagon-on plays to crossing or Q7');
   if (to === 'wagon' && from !== 'works-arrive') throw new Error('--to wagon requires --from works-arrive');
   if (to === 'crossing' && from && from !== 'works-arrive' && from !== 'wagon-on')
     throw new Error('--to crossing from a seed requires --from works-arrive or wagon-on');
   if (to) {
     const legStop = LEG_STOPS.includes(to);
-    if (legStop && seed?.railFrom !== 'legs') {
+    if (legStop && seed && seed.railFrom !== 'legs') {
       const candidates = (Object.keys(RAIL_FROM) as (keyof typeof RAIL_FROM)[]).filter(
         (k) =>
           (k === 'ring-joined' || RAIL_FROM[k].railFrom === 'legs') &&
@@ -185,9 +187,7 @@ export function railSegmentOptions(args: string[]) {
           !(k === 'cave-first-reached' && to === 'port') &&
           names.indexOf(to) > names.indexOf(RAIL_FROM[k].after),
       );
-      const reason = seed
-        ? `the ${from} seed's bot (${seed.bot}) never reaches it`
-        : 'the wake bot never plays the legs';
+      const reason = `the ${from} seed's bot (${seed.bot}) never reaches it`;
       throw new Error(`--to ${to}: ${reason}; --from ${candidates.join(', ')}`);
     }
     if (!legStop && seed?.railFrom === 'legs')

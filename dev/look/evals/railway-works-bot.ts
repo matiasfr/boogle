@@ -47,24 +47,28 @@ background(
     const want = from === 'works' ? 'breaker' : 'wagon';
     if (!(await bot.until(() => worksStage(rw()) === want, 30000, `seed at stage ${want}`)))
       throw new Error(`Split-rock seed is at ${worksStage(rw())}, not ${want}`);
-    await splitRockToCrossing(
-      {
-        bot,
-        checkpoint: railCheckpoint(bot, `Split-rock seeded ${from}`, () => {
-          const w = rw();
-          return {
-            works: works(w),
-            stage: worksStage(w),
-            shed: shed(w),
-            trains: trains(w),
-            crossingView: inspectRailway()!.crossingView,
-            wall: Date.now(),
-            seconds: Math.round((Date.now() - started) / 100) / 10,
-          };
-        }),
-      },
-      from,
-    );
+    const route = {
+      bot,
+      checkpoint: railCheckpoint(bot, `Split-rock seeded ${from}`, () => {
+        const w = rw();
+        return {
+          works: works(w),
+          stage: worksStage(w),
+          shed: shed(w),
+          trains: trains(w),
+          crossingView: inspectRailway()!.crossingView,
+          wall: Date.now(),
+          seconds: Math.round((Date.now() - started) / 100) / 10,
+        };
+      }),
+    };
+    await splitRockToCrossing(route, from);
+    if (query.get('railStop') === 'Q7 laid') {
+      const { ringDeckRoute } = (await import(
+        '/dev/look/bots/railway-ring.ts' as string
+      )) as typeof import('../bots/railway-ring.ts');
+      await ringDeckRoute(route);
+    }
     bot.finish(`Split-rock seeded ${from} to the crossing; no recovery`);
   })().catch((error: unknown) => {
     bot.never(`Split-rock seeded ${from}: ${error instanceof Error ? error.message : String(error)}`);

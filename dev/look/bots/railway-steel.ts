@@ -96,9 +96,9 @@ export async function steelRoute({ bot, checkpoint }: SteelRoute) {
   }
 
   // 3. The first steel on its rack; home by the next train (or wait for it at the Village).
-  if (home() < 1) {
+  if (home() < 1 || nearIsland()) {
     if (nearIsland()) {
-      await untilTicks(() => st().rack >= 1, 'the first steel on the rack', 3000);
+      if (home() < 1) await untilTicks(() => st().rack >= 1, 'the first steel on the rack', 3000);
       // The island's homeward lever (halts-view.ts, u 457), as a rider asks for the train home.
       const levers = () =>
         (
