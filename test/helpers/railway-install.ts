@@ -92,7 +92,7 @@ import {
   steelHome,
 } from './rail.ts';
 
-export function installShard(shard: 0 | 1 | 2) {
+export function installShard(shard: 0 | 1 | 2 | 3) {
   const testFor = (partition: typeof shard) => (name: string, optionsOrFn: TestOptions | TestFn, fn?: TestFn) => {
     if (partition !== shard) return;
     if (typeof optionsOrFn === 'function') void nodeTest(name, optionsOrFn);
@@ -100,7 +100,8 @@ export function installShard(shard: 0 | 1 | 2) {
   };
   const test = testFor(0);
   const tradeTest = testFor(1);
-  const fleetAndQuayTest = testFor(2);
+  const fleetTest = testFor(2);
+  const portQuayTest = testFor(3);
 
   const [A, B, C] = LINE_SLOTS[LINE2] as [number, number, number];
   const ISLAND = 5;
@@ -123,11 +124,11 @@ export function installShard(shard: 0 | 1 | 2) {
   let GORGE: Seed;
   let FULL_HOME: Seed;
   let FULL_GORGE: Seed;
-  if (shard !== 1) {
+  if (shard === 0 || shard === 2) {
     HOME = steelHome(railwayAtRing('ring-joined'));
     if (shard === 0) FULL_HOME = landed(HOME, STEEL.total);
   }
-  if (shard !== 2) {
+  if (shard === 0 || shard === 1) {
     GORGE = steelHome(buildSeedWorld('gorge-reached'));
     if (shard === 0) FULL_GORGE = landed(GORGE, STEEL.total);
   }
@@ -586,7 +587,7 @@ export function installShard(shard: 0 | 1 | 2) {
     ['standard', 0xb011e7, TRAIN_HEAD_PCT],
     ['standard', 0x0fa575, 0],
   ] as const)
-    (fleet === 'handover' ? test : fleetAndQuayTest)(
+    (fleet === 'handover' ? test : fleetTest)(
       `${fleet} fleet ${seed.toString(16)} at ${headPct}%: ${FUZZ} ticks hold the blocks, service health and the 52.5 s mean`,
       (t) => {
         const r = fleetRun(fleet, seed, headPct);
@@ -601,7 +602,7 @@ export function installShard(shard: 0 | 1 | 2) {
     [0xb011e7, TRAIN_HEAD_PCT],
     [0x0fa575, 0],
   ] as const)
-    fleetAndQuayTest(`longer fleet ${seed.toString(16)} at ${headPct}%: service health and mean wait`, (t) => {
+    fleetTest(`longer fleet ${seed.toString(16)} at ${headPct}%: service health and mean wait`, (t) => {
       const r = fleetRun('longer', seed, headPct);
       for (const n of r.notes) t.diagnostic(n);
       assert.deepEqual(r.health.failures, []);
@@ -615,7 +616,7 @@ export function installShard(shard: 0 | 1 | 2) {
     [0x5eed25, [B, C], TRAIN_HEAD_PCT],
     [0x0fa575, [A], 0],
   ] as const)
-    fleetAndQuayTest(
+    fleetTest(
       `mixed fleet ${seed.toString(16)} at ${headPct}%: trains ${fast.join(', ')} at 25 m/s among 20 for ${FUZZ} ticks hold the blocks`,
       (t) => {
         const r = fleetRun('mixed', seed, headPct, fast);
@@ -725,7 +726,7 @@ export function installShard(shard: 0 | 1 | 2) {
     act(s, pid, 'rail.bring', { site: 0, line, revision: shed(s.w).bringRev, ...fields } as never);
   const fit = (s: Seed, line: number, part: unknown, pid = 'a', fields: Record<string, unknown> = {}) =>
     act(s, pid, 'rail.install', { site: 0, line, part, revision: lineRow(s.w, line).rev, ...fields } as never);
-  fleetAndQuayTest(
+  portQuayTest(
     'the two Roundhouses select independently and share install holds and steel',
     { timeout: 120000 },
     () => {
@@ -1152,7 +1153,7 @@ export function installShard(shard: 0 | 1 | 2) {
     },
   );
 
-  fleetAndQuayTest('a quay save requires an open copy, a bring revision and a tick within the checkpoint', () => {
+  portQuayTest('a quay save requires an open copy, a bring revision and a tick within the checkpoint', () => {
     const s = railwayAtLegs('port-reached');
     const h = s.w.mut(Shed, s.w.single(Shed))!;
     for (const [quayLine, quayRev, quayBrought] of [

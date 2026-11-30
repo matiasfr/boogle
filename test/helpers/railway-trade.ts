@@ -185,12 +185,12 @@ function auditSteelPairs(seed: { w: World; t: number }) {
 }
 
 // Keep the longer route replays spread across the trade files.
-function outwardTrade(shard: 'yards' | 'purchases') {
+export function outwardTrade(shard: 'yards' | 'gorge-and-cave-first') {
   for (const [town, slot, first, beforeStage, stage, partition] of [
-    [2, 32, 8, 'ring-joined', 'gorge-reached', 'purchases'],
+    [2, 32, 8, 'ring-joined', 'gorge-reached', 'gorge-and-cave-first'],
     [3, 48, 10, 'gorge-reached', 'canopy-reached', 'yards'],
     [4, 64, 12, 'cave-mid', 'port-reached', 'yards'],
-    [4, 64, 12, 'cave-first-open', 'cave-first-reached', 'purchases'],
+    [4, 64, 12, 'cave-first-open', 'cave-first-reached', 'gorge-and-cave-first'],
   ] as const) {
     if (shard !== partition) continue;
     test(stage + ' stakes slot ' + slot + ' and each completed choice feeds only the far queue', async (t) => {
@@ -1829,8 +1829,6 @@ export function railwayTradePurchases() {
   // B1: spending and building use the same authoritative rules as the host.
   const READY = buildSeedWorld('house-ready');
   const PIER = buildSeedWorld('q6-done');
-
-  outwardTrade('purchases');
 
   function credit(w: World, n: number) {
     const b = w.mut(Till, w.single(Till))!;

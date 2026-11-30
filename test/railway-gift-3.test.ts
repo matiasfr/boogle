@@ -1,4 +1,4 @@
-// Partition 3/3 of the unchanged railway gift cases.
-import { giftCausewayAndCastingShard } from './helpers/railway-gift.ts';
+// Partition 3/4: Quarry casting and Stack steel-board gifts.
+import { giftCastingShard } from './helpers/railway-gift.ts';
 
-giftCausewayAndCastingShard();
+giftCastingShard();
