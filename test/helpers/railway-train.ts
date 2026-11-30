@@ -356,7 +356,9 @@ export function railwayTrainService() {
     until(v, () => line2(v).phase === TRAIN_PHASE.RUN && STOPS[2]! - trainAlong(line2(v), 1, v.t) < BRAKE - 600);
     assert.equal(trainRequestable(line2(v), 1, 4, v.t), null, 'next is the pier, the end: not offered');
   });
+}
 
+export function railwayTrainHoldsAndCargo() {
   // ---------------------------------------------------------------- holds, cargo and the snapshot
   test('line 1 waits for the cart to rest', () => {
     const w = railwayAtTrains('trains-on');
