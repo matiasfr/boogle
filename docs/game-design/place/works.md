@@ -272,5 +272,6 @@ words are unchanged.
 - **The rails shelf's board** is the same board beside the shelf's end, facing along the line.
 - **The cart's service tag** ("Loading", "On the way", "Unloading" or "Waiting for forge" in its colour, the shipment
   under it: "logs 24 of 24  rails 24 of 24", draft UI copy) is a dark 1.6 × 0.7 m board on a post at the rack's other side, facing the same way as the rack's board,
-  instead of a 6 m label 4.8 m above the rack. It is read at the rack, not from afar.
+  instead of a 6 m label 4.8 m above the rack. At Q5 the board sits 0.6 m higher and turns toward the works approach,
+  with its post 1.2 m farther along the side of the rack.
 Not tested on a device.
