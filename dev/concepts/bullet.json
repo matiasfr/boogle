@@ -1,0 +1,30 @@
+{
+  "style": "A design concept for a 3D game model, drawn as a clean render of a low-poly game asset: flat colours, crisp hard edges, broad chamfered planes with a few gentle curved panels, chunky toy-like proportions, a handful of bold details and no small ones, soft daylight, standing on a plain light grey grid floor under a plain pale grey sky. The subject is ONE bullet train power car (the leading car only, about three times as long as it is tall), seen from the front three-quarter at eye height, nose toward the lower left, the whole car in frame. It must look fast, handsome and well designed, like a real industrial designer's high-speed train simplified into a toy. The windscreen is clearly framed glass with a visible outline. Headlights are slim and set flush into the nose skin; nothing sticks out of the nose, and no coupler, cap or button shows at the tip. A row of side windows, one crew door, a lower skirt hiding the wheels. 16:9, no text, no logos, no people, no other vehicles, no track.",
+  "refs": ["docs/plans/engine-eras/diesel/turn.png"],
+  "items": [
+    {
+      "id": "needle",
+      "prompt": "Design 1, the needle: a long pointed nose like a jet fighter, drawn out to a sharp tip, with a small bubble cockpit canopy set far back on top where the nose meets the round tube body. Pearl grey body, a deep blue band along the windows, a thin violet line under it."
+    },
+    {
+      "id": "crease",
+      "prompt": "Design 2, the crease: a long aerodynamic nose shaped by two crisp sculpted crease lines that run from the tip, over the cheeks, up to the roof, like a modern Japanese high-speed train. A wraparound windscreen sits between the creases. White body, a strong blue stripe that follows the lower crease, a thin copper line."
+    },
+    {
+      "id": "wedge",
+      "prompt": "Design 3, the wedge: a compact rounded wedge nose like a modern European high-speed train, with one big wraparound windscreen flowing into a dark window band the length of the car, and a clean valance below with two slim light bars. Silver-white body, one bold red stripe."
+    },
+    {
+      "id": "facet",
+      "prompt": "Design 4, the facet: a sharp faceted nose built from a few large flat planes that meet in clean ridges, like folded paper or a stealth aircraft, with an angular windscreen made of three flat panes. Deliberately low-poly and proud of it. Teal body, a marigold stripe, dark charcoal skirt."
+    },
+    {
+      "id": "stubby",
+      "prompt": "Design 5, the stubby toy: a short, tall, friendly bullet train with exaggerated toy proportions, about two and a half times as long as it is tall, a big smooth rounded-wedge nose, a large framed windscreen like a visor, and two soft rounded-rectangle headlights flush in the nose. Cheerful and goofy but still clearly a bullet train. Bright red body, a cream stripe."
+    },
+    {
+      "id": "deco",
+      "prompt": "Design 6, the streamliner: a retro-futurist bullet train as imagined in the 1950s, a bold shovel nose with three raised chrome-coloured speed lines sweeping back from the tip along the body, a split vee windscreen, a single slim light strip across the nose. Cream body, deep green roof and skirt, gold lines."
+    }
+  ]
+}
