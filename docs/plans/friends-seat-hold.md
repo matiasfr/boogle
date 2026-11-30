@@ -1,4 +1,4 @@
-﻿# Friends drop-in Build 3 · Hold a seat at Home
+# Friends drop-in Build 3 · Hold a seat at Home
 
 A guest reads where a friend is working, sees which train to catch and how long they have, walks from the south bay to its platform, and finds one place on the passenger bench kept for them. They ride and get off under the usual controls. This serves DESIGN principles 7, 8 and 11. Count finding and boarding the train as separate milestones from reaching the work. A real ride can exceed two minutes.
 
@@ -25,7 +25,7 @@ The owner chose the next real departure on 2026-11-30 and authorized draft words
 ## Build order and file ownership
 
 1. [x] **Rules and tests.** Host Home visits, reservation admission, atomic sit conversion, expiry and complete projections. Runtime verification and the namespace bump belong to the sprint end.
-2. **Board and boarding cues.** Integrate **after `codex/spawn-upgrade-home-hall-b` lands**, on its resulting hall geometry. Re-read the post's placement and approach before touching `home-station-view.ts`; main's current south anchor uses `a + d/2 - 1, c + w/2 - 2.9`. Reuse its welcome `worksFace`, #2778's refresh and existing player interactions. In range, temporarily use one history row for the departure, retaining the friend row and restoring history on exit. Mark the correct platform and bench through their owners. Keep a stable countdown column, shorten the visible friend name first, and keep halt and time legible at 390 px. Reduced motion uses the same stationary marker, text and contrast without pulsing or camera movement. Dispose markers, subscriptions and interaction targets with their view.
+2. [x] **Board and boarding cues.** Integrate **after `codex/spawn-upgrade-home-hall-b` lands**, on its resulting hall geometry. Re-read the post's placement and approach before touching `home-station-view.ts`; main's current south anchor uses `a + d/2 - 1, c + w/2 - 2.9`. Reuse its welcome `worksFace`, #2778's refresh and existing player interactions. In range, temporarily use one history row for the departure, retaining the friend row and restoring history on exit. Mark the correct platform and bench through their owners. Keep a stable countdown column, shorten the visible friend name first, and keep halt and time legible at 390 px. Reduced motion uses the same stationary marker, text and contrast without pulsing or camera movement. Dispose markers, subscriptions and interaction targets with their view.
 3. **Integration proof.** Exercise the normal interaction and seat paths below. Update the owning first-run/place as-built sections and log small gameplay calls in the implementation branch after verification.
 
 ## Draft copy for owner pass

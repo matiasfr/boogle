@@ -1,5 +1,8 @@
 // Local train presentation. Server rows and the shared mover clock alone choose the decks' poses.
 import * as THREE from 'three/webgpu';
+import { seatMarker } from './seat-marker.ts';
+import { railwayMirror } from '../../world/game-world.ts';
+import { playerCarId, benchPlaces } from '../../sim/seats.ts';
 import { addPingHint, nearPingDeck } from '../../player/ping-hints.ts';
 import type { RailwayAdapter } from '../../adapters/railway-session.ts';
 import type { RailwayAccepted } from '../../adapters/railway-effects.ts';
@@ -235,6 +238,17 @@ export async function createRailwayTrains(
       // sitting and bench do not follow the normal of the rail"); the rock's origin sits under the mesh's.
       // Its own body (owner, 14 November: "clearly just overlaid on a cargo car ... those spokes that stick out"):
       // the fit brings an underframe, sides and steps, and takes the flatbed's rail rack off this car (car-kit.ts).
+      const places = benchPlaces(slot);
+      const reserved = seatMarker(owner, car.rock, 0.32);
+      owner.animate(() => {
+        const hold = railwayMirror?.synced() && railwayMirror.seats.hold(adapter.read.pid);
+        const i = hold ? places.indexOf(hold.id) : -1;
+        reserved.visible = i >= 0 && car.y > -30;
+        if (reserved.visible) {
+          const side = i < 2 ? 1 : -1;
+          reserved.position.set(side * 0.45, car.hy + 1.02 - car.rock.position.y, side * (i % 2 ? 0.45 : -0.85));
+        }
+      }, 45);
       const fit = carKit.passengerCar(PASSENGER_CAR_UPGRADED, car.rock);
       fit.position.y = car.hy - carKit.CAR_DECK - car.rock.position.y;
       owner.add(fit);
@@ -242,7 +256,7 @@ export async function createRailwayTrains(
       instantiate(
         'railway.car-bench',
         {
-          id: `railway:train${slot}-${roleIndex(consist, 'player')}`,
+          id: playerCarId(slot),
           prefab: 'railway.car-bench',
           pos: [0, car.hy, 0],
           parent: car.platform.id,

@@ -1,5 +1,7 @@
 # Home seat hold
 
+Draft words for owner edit: Next train, Boarding, Waiting for signal, Seat held, Hold seat, Release seat, Seats taken, Empty your hands and back, No direct train, Departure time pending, Request <halt> on board, Train departed, Seat released, works. The two static gold rings mark the platform edge and bench place. The nearest reachable reserved seat takes precedence in the ordinary Sit picker.
+
 At sprint end, capture the south welcome post at Home, both Village platforms, the marked player bench, an ordinary Sit and a passenger request. Repeat with two guests, a full train, a missed departure and solo works. Capture 390 × 844 with reduced motion and long names.
 
 The server projects both Home lines from a private world in slices of 32 rule ticks per live tick. The first nearby visitor starts forecasts. Current stands bind to the forecast slot until physical departure. Board reach uses the hall's south-post geometry and fresh presence. Held-seat conversion checks the passenger car at its Home stand. Other seats retain their ordinary admission.

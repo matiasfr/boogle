@@ -111,6 +111,10 @@ function grabTheBall() {
 const providers: (() => Interactable[])[] = [];
 export function registerInteractable(fn: () => Interactable[]) {
   providers.push(fn);
+  return () => {
+    const index = providers.indexOf(fn);
+    if (index >= 0) providers.splice(index, 1);
+  };
 }
 
 // The beach ball is the hands' own interactable.

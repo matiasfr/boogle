@@ -7,6 +7,7 @@ import { onPreStep, teleport } from '../../physics/engine.ts';
 import { carry, carryVerticalSpeed, fromPlatform, type Local, type Platform } from '../../physics/platforms.ts';
 import { addPresenceField, onPeerRemoved, onRemotePresence, remotes } from '../../netplay/net.ts';
 import { me } from '../../player/player.ts';
+import { identity } from '../../player/identity.ts';
 import { setJumpLabel } from '../../player/input.ts';
 import type { Interactable } from '../../player/hands.ts';
 import { pop } from '../../render/fanfare.ts';
@@ -82,7 +83,8 @@ export function registerSeat(seat: Seat) {
 const find = (id: unknown) => (typeof id === 'string' ? seats.find((s) => s.id === id) : undefined);
 export const seated = () => sitting !== null;
 /** Someone sits in this chair: this tab's prediction, or the authoritative server row. */
-export const seatHeld = (id: string) => sitting?.id === id || !!occupants?.occupant(id);
+export const seatHeld = (id: string) =>
+  sitting?.id === id || (!!occupants?.occupant(id) && occupants.holder(id) !== identity.pid);
 /** Read-only capture diagnostics for pending claims versus actual sitting. */
 export const seatState = () => ({
   pending: claims?.pending() ?? null,
@@ -124,6 +126,8 @@ function freeSeat() {
   return seats
     .filter((s) => reachable(s) && !seatHeld(s.id))
     .sort((a, b) => {
+      const held = occupants?.hold(identity.pid)?.id;
+      if (a.id === held || b.id === held) return Number(b.id === held) - Number(a.id === held);
       const p = me.body!.position;
       const wa = { ...world(a) },
         wb = world(b);
@@ -273,7 +277,8 @@ onFrame(
     if (sitting) me.yaw = world(sitting, false, true).yaw;
     // Set the animation input before remote-player poses its rig in the update phase. A quiet Owner stream
     // must not expire a confirmed seated animation while the server keeps the chair through reconnect grace.
-    const drawn = seatViews(occupants?.rows() ?? [], [...remotePoses.values()], now, sitting?.id ?? null);
+    const poses = [...remotePoses.values()].filter((pose) => !occupants?.holder(pose.id));
+    const drawn = seatViews(occupants?.rows() ?? [], poses, now, sitting?.id ?? null);
     remoteSeats.clear();
     for (const r of remotes.values()) {
       const seat = find(r.pid ? drawn.get(r.pid) : undefined);

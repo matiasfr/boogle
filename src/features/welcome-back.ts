@@ -6,7 +6,7 @@
 // (Designed for drop-in) and 9 (Leave something for the next visitor: you hear what the others did).
 import { rules, railwayMirror } from '../world/game-world.ts';
 import './welcome-back.css';
-import { publishWelcomeRows } from '../player/welcome-board.ts';
+import { publishWelcomeRows, setWelcomeDestination } from '../player/welcome-board.ts';
 import { workSite, worksThanks } from '../sim/railway-queries-gift.ts';
 import { roomWorks } from '../sim/railway-queries-room.ts';
 import { defineKind, despawn, spawn, type GameEntity } from '../entity/entity.ts';
@@ -141,14 +141,26 @@ function refreshLiveRow(now: number) {
   if (!arrival) return;
   const friends = [...remotes.values()].flatMap((r) => {
     const pose = r.entered && r.pid !== identity.pid && r.snaps.sample(now - INTERP_MS)?.b.p;
-    return pose ? [{ x: pose[0]!, z: pose[2]!, name: r.name }] : [];
+    return pose ? [{ x: pose[0]!, z: pose[2]!, name: r.name, pid: r.pid }] : [];
   });
   let live = '';
-  if (friends.length && railwayMirror?.synced()) {
+  setWelcomeDestination(null);
+  if (railwayMirror?.synced()) {
     const confirmed = railwayMirror.confirmed() as unknown as Railway;
     const halts = createReturnHalts(() => confirmed);
     const { standing, works } = halts.friends();
     const pick = friendDestination(friends, standing, home, works);
+    const solo = ![...remotes.values()].some((r) => r.entered && r.pid !== identity.pid);
+    const candidate =
+      pick ?? (solo ? friendDestination([{ ...works, pid: null, name: 'works' }], standing, home, works) : null);
+    const target = candidate?.platforms[0];
+    if (candidate && target?.line !== undefined && target.stop !== undefined)
+      setWelcomeDestination({
+        pid: candidate.friend.pid ?? null,
+        name: candidate.friend.name,
+        line: target.line,
+        stop: target.stop,
+      });
     const halt = pick?.platforms[0];
     if (halt && halt.line !== undefined && halt.stop !== undefined) {
       const names = friends
@@ -156,7 +168,11 @@ function refreshLiveRow(now: number) {
           (f) => f === pick.friend || friendDestination([f], standing, home, works)?.platforms[0]?.halt === halt.halt,
         )
         .map((f) => f.name);
-      const who = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
+      const who =
+        names
+          .slice(0, 3)
+          .map((n) => (n.length > 12 ? n.slice(0, 11) + '…' : n))
+          .join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '');
       // [placeholder: Out on the line · <Friend> at <Halt>]
       live = 'Out on the line · ' + who + ' at ' + RAIL_LINES[halt.line]!.halts[halt.stop]!.name;
     }
