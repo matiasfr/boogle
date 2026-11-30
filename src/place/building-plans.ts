@@ -300,9 +300,9 @@ export function towerPlan(s: TowerSpec, ground: number): Plan {
     const yy = FLOOR + row * course,
       c = row % 2 ? a : b;
     pieces.push(part(0, yy, -w / 2, w + 0.2, course, 0.3, c));
-    pieces.push(part(w / 2, yy, 0, 0.3, course, w + 0.2, c));
+    pieces.push(part(w / 2, yy, 0, 0.3, course, w - 0.3, c));
     pieces.push(part(0, yy, w / 2, w + 0.2, course, 0.3, c));
-    pieces.push(part(-w / 2, yy, 0, 0.3, course, w + 0.2, c));
+    pieces.push(part(-w / 2, yy, 0, 0.3, course, w - 0.3, c));
   }
   const WALLS = pieces.length;
   let yy = high;
