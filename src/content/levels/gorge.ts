@@ -68,7 +68,7 @@ function placements() {
       span(
         gorgeAt(from, mid, y0),
         gorgeAt(to, mid, y1),
-        k === 0 ? STAIR.w - 0.02 : STAIR.w,
+        k === 0 || k === 2 ? STAIR.w - 0.02 : STAIR.w,
         0.4,
         k % 2 ? GREY : GREY_LIGHT,
       ),
@@ -185,7 +185,7 @@ function placements() {
   out.push(levelBox(-4, 0, -9.3, -6.3, GORGE_DECK - 0.5, GORGE_DECK, GREY));
   out.push(span(gorgeAt(-2, -6.3, GORGE_DECK), gorgeAt(-2, -1.8, 3.35), 4, 0.3, GREY_LIGHT));
   out.push(levelBox(-4, 0, -1.8, 5.8, 3.05, 3.35, GREY_LIGHT));
-  out.push(levelBox(-4, 0, 10.3, 13.3, GORGE_DECK - 0.5, GORGE_DECK, GREY));
+  out.push(levelBox(-4, 0, 10.3, 13.3, GORGE_DECK - 0.49, add(GORGE_DECK, 0.01), GREY));
   // Corbel each turn back into the wall. Every course is covered by the one above it.
   // Append these seats so the existing platforms and clipped landings keep their ids.
   for (let k = 1; k <= STAIR.flights; k++) {
