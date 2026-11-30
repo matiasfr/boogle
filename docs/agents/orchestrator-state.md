@@ -10,6 +10,8 @@ The one record of who is running what, and what the eight-job limit is counted f
 
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
+| Sprint model: the bullet engine, round 3 of [engine eras](../plans/engine-eras.md), on his word: crisp faceted surfaces to match the diesel and cargo engines, a framed windscreen, a longer body | Engine eras | codex/sprint-engine-bullet | the orchestrator session, in the builder’s thread, Codex Astra high | 2026-11-30 22:31 | modelling; two repairs, then a still beside the diesel |
+| Sprint model: the electric engine, round 3 of [engine eras](../plans/engine-eras.md), on his word: a modern face so it reads newer than the diesel, more on the sides and roof, a raised pantograph | Engine eras | codex/sprint-engine-electric | the orchestrator session, in the builder’s thread, Codex Astra high | 2026-11-30 22:31 | modelling; two repairs, then a still beside the diesel |
 | Sprint build: cargo trains, Build 1 onward ([plan](../plans/cargo-trains.md)) | Cargo trains of their own | codex/sprint-cargo-trains | the orchestrator session, Codex Astra high | 2026-11-30 21:57 | building; lands its own steps on the local `main` with `npm run land`; owed file `docs/plans/sprint-owed/cargo-trains.md` |
 
 ## Where the work stands
