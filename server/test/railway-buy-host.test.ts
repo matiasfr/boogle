@@ -1,5 +1,8 @@
 // B1's real r:edit boundary: two players, recorded refusals, persisted spending and a mid-build restart.
 import test from 'node:test';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -33,6 +36,9 @@ import { RAIL_PREDICTED } from '../../src/world/railway-predict.ts';
 import { intentOf, railwayActs } from '../../src/adapters/railway-intents.ts';
 import { fixture as adapterFixture } from './helpers/rail-tune.ts';
 
+let port: ReturnType<typeof buildSeedWorld> | undefined;
+const portSeed = () => (port ??= buildSeedWorld('port-reached'));
+
 type Obj = Record<string, unknown>;
 test('the Quay crane purchase survives client intent validation', () => {
   const buy = { op: 'rail.buy', id: 65, kind: 16 };
@@ -46,7 +52,7 @@ test('the Quay crane board submits its purchase', () => {
       queued.push(intent);
       return true;
     },
-    () => buildSeedWorld('port-reached').w,
+    () => portSeed().w,
   );
   assert.equal(acts.buy(65, 16), true);
   assert.equal(acts.buy(49, 17), true);
@@ -82,7 +88,7 @@ async function fixture(stage: SeedStage) {
     return mirror;
   };
   await h.whenReady();
-  const seed = buildSeedWorld(stage);
+  const seed = stage === 'port-reached' ? portSeed() : buildSeedWorld(stage);
   const step = async (n: number) => {
     for (let k = 0; k < n; k++) {
       now += 100;
@@ -375,11 +381,11 @@ for (const [slot, first, signal, stage, board] of [
 // Keep this with the outer-town cases so the audited port-reached seed is shared within this test process.
 test('Quay refuses 149 and races Canopy for the last 150 through the room adapters', async (t) => {
   const f = await adapterFixture(t);
-  const seed = buildSeedWorld('port-reached');
+  const seed = portSeed();
   const world = () => f.host.rules.railway.world();
   while (f.host.sync.world.tick < seed.t) f.host.step(0.1);
   await f.host.sync.whenDurable();
-  world().load(seed.w.snapshot(), railwayCheck);
+  world().load(structuredClone(seed.w.snapshot()), railwayCheck);
   const box = world().mut(Till, world().single(Till))!;
   box.landed += 149 - box.boogles;
   box.boogles = 149;
@@ -407,6 +413,23 @@ test('Quay refuses 149 and races Canopy for the last 150 through the room adapte
   const late = f.join('late', false, () => QUAY_BOARD);
   f.run(5);
   assert.equal(plot(late.adapter.read.world(), 64).kind, 12);
+});
+
+test('an empty railway keeps town progress and same-account cargo across a process restart', async (t) => {
+  const seed = portSeed();
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'boogle-keeps-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  await fs.writeFile(path.join(dir, 'fixture.json'), JSON.stringify({ t: seed.t, snapshot: seed.w.snapshot() }));
+  const run = async (phase: string) => {
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      [fileURLToPath(new URL('./fixtures/room-keeps.ts', import.meta.url)), dir, phase],
+      { timeout: 30000 },
+    );
+    return JSON.parse(stdout.trim());
+  };
+  const before = await run('leave');
+  assert.deepEqual(await run('return'), before);
 });
 
 for (const kind of [6, 7]) {
