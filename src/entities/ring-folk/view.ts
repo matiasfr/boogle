@@ -6,6 +6,7 @@
 // Mounted by the works seam (railway/works-live.ts) beside the Meet; reads the Aperture row and the accounts through
 // `adapter.read.world()`, re-read at the head of every entry point; keeps nothing from a world.
 import * as THREE from 'three/webgpu';
+import { fanfare, near as soundGain } from '../../render/fanfare.ts';
 import { completedHangout } from './cheer.ts';
 import { reducedMotion } from '../../constants.ts';
 import { onRoomReady } from '../../netplay/net.ts';
@@ -218,8 +219,10 @@ export function createRingFolk(adapter: RailwayAdapter, owner: OwnedView) {
       ringIslandNear.mounted &&
       firstReady() &&
       now - started >= 3000
-    )
+    ) {
       started = now;
+      fanfare(false, 0.2 * soundGain(target.x, target.z));
+    }
   }
   localTownPulls.add(receive);
   owner.cleanup(() => localTownPulls.delete(receive));

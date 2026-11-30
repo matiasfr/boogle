@@ -33,8 +33,8 @@ Production route, traced from main `77b7c3f09`. The [wrap-up](alpha-wrap-up.md) 
 | Lay a section | `src/entities/railway/track-machine.ts:339,610,615,618` | machine chuffs, thump and clank on placement beats | Work S | fires |
 | Home horn pads / greeting | `src/entities/town/hangout.ts:102,158,162` | colour note, shared chord, softer greeting | Social N | fires |
 | Putt cups, tip tub, score at court / boathouse | `src/entities/town/ball-targets.ts:102,104,128`, `src/entities/town/court.ts:157`, `src/entities/town/boathouse.ts:93` | fanfare, chord, clank or goal bell from displayed ball | SFX / Social / Work N | fires |
-| Bounce on a planted cap | `src/adapters/mushrooms.ts:82` | contact launches and squashes cap without calling fanfare.boing; reuse that generator on launch | — | missing P3 |
-| Throw a disc or ball | `src/player/hands.ts:181,184` | launch commits velocity; no release sound. Use a short quiet gliderOpen recipe on release | — | missing P3 |
+| Bounce on a planted cap | `src/adapters/mushrooms.ts:82` | one spring boing per cap launch | SFX L | filled P3 |
+| Throw a disc or ball | `src/player/hands.ts:181,184` | one reduced-gain gliderOpen on release | SFX L | filled P3 |
 | Nearby voice | `src/features/voice.ts:105,113` | remote microphone, element volume or distance gain to destination; independent voice-chat mix, requires permission | RTC S | fires |
 | Sit / stand | `src/entities/railway/seat.ts:167,190` | pop on successful sit and deliberate stand/jump | SFX L | fires |
 | Funded frame swings shut | `src/entities/railway/stations.ts:564`, `docs/agent-calls.md:302` | deposit can sound; no gate cue (agent-calls row 302) | — | silent by decision |
@@ -64,9 +64,9 @@ Production route, traced from main `77b7c3f09`. The [wrap-up](alpha-wrap-up.md) 
 | Winch catches, traveller runs and settles | `src/entities/railway/railhead-view.ts:743,747,753,757,760` | bell and clank, chuffs, bogie thumps, closing bell; shared haul clock skips stale beats | Work S | fires |
 | Crossing finishes | `src/entities/railway/crossing-view.ts:523,559` | fanfare, whistle | SFX / Work S | fires |
 | Harbour bell, soft greeting and shift whistle | `src/entities/ring-island/town-plots.ts:181,210`, `src/entities/ring-folk/view.ts:179` | bell, whistle on crew swap | Work S/N | fires |
-| Crew cheers on pull or finished plot | `src/entities/ring-folk/view.ts:225,236,264` | crew poses; initiating bell can already sound. Use one quiet fanfare per accepted cheer onset, outside the per-person pose | — | missing P3 |
+| Crew cheers on pull or finished plot | `src/entities/ring-folk/view.ts:225,236,264` | one distance-scaled short fanfare per group cheer | SFX N | filled P3 |
 | Ring pick / recall | `src/entities/ring-island/second-plot.ts:57,72,99`, `src/features/prompt.ts:96` | actor's interaction thunk; no ringer on claim/reset | UI L | fires |
-| Toss ring on release | `src/entities/ring-island/second-plot.ts:85,96` | press thunks before charge, release only sets velocity; use soft existing knock at successful release, keep clank for posts | UI L | wrong bus / wrong trigger P3 |
+| Toss ring on release | `src/entities/ring-island/second-plot.ts:85,96` | soft knock on release, pitched clank on post contact | SFX L | filled P3 |
 | Look through lookout, glide away | `src/entities/ring-island/town-plots.ts:146`, `src/features/prompt.ts:96`, `src/entities/railway/glide-view.ts:209` | scope prompt thunk, ordinary glider canopy | UI / Work L | fires |
 | Hit a post | `src/entities/ring-island/second-plot.ts:66,112,140` | pitched clank for authority hit and new remote hit | Work S | fires |
 | Rare ray, startled shore animals | `src/features/critter-visitor.ts:94`, `src/features/critter-ring.ts:144,151` | visitor burst within 35 m on surfacing; site alarms | Ambience N | fires |
