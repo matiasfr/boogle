@@ -538,7 +538,7 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
   const openDeepSpan = async () => {
     check(
       await bot.until(
-        () => inspectRailway()?.worksView?.legView?.objective === "Open the deep span's barrier (placeholder)",
+        () => inspectRailway()?.worksView?.legView?.objective === "Open the deep span's barrier",
         10000,
         'Deep span objective',
       ),
@@ -585,7 +585,7 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
     );
     check(
       await bot.until(
-        () => inspectRailway()?.worksView?.legView?.objective === 'Open the Notch barrier at Canopy Town (placeholder)',
+        () => inspectRailway()?.worksView?.legView?.objective === 'Open the Notch barrier at Canopy Town',
         10000,
         'Notch barrier objective',
       ),
@@ -676,8 +676,8 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
     }
     await buildRowLeg(CAVE, 'cave');
     const nextObjective = legDone(rw(), CANOPY)
-      ? 'Build the line along the White Wall to High Gorge (placeholder)'
-      : 'Ride to Bell Rock and build the line to Canopy Town (placeholder)';
+      ? 'Build the line along the White Wall to High Gorge'
+      : 'Ride to Bell Rock and build the line to Canopy Town';
     check(
       await bot.until(() => inspectRailway()?.worksView?.legView?.objective === nextObjective, 10000),
       `Port Quay points to ${legDone(rw(), CANOPY) ? 'the White Wall' : 'Canopy Town'}`,
@@ -749,7 +749,7 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
   const caveDone = legDone(rw(), CAVE);
   const plugOpen = !!(route().gates & (1 << caveGate));
   const nextObjective = caveDone
-    ? 'Build the line along the White Wall to High Gorge (placeholder)'
+    ? 'Build the line along the White Wall to High Gorge'
     : plugOpen
       ? 'Build the cave line to Port Quay'
       : 'Open the sea-cave plug at the West landing';
