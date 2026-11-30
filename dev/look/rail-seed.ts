@@ -3,6 +3,7 @@
 import { pathToFileURL } from 'node:url';
 import { createStore } from '../../server/src/store.ts';
 import { buildSeedDoc } from '../../server/src/seeds/build.ts';
+import type { SeedDoc } from '../../server/src/seeds/build.ts';
 import { railwayRoomId } from '../../src/world/railway-namespace.ts';
 import { buildSeedWorld, isSeedStage } from '../../src/sim/railway-seeds.ts';
 import { act, advance } from '../../src/sim/railway-seed-route.ts';
@@ -23,55 +24,46 @@ import { trainApproach } from './train-approaches.ts';
 import { rocks, town } from '../../src/sim/railway-rows.ts';
 import { buildTrainApproach } from './train-seed.ts';
 
+export const customRailSeeds: Readonly<Record<string, () => Promise<SeedDoc>>> = {
+  'ring-lookout': () => builtHangout(PLOT_KIND.lookout, false),
+  'ring-spare-staked': () => builtHangout(PLOT_KIND.lookout, true),
+  'ring-bellhouse': () => builtHangout(PLOT_KIND.bell, false),
+  'ring-stone-half': () => ringStoneProgress(false),
+  'ring-stone-thanks': () => ringStoneProgress(true),
+  'gorge-steel-half': () => gorgeSpare('gorge-steel-half'),
+  'gorge-spare-staked': () => gorgeSpare('gorge-spare-staked'),
+  'gorge-splash-board': () => gorgeSpare('gorge-splash-board'),
+  'q6-gift-queued': () => q6GiftSeed('queued'),
+  'q6-gift-aboard': () => q6GiftSeed('aboard'),
+  'q6-gift-landed': () => q6GiftSeed('landed'),
+  'q3-yard-recovery': yardRecoverySeed,
+  'stack-gift': stackGiftSeed,
+  'incline-gift': inclineGiftSeed,
+  'pier-gift': () => pierGiftSeed(0),
+  'quarry-pier-gift': () => pierGiftSeed(2),
+  'quarry-guest': () => quarryGuestSeed(false),
+  'quarry-stone': () => quarryGuestSeed(true),
+  'camp-guest': async () => (await import('./halt-yard-seed.ts')).campGuestSeed(),
+};
+
+export async function buildRailSeedDoc(stage: string): Promise<SeedDoc> {
+  const custom = Object.hasOwn(customRailSeeds, stage) ? customRailSeeds[stage] : undefined;
+  if (custom) return custom();
+  const lay = layStage(stage);
+  if (lay !== null) return buildLayDoc(lay);
+  const stack = stackStage(stage);
+  if (stack !== null) return buildStackDoc(stack);
+  const mid = ringMidStage(stage);
+  if (mid !== null) return buildRingMidDoc(Number(mid));
+  const approach = trainApproach(stage);
+  if (approach) return buildTrainApproach(approach);
+  if (isSeedStage(stage)) return buildSeedDoc(stage);
+  throw new Error(`Unknown railway seed: ${stage}`);
+}
+
 /** `maxRooms`: the store's room cap for this write; a data dir that already holds many rooms (the net suite's) needs more. */
 export async function writeRailSeed(dataDir: string, room: string, stage: string, maxRooms = 2) {
-  const mid = ringMidStage(stage);
-  const stack = stackStage(stage);
-  const lay = layStage(stage);
-  const kind =
-    stage === 'ring-lookout' || stage === 'ring-spare-staked'
-      ? PLOT_KIND.lookout
-      : stage === 'ring-bellhouse'
-        ? PLOT_KIND.bell
-        : null;
-  const progress =
-    stage === 'ring-stone-half' || stage === 'ring-stone-thanks'
-      ? () => ringStoneProgress(stage === 'ring-stone-thanks')
-      : ['gorge-steel-half', 'gorge-spare-staked', 'gorge-splash-board'].includes(stage)
-        ? () => gorgeSpare(stage)
-        : null;
-  const recovery = ['q6-gift-queued', 'q6-gift-aboard', 'q6-gift-landed'].includes(stage)
-    ? () => q6GiftSeed(stage.slice(8))
-    : stage === 'q3-yard-recovery'
-      ? yardRecoverySeed
-      : stage === 'stack-gift'
-        ? stackGiftSeed
-        : stage === 'incline-gift'
-          ? inclineGiftSeed
-          : stage === 'pier-gift' || stage === 'quarry-pier-gift'
-            ? () => pierGiftSeed(stage === 'quarry-pier-gift' ? 2 : 0)
-            : stage === 'quarry-guest' || stage === 'quarry-stone'
-              ? () => quarryGuestSeed(stage === 'quarry-stone')
-              : stage === 'camp-guest'
-                ? (await import('./halt-yard-seed.ts')).campGuestSeed
-                : progress;
-  const approach = trainApproach(stage);
-  if (kind === null && !recovery && mid === null && stack === null && lay === null && !isSeedStage(stage) && !approach)
-    throw new Error(`Unknown railway seed: ${stage}`);
-  const doc =
-    kind !== null
-      ? await builtHangout(kind, stage === 'ring-spare-staked')
-      : recovery
-        ? await recovery()
-        : lay !== null
-          ? await buildLayDoc(lay)
-          : stack !== null
-            ? await buildStackDoc(stack)
-            : mid !== null
-              ? await buildRingMidDoc(Number(mid))
-              : approach
-                ? await buildTrainApproach(approach)
-                : await buildSeedDoc(stage as never);
+  const doc = await buildRailSeedDoc(stage);
   const store = createStore({ dataDir, maxRooms });
   await store.init();
   const result = await store.write(railwayRoomId(room), {
