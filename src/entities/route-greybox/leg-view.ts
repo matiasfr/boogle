@@ -24,6 +24,9 @@
 // on-screen objective line and this adds no HUD element. Until line 2 wears the longer boiler, the line names the
 // steel loop's step (STEEL_OBJECTIVES, from the Steel, Shed and Line rows); then the leg's.
 import * as THREE from 'three/webgpu';
+import { attribute, fwidth, materialColor, positionGeometry, positionWorld, select, smoothstep } from 'three/tsl';
+import { SEA } from '../../constants.ts';
+import { patchNode } from '../../render/material-patch.ts';
 import { createQuayTownPlots } from './quay-town-plots.ts';
 import { createCanopyTownPlots } from './canopy-town-plots.ts';
 import { createSignalAnswers } from '../town/signal-answers.ts';
@@ -138,6 +141,41 @@ const GREY = '#9c9ea1',
   CLOTH_LIT = '#e8dcc0';
 const SEG = 10,
   SEA_BED = -8;
+
+/** Grain frequency in the unit box's own axes. A zero attribute leaves the other route pieces plain. */
+function spanSurface(batch: ReturnType<typeof createBoxBatch>, owner: OwnedView) {
+  // Geometry-only batches still collect boxes, but have no per-instance surface to shade.
+  if (!batch.mesh.instanceMatrix) return { begin: () => batch.begin(), member() {} };
+  const grain = new THREE.InstancedBufferAttribute(new Float32Array(batch.mesh.instanceMatrix.count * 4), 4);
+  batch.mesh.geometry.setAttribute('spanGrain', grain);
+  const g = attribute('spanGrain', 'vec4');
+  const phase = positionGeometry.dot(g.xyz).add(g.w);
+  const contrast = smoothstep(0.5, 2.5, fwidth(phase)).oneMinus().mul(0.09);
+  const stripe = phase.sin().mul(contrast).add(1);
+  const dry = smoothstep(SEA + 0.12, SEA + 0.62, positionWorld.y);
+  const value = stripe.mul(dry.mul(0.42).add(0.58));
+  const mat = batch.mesh.material.clone();
+  patchNode(mat, 'colorNode', (prev) => (prev ?? materialColor).mul(select(g.w.greaterThan(0), value, 1)));
+  batch.mesh.material = mat;
+  owner.cleanup(() => mat.dispose());
+  return {
+    begin() {
+      grain.array.fill(0, 0, batch.count * 4);
+      grain.needsUpdate = true;
+      batch.begin();
+    },
+    member(w: number, h: number, d: number, phase: number) {
+      const long = Math.max(w, h, d);
+      grain.setXYZW(
+        batch.count - 1,
+        w * (w === long ? 0.3 : 7),
+        h * (h === long ? 0.3 : 7),
+        d * (d === long ? 0.3 : 7),
+        1 + Math.abs(phase % 17),
+      );
+    },
+  };
+}
 
 // ---------------------------------------------------------------- the legs' geometry
 /** A leg's line as the views stand it: world (x, z) of `lat` metres right (going out) of its line at `s`, the heading
@@ -456,6 +494,8 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
   const deck = createBoxBatch(owner, 10500 + endingCapacity + swingCapacity + stackCapacity, false),
     // A served Stack head adds 23 boxes; both earlier heads can also be held under their occupants (35 each).
     things = createBoxBatch(owner, 1000, false);
+  const deckSurface = spanSurface(deck, owner),
+    haltSurface = spanSurface(things, owner);
   // Named, so a look can count what the leg's views add to a frame (dev/look/evals/stack-draws.ts).
   deck.mesh.name = 'route-greybox:deck';
   things.mesh.name = 'route-greybox:things';
@@ -553,6 +593,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
         Math.atan2(q.x - ax, q.z - az),
         -pitch,
       );
+      if ((sp.crossing || sp === causeway) && (c === TIMBER || c === LOG)) deckSurface.member(w, h, run, s0 + lat0);
     }
     /** A track from (`s0`, `lat0`) to (`s1`, `lat1`): its bed and two rails, less the blades `cuts` takes out. */
     function track(s0: number, s1: number, lat0: number, lat1: number, cuts: readonly RailCut[] = []) {
@@ -640,6 +681,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
                 timber || seaSpan ? TIMBER : GREY_DARK,
                 yaw,
               );
+              if (timber || seaSpan) deckSurface.member(pileWidth, top - foot, pileWidth, s0 + lat);
             }
             geo.world(s0, mid, q);
             deck.box(
@@ -652,6 +694,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
               timber || seaSpan ? LOG : GREY_DARK,
               yaw,
             );
+            if (timber || seaSpan) deckSurface.member(sp.width, 0.5, 1, s0);
           }
         }
       }
@@ -940,8 +983,11 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
         }
         const held = standClear?.waiting ?? [];
         const drawStanding = (box: GreyBox) => {
-          for (const b of plankSpans.get(box) ?? [box])
+          for (const b of plankSpans.get(box) ?? [box]) {
             things.box(b.x, b.y, b.z, b.w, b.h, b.d, b.colour ?? GREY, b.yaw, -(b.pitch ?? 0));
+            if (sp.crossing && (b.colour === TIMBER || b.colour === LOG || b.colour === '#ad987a'))
+              haltSurface.member(b.w, b.h, b.d, b.x + b.z);
+          }
         };
         for (const b of standing.boxes) if (!held.some((x) => x.box === b)) drawStanding(b);
         for (const boxes of retiring.keys()) for (const b of boxes) drawStanding(b);
@@ -1199,13 +1245,13 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
     const key = `${joined}|${ends.join()}|${legs.map((l) => l.held()).join()}|${swings.map((s) => s.join(',')).join('|')}`;
     if (key !== drawnDeck) {
       drawnDeck = key;
-      deck.begin();
+      deckSurface.begin();
       legs.forEach((l, i) => {
         if (ends[i]! >= 0) l.drawDeck(ends[i]!, r!.per[i]!.laid, swings[i]!, joined);
       });
       deck.commit();
     }
-    things.begin();
+    haltSurface.begin();
     if (!r) return things.commit();
     drawConcourse(legDone(r.wd, WALL_LEG));
     legs.forEach((l, i) => {
