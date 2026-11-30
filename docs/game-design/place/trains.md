@@ -202,7 +202,7 @@ platform, s 719–741 at lateral -6.95, on piles. The platform and its plank cro
 east terminal platform still serves the train home. After Q7 and any retained departure clears, the east lever
 chains and its signal stays up; the west lever offers the existing **Request stop: to Village**. Its 9.4 m start ramp
 meets a plank crossing centred at s 708.4 (s 707.2–709.6), beside Q7's work deck. The planks clear today's longest
-stopped train by 4.20 m and the planned coach train by 0.80 m; the ramp starts level with the planks' top (it began
+stopped train by 4.20 m and the train with the riders' coach by 0.80 m; the ramp starts level with the planks' top (it began
 0.17 m below them until 18 November, a step that bumped and slowed a walker) and rises 0.50 m at about 3.1°, with no
 ramp to the seabed or off the far end. Q7's rack and shelf are absent whenever the crossing is walkable; the frame
 stays on its piled deck after completion, and each player's unopened personal box stays there too, clear of the
@@ -241,6 +241,8 @@ pieces, the completed pier with rockets, and the northward Ring Island view (`gr
 `WORLD_NS` v21; not tested on a device. The orchestrator owns the long final pass and owner playtest guide.
 
 ## Production boiler and train authority (8 November 2026, job A)
+
+The owner suspended the Home seat hold and dedicated cargo trains, and postponed further turnout work and the railhead traveller, on 30 November ([alpha wrap-up](../../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort)).
 
 Playtest marks record server-accepted boiler takes/fits and train calls, live train unlocks and Q6 funding/laying,
 and Local train boarding and arrival within six metres of the completed pier end. Refilled shared state establishes

@@ -84,7 +84,7 @@ pedestal's edge, so logs set down against the pedestal don't take the prompt fro
 turntable opens the old Roundhouse stall (two empty sockets, a tarped shunter and wagon); at the quarry halt the same
 strike topples the split rock's throat and opens the haul cut. **Fill the kiln** at the cut takes 16 logs and 16
 stone (the bowl's two limestone rocks give 8 each); once lit it casts a footing every 8 s down the roller road onto
-the halt rack, at most six on the rack and exactly fourteen in all (sixteen until 10 November).
+the halt rack, at most six on the rack and 32 in all: two for the stall, twelve for the Pier, fourteen for the ring bents and four for the counterweight.
 
 A footing (**Shoulder a footing**) fills your back and slows you to its own pace, 3 m/s alone (a sprint goes 1.3 times
 that) and 5.4 m/s with a friend's **Help carry** (no sprint), the `railway.footSoloSpeed` and `footHelpSpeed` room
@@ -93,8 +93,7 @@ glide and the hook are off while you carry one, so a work item opens no new trav
 deliberate "before": they raise the stall frame and pull its tarp off. The cradle takes only its eight forge rails
 (**Fit the cradle**), which turn it brass (it took two footings too until 10 November;
 [works-late-game](../../plans/works-late-game.md), step 2). **Turn the table** is accepted only when ready (owner, 10
-November): once the cradle is fitted and before the wagon rolls out, so the one turn there is sends the shunter
-and wagon over the spur in 140 ticks (14 s). The deck turns 120° over 5.04 s, the pair backs down shunter first, rests at the
+November): once the cradle is fitted and before the wagon rolls out, so the one turn offers the free Blast pipe at the garage. Five seconds after that fit is accepted, the shunter and wagon roll over the spur in 140 ticks (14 s). The deck turns 120° over 5.04 s, the pair backs down shunter first, rests at the
 cusp, then the shunter pushes the wagon out to line 2 at the unchanged coupling mark. Earlier, while it rolls out,
 and after line 2 couples it, a turn is refused
 and the prompt isn't offered (until 10 November a turn before the fit was accepted and did nothing, and after
@@ -123,7 +122,7 @@ where the next footing is wanted: the stall until the wagon has rolled out, then
 Both boards are grey plates from the prefab record door (`railway.footings-bill`, the railhead rack tag's kind),
 repainted as the count moves; the by-hand road to the pier stays open (no rule changed). Local over accepted state
 (`footing-cues.ts`, drawn in `works-view.ts`, `crossing-view.ts` and `halts-view.ts`). All draft UI copy. From then
-the wagon is line 2's fourth car: arriving at the quarry, up to six
+the coupled wagon rides behind line 2's kit car. Arriving at the Quarry, up to six
 footings hop from the Works rack onto its cradle; arriving at the new **Pier** halt (open once Q6 is laid), they hop
 onto the pier rack. Line 2 stands there 3.5 m short of the halt's middle, so its engine stops clear of the
 track layer parked at the rails' end (engine A, 10 November: 1.0 m nearer than the old loco, and at least the 1 m wanted
