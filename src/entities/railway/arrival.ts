@@ -90,7 +90,19 @@ export async function createRailwayArrival(
   softWall.at = Infinity;
   camera.near = 0.25;
   camera.updateProjectionMatrix();
-  const constraint = (_look: THREE.Vector3, position: THREE.Vector3) => {
+  let hallArrivalEye: { x: number; z: number; yaw: number } | null = null;
+  const constraint = (look: THREE.Vector3, position: THREE.Vector3) => {
+    if (hallArrivalEye && me.body) {
+      const { x, z } = me.body.position;
+      const distance = Math.hypot(x - hallArrivalEye.x, z - hallArrivalEye.z);
+      const turn = Math.hypot(Math.acos(Math.cos(cam.yaw - hallArrivalEye.yaw)), cam.pitch + 0.14);
+      const blend =
+        (1 - THREE.MathUtils.smoothstep(distance, 0.15, 2)) *
+        (1 - THREE.MathUtils.smoothstep(turn, 0.04, 0.4)) *
+        (1 - THREE.MathUtils.smoothstep(camera.aspect, 0.55, 1));
+      if (blend > 0) position.lerp(look, 0.85 * blend);
+      else hallArrivalEye = null;
+    }
     if (insidePlace(position.x, position.z)) position.y = Math.max(position.y, H(position.x, position.z) + 0.5);
     return false;
   };
@@ -257,8 +269,11 @@ export async function createRailwayArrival(
     body.velocity.set(0, 0, 0);
     cam.yaw = me.yaw = pad.yaw;
     // Sight past the hall's front upright from the portrait follow camera.
-    if (!pad.frameWorks && camera.aspect < 1)
+    hallArrivalEye = null;
+    if (!pad.frameWorks && camera.aspect < 1) {
       cam.yaw += 0.12 * (1 - THREE.MathUtils.smoothstep(camera.aspect, 0.55, 1));
+      hallArrivalEye = { x: pad.x, z: pad.z, yaw: cam.yaw };
+    }
     cam.pitch = -0.14;
   };
   // Preserve Place's nearby-ground search and nearest existing path fallback, with only this view's laid deck.
