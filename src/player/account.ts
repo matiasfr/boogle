@@ -12,7 +12,7 @@ let preparing: Promise<void> | undefined;
 let persistent = true;
 let visitStorage = false;
 let memoryOnly = false;
-let hadDurableCredential = false;
+let durableAtBoot: string | null | undefined;
 let state: AccountState = 'offline';
 let problem: string | undefined;
 let standIn: string | undefined;
@@ -87,7 +87,8 @@ function durableSignInChanged(token: string): boolean {
   } catch {
     return false;
   }
-  if (saved === null) return hadDurableCredential;
+  if (saved === durableAtBoot) return false;
+  if (saved === null) return durableAtBoot != null;
   try {
     return readCredential(saved).token !== token;
   } catch {
@@ -188,9 +189,8 @@ async function prepare(forJump: boolean) {
     /* Session storage is optional too. */
   }
   try {
-    const durable = localStorage.getItem(ACCOUNT_KEY);
-    hadDurableCredential = durable !== null;
-    saved ??= durable;
+    durableAtBoot = localStorage.getItem(ACCOUNT_KEY);
+    saved ??= durableAtBoot;
   } catch {
     persistent = false;
     visitStorage = true; // The unreadable store may contain an account: never overwrite it.

@@ -280,3 +280,26 @@ for (const removed of [false, true]) {
     assert.equal(local.getItem(key), null);
   });
 }
+
+test('a tab-only sign-in can replace its PIN after reload with the previous durable account still present', async () => {
+  const local = new Store();
+  const session = new Store();
+  local.setItem(key, JSON.stringify(credentialA));
+  const personB = { pid: 'bbbbbbbbbb', expiresAt: credentialA.expiresAt, accountId: 'c'.repeat(36) };
+  const current = tab(local, session, async (_input, init) =>
+    new Headers(init?.headers).get('authorization') === 'Bearer ' + credentialA.token
+      ? reply(credentialA.pid)
+      : Response.json(personB),
+  );
+  await current.api.prepareAccount();
+  local.setItem = () => {
+    throw new Error('quota exceeded');
+  };
+  await current.api.signInAccount('12345');
+  const reloaded = tab(local, session, async (input) =>
+    Response.json(String(input).endsWith('/rotate-pin') ? { ...personB, pin: '67890' } : personB),
+  );
+  await reloaded.api.prepareAccount();
+  assert.equal(reloaded.api.accountPid(), personB.pid);
+  assert.equal(await reloaded.api.saveAccountPin(true), '67890');
+});
