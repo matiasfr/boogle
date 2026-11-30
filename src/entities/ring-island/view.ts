@@ -993,7 +993,7 @@ export function createRingIslandView(g: IslandGround, cones: readonly Cone[], ce
       const z = THREE.MathUtils.lerp(start.z, second.z1! + (side * half * dx) / run, t);
       const ground = g.islandH(x, z) + lift + LANDING.lift * Math.min(1, t * run);
       const level = g.islandH(first.x0! + t * dx, first.z0! + t * dz) + 0.12;
-      return new THREE.Vector3(x, THREE.MathUtils.lerp(ground, level, t * t), z);
+      return new THREE.Vector3(x, Math.max(ground, THREE.MathUtils.lerp(ground, level, t * t)), z);
     }
     const rows = Math.ceil(run / LANDING.step);
     for (let row = 0; row < rows; row++) {
