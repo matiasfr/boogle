@@ -1,16 +1,11 @@
-// Playtest jump-ins in the game (docs/plans/playtest-jump-in.md; docs/game-design/dev-menu.md, "Jump in"):
-// - Pause → More → Jump in: one button per stage (src/world/railway-jump.ts) that opens a fresh private room seeded
-//   there (`/?from=<stage>`, src/boot/jump-in.ts). Shown with Dev on for this device, and inside any jump room.
-// - One line per room on this device, through the notification lane: "A test room, started at <label>. The shared
-//   island is unchanged." So a friend who joined by invite knows it's a test room. No HUD badge.
+// A seeded test room shows its origin and the way back to the shared island in Pause.
 // The landing at the segment is the railway arrival's (src/entities/railway/arrival.ts). Local, DOM only.
 import { productionRailway } from '../proto/flags.ts';
-import { devEnabled } from '../dev-preferences.ts';
 import { pausePages } from '../player/pause-pages.ts';
 import { roomSeed } from '../netplay/room-seed.ts';
 import { getRoomId } from '../netplay/net.ts';
 import { railwayRoomId } from '../world/railway-namespace.ts';
-import { MENU_JUMPS, jumpOf } from '../world/railway-jump.ts';
+import { jumpOf } from '../world/railway-jump.ts';
 import type { RoomSeed } from '../world/railway-jump.ts';
 import { notify } from '../ui/notify.ts';
 import { me } from '../player/player.ts';
@@ -23,59 +18,24 @@ const NOTE_MS = 7000;
 
 const labelOf = (seed: RoomSeed) => jumpOf(seed.stage)?.label ?? seed.stage;
 
-function mount(parent: HTMLElement) {
+function mount(parent: HTMLElement, seed: RoomSeed) {
   const head = document.createElement('p');
   head.className = 'pause-note';
-  head.textContent = 'Jump in opens a new private room. This world stays as it is.';
-  const list = document.createElement('div');
-  list.className = 'pause-list';
-  const go = (text: string, line: string, href: string) => {
-    const b = document.createElement('button');
-    b.className = 'pause-btn';
-    b.type = 'button';
-    const strong = document.createElement('strong');
-    strong.textContent = text;
-    b.append(strong);
-    if (line) {
-      const small = document.createElement('small');
-      small.textContent = ` ${line}`;
-      b.append(small);
-    }
-    b.onclick = () => location.assign(href);
-    list.append(b);
-  };
-  for (const j of MENU_JUMPS) go(j.label, j.line, `/?from=${j.stage}`);
-  parent.append(head, list);
-  let disposed = false;
-  background(
-    roomSeed().then((seed) => {
-      if (disposed || !seed) return;
-      head.replaceChildren(
-        'This room started at ',
-        Object.assign(document.createElement('strong'), { textContent: labelOf(seed) }),
-      );
-      go('Back to the shared island', '', '/');
-    }),
-    'jump-in page seed',
-  );
-  return () => {
-    disposed = true;
-  };
-}
-
-let registered = false;
-function register() {
-  if (registered) return;
-  registered = true;
-  pausePages.push({ id: 'jump-in', label: 'Jump in', mount });
+  head.append('This room started at ', Object.assign(document.createElement('strong'), { textContent: labelOf(seed) }));
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'pause-btn';
+  back.textContent = 'Back to the shared island';
+  back.onclick = () => location.assign('/');
+  parent.append(head, back);
+  return () => {};
 }
 
 if (productionRailway) {
-  if (devEnabled) register();
   background(
     roomSeed().then((seed) => {
       if (!seed) return;
-      register(); // inside a jump room, Dev or not: nothing there can be spoiled
+      pausePages.push({ id: 'jump-in', label: 'Jump in', mount: (parent) => mount(parent, seed) });
       note(seed);
     }),
     'jump-in room seed',

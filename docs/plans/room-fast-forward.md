@@ -165,7 +165,7 @@ sitting and leaves `node dev/ship-check.ts` green. 1 to 3 are high-risk server w
   flight at the close corrupt nothing; a duplicate is refused; an invalid target changes nothing; a failure injected
   after the backup leaves the old room playable; then the operator restores the pin, both peers agree on the old
   world, and the personal state is as category 4 says.
-- [ ] **7. Remove the Jump in rows** (client view), once the owner has replaced a room himself: `src/features/jump-in.ts`
+- [x] **7. Remove the Jump in rows** (client view; built on local main under the sprint decision, owner replacement due before ship): `src/features/jump-in.ts`
   keeps the jump rooms' header; "New empty room" stays in Dev → Room.
 
 ## Level findings and risks
