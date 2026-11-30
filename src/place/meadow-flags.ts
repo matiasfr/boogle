@@ -1,4 +1,4 @@
-// Which parts of the meadow this page draws (docs/game-design/place.md, "The meadow"). The meadow is Home's default
+// Which parts of the meadow this page draws (docs/game-design/place/meadow.md, "The meadow"). The meadow is Home's default
 // ground dressing (owner, 14 November 2026): with no flag both parts are on. `?meadow=0` (or `off`) turns it off for
 // comparison; `?meadow=tint` or `?meadow=flowers` draws one part alone, for debugging. `?meadowTier=desktop`, `touch`
 // or `phone` forces the flowers' cost tier (meadow-flowers.ts picks it from the device otherwise).

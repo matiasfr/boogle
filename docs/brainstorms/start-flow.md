@@ -36,7 +36,7 @@
 1. **The path to the track layer.** The first step of the game: fall onto Home's west dock, climb to the Round,
    take the camp road out of it, walk the camp path over the gorge to the timber camp, take the axe from the camp
    resident beside the sleeping track layer, and put logs in Station 1's frame
-   ([place](../game-design/place.md#the-run), steps 1 to 3; the hand-off is his
+   ([place](../game-design/place/run.md#the-run), steps 1 to 3; the hand-off is his
    [15 November answer](../decisions-core-loop.md#d-2026-11-15-grant-queue-answered)).
 2. **"Carrying the engine up there."** The boiler haul, the loop's `boiler` and `trains` steps, which close the
    first act. In the code the carried thing is literally "the engine's own boiler"
@@ -302,7 +302,7 @@ Each is a `look` the builder opens and reads.
 | 1 | The first visit is a fall through the title, with the Act 1 crane at the landing | Decided ([fall](../decisions-controls.md#d-2026-11-02-the-first-visit-is-a-fall), [acts](../decisions-controls.md#d-2026-11-11-the-game-has-acts)); kept |
 | 2 | The camp resident hands over the axe; the engine starts on the last log | Decided ([15 November](../decisions-core-loop.md#d-2026-11-15-grant-queue-answered)); kept |
 | 3 | One signal at the room's works, a board at every station, no arrow or quest text over play | Decided ([course change](../decisions-core-loop.md#d-2026-11-27-course-change)); kept, and the boiler adds no second plume |
-| 4 | The forge's call rises from the chimney, never from the boiler | Decided (owner, 9 November, in [place](../game-design/place.md#guidance-after-removing-the-objective)); kept |
+| 4 | The forge's call rises from the chimney, never from the boiler | Decided (owner, 9 November, in [place](../game-design/place/guidance.md#guidance-after-removing-the-objective)); kept |
 | 5 | Signs in the world before hovering text | Decided ([owner call](../agents/owner-calls.md#world-signs)); the lamps, the outline and the board are objects |
 | 6 | The first landing moves from the shore to the works | Decided ([28 November](../decisions-controls.md#d-2026-11-28-first-fall-lands-at-the-works)); it replaces the landing's place in the [4 November](../decisions-look.md#d-2026-11-04-the-shore-is-the-first-landing) entry |
 | 7 | A late joiner lands facing Home's hall board | Decided (28 November, answer 1); the course-change plan's A3 wording, where [lane-a-works](../plans/lane-a-works.md#level-findings) kept the dock and added a dock board |

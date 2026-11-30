@@ -1,4 +1,4 @@
-// The meadow's planted flowers and grass tufts across Home's lawn (docs/game-design/place.md, "The meadow"): low-poly,
+// The meadow's planted flowers and grass tufts across Home's lawn (docs/game-design/place/meadow.md, "The meadow"): low-poly,
 // flat-shaded, instanced. Nothing is planted on the CPU: each instance has a seed in a square tile that wraps round a
 // point just ahead of the camera, and the vertex stage reads the meadow's maps (meadow-field.ts) and the path field to
 // decide where it stands, how big it is and whether it exists at all. A seed's world position is the seed plus whole

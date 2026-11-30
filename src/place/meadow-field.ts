@@ -1,4 +1,4 @@
-// The meadow's two maps over Home's whole land grid (docs/game-design/place.md, "The meadow"; owner, 14 November:
+// The meadow's two maps over Home's whole land grid (docs/game-design/place/meadow.md, "The meadow"; owner, 14 November:
 // "that kind of texture around the bugler statue and just widespread in the map in general"): the pure half of
 // meadow.ts and meadow-flowers.ts, so Node can check where things grow without a renderer.
 //   The noise, 4 m texels: two slow noises that the lawn's tint and the planting both read, so the ground's colour

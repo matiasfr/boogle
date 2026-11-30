@@ -12,7 +12,7 @@
 
 ## Pitch
 
-Boogle hides its objective HUD on purpose ([3 November](../game-design/place.md#guidance-after-removing-the-objective)),
+Boogle hides its objective HUD on purpose ([3 November](../game-design/place/guidance.md#guidance-after-removing-the-objective)),
 so when a stretch spans two disconnected places — the forge pedestal to the old train, the pier to the kiln, Ring
 Island's steel back to Home's Roundhouse, or Bell Rock's junction out to the greybox legs — players stall with nobody
 to ask. Today only three spots have talkers with progress lines: Sleeves at Home's entrance (`greeter.ts`), the forge
@@ -180,7 +180,7 @@ clearance will be proved with `level-check` and `look` stills in its build plan.
 | # | Call | Kind | Source or recommendation |
 | --- | --- | --- | --- |
 | 1 | Characters, names, story and every line belong to the owner; build with role labels and marked placeholders; never touch The Boogler's copy | Decided | [decisions-characters.md](../decisions-characters.md#d-2026-11-11-the-story-and-characters-are-the-owner-s), [owner-calls.md](../agents/owner-calls.md#boogler-copy) |
-| 2 | One NPC bubble (`…` within 24 m, becomes `Talk` within reach); no HUD objective box or edge arrows | Decided | [owner-calls.md](../agents/owner-calls.md#npc-bubble), [decisions-characters.md](../decisions-characters.md#d-2026-11-18-decisions-page-characters), [place.md](../game-design/place.md#guidance-after-removing-the-objective) |
+| 2 | One NPC bubble (`…` within 24 m, becomes `Talk` within reach); no HUD objective box or edge arrows | Decided | [owner-calls.md](../agents/owner-calls.md#npc-bubble), [decisions-characters.md](../decisions-characters.md#d-2026-11-18-decisions-page-characters), [place.md](../game-design/place/guidance.md#guidance-after-removing-the-objective) |
 | 3 | Forge crew's foreman stays at the pedestal with once-per-stage approach bark + Talk + point until the first seam is struck | Decided | [decisions-characters.md](../decisions-characters.md#d-2026-11-18-decisions-page-characters), [boiler-guide.md](boiler-guide.md) |
 | 4 | Local presentation over accepted server state (`ReadWorld`), no new wire/op/save state or `WORLD_NS` bump; Talk is Local per player | Decided | [DESIGN.md](../../DESIGN.md#pick-how-each-feature-shares-state), [sync.md](../agents/sync.md) |
 | 5 | Words allowed sparingly where they are the clearest answer | Decided | [decisions-core-loop.md](../decisions-core-loop.md#d-2026-11-09-signposting-words-and-beacons-are-allowed) |

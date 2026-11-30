@@ -14,7 +14,7 @@ Make one complete, freely playable construction job beautiful, then measure reus
 
 **Approved target: Round 4's first-path finale, line 1 Station 3:** approach/source, frame, great-beam delivery, machine, whole gorge crossing, landings and walk home/look-back. Preserve camera, controls, route, costs, speed and rewards. Station 2 now takes **32 logs + 8 stone**; Station 3 takes **40 logs + the great beam** and completes the trestle and run home. The old Station-2/24-log/54-m brief no longer describes this job. The measured footprint is recorded below.
 
-The [Round 4 record](../game-design/place.md#the-run) owns the baseline: satisfying manual work → walkable shortcut → tool/carry/depot relief → trains later. Materials and upgrades replace global eras; abilities replace curios. Preserve downstream forge, exploration, cargo and trains. The default entry already enables throwaway co-op; preserve it. This art target proves neither durable multiplayer nor production readiness. Those and prototype retirement remain separate work after Round 4.
+The [Round 4 record](../game-design/place/run.md#the-run) owns the baseline: satisfying manual work → walkable shortcut → tool/carry/depot relief → trains later. Materials and upgrades replace global eras; abilities replace curios. Preserve downstream forge, exploration, cargo and trains. The default entry already enables throwaway co-op; preserve it. This art target proves neither durable multiplayer nor production readiness. Those and prototype retirement remain separate work after Round 4.
 
 ## Settled direction and dependencies
 

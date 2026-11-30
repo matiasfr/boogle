@@ -74,7 +74,7 @@ once at spawn; living particles retain their birth colours until expiry.
 The material helper ignores repeat calls on the same owned material. `readableGlow` is its lit counterpart: it divides
 only a display-range emission (`emissiveNode`, default `materialEmissive`) by the same gain, for glows rather than
 shaded-face fills. A new unlit or glowing material authored at display range opts into one of the two; the scoped
-list is in [place.md](../../docs/game-design/place.md#readable-ink-and-rewards). No independent reference multiplier
+list is in [place.md](../../docs/game-design/place/rewards.md#readable-ink-and-rewards). No independent reference multiplier
 remains. Do not sample the framebuffer, boost all unlit materials, or apply both compensation paths to one surface.
 
 The classic island's cheaper sea (`classic-sea.ts`) was removed when it joined the one world (6 November). Ultra

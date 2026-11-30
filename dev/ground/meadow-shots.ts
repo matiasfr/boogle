@@ -1,4 +1,4 @@
-// Matched stills for the meadow, Home's default ground dressing (docs/game-design/place.md, "The meadow"): the
+// Matched stills for the meadow, Home's default ground dressing (docs/game-design/place/meadow.md, "The meadow"): the
 // Round's green round the statue, the ring road, the hall's front, the south slope, a station approach, the works
 // yard and an open hill, with the meadow off (`?meadow=0`) and on, and one phone-sized frame on the phone tier.
 // `node dev/look/shots.ts dev/ground/meadow-shots.ts --name meadow`. MEADOW_ONLY=on keeps one variant;

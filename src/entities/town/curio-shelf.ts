@@ -1,4 +1,4 @@
-// The curio shelf in the village: your wardrobe, stood up (docs/plans/place-retirement.md, C1a; docs/game-design/place.md,
+// The curio shelf in the village: your wardrobe, stood up (docs/plans/place-retirement.md, C1a; docs/game-design/place/finds.md,
 // "Station boxes and the curio shelf"). What you own stands on it; what you don't is under a dust sheet, so it hints at
 // itself (2 November). Display only: Pause's You page dresses you now (10 November, docs/brainstorms/pause-wardrobe.md); the
 // shelf's Swap prompts went. The pet slot's stowaway (C2) stands here too. Ported from Place's

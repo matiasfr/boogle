@@ -49,7 +49,7 @@ glider are already in the live game.
   machine, the great tree fills the middle of the frame directly over the machine and Station 1's frame, and the
   ordinary trees stand behind it. A second still (the summit on the first climb, seed `hook-taken`) was queued behind
   other runs and is not read here; the sealed device is described from
-  [place.md](../game-design/place.md#production-glider-9-november-2026-piece-b) and its code. Not seen: the prow
+  [place.md](../game-design/place/abilities.md#production-glider-9-november-2026-piece-b) and its code. Not seen: the prow
   (Problem 1's recommended spot) from the footbridge or the village; that is step A2's proof look.
 
 ## Problem 1: the great tree

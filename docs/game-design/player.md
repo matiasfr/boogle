@@ -182,7 +182,7 @@ being squashed into the tub. Throwing, its arm winds up behind its shoulder and 
 Foot contacts use quiet synthesized low-mid thumps with brief surface texture. Local
 `character.footstepStyle` selects A soft (0), B textured (1), or C toy tick (2); walk/run trims are
 11 dB below the first shipped footsteps. Jumps and landings stay slightly more present.
-The [contact and mix recipe](place.md#local-mix-and-buddy-contacts-5-november-2026) owns the levels and listening command.
+The [contact and mix recipe](place/sound.md#local-mix-and-buddy-contacts-5-november-2026) owns the levels and listening command.
 
 Dry landings also emit a soft dust billow using that same apex-to-contact height and minimum landing
 threshold. The 4–12 particles grow with fall height up to 4 m and fade within 0.9 s, without covering Buddy.

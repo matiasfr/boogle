@@ -1,4 +1,4 @@
-// The town you can go into, in the live game (docs/game-design/place.md, "The town you can go into"): the house, the
+// The town you can go into, in the live game (docs/game-design/place/town.md, "The town you can go into"): the house, the
 // shop's and museum's plots with their stake boards, and the residents who live in them. Which rooms stand and what's on
 // Pip's desk come from the town facts (src/sim/town-facts.ts), read from the shared railway, so everyone sees one town;
 // the cutaway, the indoor camera, the barks and what's drawn near you are Local; what the residents told you is Personal

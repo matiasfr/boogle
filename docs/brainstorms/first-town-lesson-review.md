@@ -13,7 +13,7 @@
 [town-choice](../plans/town-choice.md#designer-review-16-november-the-first-town-as-a-lesson) (the 16 November review),
 [first-town-lesson](../plans/first-town-lesson.md), [town-layout](../plans/town-layout.md),
 [home-flip](../plans/home-flip.md) (D1 to D3 on main), the as-built [Trade](../game-design/trade.md) and
-[town](../game-design/place.md#the-town-you-can-go-into) sections, [direction](../direction.md), and the code the
+[town](../game-design/place/town.md#the-town-you-can-go-into) sections, [direction](../direction.md), and the code the
 calls depend on (`src/place/town-plan.ts`, `src/entities/town/plots.ts`, `src/sim/railway-trade-layout.ts`,
 `src/sim/town-facts.ts`, `src/entities/railway/works-view.ts`).
 

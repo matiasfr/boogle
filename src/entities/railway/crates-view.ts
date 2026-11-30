@@ -1,4 +1,4 @@
-// Station boxes after the scarf (docs/plans/place-retirement.md, C1; docs/game-design/place.md, "Station boxes"): every
+// Station boxes after the scarf (docs/plans/place-retirement.md, C1; docs/game-design/place/finds.md, "Station boxes"): every
 // stretch whose catalog row hands a crate down (Q2–Q6, as in Place) leaves one personal box beside its frame once it's
 // laid. Eligibility is the server's accepted completion; what's in it is each player's own roll (owner question 3:
 // different boxes for each friend), Personal Local in the wardrobe (../wardrobe/state.ts: `opened`, `dry`), recorded

@@ -198,7 +198,7 @@ remain explicit; production shared-world persistence is later architecture work.
 ## Execution record
 
 Completed on 4 November; measured results, inspected images, failed attempts and remaining
-owner questions are in [place: Measured](../../game-design/place.md#measured). The 362 decorative
+owner questions are in [place: Measured](../../game-design/place/measured.md#measured). The 362 decorative
 colliders were already present on one compound body, so the standing change is +361 bodies,
 not +362 shapes. No changes to depot.ts or pair.ts; no push or ship. Core harvest and its
 required owning documentation form one commit; bot/evidence tooling forms the next.
@@ -212,5 +212,5 @@ Filtered legacy beam presence as well. `depot.ts` remains identical to main; `pa
 that presence guard. The internal label is now “Chop an ordinary tree.”; player-facing copy stays.
 The former no-edit boundary on the then-unshipped cart branch is superseded by this explicit
 integration request. Fresh baseline/after runs, Q5 strategies, failures, compatibility checks
-and visual limits are recorded in [place: Measured](../../game-design/place.md#measured). No retune,
+and visual limits are recorded in [place: Measured](../../game-design/place/measured.md#measured). No retune,
 push or ship. Stop at the owner's hunger playtest.

@@ -1,4 +1,4 @@
-// What you've found on the production railway (docs/plans/place-retirement.md, K1, F1, F2; docs/game-design/place.md,
+// What you've found on the production railway (docs/plans/place-retirement.md, K1, F1, F2; docs/game-design/place/finds.md,
 // "Crystals"): Personal Local, one localStorage store per railway world and player,
 // `boogle.railway-finds.v0:<railwayRoomId>:<pid>`, which a world bump prunes (src/player/world-reset.ts). Each player
 // keeps their own moment of discovery (DESIGN.md 6; owner question 2, 9 November: personal crystals).

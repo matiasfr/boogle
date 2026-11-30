@@ -49,7 +49,7 @@ Serves DESIGN.md 1, Toys before chores; 4, Cooperation is automatic; 7, Telegrap
 
 ## The job's numbers (hypotheses)
 
-Set with `node dev/economy/model.ts round4`; timed by `npm run playthrough`; each rung's before and after in [place.md](../game-design/place.md#measured). Your back 8, then 16. An axe of 5 strokes at 2 logs, then 3 at 5. Bills: stations 24, 32 + 8 stone, 40 + the great beam (`Q0 + j * delta`, a short finite table); the forge 24 then 32; line 2: 16+6, 24+12, 16+12, 16+16, 24+24, and the pier 32+32 off a train. Target for the first path, 6 to 9 minutes of real play: the bot takes 5:57 with no reading, looking or sprinting, so a person should land in it, unverified. Trains at about 26 minutes.
+Set with `node dev/economy/model.ts round4`; timed by `npm run playthrough`; each rung's before and after in [place.md](../game-design/place/measured.md#measured). Your back 8, then 16. An axe of 5 strokes at 2 logs, then 3 at 5. Bills: stations 24, 32 + 8 stone, 40 + the great beam (`Q0 + j * delta`, a short finite table); the forge 24 then 32; line 2: 16+6, 24+12, 16+12, 16+16, 24+24, and the pier 32+32 off a train. Target for the first path, 6 to 9 minutes of real play: the bot takes 5:57 with no reading, looking or sprinting, so a person should land in it, unverified. Trains at about 26 minutes.
 
 ## Queue (Codex, until the playtest)
 

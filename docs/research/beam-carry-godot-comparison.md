@@ -54,7 +54,7 @@ Current owners: [line-cargo.ts](../../src/entities/railway/line-cargo.ts),
 [railway adapter](../../src/adapters/railway.ts),
 [railway systems](../../src/sim/railway-systems.ts),
 [server railway](../../src/world/railway-server.ts), and
-[as-built carry](../game-design/place.md#the-run).
+[as-built carry](../game-design/place/run.md#the-run).
 The attachment fix changes only presentation. Help carry, speed, reach, accepted inventory and delivery remain as built.
 
 ## Three options, smallest first
@@ -98,7 +98,7 @@ server-accepted beam and material accounting. A visual beam pose must never deci
 ## Recommendation and subsequent owner decision
 
 **8 November owner decision:** try option 1 as the bounded Local comparison. The implementation and its tunable
-control are described in [the run](../game-design/place.md#the-run); the owner's feel verdict remains pending.
+control are described in [the run](../game-design/place/run.md#the-run); the owner's feel verdict remains pending.
 
 Keep the hand fix and offer **option 1 as a bounded comparison**, then stop for the owner's solo/co-op verdict. The
 owner already finds this carry acceptable; visual inertia is the cheapest way to test whether the lab's swing is the

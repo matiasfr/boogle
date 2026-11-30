@@ -1,4 +1,4 @@
-// The meadow is on by default (owner, 14 November 2026; docs/game-design/place.md, "The meadow"): with no flag its
+// The meadow is on by default (owner, 14 November 2026; docs/game-design/place/meadow.md, "The meadow"): with no flag its
 // lawn layer joins the ground material, and its keep map holds the rules for where things grow. Pure checks of the
 // map and the flags, and one node graph built in Node (see test/meadow-off.test.ts); nothing is drawn.
 import test from 'node:test';

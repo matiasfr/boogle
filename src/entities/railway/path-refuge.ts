@@ -1,4 +1,4 @@
-// How a little guy on line 1's track bed keeps clear of trains (docs/game-design/place.md, "The little guys"): where
+// How a little guy on line 1's track bed keeps clear of trains (docs/game-design/place/run.md, "The little guys"): where
 // he can stand while one passes (a refuge: clear of every car on either track, with something drawn under his feet),
 // when a train is due by its own plan, and his walk along the path between the two. Pure arithmetic, no three.js, so
 // test/path-refuge.test.ts walks the whole path with real trains. View only: nothing here is state.

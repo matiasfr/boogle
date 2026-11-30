@@ -66,7 +66,7 @@ Next if these land: crown tone (ramp by outward direction as vertex colour on th
 
 ## What was built (14 November)
 
-> **Since then** (owner, 14 November: "I love the meadow"): the meadow is Home's default ground dressing across the lawn, not a flagged wedge. What it is now, with its rules, cost and flags: [place.md, "The meadow"](../game-design/place.md#the-meadow-14-november-2026). The rest of this section records the two experiments as first built.
+> **Since then** (owner, 14 November: "I love the meadow"): the meadow is Home's default ground dressing across the lawn, not a flagged wedge. What it is now, with its rules, cost and flags: [place.md, "The meadow"](../game-design/place/meadow.md#the-meadow-14-november-2026). The rest of this section records the two experiments as first built.
 
 Experiments 1 and 2, on the wedge, each off by default (owner call "Try things early"). Nothing was copied from the reference: the code is Boogle's own TSL, on the ground material now in `src/place/ground-material.ts`. Experiment 3 (air) was not built.
 

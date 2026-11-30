@@ -1,4 +1,4 @@
-// The finds you walk into on the production railway, drawn: K1's seven crystals (docs/game-design/place.md, "Crystals").
+// The finds you walk into on the production railway, drawn: K1's seven crystals (docs/game-design/place/finds.md, "Crystals").
 // Each stands at a spot worth stopping at, the same blue as the far island's shard, slowly turning and bobbing, with a
 // sparkle now and then once you're within 40 m. Walk within 4.2 m and it comes to you, slowly then all at once (0.34 s),
 // and lands with a chime and a burst, and a dull stub on the curio shelf's bottom row lights up. Ported from Place's
