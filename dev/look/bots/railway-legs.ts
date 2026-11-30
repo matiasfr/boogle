@@ -351,8 +351,13 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
       await rowRide(leg.line, leg.railheadHalt + k - 1, stop, name);
       // Off the car onto the platform: the next frame at a head, the outward platform at the lever's spot at the end
       // (the catalog halt's point is on the track, where the car stands).
-      const frameNext = legFrame(leg, at()),
-        dest = last ? rowLever(leg.line, stop) : { x: frameNext.x / 100, z: frameNext.z / 100 };
+      const dest = last ? rowLever(leg.line, stop) : cm(legFrame(leg, at()));
+      if (!last && leg.id === 'wall') {
+        // Land on the open deck between the rack and frame, clear of the frame's bill sign.
+        const rack = cm(legRack(leg, at()));
+        dest.x = (dest.x + rack.x) / 2;
+        dest.z = (dest.z + rack.z) / 2;
+      }
       await hopTo(dest.x, dest.z, last ? `stepped off onto ${name}'s end platform` : `stepped off at ${name} head`);
       await until(() => me.coyote > 0 && !me.swimming, `standing on ${name}'s new platform`, 10000);
     }
