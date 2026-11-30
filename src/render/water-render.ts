@@ -17,7 +17,7 @@ import { installWaterPost } from './water/post.ts';
 import { waterField } from '../physics/water-field.ts';
 import { TSL } from './water/tsl.ts';
 import { camera, rendererReady, scene } from './scene.ts';
-import { warmUp } from './precompile.ts';
+import { warmDraw, warmUp } from './precompile.ts';
 import { registerGraphics } from '../graphics-settings.ts';
 export { seaU, seaRipples } from './water/state.ts';
 export { registerShoreProvider } from './water/shore-providers.ts';
@@ -42,7 +42,6 @@ function createRealSea() {
   const fogRange = TSL.uniform(new THREE.Vector2(110, 520));
   // CPU resources exist before the loading precompile; GPU work waits for the renderer.
   const coast = createCoast();
-  coast.sync();
   const waveTex = bakeWaveCell();
   const caustics = createCaustics();
   const ocean = createOcean({
@@ -134,10 +133,11 @@ function createRealSea() {
     },
     () => {},
   ); // Main owns renderer initialization failure.
-  // No coast bake here: Place's and Ring Island's shores still register after this, in the warm-up's preparations
-  // (measured on 10 November: the first frame always baked again), and every bake redoes
-  // every region, so one made now was thrown away (docs/research/cold-start.md). The coast bakes on its next read
-  // instead (the water field, or the first frame's lateUpdate), behind the loading screen either way.
+  // The lobby draw follows every beforeScene preparation, including Place and Ring Island's shore registrations.
+  // Bake their combined field before that draw and the first avatar lookup.
+  warmDraw(() => {
+    if (!disposed) coast.sync();
+  });
   waterReady = Promise.all([rendererReady, frozen.ready]).then(() => {});
   warmUp(
     async () => {

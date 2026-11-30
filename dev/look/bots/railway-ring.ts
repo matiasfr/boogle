@@ -139,6 +139,8 @@ export async function ringIslandRoute({ bot, checkpoint }: RingRoute) {
     await untilTicks(() => foot() === 1, `bent footing ${n + 1} on the back`, 300);
     await use(head().jib, /Set the footing/, `set bent footing ${n + 1}`);
     await untilTicks(() => ap().set === n + 1 && foot() === 0, `bent footing ${n + 1} set`, 300);
+    if (ap().set === 6) await checkpoint('first wagonload set at the railhead');
+    if (ap().set === 12) await checkpoint('second wagonload set at the railhead');
   }
   if (bents) {
     bot.note(`BENTS idle at the rack ${(idle / 10).toFixed(0)} s of server time over 14 footings`);
@@ -277,6 +279,11 @@ export async function rideToIsland(bot: Bot, { rideFrom, hopTo, view, until }: R
           'onto the outbound platform',
           15000,
           0.5,
+        );
+        await until(
+          () => me.coyote > 0 && Math.hypot(me.body!.velocity.x, me.body!.velocity.z) < 0.3,
+          'settled on the outbound platform',
+          5000,
         );
         waitAt = { x: me.body!.position.x, z: me.body!.position.z };
       },

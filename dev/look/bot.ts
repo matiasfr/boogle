@@ -324,6 +324,12 @@ export function makeBot(opts: BotOptions = {}) {
           `no way yet to (${x.toFixed(0)}, ${z.toFixed(0)}): as near as ${dist(path.at(-1)!.x, path.at(-1)!.z).toFixed(0)} m from here`,
         );
       if (path.length < 2 && !arrives) {
+        // A crossing train or a hop can lift the capsule above the grid's start cell.
+        // Give it time to land before treating a missing route as a hole.
+        if (me.coyote <= 0 && Math.abs(body().velocity.y) > 0.1) {
+          await wait(100);
+          continue planning;
+        }
         console.log('BOT HEMMED ' + JSON.stringify({ at: here(), destination, tries, blocked: [...blocked], trace }));
         // A temporary obstacle must not fence in the start (or the next walk's start).
         if (blocked.size && !forgiven) {
