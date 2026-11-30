@@ -3,6 +3,7 @@
 // hit gives 1 until Station 3 is funded and 2 after (the proper axe 5 on trees), and a save over a kind's row fails.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { atPileCeiling, chop, send } from './helpers/rail-capacity.ts';
 import type { World } from '../src/ecs/index.ts';
 import type { RailAction } from '../src/sim/railway.ts';
 import { RAILWAY_SOURCES, RAILWAY_T1 } from '../src/sim/railway-layout.ts';
@@ -40,15 +41,6 @@ import {
 } from './helpers/rail.ts';
 
 const caps = (w: World) => [capacityOf(w, LOGS), capacityOf(w, STONE), capacityOf(w, RAILS)];
-function send(s: Seed, pid: string, op: string, fields: Partial<RailAction> = {}) {
-  const a = account(s.w, pid)!;
-  return apply(s.w, pid, { op, epoch: a.epoch, request: a.request + 1, ...fields }, s.t).accepted;
-}
-/** One chop at the first tree with more than a hit's worth left; returns the logs it gave. */
-function chop(s: Seed, pid = 'a') {
-  const k = trees(s.w).findIndex((t) => t.left > 5);
-  return send(s, pid, 'rail.chop', { id: RAILWAY_SOURCES[k]![0], yaw: 0, collapsed: false });
-}
 const mine = (s: Seed, id: number, pid = 'a') => send(s, pid, 'rail.mine', { id });
 /** Stations 1 and 2 laid, Station 3 taking its bill: the 1-a-hit stretch's end. */
 function atStation3(): Seed {
@@ -246,14 +238,10 @@ test('capacities: a prediction agrees with the server on a full-kind refusal and
 });
 
 test('capacities: a save over a kind row fails to load; at the pile ceiling a new pile is refused', () => {
-  const s = buildSeedWorld('awake');
+  const s = atPileCeiling();
   const bad = restore(s.w);
   bad.mut(Account, bad.lookup(Account, 'a')!)!.carry = 9;
   assert.throws(() => railwayCheck(bad), /accounts/, '9 logs before the pack');
-  for (let i = 0; i < LOOSE_PILE_CAPACITY; i++) {
-    if (!account(s.w, 'a')!.carry) chop(s);
-    assert.equal(send(s, 'a', 'rail.drop', { n: 1, kind: 0, x: 90000 + i, z: 0, y: 0 }), 1);
-  }
   if (!account(s.w, 'a')!.carry) chop(s);
   const carried = account(s.w, 'a')!.carry;
   assert.equal(send(s, 'a', 'rail.drop', { n: 1, kind: 0, x: 80000, z: 0, y: 0 }), 0, 'no 129th pile');

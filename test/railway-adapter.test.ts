@@ -9,6 +9,7 @@ import { WORKS_STEPS, roomWorks, type RoomWorks } from '../src/sim/railway-queri
 import * as giftReads from '../src/sim/railway-queries-gift.ts';
 import { observeWorks } from './helpers/works-board.ts';
 import { advance, unaudited } from './helpers/rail.ts';
+import { atBeam } from './helpers/rail-capacity.ts';
 import { RAIL_GATES, RAIL_GRANTS, RAIL_LEGS } from '../src/sim/railway-route.ts';
 import { laySection, railwayAtLegs } from '../src/sim/railway-seed-legs.ts';
 import { act } from '../src/sim/railway-seed-route.ts';
@@ -37,6 +38,9 @@ import { homeLand } from './helpers/land.ts';
 import {
   account,
   accounts,
+  beam,
+  logs,
+  trees,
   boiler,
   buildSeedWorld,
   pilesWithIds,
@@ -318,6 +322,34 @@ test('a chop shows its logs at once at 200 ms; the ack adopts the same result wi
   assert.equal(a.effects.length, before + 1, 'the server event for it plays nothing');
   assert.equal(a.corrections.length, 0);
   agrees(w, a);
+});
+
+test('a predicted chop gains the second log when a friend funds Station 3 before it arrives', () => {
+  const seed = atBeam();
+  logs(seed, 'a', 'T3', 32);
+  const slot = trees(seed.w).findIndex((t) => t.left >= 2);
+  const w = world();
+  while (w.sync.world.tick < seed.t) w.sync.stepWorld(100);
+  w.api.world().load(seed.w.snapshot());
+  w.api.touchAll();
+  const cutter = w.join('c', 'c', 6);
+  const friend = w.join('b', 'b');
+  w.ready();
+  assert.equal(friend.adapter.beamTake(beam(worldOf(friend)).revision), true);
+  w.quiet();
+  const left = leftOf(cutter, slot);
+  assert.equal(cutter.adapter.chop(RAILWAY_SOURCES[slot]![0], 0, false), true);
+  assert.equal(carryOf(cutter), 1);
+  assert.equal(leftOf(cutter, slot), left - 1);
+  assert.equal(friend.adapter.beamDeposit(beam(worldOf(friend)).revision), true);
+  w.quiet();
+  assert.equal(account(w.api.world(), 'c')!.carry, 2);
+  assert.equal(tree(w.api.world(), slot).left, left - 2);
+  for (const c of [cutter, friend]) {
+    agrees(w, c);
+    assert.equal(leftOf(c, slot), left - 2);
+  }
+  conserved(w);
 });
 
 test('a refused action rolls back with a correction, never silently; a reconnect rebuilds from the whole state', () => {

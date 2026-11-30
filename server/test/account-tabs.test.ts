@@ -35,6 +35,25 @@ const compiled = await build({
 const key = 'boogle.account';
 const credentialA = { version: 1, token: 'a'.repeat(64), pid: 'aaaaaaaaaa', expiresAt: 9_000_000_000_000 };
 const reply = (pid: string) => new Response(JSON.stringify({ pid, expiresAt: credentialA.expiresAt }));
+for (const lostReply of [false, true]) {
+  test(`Save PIN preserves another tab's sign-in before its storage event (lost reply: ${lostReply})`, async () => {
+    const local = new Store();
+    local.setItem(key, JSON.stringify(credentialA));
+    const newer = JSON.stringify({ ...credentialA, token: 'b'.repeat(64), pid: 'bbbbbbbbbb' });
+    let saving = false;
+    const current = tab(local, undefined, async (input) => {
+      if (!saving) return reply(credentialA.pid);
+      if (lostReply && String(input).endsWith('/create')) throw new Error('lost reply');
+      local.setItem(key, newer);
+      return Response.json({ ...credentialA, accountId: 'c'.repeat(36), pin: '12345' });
+    });
+    await current.api.prepareAccount();
+    saving = true;
+    await assert.rejects(current.api.saveAccountPin(), /Sign-in changed\. Reload to check this account\./);
+    assert.equal(local.getItem(key), newer);
+    assert.equal(current.api.accountStatus().accountId, undefined);
+  });
+}
 class Store {
   data = new Map<string, string>();
   denyRemoval = false;
@@ -204,4 +223,83 @@ test('a tab still verifying its session never writes over a newer sign-in from a
     signedIn,
     "the late boot save restored the former person's sign-in",
   );
+});
+
+test('a tab-only PIN save rejects a durable switch before its event arrives', async () => {
+  const local = new Store();
+  const session = new Store();
+  for (const store of [local, session]) store.setItem(key, JSON.stringify(credentialA));
+  const current = tab(local, session, async (input) => {
+    if (!String(input).endsWith('/create')) return reply(credentialA.pid);
+    local.setItem(key, JSON.stringify({ ...credentialA, token: 'b'.repeat(64), pid: 'bbbbbbbbbb' }));
+    return Response.json({ ...credentialA, accountId: 'c'.repeat(36), pin: '12345' });
+  });
+  await current.api.prepareAccount();
+  await assert.rejects(current.api.saveAccountPin(), /Sign-in changed/);
+});
+
+test('a durable switch between the PIN ownership read and write survives', async () => {
+  const local = new Store();
+  local.setItem(key, JSON.stringify(credentialA));
+  const newer = JSON.stringify({ ...credentialA, token: 'b'.repeat(64), pid: 'bbbbbbbbbb' });
+  const current = tab(local, undefined, async (input) => {
+    if (!String(input).endsWith('/create')) return reply(credentialA.pid);
+    const read = local.getItem.bind(local);
+    local.getItem = (k) => {
+      const value = read(k);
+      local.getItem = read;
+      local.setItem(key, newer);
+      return value;
+    };
+    return Response.json({ ...credentialA, accountId: 'c'.repeat(36), pin: '12345' });
+  });
+  await current.api.prepareAccount();
+  await current.api.saveAccountPin().catch(() => {});
+  assert.equal(local.getItem(key), newer);
+});
+
+for (const removed of [false, true]) {
+  test(`a tab-only PIN save with a ${removed ? 'removed' : 'never stored'} durable sign-in`, async () => {
+    const local = new Store();
+    const session = new Store();
+    session.setItem(key, JSON.stringify(credentialA));
+    if (removed) local.setItem(key, JSON.stringify(credentialA));
+    const accountId = 'c'.repeat(36);
+    const current = tab(local, session, async (input) =>
+      String(input).endsWith('/create')
+        ? Response.json({ ...credentialA, accountId, pin: '12345' })
+        : reply(credentialA.pid),
+    );
+    await current.api.prepareAccount();
+    local.removeItem(key);
+    if (removed) await assert.rejects(current.api.saveAccountPin(), /Sign-in changed/);
+    else {
+      assert.equal(await current.api.saveAccountPin(), '12345');
+      assert.equal(current.api.accountStatus().accountId, accountId);
+    }
+    assert.equal(local.getItem(key), null);
+  });
+}
+
+test('a tab-only sign-in can replace its PIN after reload with the previous durable account still present', async () => {
+  const local = new Store();
+  const session = new Store();
+  local.setItem(key, JSON.stringify(credentialA));
+  const personB = { pid: 'bbbbbbbbbb', expiresAt: credentialA.expiresAt, accountId: 'c'.repeat(36) };
+  const current = tab(local, session, async (_input, init) =>
+    new Headers(init?.headers).get('authorization') === 'Bearer ' + credentialA.token
+      ? reply(credentialA.pid)
+      : Response.json(personB),
+  );
+  await current.api.prepareAccount();
+  local.setItem = () => {
+    throw new Error('quota exceeded');
+  };
+  await current.api.signInAccount('12345');
+  const reloaded = tab(local, session, async (input) =>
+    Response.json(String(input).endsWith('/rotate-pin') ? { ...personB, pin: '67890' } : personB),
+  );
+  await reloaded.api.prepareAccount();
+  assert.equal(reloaded.api.accountPid(), personB.pid);
+  assert.equal(await reloaded.api.saveAccountPin(true), '67890');
 });

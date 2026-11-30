@@ -8,6 +8,8 @@ import path from 'node:path';
 import { createStore } from '../src/store.ts';
 import { createRailwayWorldHost, type RailwayPosition } from '../src/host/world-host.ts';
 import { railwayRoomId } from '../../src/world/railway-namespace.ts';
+import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
+import { atBeam, atPileCeiling } from '../../test/helpers/rail-capacity.ts';
 import { railwayCheck } from '../../src/sim/railway-check.ts';
 import { LINE2_BOILER } from '../../src/sim/railway-line2-layout.ts';
 import { RAILWAY_SOURCES } from '../../src/sim/railway-layout.ts';
@@ -25,17 +27,13 @@ import { footingTotal } from '../../src/sim/railway-queries-works.ts';
 import {
   account,
   act,
-  advance,
   advanceWorks,
-  apply,
   beam,
   boiler,
   chopTo,
-  createRailway,
   invariant,
-  logs,
   piles,
-  railSession,
+  pilesWithIds,
   railwayAtTrains,
   railwayAtWorks,
   rocks,
@@ -372,24 +370,30 @@ async function briefReturn(r: Host) {
   r.later(1500);
   await r.ticks(1);
 }
-/** Line one at T3, open and unfunded, with the great tree felled: the beam is there to take. Sim ops only. */
-function atBeam(): Seed {
-  const w: Seed = { w: createRailway(), t: 40 };
-  for (const pid of ['a', 'b']) railSession(w.w, pid, 1);
-  apply(w.w, 'a', { op: 'rail.wake', epoch: 1, request: 1 }, 0);
-  logs(w, 'a', 'T1', 24);
-  advance(w, 300);
-  for (let i = 0; i < 8;) {
-    const n = act(w, 'b', 'rail.mine', { id: rocks(w.w).findIndex((r) => r.left > 0) });
-    assert.equal(act(w, 'b', 'rail.deposit', { station: 'T2', kind: 1, n }), n);
-    i += n;
+test('works host: 128 piles survive restart and a chunked late join', async () => {
+  const seed = atPileCeiling();
+  const expected = pilesWithIds(seed.w);
+  assert.equal(expected.length, 128);
+  const r = await host('ceiling', seed);
+  try {
+    await r.restart();
+    assert.deepEqual(pilesWithIds(r.w), expected);
+    const late = createRailwayMirror();
+    r.h.replication.addClient('late');
+    r.h.replication.commit(r.h.sync.roomStep());
+    let chunks = 0;
+    r.h.replication.flush(r.h.sync.roomStep(), (cid, packet, json) => {
+      if (cid !== 'late') return;
+      chunks++;
+      assert.ok(late.mirror.apply(JSON.parse(json), r.now()));
+      if (packet.m) assert.equal(pilesWithIds(late.confirmed()).length, 0);
+    });
+    assert.ok(chunks > 1);
+    assert.deepEqual(pilesWithIds(late.confirmed()), expected);
+  } finally {
+    await r.done();
   }
-  logs(w, 'a', 'T2', 32);
-  advance(w, 300);
-  for (let i = 0; i < 12; i++) assert.equal(act(w, 'a', 'rail.beamChop'), 1);
-  assert.equal(beam(w.w).state, 'available');
-  return w;
-}
+});
 test('works host: a boiler carrier back for less than a rule tick gets a fresh grace, then it goes to the pedestal', async () => {
   const r = await host('brief-boiler', railwayAtTrains('boiler'));
   try {
