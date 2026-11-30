@@ -198,7 +198,7 @@ function bell() {
     ne.ramp('slipway', -48, -1.4, -28, LOWER, -7.7, -5.3, 'light'),
     // The ramp up the cut's west wall, 5.4 in 10 (the Ring ramps' pitch), a parapet on its open side.
     ne.ramp('ramp', -5.6, LOWER, -26, UPPER, -24, -21, 'light'),
-    { ...ne.ramp('ramp-parapet', -5.6, LOWER + 1, -26, UPPER + 1, -21.2, -21, 'pale'), h: 1 },
+    { ...ne.ramp('ramp-parapet', -5.6, LOWER + 1, -26, UPPER + 1, -21.2, -20.96, 'pale'), h: 1 },
     { ...ne.box('ramp-landing', -30, -26, -24, -21, UPPER, 0.4, 'grey'), posts: true },
     // The bay beds and platforms follow the eased row.
     ...bellBed(),
