@@ -61,7 +61,8 @@ RINGWORKS board in front of the steel works' two stacks, from the rivet until th
 track gets a higher arc, 4.6 m over the rails, clear of an engine's cab. The two extra trains have no
 shed: each grows from the rails over one second where it joins at the Village, and its marker grows on every map
 in the same second. Ring Island's low map table carries the halt map from the rivet (north up, Ring Island ringed,
-no train markers); before the rivet it is the painted table it was. Placeholder marks and labels. Not tested on a
+no train markers). On its north edge, arrows point west toward High Gorge's first frame and east toward the steel kit.
+The kit board faces guests approaching the works from the south. Before the rivet the table retains its original paint. Placeholder marks and labels. Not tested on a
 device.
 
 A temporary White Wall head closes to trains on schedule. Its platform, posts and sea ramp stay until the last player steps clear. The deep-span barrier appears with the fifth head.
