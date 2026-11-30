@@ -65,10 +65,22 @@ const sandstoneSlabs = new Set([
 ]);
 
 /** Unit-box height runs from -0.5 to 0.5, even on a pitched flight. */
-function treadMaterial(source: THREE.MeshStandardNodeMaterial, height: THREE.Node<'float'>) {
-  return patchNode(source.clone(), 'colorNode', (previous) =>
-    (previous ?? materialColor).mul(mix(0.62, 1, smoothstep(0.24, 0.43, height))),
-  );
+function treadMaterial(source: THREE.MeshStandardNodeMaterial, instanced: boolean) {
+  const stone = source.clone();
+  // Build the graph on first compilation. Geometry-only consumers can load the slabs
+  // with their ordinary stone material without constructing any shader nodes.
+  const setup = stone.setup;
+  stone.setup = function (builder) {
+    const height = instanced
+      ? mix(0.5, positionGeometry.y, attribute('treadWear', 'float'))
+      : attribute('treadHeight', 'float');
+    patchNode(this, 'colorNode', (previous) =>
+      (previous ?? materialColor).mul(mix(0.62, 1, smoothstep(0.24, 0.43, height))),
+    );
+    this.setup = setup;
+    return setup.call(this, builder);
+  };
+  return stone;
 }
 
 /** Draw all visible records in one shared batch, preserving body and instance insertion order. */
@@ -105,7 +117,7 @@ export async function drawGreyBoxes(owner: OwnedView, placements: readonly Place
     const boxGeometry = batch.mesh.geometry.clone();
     const wear = new THREE.InstancedBufferAttribute(new Float32Array(remaining), 1);
     boxGeometry.setAttribute('treadWear', wear);
-    const boxMaterial = treadMaterial(stone, mix(0.5, positionGeometry.y, attribute('treadWear', 'float')));
+    const boxMaterial = treadMaterial(stone, true);
     const untouched = new THREE.InstancedMesh(boxGeometry, boxMaterial, remaining);
     untouched.name = 'gorge:untrimmed-surfaces';
     untouched.receiveShadow = batch.mesh.receiveShadow;
@@ -149,7 +161,7 @@ export async function drawGreyBoxes(owner: OwnedView, placements: readonly Place
     owner.cleanup(() => boxMaterial.dispose());
     const geometry = mergeGeometries(pieces);
     if (!geometry) throw new Error('Gorge clipped surfaces have incompatible attributes');
-    const mat = treadMaterial(stone, attribute('treadHeight', 'float'));
+    const mat = treadMaterial(stone, false);
     mat.vertexColors = true;
     const mesh = new THREE.Mesh(geometry, mat);
     mesh.name = 'gorge:trimmed-surfaces';
