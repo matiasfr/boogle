@@ -2,6 +2,14 @@
 
 Proof debts, things jobs reported and did not fix, and older parked items. Split from the [orchestrator state](orchestrator-state.md) on 17 November 2026, word for word, so that file stays short. Read it before picking a small job; add a leftover here the day a job reports it, ranked, and delete it when it lands.
 
+## From 30 November
+
+- P3 · High Gorge’s barrier plate (`codex/alpha-west-bed-gorge-plate`, 30 November, the heartbeat’s read of the stills): both lines read from the concourse; from the stair foot the plate is found above the red gate but its words are too small to read.
+- P3 · The landing boards at 390 px (`codex/alpha-landing-boards-390`, 30 November, the heartbeat opened five of the 18 stills): Camp’s two lines and Home’s four and five rows read in portrait. In both Home shots the player is out of frame until they move or look away. By the builder’s report, at 1200 × 750 the Home upright still overlaps the direct-arrival board’s left margin, and from the served coach edge the hall’s text is too far to read. Portrait only; the first-contribution time and a physical touch are unverified.
+- P3 · West landing’s reload (`codex/alpha-west-return`, 30 November): a recent reload returns to the saved board on A and B, solo and with a friend. An expired return with a friend at the Camp still takes the documented Home fallback while scenery is pending, and the Ring Island run was not taken (it stayed gated by ship checks).
+- P3 · A server test under load: “ending host validates the relocated gates, pickup and meeting post” timed out at 120 s on HOTBOX twice, in its suite and alone, with seven jobs running (30 November, the room-keeps job); main’s CI is green. Rerun it alone on a quiet machine before treating it as a regression.
+- P2 · The room keeps (#3135, step 2): the host half is proven. What lives in the browser (finds, wardrobe, where the returning player stands) and a populated room through a real v99 deploy remain for step 8; production held only a smoke-room save, so the “before” reading is still due.
+
 ## From 28 November
 
 - P3 · Home Round phone proofs (#3020, 30 November; build-prompt vs touch-camera overlap fixed in #3034): Plot 3’s exact single-frame table blend remains unverified.
