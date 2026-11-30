@@ -897,7 +897,7 @@ export function createGarageView(
     if (phase === 'idle') {
       wearRows();
       // A ready part lies on its stand, for everyone at the table.
-      partGroup.visible = shown && offered() !== null;
+      partGroup.visible = shown && offered() !== null && offered() !== 'worktrain';
       if (partGroup.visible) placePart(0);
     }
     if (openT <= 0) lastOpen = false;
@@ -920,8 +920,7 @@ export function createGarageView(
       if (holding) {
         if (phase === 'idle') {
           phase = 'holding';
-          partGroup.visible = true;
-          ghost.visible = true;
+          partGroup.visible = ghost.visible = sel !== 'worktrain';
           uiSound('thunk');
         }
         ring = advanceHold(ring, dt, true, need);
@@ -936,7 +935,7 @@ export function createGarageView(
         if (ring <= 0) {
           phase = 'idle';
           // Back on its stand if it waits there (no frame without it), else gone.
-          partGroup.visible = shown && offered() !== null;
+          partGroup.visible = shown && offered() !== null && offered() !== 'worktrain';
           if (partGroup.visible) placePart(0);
           thump(stand.x, stand.z);
         }

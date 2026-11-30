@@ -22,7 +22,7 @@ import { me } from '../../player/player.ts';
 import { remotes } from '../../netplay/net.ts';
 import { createWakePresentation } from '../../render/wake-presentation.ts';
 import { emit } from '../../render/particles.ts';
-import { whistle, thump, bell, cordPull, clank } from '../../render/machine-sfx.ts';
+import { whistle, chuff, thump, bell, cordPull, clank } from '../../render/machine-sfx.ts';
 import { dustRing } from '../../render/particle-effects.ts';
 import { GOLD_ROPE } from '../../render/gold-rope.ts';
 import {
@@ -1489,7 +1489,7 @@ export async function createRailwayTrains(
         if (tr.last && on && row.phase === TRAIN_PHASE.RUN && tr.last.phase !== TRAIN_PHASE.RUN) {
           const engine = tr.carByRole('engine');
           const work = RAIL_TRAINS[tr.slot]!.cargo;
-          if (work) thump(engine.x, engine.z);
+          if (work) chuff(engine.x, engine.z, 1);
           whistle(engine.x, engine.z, undefined, work);
         }
         // A train-fed job's kit unloads at its own halt: Q6's at Far Head, Q7's at the Pier, onto that job's rack.

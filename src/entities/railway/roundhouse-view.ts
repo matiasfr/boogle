@@ -6,7 +6,8 @@
 import * as THREE from 'three/webgpu';
 import type { RailwayAdapter } from '../../adapters/railway-session.ts';
 import type { RailwayAccepted, RailwayCorrection } from '../../adapters/railway-effects.ts';
-import { LINE2 } from '../../sim/railway-lines.ts';
+import { CARGO_SLOT, LINE2 } from '../../sim/railway-lines.ts';
+import { TRAIN_PHASE } from '../../sim/railway-train.ts';
 import { isTradeRefusal, type TradeRefusal } from '../../sim/railway.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import type { Interactable } from '../../player/hands.ts';
@@ -49,7 +50,7 @@ import { playSharedMoment } from './shared-moment.ts';
 import { showMomentBanner } from '../../ui/moment-banner.ts';
 import { garageRow, mastFrom, polarAt } from './garage-geo.ts';
 import { PARK, createShuntPath, shuntTargets } from './shunt-path.ts';
-import { account, shed, trains, works as worksRow, type ReadWorld } from '../../sim/railway-rows.ts';
+import { account, line, shed, train, trains, works as worksRow, type ReadWorld } from '../../sim/railway-rows.ts';
 import { ROTUNDA_BLOCK, ROTUNDA_KIT } from '../../place/rotunda.ts';
 import { bayCopies, createRotundaView } from './rotunda-view.ts';
 import { BRIDGE, bridgeHalf, bridgeHandle, clearOfBridge, tableYaws } from './table-bridge.ts';
@@ -187,7 +188,7 @@ export async function createRailwayRoundhouse(
     shunter ? shuntPath.pairAt(a + PARK.gap, -PARK.gap, deckK, out) : shuntPath.pairAt(a, 0, deckK, out);
 
   // ---------------------------------------------------------------- moving parts
-  const batch = createBoxBatch(owner, 320);
+  const batch = createBoxBatch(owner, 360);
   const boilerGeo = new THREE.CylinderGeometry(0.7, 0.7, 1.7, 10);
   boilerGeo.rotateX(Math.PI / 2);
   const boiler = new THREE.Mesh(boilerGeo, material('stone', { colour: '#687f77' }));
@@ -593,6 +594,35 @@ export async function createRailwayRoundhouse(
     shownReady = ready;
     return shownTick;
   }
+  // Both garage tables dispatch the same consist from the Home spur. Hold short of road 2 until the sim admits it.
+  const rollFrame = new THREE.Matrix4();
+  function drawCargoRollout() {
+    const paid = line(wd, LINE2).cargo;
+    if (paid < 0 || train(wd, CARGO_SLOT).phase !== TRAIN_PHASE.SHED) return;
+    const progress = Math.min(1, (shownTick - paid - WORKS.upgradeTicks) / WORKS.rollTicks);
+    if (progress < 0) return;
+    const start = TABLE_A + PARK.gap;
+    const end = shuntPath.cuspA - 4;
+    const head = start + (end - start) * progress;
+    for (let car = 0; car < 3; car++) {
+      const along = head - car * 5;
+      if (along < start) continue;
+      const frame = vehicleFrame(along, rollFrame);
+      batch.part(frame, 0, 0.72, 0, 2.2, 0.48, 4.2, '#51463a');
+      for (const z of [-1.35, 1.35]) batch.part(frame, 0, 0.36, z, 2.05, 0.56, 0.55, STEEL);
+      if (car === 0) {
+        batch.part(frame, 0, 1.52, 0.8, 1.9, 1.6, 1.35, '#68583c');
+        batch.part(frame, 0, 2.42, 0.8, 2.18, 0.18, 1.6, STEEL);
+        batch.part(frame, 0, 1.36, -0.82, 1.35, 0.88, 1.9, '#4e5352');
+        batch.part(frame, 0, 1.62, -1.85, 0.48, 0.42, 0.18, '#ffc64d');
+      } else {
+        for (const x of [-1.02, 1.02]) {
+          batch.part(frame, x, 1.22, 0, 0.12, 0.25, 3.86, '#976f46');
+          for (const z of [-1.7, 0, 1.7]) batch.part(frame, x, 1.17, z, 0.15, 0.65, 0.14, STEEL);
+        }
+      }
+    }
+  }
   function drawShunt(dt: number, snapTo: boolean) {
     const t = shuntAt(shuntClock(dt, snapTo));
     deckK = t.k;
@@ -810,6 +840,7 @@ export async function createRailwayRoundhouse(
       drawStage(dt);
       drawTarp();
       drawShunt(dt, false); // first: it sets the deck's turn
+      drawCargoRollout();
       drawTable(dt);
       batch.commit();
     },
@@ -845,7 +876,7 @@ export async function createRailwayRoundhouse(
         // The room's moment, on every page from the accepted install (never a restore or a late join): at the table
         // or in the garage it is the part going on; a page away from both gets the banner as its note.
         playSharedMoment(
-          e.part === 1 ? 'upgrade' : e.part >= 5 ? 'trade boiler' : 'longer boiler',
+          e.part === 7 ? 'cargo train' : e.part === 1 ? 'upgrade' : e.part >= 5 ? 'trade boiler' : 'longer boiler',
           e,
           adapter.read.pid,
           (mine) => {

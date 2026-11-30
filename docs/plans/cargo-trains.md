@@ -70,8 +70,8 @@ For discretionary middle pickups use a conservative clear-behind gap: separation
 
 ### Build 1 Step B — garage, consist and loader views
 
-- [ ] Under `src/entities/railway/`, `garage-data.ts` owns the tile/part map, `garage-state.ts` the accepted room facts, `garage-view.ts` the install surface. `roundhouse-view.ts` and `boiler-install-view.ts` show rollout at Home whichever site commissioned it.
-- [ ] `cars.ts`, `train-view.ts`, `line-cargo.ts` and `train-load.ts` own the amber-lamped engine, two open slatted flats, solid crates and strapped bundles within the existing consist extent. Give departures a heavier chuff and lower two-tone horn. `freight-view.ts` owns the homeward pile and ordinary load flight; `halt-yard-flights.ts` owns accepted bin-to-deck transfers. Keep outward stake and giver effects on their existing deliveries. `halt-map.ts` shows the cargo dot.
+- [x] Under `src/entities/railway/`, `garage-data.ts` owns the tile/part map, `garage-state.ts` the accepted room facts, `garage-view.ts` the install surface. `roundhouse-view.ts` and `boiler-install-view.ts` show rollout at Home whichever site commissioned it.
+- [x] `cars.ts`, `train-view.ts`, `line-cargo.ts` and `train-load.ts` own the amber-lamped engine, two open slatted flats, solid crates and strapped bundles within the existing consist extent. Give departures a heavier chuff and lower two-tone horn. `freight-view.ts` owns the homeward pile and ordinary load flight; `halt-yard-flights.ts` owns accepted bin-to-deck transfers. Keep outward stake and giver effects on their existing deliveries. `halt-map.ts` shows the cargo dot.
 - [ ] Record garage at one/two steel, rollout, Quarry loader, Far Head loaded deck, player riding crates, rack unload and a passed lever still lit for passengers. Compare both silhouettes in motion and Quarry mesh/collider cost. Verify late-join view and log real-time audio/device coverage separately. Update `docs/game-design/place/trains.md`, `docs/game-design/place/garage.md` and `docs/game-design/place/line-2.md`. Step B takes no namespace.
 
 ### Build 2 — homeward Quarry siding, second namespace bump
