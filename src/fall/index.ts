@@ -19,6 +19,7 @@ import { createNameLabel, type NameLabel } from '../components/name-label/view.t
 import { input, inputState, releaseInput } from '../player/input-state.ts';
 import { cam, me } from '../player/player.ts';
 import { getAudio } from '../render/audio.ts';
+import { playArrivalMusic } from '../render/fanfare.ts';
 import { renderPlaceSound, type PlaceCue } from '../render/place-sfx.ts';
 import { emit } from '../render/particles.ts';
 import { camera, sky, sun } from '../render/scene.ts';
@@ -234,6 +235,7 @@ function rideSound(cue: PlaceCue) {
 }
 function updateRide(dt: number) {
   if (state !== 'card' && state !== 'roll') return;
+  if (state === 'roll') playArrivalMusic();
   rideAge += dt;
   const previous = travelled;
   const speed = state === 'card' ? CRUISE : CRUISE + (RELEASE - CRUISE) * Math.min(rollT / ROLL_S, 1);

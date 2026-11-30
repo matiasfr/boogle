@@ -111,6 +111,10 @@ function playChords(audio: ReturnType<typeof getAudio>) {
     }),
   );
 }
+let arrivalPlayed = false;
+export function playArrivalMusic() {
+  if (!arrivalPlayed) arrivalPlayed = !!playRouteMusic();
+}
 /** A springy boing for a mushroom (k 0..1: how hard). */
 export function boing(k: number, vol = 1) {
   const f = 170 + 90 * k + Math.random() * 20;
