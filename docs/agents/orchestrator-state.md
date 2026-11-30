@@ -12,7 +12,7 @@ The one record of who is running what, and what the eight-job limit is counted f
 | --- | --- | --- | --- | --- | --- |
 | Sprint end, steps 2 and 4: one world bump (v99 to v100), fixtures once, then the full check, the server suite, `test:net` and the scenarios; fixes upkeep failures, reports rule faults by effort | The sprint | codex/sprint-end-suites | the orchestrator session, Codex Astra high | 2026-11-30 23:07 | running; the first full test run of the sprint |
 | Sprint end, fix: the seat hold review’s one P1 (early boarding has no independent height check) and three P2s (a friend’s chop refuses a valid booking; a replaced socket keeps its hold; the request-stop cue fires too early), failing tests on `codex/sprint-review-seat-hold` at `9f50a8d29`; and the forecast’s host cost, measured at p99 41 to 78 ms a tick against 2.4 ms without it, to be brought within 5 ms | Friends drop in | codex/sprint-fix-seat-hold | the orchestrator session, the seat hold builder’s thread, Codex Astra | 2026-11-30 23:24 | fixing |
-| Sprint end, step 3: independent review of cargo trains | Cargo trains | codex/sprint-review-cargo | the orchestrator session, a fresh Codex Astra high reviewer | 2026-11-30 23:07 | reviewing |
+| Sprint end, fix: the cargo review’s one P2 (a cargo train returning spares Home shows a section number on its board and passes the waiting player) and two P3s (restore accepts rack spare logs beyond the room’s delivery count; buying cargo records `boiler installed`), failing tests on `codex/sprint-review-cargo` at `c73d3056f`. The merge rule measured well and stays | Cargo trains | codex/sprint-fix-cargo | the orchestrator session, the cargo trains builder’s thread, Codex Astra | 2026-11-30 23:25 | fixing |
 
 ## Where the work stands
 
