@@ -162,7 +162,7 @@
   },
   "engine-electric": {
     "source": "engine-electric.py",
-    "sourceHash": "ce5230145fdecf01",
+    "sourceHash": "5a571d8f51540da9",
     "outHash": "4718440772e5ffc4",
     "rawBytes": 333788,
     "bytes": 64132,
