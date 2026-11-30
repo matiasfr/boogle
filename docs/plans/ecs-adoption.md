@@ -1,5 +1,7 @@
 # Adopt checked Becsy for shared rules
 
+> **30 November 2026.** The owner kept the in-house engine. This commit removed the Becsy package and candidate probes. The last pilot commit containing them is `73e8cda90`.
+
 **Recommendation, 30 November 2026.** Adopt the checked TypeScript build of Becsy 0.16.1, first in a production-shaped pilot, then for all shared rule execution. On local main `7aba2aa04`, E already checks declared access through its methods, orders IDs, buffers structural edits and rejects duplicate schedule slots. Its read method returns a live row, a retained writer can mutate after its turn, and shared rules can still live in ordinary closures. Buying the checked runtime answers the owner's first criterion. The evidence supports a pilot, not a claim that the shipping browser and server have passed one.
 
 **Goal.** Serve *Determinism from day one*. An author declares a component and a system once, gets upstream access and scheduling checks in both shipping targets, and can replay the same room before and after the conversion.

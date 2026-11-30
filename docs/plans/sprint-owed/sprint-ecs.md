@@ -1,5 +1,7 @@
 # Checked Becsy pilot
 
+> **30 November 2026.** The owner kept the in-house engine. This commit removed the Becsy package and candidate probes. The last pilot commit containing them is `73e8cda90`.
+
 ## Predecessor
 
 Recorded on fe7ee03887b753f577b350222e3bb55b9f448947 with Node 26.13.0 and namespace v99. The five recorders passed. With recording disabled the railway proof passed 334 tests and the host, wire and replica proof passed 20. The adoption driver adds fixed tune and garage streams. The existing home-seat-trip, railway-steel-host, railway-ring-traveller-2 and M12 drivers cover hold contention/expiry, cast steel, railhead replan and predicted ID correction.

@@ -9,8 +9,6 @@ WORKDIR /app
 COPY package.json ./
 COPY server/package.json server/package-lock.json ./server/
 RUN cd server && npm ci --omit=dev && npm cache clean --force
-# Shared source resolves the same production install as the server.
-RUN ln -s server/node_modules /app/node_modules
 COPY server/src ./server/src
 COPY src/world ./src/world
 COPY src/sim ./src/sim

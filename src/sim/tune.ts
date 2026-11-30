@@ -136,19 +136,6 @@ export function okTune(key: unknown, v: unknown): boolean {
   const t = specOf(key);
   return !!t && isInt(v) && v >= t.min && v <= t.max;
 }
-/** Admission and checked apply use the revision visible at that point in the room turn. */
-export function admitsTune(edit: Record<string, unknown>, revision: number, protoController: boolean): boolean {
-  return (
-    protoController &&
-    okTune(edit.key, edit.v) &&
-    (edit.op === 'tune.set' ||
-      (edit.op === 'tune.commit' &&
-        typeof edit.requestId === 'string' &&
-        edit.requestId.length > 0 &&
-        edit.requestId.length <= 80 &&
-        edit.expectedRevision === revision))
-  );
-}
 export function setTune(t: Tune, key: TuneKey, v: number): void {
   t.v[key] = v;
   t.revision++;
