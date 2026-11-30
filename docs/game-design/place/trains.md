@@ -98,6 +98,7 @@ rules stay unchanged, including the existing allowance for one late asker's dwel
 The server takes `rail.call {id, dir}` from the halt's platform or aboard: within 10 m of the train's pose now, plus
 its length (7.4 m) and what it travels in a 10-tick lag window (a coarse line path in `src/sim/railway-line-path.ts`),
 and the train's own tick clears the digit as it leaves the halt that way.
+The platform chip stays greyed with **Stop requested** until that departure.
 A request made mid-run replaces the leg from the train's pose that tick, at its speed, when it can still brake for the
 halt (about 57 m at cruise); inside that it waits for the next train that way, and the passenger's prompt already
 names the following halt. A leg row holds its start, entry speed and destination in cm (`from`, `v0`, `dest`), and the
