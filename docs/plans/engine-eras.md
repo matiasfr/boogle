@@ -53,6 +53,8 @@ Round 2’s bullet was a smooth lofted skin and came out lumpy. Round 3 rebuilt 
 
 `engine-bullet` (round 3) stays for comparison until he picks.
 
+**Variant A, repair (30 November).** Shown A, he said: "The coupling and the headlights look bad on this one". Read as the round nose cap (the coupler cover), which stood proud of the nose as a flat-faced disc, and the lamps, which were short cylinders poking out of the skin. The repair makes the cap the tip of the nose itself, a flush dome marked only by a seam and a tone, and sets the lamps flush into the skin; the rear coupler is tidied too. Round 1’s stills move to `engine-eras/bullet-a/round-1/`.
+
 ## How round 1 runs
 
 One job an engine, four side by side, each following the [asset-author skill](../../.claude/skills/asset-author/SKILL.md): a previz from a real game still and a front, side and back sheet first ([previz before modelling](../agents/owner-calls.md#previz)), then one parametric Blender recipe (`assets/src/<id>.py` with its JSON), the built GLB, the inspection sheet, and the model staged with Buddy in the cab and beside engine A at game distance. Each gets its entry in the asset viewer ([owner call](../agents/owner-calls.md#asset-viewer)). At most two repairs, then it stops with one question for him.
