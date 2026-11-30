@@ -106,6 +106,36 @@
       "engine_stool"
     ]
   },
+  "engine-bullet": {
+    "source": "engine-bullet.py",
+    "sourceHash": "b0a5efcbd6563078",
+    "outHash": "6f8d0208701b0436",
+    "rawBytes": 82408,
+    "bytes": 18592,
+    "triangles": 1310,
+    "nodes": [
+      "engine_body",
+      "engine_door",
+      "engine_stool"
+    ],
+    "animations": [],
+    "textures": []
+  },
+  "engine-cargo": {
+    "source": "engine-cargo.py",
+    "sourceHash": "bef17b44ce563bbd",
+    "outHash": "5183e682753a5fc4",
+    "rawBytes": 237688,
+    "bytes": 52660,
+    "triangles": 5804,
+    "nodes": [
+      "engine_body",
+      "engine_door",
+      "engine_stool"
+    ],
+    "animations": [],
+    "textures": []
+  },
   "engine-diesel": {
     "source": "engine-diesel.py",
     "sourceHash": "bb6574315e917f7d",
@@ -444,20 +474,5 @@
       "wing_paint_platform",
       "wing_paint_truck"
     ]
-  },
-  "engine-cargo": {
-    "source": "engine-cargo.py",
-    "sourceHash": "bef17b44ce563bbd",
-    "outHash": "5183e682753a5fc4",
-    "rawBytes": 237688,
-    "bytes": 52660,
-    "triangles": 5804,
-    "nodes": [
-      "engine_body",
-      "engine_door",
-      "engine_stool"
-    ],
-    "animations": [],
-    "textures": []
   }
 }

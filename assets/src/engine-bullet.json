@@ -1,0 +1,6 @@
+{
+  "budgetKB": 256,
+  "accent": "ffe4ac",
+  "noseOverhang": 0.28,
+  "notes": "Original toy. The 0 Series Shinkansen supplies the full round forehead and the E5 supplies the descending shoulder. Frame, cab, stool and axles derive from engine.json. The 0.28 m overhang ends inside A's 0.3375 m buffer projection. Unlike long.ahead (0.50 m scaled), the frame stays put. Skirts enclose both original axle stations; future wheel batch stays on gauge. The stored door is the right door; mirror for the left."
+}

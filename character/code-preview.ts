@@ -22,6 +22,7 @@ export type CodePreview = {
 export async function codePreview(id: CodeId, kit?: KitPart, figure?: Figure): Promise<CodePreview> {
   if (id === 'car-four' || id === 'car-six')
     return (await import('./car-previz.ts')).carPreviz(id === 'car-four' ? 'four' : 'six', kit, figure);
+  if (id === 'bullet-power-car' && kit) return (await import('./bullet-previz.ts')).bulletPreviz(kit, figure);
   if (id.startsWith('engine-'))
     return (await import('./engine-previz.ts')).enginePreviz(id.slice(7) as 'a' | 'b' | 'c' | 'today', kit);
   const group = new THREE.Group();

@@ -79,6 +79,12 @@ export const descriptors: Record<string, AssetDescriptor> = {
     rootNote: 'Rigid shells; game pivots and cargo positions unchanged. Train wheels/rods remain game-owned.',
     motion: { kind: 'none', source: 'assets/src/boiler-cart.py; rigid assembly motion belongs to Place' },
   },
+  'engine-bullet': {
+    label: 'Bullet power car',
+    category: 'kit',
+    rootNote: 'Frame-centred rail origin. The right door mirrors to port. Skirts enclose the two original axles.',
+    motion: { kind: 'none', source: 'assets/src/engine-bullet.py' },
+  },
   engine: {
     label: 'Train engine A',
     category: 'kit',
