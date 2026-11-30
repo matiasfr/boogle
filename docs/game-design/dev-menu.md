@@ -47,8 +47,9 @@ it. Serves **How we work: playtest constantly** and **Clear authority**.
   the stages (the Jump in catalog's seed rows, in route order), a field to type the room's name, a Key field and the
   button "Replace this room with <label>". With others in the room it says "N others are here now" with a checkbox
   "Replace it under them"; alone, the typed name is the confirmation. On the shared island it adds "This is the shared
-  island. Everyone who plays here gets this world." A "New empty room" button opens a fresh private room and replaces
-  nothing. The same command is `boogle.dev.run('room', 'replace', { stage, confirm, override })`, and operators have
+  island. Everyone who plays here gets this world." At the top of the Room tab, above health and replacement status,
+  "New empty room" opens a fresh private room and replaces nothing.
+  The replacement command is `boogle.dev.run('room', 'replace', { stage, confirm, override })`, and operators have
   `npm run server -- replace` ([server/README.md](../../server/README.md#operator-tools)). There is no action, key,
   pad slot, touch button, guide row or URL flag for it.
 - **The key** is the server's `ADVANCE_KEY`. The Key field keeps it in that tab's `sessionStorage` only, so the reload

@@ -7,7 +7,7 @@ import { net, getRoomId, remotes } from '../../netplay/net.ts';
 import { BUILD } from '../../build-id.ts';
 import { productionRailway } from '../../proto/flags.ts';
 import { railwayDump } from './inspect.ts';
-import { command, el, note, more } from './ui.ts';
+import { button, command, el, note, more } from './ui.ts';
 import { no, ok, type Args, type Result, type Tool } from './types.ts';
 import {
   LOSSES,
@@ -119,31 +119,26 @@ function mountReplace(parent: HTMLElement, ctx: Parameters<Tool['mount']>[1]) {
   const count = el('span');
   crowd.append(under, count);
   group.append(crowd);
-  const button = command(group, ctx, 'room', '', 'replace', () => ({
+  const replaceButton = command(group, ctx, 'room', '', 'replace', () => ({
     stage: stage.value,
     confirm: confirm.value.trim(),
     override: others() === 0 || under.checked,
   }));
   // The answer takes the countdown's ten seconds: say so, over whatever the last attempt left.
-  const status = button.parentElement?.querySelector('.dev-status');
-  button.addEventListener('click', () => {
+  const status = replaceButton.parentElement?.querySelector('.dev-status');
+  replaceButton.addEventListener('click', () => {
     if (status) status.textContent = 'Asking the server. Everyone here sees the countdown first.';
   });
   const refresh = () => {
     const n = others();
     crowd.hidden = n === 0;
     count.textContent = ` ${n} ${n === 1 ? 'other is' : 'others are'} here now. Replace it under them`;
-    button.textContent = `Replace this room with ${stageLabel(stage.value)}`;
+    replaceButton.textContent = `Replace this room with ${stageLabel(stage.value)}`;
   };
   stage.addEventListener('change', refresh);
   refresh();
   const timer = window.setInterval(refresh, 1000);
 
-  const fresh = el('button', 'New empty room', 'pause-btn');
-  fresh.type = 'button';
-  fresh.addEventListener('click', () => location.assign('/?from=start'));
-  group.append(fresh);
-  note(group, 'New empty room opens a fresh private room and replaces nothing.');
   parent.append(group);
   return () => clearInterval(timer);
 }
@@ -159,6 +154,10 @@ export const tool: Tool = {
     return ok('Room health snapshot.', await roomSummary());
   },
   mount(parent, ctx) {
+    if (productionRailway) {
+      parent.append(button('New empty room', () => location.assign('/?from=start')));
+      note(parent, 'New empty room opens a fresh private room and replaces nothing.');
+    }
     command(parent, ctx, 'room', 'Refresh room health', 'read');
     const dispose = productionRailway ? mountReplace(parent, ctx) : () => {};
     note(more(parent), 'Read refreshes this snapshot. Unknown metrics stay unavailable.');
