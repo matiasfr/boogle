@@ -1,17 +1,29 @@
-# Bullet power car, round 3
+# Crease bullet train
 
-Open **Bullet power car: turntable** under Previz. The stage accepts `engineView=turn|standing|seated|compare|coastliner` and `livery=pearl|boogle|lagoon|night`. Turn uses the viewer's Spin control. The four liveries repaint body and stripe vertex colours, including the door skins. There is no gameplay registration.
+Open **Kit ? Crease bullet train**. The stage draws the actual GLB. The crew door slides for the standing view, and the seated view places Buddy behind the front glass. The `engineView` values are `turntable`, `standing`, `seated`, `compare` and `coastliner`. The `livery` values are `pearl`, `boogle`, `lagoon` and `night`. The named body and stripe paint regions are defined in engine-bullet.json. The cheek facet follows the body colour in every livery. The copper edge stays copper.
 
-[The evidence folder](../engine-eras/bullet/) holds the revised design sketch, the 16-view GLB inspection, both Buddy poses, turntable, rear, the two comparisons with A, the matched Coastliner view and the livery sheet. Round 2 stills and the original screenshot-based concept are archived under round-2.
+[Concept and built model](../engine-eras/bullet/match.png) · [Four liveries](../engine-eras/bullet/liveries.png) · [All inspection and stage stills](../engine-eras/bullet/).
 
-The E5-inspired bill keeps its low tip. Four straight runs from the brow to the tip give it distinct changes of plane. Flat normals and a constant shoulder chamfer carry the light across them. Body-coloured framing encloses two front windscreen panes and the cab-side glazing. Four crew windows follow the sliding door. The rear has a raised gangway surround, an inset vestibule and the coupling bar below. Pearl keeps the ultramarine stripe and the headlights have charcoal bezels.
+## Reference and build
 
-The final envelope is 12.30 m long over the rear coupling, 2.44 m wide, 2.96 m high. Engine A is 4.675 by 2.31 by 3.30 m. The nose reaches 3.10 m beyond the front bogie pivot. The rear bar centre is at rail +0.52 m; gauge is 1.00 m.
+The owner selected concept 2. The archived [concept](../engine-eras/bullet/concept.png) supplied the geometry, proportions and lamp shapes. The [orthographic sheet](../engine-eras/bullet/three-view.png) supplied the side-window rhythm and the flat coupled end. Its front elevation flattens the cheek creases, so the three-quarter concept governs their relief.
 
-- **Roundhouse turntable** — a single bullet fits. TABLE.r in home-station.ts is 8 m; table-bridge.ts sets the deck length to twice the radius less 0.30 m and the width to 3.20 m. Length clearance is 3.40 m and width clearance is 0.76 m.
-- **Works bay** — the 3.60 by 4.60 m opening clears the body; the 11 m depth is 1.30 m short (rotunda.ts).
-- **Home line 1** — retaining the coupling point at 16.20 m (stop 14 m, engine centre offset 4.20 m, A half-length 2.00 m) puts the nose at 28.50 m. The 18 m island deck ends at 20.77 m in home-station.ts. Overrun is 7.73 m. These measurements describe static fits.
+Built-in imagegen prompt, one reference sheet:
 
-Two repair passes. The first marked the door jambs and handle after the closed door disappeared into the window row, gave the interior its own lining and narrowed the floor where it protruded into the nose. The second fixed the shoulder bevel angle so its four-corner panels stay planar as the nose tapers. At game distance beside the Coastliner, the framed windscreens, hard edges and skirt treatment read as one family. The bullet's boxy gangway looks plain from the rear. The seated close-up uses lighter glass to show Buddy's forward sightline. The standing shot shows clearance inside the open doorway.
+> Stylized-concept orthographic modelling sheet. Image 1 is the identity and geometry reference for the exact train. Show its FRONT, LEFT SIDE and BACK in one horizontal row on one ground line, same scale, orthographic, flat light. Preserve long low pointed nose with twin sharp cheek creases flowing to roof, framed wrap windscreen, TWO slim pale diagonal flush lamps in the cheeks, white shell, blue lower ribbon and narrow copper edging rising aft, black skirt, crew door and seven framed windows down each side. Clean uninterrupted roof: omit fans, exhaust and grille. Empty smooth tip. No perspective or labels.
 
-Blender 5.3.0 reimported 2,584 triangles in seven named meshes. Built GLB is 29,692 bytes, hash 9e3fb8cbbedb9ab8. No degenerate faces, invalid normals, boundary or non-manifold edges, or flagged coplanar pairs. Stage captures use WebGPU studio light and exposure 1. No fixtures change. Dynamic clearances and device rendering remain unverified. Not tested on a device.
+Broad flat panels form the crown and cheeks. The windscreen and flush lamps are cut into the panel layout. The shell, glazing, interior, sliding doors and two skirted bogies are separate meshes. The origin is at rail height on the centreline, the gauge is 1 m, and the rear drawbar centre is 0.52 m above the rail. A, B and C were removed from the build and viewer. Their evidence stays in the plan folders, with the previous canonical bullet stills in round-3.
+
+## Clearances
+
+The decoded asset measures **11.800 m long, 2.554 m wide over the handles, 2.980 m high**. The body alone is 2.50 m wide and the tip extends 3.54 m ahead of the front bogie pivot.
+
+- The 15.70 × 3.20 m Roundhouse bridge fits a single unit. Centred, it clears each end by 1.95 m and each side by 0.323 m.
+- The works bay is 11.00 m deep, 0.80 m too short. The 3.60 × 4.60 m door clears the body.
+- At Home line 1 the stop is s = 14 m. Keeping A's rear coupling point at s = 16.20 m puts this nose at 28.00 m. The 18 m deck ends at 20.77 m, so the nose overruns by 7.23 m. These are static measurements from table-bridge.ts, rotunda.ts, cars.ts and home-station.ts. Placement and boarding physics belong to wiring.
+
+## Inspection
+
+Two repairs. The first broadened the cheek planes and lamps and extended the glazing around the cab. The second tapered the lenses, lifted and swept the outer windscreen sill and extended the cab transition toward the crew door. The built mesh has 3,344 triangles in 39,388 bytes, hash `0aafbc600863de74`. Blender 5.3.0 reimport on Node 26.13.0 found zero degenerate triangles, invalid normals or potentially visible coplanar pairs. The welded inspection reports 16 boundary and 44 non-manifold edges on the shell, plus four non-manifold edges on each door. The stage verifies appearance and poses only. No gameplay fixture changes. Not tested on a device.
+
+The model carries the blue and copper line from the tip to the rear kick. The remaining visual difference is the angular transition from the nose into the windscreen and the less rounded cheek reflections. Round-three variants and this model were never wired into the game.
