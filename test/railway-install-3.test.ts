@@ -1,4 +1,4 @@
-// Partition 3/3: Port Quay and the standard, longer and mixed fleets.
+// Partition 3/4: the standard, longer and mixed fleets.
 import { installShard } from './helpers/railway-install.ts';
 
 installShard(2);

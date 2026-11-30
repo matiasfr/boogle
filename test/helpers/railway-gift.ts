@@ -920,9 +920,11 @@ export function giftTrainKitsShard() {
   });
 }
 
-export function giftCausewayAndCastingShard() {
+export function giftCausewayShard() {
   homeGiftDelivery('causeway');
+}
 
+export function giftCastingShard() {
   // The ordinary kiln keeps ticking during the journey. Open rack space at dispatch and, on the
   // successful branch, just before arrival. The other branch lets the scheduled cast win the race.
   for (const [kind, amount] of [

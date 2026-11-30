@@ -1,4 +1,4 @@
-// Partition 2/3 of the unchanged railway gift cases.
+// Partition 2/4 of the railway gift cases.
 import { giftTrainKitsShard } from './helpers/railway-gift.ts';
 
 giftTrainKitsShard();
