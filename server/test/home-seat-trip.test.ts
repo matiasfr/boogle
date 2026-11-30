@@ -5,7 +5,8 @@ import { RAILWAY_SOURCES } from '../../src/sim/railway-layout.ts';
 import { railwayAtTrains, trees } from '../../test/helpers/rail.ts';
 import { railwayCheck } from '../../src/sim/railway-check.ts';
 import { SOUTH_POST, HALL } from '../../src/place/home-station.ts';
-import { benchPlaces } from '../../src/sim/seats.ts';
+import { benchPlaces, playerCarId } from '../../src/sim/seats.ts';
+import { railLinePoint } from '../../src/sim/railway-line-path.ts';
 import { homeStand } from '../../src/sim/home-departure.ts';
 import { RAIL_LINES } from '../../src/sim/railway-lines.ts';
 
@@ -44,6 +45,17 @@ test(
       hb = b.mirror.seats.hold('friend')!;
     assert.deepEqual([ha.id, hb.id], benchPlaces(v.slot).slice(0, 2));
     assert.equal(a.mirror.seats.seatOf('guest'), null);
+    const original = { ...post };
+    const camp = RAIL_LINES[0]!.halts[1]!;
+    const point = railLinePoint(0, camp.s);
+    Object.assign(post, { x: point.x / 100, y: point.y / 100 + 12, z: point.z / 100 });
+    Object.assign(poses.get('guest')!, post, { riding: [playerCarId(v.slot), 0, 1, 0, 0] });
+    a.adapter.act('seat.sit', { id: ha.id });
+    f.run(2);
+    assert.equal(a.refused.at(-1)?.reason, 'taken');
+    assert.equal(a.mirror.seats.hold('guest')?.id, ha.id);
+    Object.assign(post, original);
+    poses.set('guest', { ...original });
     f.host.deliver({ t: 'r:edit', e: a.edits.at(-1) }, 'guest');
     f.run(2);
     assert.deepEqual(a.mirror.seats.hold('guest'), ha);

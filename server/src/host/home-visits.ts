@@ -173,7 +173,8 @@ export function homeVisits(
         return (
           Math.hypot(p.x * 100 - centre.x, p.z * 100 - centre.z) <= 750 &&
           actor.reach(p.x * 100, p.z * 100, 350) &&
-          actor.height(p.y * 100, 180)
+          Math.abs(p.y * 100 - centre.y) <= 180 &&
+          actor.height(centre.y, 180)
         );
       }
       const halt = RAIL_LINES[h.line]!.halts[0]!;
