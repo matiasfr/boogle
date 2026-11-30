@@ -40,7 +40,7 @@ import { PIER, seed, tick, HALT_OF } from './railway-r3b2-fixture.ts';
 import { ringWorldFuzz } from './railway-r3b2-world-fuzz.ts';
 
 export function r3b2ReviewShard(shard: 0 | 1) {
-  // The world fuzz is the longest single case. Keep its existing seed partition.
+  // Run world fuzz partition 1 on its own. The other partitions have their own entry points.
   if (shard === 1) {
     ringWorldFuzz(1);
     return;
