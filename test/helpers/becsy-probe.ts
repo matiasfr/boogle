@@ -40,7 +40,7 @@ export async function packageProbe() {
   }
   await b.world.execute(1, 1);
   await b.world.terminate();
-  // A failed frame is poisoned. Discard it. terminate() would wait for the failed frame to end.
+  // The default executor left its failed frame open. Discard that world.
   class First extends CheckedSystem {
     order = this.schedule((s) => s.before(Second));
   }
