@@ -27,6 +27,8 @@ CPU is main-thread time per completed game frame, including submission. GPU is t
 
 Home Roundhouse was heaviest among the samples the harness accepted for timing, at 18.42 ms CPU and 17.72 ms GPU per frame on average. Summit had a 73.08 ms callback interval and started near the load limit (17.86 of 20 busy CPUs). Far Head reached 20 busy CPUs and remains open for a quiet reading with its command above. No graphics errors were reported across the hardware samples.
 
+The 18:05 UTC Far Head reread also finished under load (14.49 → 20.00 busy CPUs, exclusive, 169 s queued). It recorded CPU 46.00 / 53.85 ms, GPU 26.14 / 28.10 ms, 192 draws, 140 shadow draws and 629,466 triangles. Its worst callback interval was 184.29 ms. The original Far Head figures and Summit's 73.08 ms callback interval remain in the record. The reread provides no quiet replacement for either Quarry row.
+
 ## Camp arrival stutter
 
 `node .look/proof-bound.mjs timed-stutter .look/timed-single.ts stutter --real`. One 1200 × 750 native-speed exclusive run. This probe records browser requestAnimationFrame intervals, so it gives the timing and location of visible-frame callback gaps without separating CPU and GPU. The fresh window starts during the fall and runs through ten seconds after touchdown. The natural reload skipped the fall and used the game's return-settled marker as its reference. Load 1.64 → 2.29, ran alone. The world tracked the page within 0.014 s on the fresh sample and 0.036 s after reload. Graphics errors were empty.
@@ -38,8 +40,26 @@ Home Roundhouse was heaviest among the samples the harness accepted for timing, 
 
 The reload also had 18 intervals over 50 ms before the return settled. The largest of those was 811.4 ms and ended 0.258 s before the marker, outside the post-return window. The fresh fall and the settled reload both showed callback stalls in this sample.
 
+## What runs in the Camp stalls
+
+Attribution remains open. The original probe timestamped rAF callbacks and return settlement. It collected no main-thread stacks, long-task entries or per-gap game marks. Its three worst fresh gaps were 417.1 ms ending at −4.370 s, 201.1 ms at −7.031 s and 164.6 ms at −6.125 s relative to touchdown. The three worst gaps after reload settlement were 395.8 ms at +5.988 s, 163.9 ms at +3.512 s and 128.6 ms at +4.129 s. The 811.4 ms reload gap ended 0.258 s before settlement. These are whole callback intervals, so their durations alone do not establish the function, repeatability or savings from a change.
+
+A local copy of the real-speed probe adds a Chromium main-thread CPU profile starting before each navigation, a buffered long-task observer, and game performance marks and measures. It passed a syntax check. The unseeded `alpha-fresh-ending-3` ticket was waiting and HOTBOX was saturated with check and test workers, so this batch did not launch Chromium for attribution. No fix, hide or leave decision can be supported for a specific cause yet.
+
+### Readings still owed
+
+Run each command at `BOOGLE_BOT_RANK=3` with the exclusive slot available.
+
+- Far Head quiet timing
+  `npm.cmd run perf -- --hardware --seconds 5 --view far-head --rail-seed trains-on --at 1379.8,25,-180.4 --json .look/frame-far-head.json --verdict .look/frame-far-head-verdict.json`
+- Summit quiet timing
+  `npm.cmd run perf -- --hardware --seconds 5 --view summit --rail-seed hook-earned --at 1081.32,25.7,41.14 --json .look/frame-summit.json --verdict .look/frame-summit-verdict.json`
+- Camp fresh and reload attribution
+  `node .look/camp-attribution.ts stutter attribution-1 --real`
+
 ## Command verdicts
 
+- `far-head-reread` — verdict: pass on 1097a045, load 14.49 → 20 (UNDER LOAD), queued 169 s, 2026-11-30T18:00:47.123Z to 2026-11-30T18:05:07.843Z; passed under load: not evidence of timing or feel
 - `camp` — verdict: pass on b94b00a4, load 1.91 → 2.78, queued 1823 s, 2026-11-30T16:29:55.281Z to 2026-11-30T17:00:48.260Z
 - `home-green` — verdict: pass on b94b00a4, load 4.7 → 4.85, queued 1 s, 2026-11-30T17:00:49.599Z to 2026-11-30T17:01:15.668Z
 - `roundhouse` — verdict: pass on b94b00a4, load 3.08 → 6.42, queued 1 s, 2026-11-30T17:01:17.088Z to 2026-11-30T17:03:27.441Z
