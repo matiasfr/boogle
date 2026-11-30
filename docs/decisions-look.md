@@ -4,6 +4,7 @@ One topic of the owner's decision log: [decisions.md](decisions.md) routes every
 
 ## Current rules
 
+- 2026-11-30 · Upgrade the remaining greybox at the beginning spawn positions (Camp ridge, Home hall & station slab, West landing), starting with a plan and WebGPU previz sheet under shape-before-surface ([entry](#d-2026-11-30-spawn-greybox-upgrade))
 - 2026-11-29 · Playable WebGL 2 fallback under WebGPURenderer (Option B of [webgl-support](plans/webgl-support.md)) is approved, fixing the sky and particle pool ([entry](#d-2026-11-29-webgl-fallback-go))
 - 2026-11-29 · The shape pass’s pilot, Bell Rock’s lower cut, is built as option B: the banks cut back and the crossing landed on two sandstone abutments ([entry](#d-2026-11-29-bell-rock-option-b))
 - 2026-11-28 · Leaving greybox is shape first, then surface: a place's box massing is rebuilt as the geometry the world should have before it is textured; no new dressing card goes on raw box massing until the shape plan's previz has his pick ([entry](#d-2026-11-28-shape-before-surface))
@@ -73,6 +74,8 @@ One line per entry in force, in the log's order, linking to it. An italic note m
 - 2026-11-01 · night stays light, moonlit ([entry](#d-2026-11-01-night-stays-light-moonlit))
 
 ## Decided
+
+- <a id="d-2026-11-30-spawn-greybox-upgrade"></a>**2026-11-30, upgrade the greybox at the beginning spawn positions** (owner, 30 November 2026 UTC, in the orchestrator thread, after asking how close the beginning spawn greybox upgrade was and being shown the current Camp ridge and Home hall stills: "yes"). Now that all 15 route shape-pass steps are on main, the next visual pass upgrades the remaining greybox structures at the beginning spawn spots: Camp ridge (fresh-room spawn: works tower/pad, Station 1 timber gantry/frame), Home hall & station slab (after-Line-1 spawn: concrete slab/steps, hall posts/roof, station platform apron), and West landing (remaining plain rail platforms beside the timbered kit aprons). Following [shape-before-surface](#d-2026-11-28-shape-before-surface), a plan and matched WebGPU previz sheet (`docs/plans/spawn-upgrade.md`, `codex/spawn-greybox-plan-and-previz`) come first for his pick before building the parallel slices.
 
 - <a id="d-2026-11-29-webgl-fallback-go"></a>**2026-11-29, WebGL 2 fallback under WebGPURenderer: go (Option B)** (owner, 29 November 2026 UTC, in the orchestrator thread, shown the [WebGL 2 scoping plan](plans/webgl-support.md) and its matched WebGPU/WebGL 2 stills with Option B recommended: "from the screenshots webgl seemed to work fine except for the sky, at least as a fallback. it' a go"). Boogle supports WebGL 2 as a playable fallback under three.js’s `WebGPURenderer` following Option B of [webgl-support](plans/webgl-support.md): WebGPU stays primary, live automatic fallback turns on once the bounded CPU/instanced particle pool (step 3) and sky/water fixes (step 4) are verified, and recurring backend capability choices stay at each effect boundary. The two blocked-notice copy lines from [webgpu-notice](reports/webgpu-notice.md) (#2904) stay open for his wording.
 
