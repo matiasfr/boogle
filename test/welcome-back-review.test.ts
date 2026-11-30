@@ -30,7 +30,7 @@ Object.assign(globalThis, { welcomeFixture: fixture, addEventListener() {} });
 const stubs: Record<string, string> = {
   'game-world.ts': 'export const rules={roster:f.roster}, railwayMirror=f.mirror',
   'welcome-back.css': '',
-  'welcome-board.ts': 'export const publishWelcomeRows=rows=>f.rows.push(rows)',
+  'welcome-board.ts': 'export const publishWelcomeRows=rows=>f.rows.push(rows), setWelcomeDestination=()=>{}, setWelcomePickRefresh=()=>{}',
   'entity.ts': 'export const defineKind=()=>{}, spawn=e=>f.updates.set(e.kind,e.lateUpdate), despawn=()=>{}',
   'player.ts': 'export const me={entered:true}',
   'identity.ts': "export const identity={pid:'Me'}",
