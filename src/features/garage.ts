@@ -304,7 +304,7 @@ function refresh() {
     // What is missing, as a bill (what is needed, how many are in): shown where Install would be, with no button.
     els.need.hidden = !part.needs;
     els.need.innerHTML = part.needs
-      ? `<span>${h(part.needs.what + billLocation(snap.facts))}</span><b>${part.needs.have}/${part.needs.need}</b>`
+      ? `<span>${h(part.needs.what + billLocation(snap.facts, part.id))}</span><b>${part.needs.have}/${part.needs.need}</b>`
       : '';
   }
   // Through a real install the rows count from the old numbers to the new, though the room's rows already say fitted.

@@ -80,7 +80,7 @@ function build(s: Seed, stage: GarageStage): Seed {
     case 'quay-garage':
     case 'trade-ready':
       steelHomeOn(s);
-      until(s, () => upgradePool(w) >= STEEL.total, 8000, 'all the steel home');
+      until(s, () => shed(w).steel >= STEEL.total, 8000, 'all the steel home');
       break;
     case 'trade-fitted':
       fit(s, NS, QUICK);

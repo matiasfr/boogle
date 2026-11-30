@@ -41,7 +41,8 @@ export type RoomFacts = {
   upgradeReady: boolean;
   /** Steel has come home (`Shed.steel` of 1 or more): the longer boiler can be installed. */
   steelHome: boolean;
-  /** Unspent steel (`Shed.steel - Shed.spent`): the count a part's bill shows as in. */
+  rackSteel: number;
+  /** Unspent steel in both stores. */
   steel: number;
   /** The room's line 2 wears the longer boiler (`Line.boiler` of 2 or more). */
   longFitted: boolean;
@@ -104,8 +105,14 @@ export type Standing =
   | 'later';
 /** One line of a part's bill: the material, how many it needs and how many are home. */
 export type Bill = { what: string; need: number; have: number };
-// Placeholder for The Boogler. Home currently holds the entire shared pool.
-export const billLocation = (facts: RoomFacts) => (facts.site === 1 && facts.steel > 0 ? " in Home's bay" : '');
+// Draft bill locations for the owner's edit.
+export function billLocation(facts: RoomFacts, part: PartId) {
+  if (part === 'long') return '';
+  if (facts.rackSteel > 0) {
+    return facts.steel === facts.rackSteel ? ' on Ring Island' : " in Home's bay and on Ring Island";
+  }
+  return facts.site === 1 && facts.steel > 0 ? " in Home's bay" : '';
+}
 /** The longer boiler needs steel home (`Shed.steel` of 1 or more: the server's rule for `rail.install`). */
 export const LONG_NEEDS_STEEL = 1;
 export const INSTALL_PART = { blast: 1, long: 2, big: 3, quick: 5, strong: 6 } as const;
@@ -283,7 +290,7 @@ export function partsOf(room: RoomFacts, line = room.tableLine): Part[] {
       size: 'large',
       ...(room.longFitted || room.steelHome
         ? {}
-        : { needs: { what: 'Steel', need: LONG_NEEDS_STEEL, have: Math.min(room.steel, LONG_NEEDS_STEEL) } }),
+        : { needs: { what: 'Steel', need: LONG_NEEDS_STEEL, have: 0 } }),
       price: 'Free: the reward for reaching steel',
     },
     {

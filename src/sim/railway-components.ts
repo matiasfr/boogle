@@ -195,6 +195,7 @@ export const Steel = defineComponent(
     lit: 'int',
     rack: 'int',
     poured: 'int',
+    spent: 'int', // Cast steel spent at the rack before shipment.
     outLogs: 'int',
     giftDelivered: 'int',
     outRails: 'int',
@@ -242,7 +243,7 @@ export const Shed = defineComponent(
     table: 'u8',
     tableRev: 'int',
     ready: 'int',
-    // Landed steel never falls: stage/gate facts read it; stock and bills read steel - spent.
+    // Landed steel never falls. The bay holds steel - spent, and the island rack adds to the pool.
     steel: 'int',
     spent: 'int',
     // Garage step 4 (v67): the line whose copy stands on the garage table (LINE2 or a trade line), the bring's

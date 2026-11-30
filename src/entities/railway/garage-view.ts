@@ -313,6 +313,7 @@ export function createGarageView(
       tableBusy: false,
       upgradeReady: false,
       steelHome: false,
+      rackSteel: 0,
       steel: 0,
       longFitted: false,
       boilerRev: 0,

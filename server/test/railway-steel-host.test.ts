@@ -27,7 +27,7 @@ import {
 } from '../../src/sim/railway-works-layout.ts';
 import { railwayAtGarage } from '../../src/sim/railway-seed-garage.ts';
 import { laySection, legStagesOn, railwayAtLegs } from '../../src/sim/railway-seed-legs.ts';
-import { railwayAtSteel, type SteelStage } from '../../src/sim/railway-seed-steel.ts';
+import { railwayAtSteel, steelLitOn, type SteelStage } from '../../src/sim/railway-seed-steel.ts';
 import { buildSeedWorld, invariant, line, steel, unaudited, type Seed } from '../../test/helpers/rail.ts';
 import { account, shed } from '../../src/sim/railway-rows.ts';
 import { rail } from '../../src/sim/railway-rows.ts';
@@ -218,6 +218,34 @@ test('pool host: an unfunded fit at the quay leaves the bay and line untouched',
     assert.equal(steelPool(shed(r.w)), 0);
     assert.equal(await r.action({ ...install(0, BAYL, 5), site: 1 }, post), 'noop');
     assert.deepEqual([shed(r.w).spent, line(r.w, BAYL).rev], [0, 0]);
+  } finally {
+    await r.done();
+  }
+});
+
+test('pool host: a first Bay fit draws from the island rack before any steel lands and survives restart', { timeout: 300000 }, async () => {
+  const seed = unaudited(railwayAtLegs('bay-mid'));
+  assert.equal(act(seed, 'a', 'rail.bring', { site: 0, line: BAYL, revision: 0 }), 1);
+  const r = await host('ring-pool', steelLitOn(seed));
+  try {
+    const viewer = r.connect('viewer');
+    const post = spot(SHED_TABLE);
+    // The host opens its session a few ticks after the first cast. A passing train can take that cast.
+    for (let t = 0; !steel(r.w).rack; t++) {
+      assert.ok(t <= 2 * STEEL.castTicks);
+      await r.ticks(1);
+    }
+    const rack = steel(r.w).rack;
+    assert.equal(shed(r.w).steel, 0);
+    assert.equal(await r.action(install(0, BAYL, 5), post), 'accepted');
+    assert.equal(steel(r.w).rack, rack - 1);
+    await r.ticks(2);
+    assert.equal(steel(viewer()!).rack, steel(r.w).rack);
+    assert.equal(steel(viewer()!).spent, 1);
+    await r.restart();
+    assert.equal(line(r.w, BAYL).rev, 1);
+    assert.deepEqual([steel(r.w).spent, shed(r.w).spent], [1, 0]);
+    assert.equal(invariant(r.w), null);
   } finally {
     await r.done();
   }

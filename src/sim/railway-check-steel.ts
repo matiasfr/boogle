@@ -40,6 +40,7 @@ export function checkSteel(w: World, tick: number) {
     !railInt(s.lit, RAILWAY_MAX_INT, -1) ||
     !railInt(s.rack, STEEL.rackCap) ||
     !railInt(s.poured, STEEL.total) ||
+    !railInt(s.spent, s.poured) ||
     !railInt(s.outLogs) ||
     !railInt(s.giftDelivered, s.outLogs - workAboard(w, 5)) ||
     !railInt(s.outRails) ||
@@ -86,8 +87,8 @@ export function checkSteel(w: World, tick: number) {
   if (s.lit >= 0 !== (s.logs === STEEL.logs && s.rails === STEEL.rails)) bad('steel lit');
   if (s.lit >= 0 && lastCast < s.lit) bad('steel cast clock');
   if (s.lit < 0 && (s.poured || lastCast)) bad('steel unlit cast');
-  // Every steel cast is on the rack, aboard a train or in the bay.
-  if (s.poured !== s.rack + ts.reduce((n, r) => n + r.steel, 0) + bay) bad('steel conservation');
+  // Home counts all landings, including later spends. Only rack spends never land.
+  if (s.poured !== s.rack + s.spent + ts.reduce((n, r) => n + r.steel, 0) + bay) bad('steel conservation');
   // Landed steel remains the gate even after the pool empties. Every bought fit accounts for its steel once.
   const ls = lines(w);
   const allowed = (line: number, row: number) => {
@@ -100,7 +101,7 @@ export function checkSteel(w: World, tick: number) {
   const fittedSteel =
     (ls[LINE2]!.boiler === 3 ? INSTALL_STEEL[3] : 0) +
     TRADE_LINES.reduce((n, line) => n + (ls[line]!.boiler > 0 ? INSTALL_STEEL[5] : 0), 0);
-  if (spent !== fittedSteel) bad('steel spent');
+  if (spent + s.spent !== fittedSteel) bad('steel spent');
   if (
     ls.some(
       (l, line) =>

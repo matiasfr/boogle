@@ -4,7 +4,7 @@
 //     and `rev`, the table's hold at the room's tick). Local view of accepted state.
 //  2. `garage`: the handle the world half (garage-view.ts) registers and the screen half (src/features/garage.ts) drives.
 // Nothing here is sent or saved, and the simulation reads none of it.
-import { leg, line, shed, trains, type ReadWorld } from '../../sim/railway-rows.ts';
+import { leg, line, shed, steel, trains, type ReadWorld } from '../../sim/railway-rows.ts';
 import { line2Trains } from '../../sim/railway-queries-line2.ts';
 import { LINE2, RAIL_LINES, legBuilt } from '../../sim/railway-lines.ts';
 import { tableFree, tableOpen, upgradePool } from '../../sim/railway-queries-works.ts';
@@ -61,6 +61,7 @@ export function roomFacts(w: ReadWorld, tick = Infinity, site: 0 | 1 = 0): RoomF
     steelHome: sh.steel >= 1,
     // A screen counts the pool (every store of steel); a store's stack shows only what lies there.
     steel: upgradePool(w),
+    rackSteel: steel(w).rack,
     longFitted: boiler >= 2,
     boilerRev: boiler,
     installRev: line(w, LINE2).rev,

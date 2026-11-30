@@ -4,8 +4,7 @@
 //                      and Ring Island's railhead rack, bents and counterweight (v27)
 //   pierNeed(w)        footings the pier still wants that are not already set, racked there or aboard trains
 //   worksStage(w)      a label for views and the bot
-//   upgradePool(w)     the steel every upgrade may spend: all hub stores of steel added together; today only Home's
-//                      Roundhouse bay, landed less spent (docs/plans/shared-pool.md, section 3)
+//   upgradePool(w)     spendable steel in Home's bay and on Ring Island's rack
 //   tableFree(w)       the first tick the garage table takes an install or a bring (garage step 4's hold)
 //   tableBusy(w, tick) the table refuses an install or a bring now: the roll-out, or that hold
 import type { World } from '../ecs/index.ts';
@@ -14,8 +13,8 @@ import { legDone } from './railway-queries-route.ts';
 import { railInt } from './railway.ts';
 import { BRING_TICKS, WORKS, steelPool } from './railway-works-layout.ts';
 import { SEAM_THROAT, type WorksStage } from './railway-works.ts';
-import { Account, Aperture, Line, Pile, Shed, Train, Works } from './railway-components.ts';
-import { apertureId, FOOT, pierOwed, shedId, wagonSlot, worksId } from './railway-queries.ts';
+import { Account, Aperture, Line, Pile, Shed, Steel, Train, Works } from './railway-components.ts';
+import { apertureId, FOOT, pierOwed, shedId, steelId, wagonSlot, worksId } from './railway-queries.ts';
 
 /** Footings aboard every carrier, including loader decks; the conserved total is independent of carrier role. */
 const carrierFoot = (w: World) => {
@@ -62,7 +61,7 @@ export function worksStage(w: World): WorksStage {
 }
 /** The one world-wide steel pool an upgrade checks its price against (docs/plans/shared-pool.md, section 3). Screens
  * count this; a store's stack shows only what lies in that store (`steelPool` of its own row). */
-export const upgradePool = (w: World) => steelPool(w.get(Shed, shedId(w))!);
+export const upgradePool = (w: World) => steelPool(w.get(Shed, shedId(w))!) + w.get(Steel, steelId(w))!.rack;
 /** The garage table's hold (garage step 4): the first tick a rail.install or rail.bring is accepted, BRING_TICKS after
  * the last bring and WORKS.upgradeTicks after any line's last install (`Line.fitted`, which every part sets). */
 export function tableFree(w: World, site: number) {

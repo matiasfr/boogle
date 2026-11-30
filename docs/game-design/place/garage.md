@@ -62,16 +62,15 @@ the boiler it replaces (owner, 18 November 2026, [decision](../../decisions-look
 row is 3.5 m/s²; at cruise a request 128.57 m away is too late and one 128.58 m away can be served.
 The paid tiles show Later before their gate, a STEEL have/need bill without a button while short, Ready with the
 bill and Install when funded, and Installed after acceptance. Prices and capacities remain the plan's stand-ins.
-Every paid install debits the one landed-minus-spent pool. An upgrade is paid from one world-wide pool of each kind,
-every hub store of that kind added together, and its price comes off those stores where they lie: the paying post's
-store first, then the others in catalog order ([shared pool](../../plans/shared-pool.md#3-the-rule-for-builders)).
-Screens count the pool; a store's stack shows only what lies in that store, and nothing travels when a far store pays.
+Both posts draw steel from Home's bay first, then from the cast bars still on Ring Island's rack. Steel aboard
+a train joins the pool again when it lands. Screens count both stores, and each stack shows the bars remaining
+at its own site ([shared pool](../../plans/shared-pool.md#6-steps)).
 Landed steel still opens stage 2 and the longer boiler,
-so spending cannot undo either. Bay 150° is open from stage 2 and holds the pool's stack. The boiler stand hides
-most of it from the post, so a low token pallet at the old apron position shows up to six blocks from that same
-pool. Both lose blocks when steel is spent; neither is a second stock. New solids clear an overlapping player first.
+so spending cannot undo either. Bay 150° opens at stage 2. The boiler stand hides most of its stack from the post,
+so a low token pallet at the old apron position shows up to six blocks from that same bay.
+Both lose blocks when steel is spent from Home. New solids clear an overlapping player first.
 Later route steel bills and footing demand are still offline stand-ins; this step adds no route or per-line trade.
-The owner suspended Garage G-f and step 4 of the shared pool on 30 November ([alpha wrap-up](../../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort)).
+The owner resumed Garage G-f and step 4 of the shared pool in the [30 November sprint](../../plans/sprint.md).
 Proof and remaining limits: [Garage choices, step 3 as built](../../plans/garage-choices.md#7-steps).
 
 **Quick or Strong, a line at a time (24 November, garage step 4).** Once a new line can be built on, the room fits it

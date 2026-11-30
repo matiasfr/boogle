@@ -22,7 +22,7 @@ import { LINE2_KIT, RAILS } from './railway-line2-layout.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
 import { LINE2 } from './railway-lines.ts';
 import { kitBills } from './railway-train.ts';
-import { INSTALL_STEEL, TRADE_ROW, installAdmits } from './railway-works-layout.ts';
+import { INSTALL_STEEL, TRADE_ROW, installAdmits, steelPool } from './railway-works-layout.ts';
 import { tableBusy, tableOpen, upgradePool } from './railway-queries-works.ts';
 import { LEG_KIT_MOST, legDone, tradeSwapRefusal, tradeOpen } from './railway-queries-route.ts';
 import {
@@ -201,16 +201,24 @@ export function steelService(w: World, r: Readonly<Row<typeof Train>>, k: number
 }
 // ---------------------------------------------------------------- the install (R3)
 /** The take: n steel off the upgrade pool, inside the accepted op (docs/plans/shared-pool.md, section 3, item 4).
- * One store today, Home's Roundhouse bay; the step that adds a second store adds the fixed draw order here. */
+ * Both posts draw from Home's bay first, then from the island rack. */
 function spendUpgrade(w: World, n: number) {
-  w.mut(Shed, shedId(w))!.spent += n;
+  if (!n) return;
+  const home = shedId(w);
+  const fromHome = Math.min(n, steelPool(w.get(Shed, home)!));
+  if (fromHome) w.mut(Shed, home)!.spent += fromHome;
+  if (n > fromHome) {
+    const s = w.mut(Steel, steelId(w))!;
+    s.rack -= n - fromHome;
+    s.spent += n - fromHome;
+  }
 }
 /** One hold at the selected post, on the line's install revision (`Line.rev`), with its copy on that table
  * and the table's hold over (tableFree). Line 2's parts 1/2 are free and part 3 spends steel. A trade line's first fit
  * costs 1 steel. Its only re-pick is free once every section it serves is laid. */
 export const install = defineSystem(
   'rail.install',
-  { reads: [Train, Leg], writes: [Line, Shed], phase: 'act', order: 56 },
+  { reads: [Train, Leg], writes: [Line, Shed, Steel], phase: 'act', order: 56 },
   (w, { e, tick }: Act) => {
     if (!railInt(e.line) || !installAdmits(e.line, e.part) || !railInt(e.revision)) return 0;
     if (!tableOpen(w, e.site) || (e.site === 1 && e.part === 1)) return 0;

@@ -259,8 +259,9 @@ Each step leaves `node dev/ship-check.ts` green. The checkpoints carry the suite
   - Look: in the same `ring-joined` room, the [Ring Island boards](shared-pool/ring-choice-boards.png) show
     469 / 150 for either offer and [Home's counter](shared-pool/home-counter.png) shows 469 Boogles above the coin
     column, with Sack 3 listed separately. The host test covers the debit.
-- [ ] **4. Only if question 2 is answered "yes": Ring Island's cast steel joins the pool** (sim, saved field, world
-  bump).
+- [x] **4. Ring Island's cast steel joins the pool** (30 November sprint, implementation landed locally).
+  The paid first Bay boiler fit covers the retired cradle's case. The sprint end owns the combined world bump,
+  fixture regeneration and Checkpoint C. See [verification owed](sprint-owed/shared-pool-4.md).
   - `railway-components.ts`: `Steel` gains `spent: 'int'`. `spendUpgrade` takes from Home's bay first (the paying
     post's store), then `Steel.rack`, adding to `Steel.spent`. `upgradePool` adds `Steel.rack`.
     `src/sim/railway-check-steel.ts`: steel conserved as poured = rack + aboard + bay landed + `Steel.spent`.
