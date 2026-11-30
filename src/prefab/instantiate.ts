@@ -117,6 +117,8 @@ export function instantiate(
     texts?: Readonly<Record<string, readonly string[]>>;
     /** Custom icon/count paint on record-owned signs; construction and repaint lifetime stay here. */
     paintLabel?: Parameters<typeof makeGreyboxLabel>[2];
+    /** Override the painted face dimensions without scaling the post or lifting the face off its footing. */
+    labelSize?: { w: number; h: number };
     makeLabel?: (attachment: Extract<Attach, { kind: 'label' }>, key: string) => THREE.Object3D;
     handlers?: Readonly<Record<string, (placement: Placement) => Interactable[]>>;
     /** Static scenery: the caller never moves or re-parents the root, its visual or the owner's root, so their matrices
@@ -339,7 +341,7 @@ export function instantiate(
   for (const { a, lines, key, name } of labels) {
     if (options.makeLabel) root.add(options.makeLabel(a, key));
     else {
-      const label = makeGreyboxLabel(a, lines!, options.paintLabel);
+      const label = makeGreyboxLabel(options.labelSize ? { ...a, ...options.labelSize } : a, lines!, options.paintLabel);
       root.add(label.mesh);
       owner.cleanup(label.dispose);
       repaints.set(name, label.repaint);

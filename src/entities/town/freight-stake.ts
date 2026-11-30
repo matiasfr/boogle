@@ -53,7 +53,12 @@ export function freightStake(
       ...(hub === 3 ? { scale: [4.5, 2.7, 1] as [number, number, number] } : {}),
       labels: { sign: 'progress' },
     },
-    { owner, texts: { progress: [''] }, paintLabel: (face, lines) => paintBoard(face, lines, 'stone') },
+    {
+      owner,
+      texts: { progress: [''] },
+      labelSize: hub === 4 ? { w: 4.8, h: 2 } : undefined,
+      paintLabel: (face, lines) => paintBoard(face, lines, 'stone'),
+    },
   );
   let label = '';
   function hide() {
