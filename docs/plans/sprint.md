@@ -14,11 +14,11 @@ His words: “Let’s take the postponed parts as well and bundle them in togeth
 | --- | --- | --- | --- |
 | 1 | Friends drop in: the seat hold at Home | [friends-seat-hold](friends-seat-hold.md) | All of it; nothing is built |
 | 2 | Shared pool, step 4: Ring Island’s cast steel joins the pool | [shared-pool](shared-pool.md) | Step 4 |
-| 3 | Garage choices: G-f, the cave boiler trade and the sixth Home bay | [garage-gf](garage-gf.md), [garage-choices](garage-choices.md) | The G-f build |
-| 4 | Small choices: the cave-line Quick or Strong trade | [order-picks](order-picks.md) | Built with effort 3, which carries the trade |
+| 3 | Garage choices: G-f, the cave boiler as one guided upgrade with no pick ([decision](../decisions-core-loop.md#d-2026-11-30-cave-fit-no-pick)), and the sixth Home bay | [garage-gf](garage-gf.md), [garage-choices](garage-choices.md) | The G-f build |
+| 4 | Small choices: the cave-line Quick or Strong trade | [order-picks](order-picks.md) | Not built: the cave line gets no pick (the same decision); nothing else is left |
 | 5 | Cargo trains of their own | [cargo-trains](cargo-trains.md) | Build 1 onward |
-| 6 | Turnouts: real points wherever tracks merge or cross | [turnouts](turnouts.md) | What its plan leaves unbuilt, J11 included |
-| 7 | The railhead traveller | [railhead-traveller](railhead-traveller.md) | What its plan leaves unbuilt |
+| 6 | Turnouts: real points wherever tracks merge or cross | [turnouts](turnouts.md) | Nothing: all seven steps were already on main, J11 included. Its [owed file](sprint-owed/turnouts.md) lists the looks for the end |
+| 7 | The railhead traveller | [railhead-traveller](railhead-traveller.md) | Nothing: all five steps were already on main. Its [owed file](sprint-owed/railhead-traveller.md) says what to watch and hear at the end |
 | 8 | One live game: the Jump in rows go | [room-fast-forward](room-fast-forward.md) | Step 7. His replacing a room on production with `ADVANCE_KEY` stays his, at the end |
 | 9 | The engine foundation: an established ECS | [owner call](../agents/owner-calls.md#engine-first), [ecs-alternatives-live](../research/ecs-alternatives-live.md) | A migration plan first, then the migration. See [the ECS](#the-ecs-goes-last-and-keeps-its-goldens) |
 
@@ -30,7 +30,7 @@ The alpha wrap-up’s three jobs that were running when the sprint began (the ac
 2. **Landing.** `npm run land -- <worktree>` rebases the job’s commits onto `main`, runs typecheck and lints the changed files when code changed, and advances `main`. There is no pull request, CI, review gate or deploy. A builder lands its own steps, one step at a time, so other jobs build on them and conflicts stay small. A conflict goes back to the job that hit it: rebase, keep both sides, land again.
 3. **Nothing else runs while building.** No unit, server or net tests, no looks, bots or suites, no frame readings. A builder does not regenerate the railway golden fixture or any other fixture and does not bump `WORLD_NS`: tests on the local main are expected to be red until the end. The one exception is [the ECS migration](#the-ecs-goes-last-and-keeps-its-goldens).
 4. **What a job owes.** Each job keeps one file, `docs/plans/sprint-owed/<topic>.md`, and lands it with its work: what a player should see and where (the looks the end takes), which fixtures and tests its rule changes will move, what it could not check, and any call it made that the plan did not. This is what the end verifies from.
-5. **Nothing is pushed.** No ship, no `ship-queue`, no push to `main`. The orchestrator pushes the local `main` to `backup/sprint-main` on GitHub as a copy, at least once a day; no CI runs there and nothing merges from it.
+5. **Nothing is pushed.** No ship, no `ship-queue`, no push to `main`. The local `main` was copied once to `backup/sprint-main` on GitHub, on his word ("do a backup push once", 30 November, at `3eb2a5677`); no CI runs there and nothing merges from it. Another copy is pushed only when he asks.
 6. **The schedules are paused.** The hourly heartbeat and the daily tidy were disabled on 30 November at 21:51 UTC and stay off while the sprint makes progress ([automations](../agents/automations.md)). The orchestrator session runs the sprint: a job’s report wakes it, it reads the report, starts the next job in the freed slot and lands the bookkeeping.
 7. **Bookkeeping is local too.** The state file’s “Jobs in flight” table and the backlog are edited by the orchestrator only and land with `npm run land -- <worktree> --no-check`. The eight-job limit stands.
 8. **The live site is left alone.** boogle.club stays on `57e90eb5f` until the end. He has no playtest scheduled and does not mind what happens to it.
@@ -79,5 +79,5 @@ No gameplay call is made here: each effort keeps its own plan’s design review.
 
 ## Open questions
 
-1. **Stop the alpha’s acceptance batch?** It is proving a state of the game that the sprint replaces, and it holds HOTBOX’s browser queue. Recommended: **stop it and take those proofs once at the end.** It keeps running until he says.
-2. **Is the ECS checked Becsy?** Recommended: **yes**, as above. The plan job proceeds on it.
+1. **Stop the alpha’s acceptance batch?** **Answered: "yes stop it."** It was stopped on 30 November at 22:01 UTC; its two commits (the first run’s record and one driver fix, unproven) are on the local main.
+2. **Is the ECS checked Becsy?** Recommended: **yes**. The [migration plan](ecs-adoption.md) is written on it (14 milestones, 25 to 35 commits, 70 to 110 files) and asks the same question; it proceeds on yes unless he says otherwise.
