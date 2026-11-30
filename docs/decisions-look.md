@@ -4,6 +4,7 @@ One topic of the owner's decision log: [decisions.md](decisions.md) routes every
 
 ## Current rules
 
+- 2026-11-30 · Blocked-graphics lobby notice copy updated for WebGL 2 fallback (two approved lines in `src/render/scene.ts`, keeping the copyable room link) ([entry](#d-2026-11-30-blocked-notice-copy))
 - 2026-11-30 · Upgrade the remaining greybox at the beginning spawn positions (Camp ridge, Home hall & station slab, West landing), starting with a plan and WebGPU previz sheet under shape-before-surface ([entry](#d-2026-11-30-spawn-greybox-upgrade))
 - 2026-11-29 · Playable WebGL 2 fallback under WebGPURenderer (Option B of [webgl-support](plans/webgl-support.md)) is approved, fixing the sky and particle pool ([entry](#d-2026-11-29-webgl-fallback-go))
 - 2026-11-29 · The shape pass’s pilot, Bell Rock’s lower cut, is built as option B: the banks cut back and the crossing landed on two sandstone abutments ([entry](#d-2026-11-29-bell-rock-option-b))
@@ -74,6 +75,8 @@ One line per entry in force, in the log's order, linking to it. An italic note m
 - 2026-11-01 · night stays light, moonlit ([entry](#d-2026-11-01-night-stays-light-moonlit))
 
 ## Decided
+
+- <a id="d-2026-11-30-blocked-notice-copy"></a>**2026-11-30, blocked-graphics lobby notice copy** (owner, 30 November 2026 UTC, in the orchestrator thread, shown the recommended two replacement lines for `src/render/scene.ts:242-258` alongside the spawn greybox recommendation: "yes"). Now that the WebGL 2 fallback is live (#3027), the blocked-graphics lobby notice uses: when `'gpu' in navigator` fails init, `"This browser couldn't start 3D graphics for the island. Try reloading, or copy the room link below into Chrome, Edge, or Safari."`; when the API is absent, `"This browser can't draw the island here. Copy the room link below into Chrome, Edge, Safari 26 (iPhone, iPad, or Mac), or Firefox on Windows or Apple Silicon Mac."` The copyable room link stays below the notice, and The Boogler’s copy elsewhere is untouched.
 
 - <a id="d-2026-11-30-spawn-greybox-upgrade"></a>**2026-11-30, upgrade the greybox at the beginning spawn positions** (owner, 30 November 2026 UTC, in the orchestrator thread, after asking how close the beginning spawn greybox upgrade was and being shown the current Camp ridge and Home hall stills: "yes"). Now that all 15 route shape-pass steps are on main, the next visual pass upgrades the remaining greybox structures at the beginning spawn spots: Camp ridge (fresh-room spawn: works tower/pad, Station 1 timber gantry/frame), Home hall & station slab (after-Line-1 spawn: concrete slab/steps, hall posts/roof, station platform apron), and West landing (remaining plain rail platforms beside the timbered kit aprons). Following [shape-before-surface](#d-2026-11-28-shape-before-surface), a plan and matched WebGPU previz sheet (`docs/plans/spawn-upgrade.md`, `codex/spawn-greybox-plan-and-previz`) come first for his pick before building the parallel slices.
 
