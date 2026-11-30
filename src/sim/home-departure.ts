@@ -26,33 +26,46 @@ export const homeStand = (w: World, slot: number) => {
   return r.phase === TRAIN_PHASE.STAND && r.at === 0;
 };
 
-/** Advance a private snapshot in small slices. The first physical stand-to-run wins, in slot order. */
-export function projectHome(w: World, start: number, step: (w: World, tick: number) => void) {
+// One forward-only private oracle. Both lines share its world, including all freight and headway decisions.
+export function homeOracle(w: World, start: number, step: (world: World, tick: number) => void) {
   const copy = w.clone();
   let tick = start;
-  const waiting = homeLines.filter((l) => trainStops(w, l).length >= 2);
-  const bound = Math.max(
+  const lines = homeLines.filter((l) => trainStops(w, l).length >= 2);
+  const horizon = Math.max(
     0,
-    ...waiting.map((l) => {
+    ...lines.map((l) => {
       const stops = trainStops(w, l);
       return cycleTicks(l, stops) + 2 * (stops.length - 2) * 50 + 1200;
     }),
   );
-  const slots = RAIL_TRAINS.flatMap((t, slot) => (!t.cargo && waiting.includes(runningLine(w, slot)) ? [slot] : []));
+  const slots = RAIL_TRAINS.flatMap((t, k) =>
+    !t.cargo && (homeLines.includes(t.line) || RAIL_LINES[t.line]!.joins) ? [k] : [],
+  );
+  return {
+    lines,
+    horizon,
+    tick: () => tick,
+    next(found: (line: number, slot: number, due: number) => void) {
+      const standing = slots.filter((k) => homeStand(copy, k));
+      step(copy, ++tick);
+      for (const k of standing) {
+        const l = runningLine(copy, k);
+        if (lines.includes(l) && train(copy, k).phase === TRAIN_PHASE.RUN) found(l, k, tick);
+      }
+    },
+  };
+}
+
+export function projectHome(w: World, start: number, step: (world: World, tick: number) => void) {
+  const oracle = homeOracle(w, start, step);
+  const waiting = new Set(oracle.lines);
   return {
     advance(budget: number, found: (line: number, slot: number, due: number) => void) {
-      while (budget-- > 0 && waiting.length && tick < start + bound) {
-        const standing = slots.filter((slot) => homeStand(copy, slot));
-        step(copy, ++tick);
-        for (const slot of standing) {
-          const line = runningLine(copy, slot);
-          const i = waiting.indexOf(line);
-          if (i < 0 || train(copy, slot).phase !== TRAIN_PHASE.RUN) continue;
-          waiting.splice(i, 1);
-          found(line, slot, tick);
-        }
-      }
-      return !waiting.length || tick >= start + bound;
+      while (budget-- > 0 && waiting.size && oracle.tick() < start + oracle.horizon)
+        oracle.next((l, k, t) => {
+          if (waiting.delete(l)) found(l, k, t);
+        });
+      return !waiting.size || oracle.tick() >= start + oracle.horizon;
     },
   };
 }

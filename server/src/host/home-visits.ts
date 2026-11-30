@@ -1,5 +1,5 @@
 import { HALL, SOUTH_POST } from '../../../src/place/home-station.ts';
-import { directStop, homeLines, homeStand, projectHome, type HomeVisit } from '../../../src/sim/home-departure.ts';
+import { directStop, homeLines, homeStand, homeOracle, type HomeVisit } from '../../../src/sim/home-departure.ts';
 import { account, beam, boiler, line, rail, train } from '../../../src/sim/railway-rows.ts';
 import { runningLine, trainStops } from '../../../src/sim/railway-queries-trains.ts';
 import { RAIL_TRAINS, RAIL_LINES } from '../../../src/sim/railway-lines.ts';
@@ -27,15 +27,21 @@ export function homeVisits(
   let revisionSeen = -1;
   // A scheduled arrival or turn already included in the projection is not a timetable change.
   const expected = new Map<number, string>();
-  const signatureOf = (w: World) =>
-    JSON.stringify(
-      homeLines.map((l) => [
-        trainStops(w, l),
-        line(w, l),
-        RAIL_TRAINS.flatMap((_, k) => (runningLine(w, k) === l ? [train(w, k)] : [])),
-      ]),
-    );
-  let projection: ReturnType<typeof projectHome> | undefined;
+  const timetable = new Map<number, { slot: number; due: number }[]>();
+  // Only compare dispatch state. Foreseen transitions are recorded once on the forecast timeline.
+  const passengerSlots = RAIL_TRAINS.flatMap((t, k) =>
+    homeLines.includes(t.line) || RAIL_LINES[t.line]!.joins ? [k] : [],
+  );
+  const signatureOf = (w: World) => {
+    const fields: number[] = [];
+    for (const l of homeLines) fields.push(trainStops(w, l).length, line(w, l).req);
+    for (const slot of passengerSlots) {
+      const r = train(w, slot);
+      fields.push(r.phase, r.at, r.track, r.to, r.depart, r.dest, r.req, r.boiler);
+    }
+    return fields.join(',');
+  };
+  let projection: ReturnType<typeof homeOracle> | undefined;
   const fresh = (p: RailwayPosition | null): p is RailwayPosition => !!p && now() >= p.at && now() - p.at < 2000;
   const nearPost = (p: RailwayPosition) =>
     Math.hypot(p.x - (1000 + SOUTH_POST.x), p.z - SOUTH_POST.z) <= 3 && Math.abs((p.y ?? Infinity) - HALL.floor) <= 3;
@@ -63,6 +69,7 @@ export function homeVisits(
     bound.clear();
     projection = undefined;
     expected.clear();
+    timetable.clear();
     key = '';
   }
   return {
@@ -81,7 +88,7 @@ export function homeVisits(
         ) {
           visits.delete(l);
           bound.delete(v.slot);
-          key = '';
+          identified.delete(l);
           changed();
         } else if (homeStand(w, v.slot)) bound.add(v.slot);
       }
@@ -89,37 +96,54 @@ export function homeVisits(
       const signature = signatureOf(w);
       const expectedNow = expected.get(tick) ?? key;
       expected.delete(tick);
-      if (!key || signature !== expectedNow || revision() !== revisionSeen) {
+      if (!projection || signature !== expectedNow || revision() !== revisionSeen) {
         identified.clear();
+        timetable.clear();
         expected.clear();
         revisionSeen = revision();
         let previous = signature;
-        projection = projectHome(w, tick, (copy, t) => {
+        projection = homeOracle(w, tick, (copy, t) => {
           advance(copy, t);
           const next = signatureOf(copy);
           if (next !== previous) expected.set(t, next);
           previous = next;
         });
+        for (const l of projection.lines) timetable.set(l, []);
       }
       key = signature;
-      if (
-        projection?.advance(32, (line, slot, due) => {
-          identified.add(line);
-          const old = visits.get(line);
-          if (old?.slot === slot && old.due === due) return;
-          if (old && old.slot !== slot) bound.delete(old.slot);
-          visits.set(line, { line, slot, due, visit: old?.slot === slot ? old.visit : ++sequence });
-          if (homeStand(w, slot)) bound.add(slot);
-          changed();
-        })
+      for (const queue of timetable.values()) while (queue[0] && queue[0].due <= tick) queue.shift();
+      // Keep the successor on the same timeline. A physical departure consumes one row, never
+      // restarts the simulation for either line. Limit cold/revised work by both ticks and elapsed time.
+      const cold = projection.lines.some((l) => !timetable.get(l)!.length);
+      const until = performance.now() + (cold ? 4 : 1.5);
+      let budget = cold ? 16 : 2;
+      while (
+        budget-- > 0 &&
+        projection.tick() < tick + projection.horizon &&
+        projection.lines.some((l) => timetable.get(l)!.length < 2)
       ) {
-        projection = undefined;
-        for (const [l, v] of visits)
-          if (!identified.has(l)) {
+        projection.next((l, slot, due) => {
+          if (due > tick) timetable.get(l)!.push({ slot, due });
+        });
+        if (performance.now() >= until) break;
+      }
+      for (const l of projection.lines) {
+        const next = timetable.get(l)![0],
+          old = visits.get(l);
+        if (!next) {
+          if (old && projection.tick() >= tick + projection.horizon) {
             visits.delete(l);
-            bound.delete(v.slot);
+            bound.delete(old.slot);
             changed();
           }
+          continue;
+        }
+        identified.add(l);
+        if (old?.slot === next.slot && old.due === next.due) continue;
+        if (old && old.slot !== next.slot) bound.delete(old.slot);
+        visits.set(l, { line: l, ...next, visit: old?.slot === next.slot ? old.visit : ++sequence });
+        if (homeStand(w, next.slot)) bound.add(next.slot);
+        changed();
       }
     },
     valid(h: SeatHold) {
