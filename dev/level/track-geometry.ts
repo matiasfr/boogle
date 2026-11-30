@@ -228,7 +228,7 @@ export async function collectTrackGeometry() {
           false,
           {
             material: 'greybox stone',
-            color: colour.toArray(),
+            color: [colour.r, colour.g, colour.b],
             castShadow: true,
             receiveShadow: true,
             vertexColors: false,
