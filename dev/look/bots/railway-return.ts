@@ -8,15 +8,17 @@ import { background } from '../../../src/async.ts';
 import { cam, me } from '../../../src/player/player.ts';
 import { teleport } from '../../../src/physics/engine.ts';
 import { jumpOf, type JumpLand } from '../../../src/world/railway-jump.ts';
+import { ringAt, ringDeckY, RING_WALK } from '../../../src/sim/railway-ring-layout.ts';
 import { railRead } from '../rail-read.ts';
 import { aboard, platformById, fromPlatform } from '../../../src/physics/platforms.ts';
 import { identity } from '../../../src/player/identity.ts';
 import { getRoomId, remotes } from '../../../src/netplay/net.ts';
 import { railwayRoomId } from '../../../src/world/railway-namespace.ts';
 import { PLAYER_R } from '../../../src/constants.ts';
-import type { ReturnSpot } from '../../../src/place/return-spot.ts';
+import type { ReturnCandidate, ReturnSpot } from '../../../src/place/return-spot.ts';
+import { boardToward } from '../../../src/entities/railway/works-board-state.ts';
 import { haltLandings, returnCandidates, yawToward } from '../../../src/place/return-spot.ts';
-import { returnKey } from '../../../src/place/return-settle.ts';
+import { returnKey, returnSettle } from '../../../src/place/return-settle.ts';
 import { RETURN_MINUTES_KEY } from '../../../src/place/return-tuning.ts';
 import { sitDown, seated } from '../../../src/entities/railway/seat.ts';
 import { routeAreasPending } from '../../../src/entities/route-greybox/state.ts';
@@ -68,11 +70,27 @@ async function standAt(land: JumpLand, yaw: number) {
     await wait(100);
   }
   cam.yaw = me.yaw = yaw;
-  await wait(7000);
-  const saved = record();
-  if (!saved || flat(saved, land) > 2 || saved.ride)
-    throw new Error(`railway-return: no standing record at the landing: ${JSON.stringify({ land, saved })}`);
-  return saved;
+  // Let physics settle, then exercise the same forced save as an actual departure.
+  await wait(2000);
+  const deadline = performance.now() + 15000;
+  do {
+    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+    const saved = record();
+    if (saved && !saved.ride && flat(saved, land) < 2 && me.coyote > 0) return saved;
+    await wait(500);
+  } while (performance.now() < deadline);
+  throw new Error(
+    `railway-return: no standing record: ${JSON.stringify({
+      land,
+      saved: record(),
+      body: point(body.position),
+      grounded: me.coyote > 0,
+      swimming: me.swimming,
+      platform: aboard()?.id,
+      routePending: routeAreasPending(land.x, land.z),
+      ringPending: ringAreaPending(land.x, land.z),
+    })}`,
+  );
 }
 
 /** What was on screen this load: the cover's hold, and the body's distance from where it ended while it was shown. */
@@ -168,13 +186,22 @@ async function run() {
   const gorge = jumpOf('gorge-reached')!.land!;
   // Use the production landing, including its current platform side; no left-hand coordinate fixture.
   const railhead = jumpOf('gap-footed')!.land!;
-  if (mode === 'duo' && player === '2') return watch(railhead);
+  // The jump lands on the haul platform (a ride even while parked). The laid walkway behind it is stationary.
+  const walk = RING_WALK(7);
+  const u = walk.u1 - 3550;
+  const plank = ringAt(u, (walk.lat0 + walk.lat1) / 2);
+  const deck = { x: plank.x / 100, y: ringDeckY(u) / 100, z: plank.z / 100, yaw: railhead.yaw };
+  if (mode === 'duo' && player === '2') return watch(deck);
   const previous = sessionStorage.getItem(KEY);
   if (previous) {
+    while (!samples.some((s) => !s.cover && !s.veil && s.p) || returnSettle.pending()) {
+      if (performance.now() > deadline) throw new Error('railway-return: reload never became visible and settled');
+      await wait(100);
+    }
     await wait(6000);
     const before = JSON.parse(previous) as P & {
       yaw: number;
-      expected?: (P & { halt?: string; track?: { x: number; z: number } })[];
+      expected?: ReturnCandidate[];
       left?: P;
       next?: string;
       nearest?: string;
@@ -182,11 +209,20 @@ async function run() {
     const after = { x: body.position.x, y: body.position.y, z: body.position.z };
     const home = { x: toWorld(SPAWN.x), z: SPAWN.z };
     const nearest = (before.expected ?? []).map((p) => round(flat(after, p)));
-    // A fallback halt faces its track: how far the facing is from that, in radians (0 to pi).
-    const track = before.expected?.[nearest.indexOf(Math.min(...nearest))]?.track;
-    const turn = track
-      ? Math.abs(Math.atan2(Math.sin(me.yaw - yawToward(after, track)), Math.cos(me.yaw - yawToward(after, track))))
-      : null;
+    const landed = before.expected?.[nearest.indexOf(Math.min(...nearest))];
+    const board =
+      landed?.line !== undefined && landed.stop !== undefined
+        ? boardToward(landed.line, landed.stop, after)
+        : undefined;
+    const off = (target: ReturnCandidate['track']) => {
+      if (!target) return null;
+      const delta = me.yaw - yawToward(after, target);
+      return Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta)));
+    };
+    const turn = off(board ?? landed?.track);
+    const offTrack = off(landed?.track);
+    const cover = shown(after);
+    const standing = me.coyote > 0 && !me.swimming;
     const result = {
       mode,
       before: point(before),
@@ -199,17 +235,20 @@ async function run() {
       halts: before.expected?.slice(0, 3).map((p) => p.halt),
       trainWasRunningTo: before.next,
       nearestHaltWhenLeft: before.nearest,
-      facingOffTrack: turn === null ? null : round(turn),
-      standing: me.coyote > 0 && !me.swimming,
-      cover: shown(after),
+      facingTarget: landed ? (board ? 'board' : 'track') : null,
+      facingOffTarget: turn === null ? null : round(turn),
+      facingOffTrack: offTrack === null ? null : round(offTrack),
+      standing,
+      cover,
       ok:
         mode === 'zero'
           ? flat(after, home) < 15
           : mode === 'train'
-            ? nearest[0]! < 10 && turn !== null && turn < 0.2 // the halt the train was running to, facing its track
+            ? nearest[0]! < 10 && turn !== null && turn < 0.2
             : mode === 'swim'
               ? nearest.some((d) => d < 10) && flat(after, home) > 30
-              : flat(after, before) < 2,
+              : flat(after, before) < 2 &&
+                (mode !== 'deck' || (standing && cover.shownSamples > 0 && cover.maxShownDrop === 0)),
     };
     sessionStorage.removeItem(KEY);
     localStorage.removeItem(RETURN_MINUTES_KEY);
@@ -217,7 +256,7 @@ async function run() {
     done(result.ok ? 'PASS' : 'FAIL', result);
     return;
   }
-  const leave = (extra: { expected?: P[]; left?: P; next?: string; nearest?: string } = {}) => {
+  const leave = (extra: { expected?: ReturnCandidate[]; left?: P; next?: string; nearest?: string } = {}) => {
     window.dispatchEvent(new PageTransitionEvent('pagehide'));
     const saved = record();
     if (!saved) throw new Error('railway-return: nothing was saved before the reload');
@@ -237,7 +276,7 @@ async function run() {
       await wait(200);
     }
   }
-  const land = mode === 'deck' || mode === 'duo' ? railhead : gorge;
+  const land = mode === 'deck' || mode === 'duo' ? deck : gorge;
   await standAt(land, (land.yaw ?? 0) + 0.7);
   if (mode === 'train') {
     const train = platformById('railway:train0-1');
@@ -290,5 +329,11 @@ async function run() {
 export function start() {
   if (started) return;
   started = true;
-  background(run(), 'railway-return eval');
+  background(
+    run().catch((error: unknown) => {
+      done('FAIL', { mode, ok: false, error: String(error) });
+      throw error;
+    }),
+    'railway-return eval',
+  );
 }
