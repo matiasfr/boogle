@@ -93,6 +93,14 @@ body.touch .notify {
 body.touch .notify.shown {
   transform: translateX(-50%);
 }
+@media (orientation: landscape) and (max-height: 400px) {
+  body.touch .notify,
+  body.touch .notify.shown {
+    left: max(16px, env(safe-area-inset-left, 0px));
+    max-width: calc(100% - 280px - env(safe-area-inset-right, 0px) - env(safe-area-inset-left, 0px));
+    transform: none;
+  }
+}
 @media (orientation: portrait) {
   body.touch .notify {
     top: calc(72px + env(safe-area-inset-top, 0px));
