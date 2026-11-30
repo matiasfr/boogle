@@ -19,7 +19,7 @@ export type SignBoard = ReturnType<typeof signBoard>;
  * the face's normal is its local +z (and -z). Paint into `g` within `cw` × `ch`, then call `painted()`. */
 export function signBoard(
   owner: OwnedView | undefined,
-  o: { w: number; h: number; px: number; foot: number; posts: 'one' | 'two' | 'none'; wood?: string },
+  o: { w: number; h: number; px: number; foot: number; posts: 'one' | 'two' | 'none'; wood?: string; faceX?: number },
 ) {
   const cw = o.px,
     ch = Math.round((o.px * o.h) / o.w);
@@ -41,7 +41,7 @@ export function signBoard(
     const uv = p.getAttribute('uv');
     for (let i = 0; i < uv.count; i++) uv.setY(i, v0 + uv.getY(i) * (1 - v0));
     if (back) p.rotateY(Math.PI);
-    return p.translate(0, mid, back ? -DEPTH / 2 - 0.004 : DEPTH / 2 + 0.004);
+    return p.translate(o.faceX ?? 0, mid, back ? -DEPTH / 2 - 0.004 : DEPTH / 2 + 0.004);
   };
   const wood = (geo: THREE.BufferGeometry) => {
     const uv = geo.getAttribute('uv');
@@ -51,7 +51,7 @@ export function signBoard(
   const parts = [
     face(false),
     face(true),
-    wood(new THREE.BoxGeometry(o.w + 2 * BORDER, o.h + 2 * BORDER, DEPTH).translate(0, mid, 0)),
+    wood(new THREE.BoxGeometry(o.w + 2 * BORDER, o.h + 2 * BORDER, DEPTH).translate(o.faceX ?? 0, mid, 0)),
   ];
   const top = o.foot + o.h + BORDER;
   if (o.posts === 'one') parts.push(wood(new THREE.BoxGeometry(POST, o.foot, POST).translate(0, o.foot / 2, 0)));
