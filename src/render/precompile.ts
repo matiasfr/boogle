@@ -298,7 +298,7 @@ rendererReady.then(
                   for (let k = 0; k < batch.length; k += HELD_STEP) {
                     const step = batch.slice(k, k + HELD_STEP);
                     try {
-                      await compileSome(step, [...batch.slice(k + HELD_STEP), ...held]);
+                      await compileSome(step);
                     } finally {
                       if (heldMarks) performance.mark('startup:held:' + JSON.stringify({ done: step.length }));
                       for (const o of step) {
@@ -488,7 +488,7 @@ export async function precompile(root: THREE.Object3D | null = null, onProgress:
 // and the arrival, the town, the railway, then far places): the camera pass a chunk per compileAsync (three yields every
 // 8 ms and keeps 16 pipelines in flight), then the ring's shadow casters over a few frames.
 const RINGS = [60, 150, 300, 600, Infinity]; // m
-const CHUNK = 12; // objects a compileAsync: an object held in a frame waits for one of these (~0.7 s at 4x CPU)
+const CHUNK_MS = 4;
 const drawable = (o: THREE.Object3D) =>
   (o as THREE.Mesh).isMesh || (o as THREE.Sprite).isSprite || (o as THREE.Line).isLine || (o as THREE.Points).isPoints;
 const sphere = new THREE.Sphere();
@@ -512,26 +512,22 @@ function reach(o: THREE.Object3D, p: THREE.Vector3) {
   return Number.isFinite(d) ? d : 0; // unbounded or broken bounds: treat as here
 }
 
-// The camera pass of these objects: each (and its parents) shown and unculled only while compileAsync takes its list.
-// later: objects to leave out this time (the other held objects, which are in view and would all build in one call).
-async function compileSome(list: THREE.Object3D[], later: THREE.Object3D[] = []) {
+// Project just the selected drawables. The real scene supplies the lights, fog and render-list cache.
+// The renderer snapshots the list synchronously. Keep the real parent and world matrix of every object.
+async function compileSome(list: THREE.Object3D[]) {
   if (!list.length) return;
   const undo: (() => void)[] = [];
-  const wanted = new Set<THREE.Object3D>();
-  for (const o of list) for (let p: THREE.Object3D | null = o; p; p = p.parent) wanted.add(p);
-  for (const o of later)
-    if (o.visible && !wanted.has(o)) {
-      o.visible = false;
-      undo.push(() => (o.visible = true));
-    }
-  const open = (o: THREE.Object3D) => {
+  const group = new THREE.Group();
+  group.matrixWorldAutoUpdate = false;
+  group.children = list;
+  for (const o of list) {
+    const children = o.children;
+    o.children = [];
+    undo.push(() => (o.children = children));
     if (!o.visible) {
       o.visible = true;
       undo.push(() => (o.visible = false));
     }
-  };
-  for (const o of list) {
-    for (let p: THREE.Object3D | null = o; p; p = p.parent) open(p);
     if (o.frustumCulled) {
       o.frustumCulled = false;
       undo.push(() => (o.frustumCulled = true));
@@ -539,7 +535,7 @@ async function compileSome(list: THREE.Object3D[], later: THREE.Object3D[] = [])
   }
   const restore = () => undo.splice(0).forEach((f) => f());
   try {
-    const done = renderer.compileAsync(scene, camera);
+    const done = renderer.compileAsync(group, camera, scene);
     restore();
     await done;
   } catch (e) {
@@ -554,6 +550,17 @@ async function compileSome(list: THREE.Object3D[], later: THREE.Object3D[] = [])
 // clips them, so nothing changes on screen, and their pipelines build asynchronously (the deferring path above). The
 // batch grows while a frame's WGSL generation stays small and halves when it does not.
 defineKind('shader-warm', { lateUpdate: 2400 });
+function nextWarmFrame() {
+  return new Promise<void>((resolve) => {
+    const warm = spawn({
+      kind: 'shader-warm',
+      lateUpdate() {
+        despawn(warm);
+        resolve();
+      },
+    });
+  });
+}
 function castShadows(casters: THREE.Object3D[]) {
   return new Promise<void>((resolve) => {
     let next = 0,
@@ -605,18 +612,29 @@ async function compileRest() {
     inRing = [];
     ring++;
   };
+  let size = 4;
   while (left.size) {
-    scene.updateMatrixWorld();
     const at = camera.getWorldPosition(new THREE.Vector3());
     const near = [...left].map((o) => [reach(o, at), o] as const).sort((a, b) => a[0] - b[0]);
     while (near[0]![0] > RINGS[ring]!) await endRing();
-    const chunk = near
-      .slice(0, CHUNK)
-      .filter(([d]) => d <= RINGS[ring]!)
-      .map(([, o]) => o);
-    for (const o of chunk) left.delete(o);
-    inRing.push(...chunk);
-    await inTurn(() => compileSome(chunk));
+    let index = 0;
+    while (index < near.length && near[index]![0] <= RINGS[ring]!) {
+      await nextWarmFrame();
+      const chunk: THREE.Object3D[] = [];
+      while (index < near.length && near[index]![0] <= RINGS[ring]! && chunk.length < size) {
+        const o = near[index++]![1];
+        left.delete(o);
+        inRing.push(o);
+        chunk.push(o);
+      }
+      await inTurn(async () => {
+        const before = performance.now();
+        await compileSome(chunk);
+        const ms = performance.now() - before;
+        size = ms > CHUNK_MS ? Math.max(1, size >> 1) : Math.min(12, size + 1);
+      });
+      if (camera.position.distanceToSquared(at) > 40 ** 2) break; // arriving somewhere else: rank again
+    }
   }
   while (ring < RINGS.length) await endRing();
   await lateBuilt();
