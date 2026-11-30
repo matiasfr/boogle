@@ -446,7 +446,13 @@ export async function createRailwayArrival(
         }
         const haltOpen =
           !friend || (!!candidate && ready && halts.running() && halts.stands(candidate.line!, candidate.stop!));
+        const board =
+          !friend && candidate?.line !== undefined && candidate.stop !== undefined
+            ? boardToward(candidate.line, candidate.stop, candidate)
+            : undefined;
         const available = (x: number, y: number, z: number) =>
+          // The works face has no collider. Keep the returning body outside its half-width and mount offset.
+          (!board || Math.hypot(x - board.x, z - board.z) >= 1.4 + PLAYER_R) &&
           !taken(x, y, z) &&
           (!visitors ||
             (y > SEA &&
