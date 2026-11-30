@@ -3,8 +3,8 @@
 Brief; the rules for contributors are in [AGENTS.md](../../AGENTS.md) (imported by [CLAUDE.md](../../CLAUDE.md)) and the
 folder map in [src/README.md](../../src/README.md).
 
-- **Stack.** three.js 0.187 (`WebGPURenderer`, WebGPU only; shaders in TSL, see
-  [src/render/README.md](../../src/render/README.md)), Rapier 0.21.0 (physics, WASM, loaded behind the splash; equal exact SIMD/plain pins), WebSocket to our server (`ws` 8 on Node 26), TypeScript (strict), bundled with Vite ([package.json](../../package.json));
+- **Stack.** three.js 0.187 (`WebGPURenderer`, WebGPU with WebGL 2 fallback; shaders in TSL, see
+  [src/render/README.md](../../src/render/README.md)), Rapier 0.21.0 (physics, WASM, loaded behind the splash; equal exact SIMD/plain pins), WebSocket to our server (`ws` 8 on Node 26), TypeScript 7.0.2 (strict), bundled with Vite 8.3.5 ([package.json](../../package.json));
   the build splits three into a vendor chunk; Rapier is its own chunk and WASM file ([vite.config.ts](../../vite.config.ts)).
   The server ([server/README.md](../../server/README.md)) is Node with Express and `ws`, and runs hosted
   rooms with the game's own `src/world/` and `src/sim/` code (section 8).
@@ -25,7 +25,7 @@ folder map in [src/README.md](../../src/README.md).
   Particle uploads use their separate owner.
 - **Checks.** `npm run check`: lint (determinism rules on lockstep files, import boundaries, `registerOp`/
   `registerState`/`onTick` only in `world/rules/`), `tsc` typecheck, unit tests (`node:test`, pure logic only), the
-  registry check (`npm run registry`: wire shapes against `main`, for mixed builds) and build.
+  registry check (`npm run registry`: wire shapes against `main`, for mixed builds), level, asset and prefab checks, and build.
   `npm run check:full` adds server tests and the headless WebSocket room tests (`dev/peer-test/ws-run.ts`); local triggers are `src/net*`, `src/world/sync.ts`, `src/world/game-world.ts` or `server/`. Key tests:
   [test/world-replay.test.ts](../../test/world-replay.test.ts) (seeded edits for every op, host killed midway, late
   joiner, identical hashes) and [test/world-snapshots.test.ts](../../test/world-snapshots.test.ts).
@@ -73,9 +73,9 @@ folder map in [src/README.md](../../src/README.md).
 - **Prototype inventory.** `npm run registry -- --json` lists each card's selector, loaders, core seams and incoming
   dependencies (including types). Answered cards with no other experiment importing them are owner-review notes only;
   nothing is archived automatically. The protos page's retired onehand and arrive cards link to their merged game
-  features on the classic island; ride links to the wagon, with the destination named instead of a stale Play button.
+  features on the classic island; the wagon card records its retirement.
 - **Shipping.** `npm run ship` and self-merging PRs; the steps are in [docs/agents/shipping.md](../agents/shipping.md#shipping), required by AGENTS.md. `smoke.yml` runs the
-  nightly live two-tab test; `deploy-server.yml` deploys `server/` when a token exists, on changes to `server/` and to
+  daily and post-deploy live asset, identity and room round-trip checks and one headless boot; `deploy-server.yml` deploys `server/` when a token exists, on changes to `server/` and to
   what its image carries (`src/world/`, `src/sim/`, `src/net/ids.ts`, `src/net/ws-wire.ts`), since the server runs the
   same rules as the tabs.
 

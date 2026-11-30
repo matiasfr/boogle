@@ -1,7 +1,7 @@
 # 6.15 Telemetry and updates
 
 - **Telemetry.** Sends JS errors and connection outcomes
-  (with `role` (lead or client), `transport` (8.1), `mixedBuilds` and `gfx`; a good join also sends the round trip to
+  (with `role` (`client`), `transport` (`server`), `mixedBuilds` and `gfx`; a good join also sends the round trip to
   the server as `rttMs`) to `POST /report`, only when `VITE_BOOGLE_SERVER` is set. Nothing personal.
   At most 20 reports per page load, each duplicate at most twice, batched every 10 s and on pagehide with
   `sendBeacon`. A join still "connecting" after 30 s reports as stuck. Local.
@@ -9,7 +9,7 @@
 - **Prototype catalog.** `/protos/` lists cards with play and variant links, recorded answers, local counters and heat
   maps of recorded sittings. Feedback comes from playtests and feedback forms; the catalog collects no notes or verdicts.
   `?trace=1` still displays recorded traces. Internal `?review=` links retain their separate review submission.
-- **Playtest data.** Any effective prototype page (including the default Place entry) uploads what the session did, with no prompt: only the owner and his
+- **Playtest data.** The live railway and effective prototype pages uploads what the session did, with no prompt: only the owner and his
   friends play these and they consent. `&notrack=1` turns it off; it works in `&fresh=1` and `&coop=1`. The session (name,
   room, card, variant, flags, build, device, browser, viewport, resolution, who else is in the room), position to the
   metre once a second with activity and place, each objective change, marks (`playMark`, below), presses per action and
@@ -57,7 +57,7 @@
   uncached assets and during precache; only successful responses enter its cache. WASM retries belong to the page's
   loader so a controlling worker does not multiply the retry budget. Local.
   Files: [src/boot/sw-policy.ts](../../src/boot/sw-policy.ts), [src/boot/chunk-reload.ts](../../src/boot/chunk-reload.ts).
-- **Room visibility (dev).** `?netdebug=1` shows clock readiness, role, server tick, lead, round-trip time and build.
+- **Room visibility (dev).** `?netdebug=1` shows room transport, round-trip time and clock and build diagnostics.
   The classic hash comparisons and divergence dumps retired at v40; checkpoint failures remain in server diagnostics.
   The stub [src/features/syncsafety.ts](../../src/features/syncsafety.ts)
   loads [src/debug/netdebug.ts](../../src/debug/netdebug.ts) only with the flag; `?debugcam=1` likewise loads

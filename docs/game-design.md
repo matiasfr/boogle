@@ -87,8 +87,8 @@ tick of 100 ms (10 per second).
 - [6.25 HUD feedback: sounds, motion, notices](game-design/hud.md)
 - [6.26 Prototype: the long crossing (`?proto=crossing`)](game-design/crossing.md)
 - [6.26b Water](game-design/water.md)
-- [6.27 Prototype: the line feeds the town (`?proto=net`)](game-design/net.md)
-- [6.28 Prototype: a real place (`?proto=place`, deleted; the live game's record)](game-design/place.md)
+- [6.27 Retired prototype: the line feeds the town (`?proto=net`)](game-design/net.md)
+- [6.28 Threefold Reach: the live game (`?proto=place` opens it)](game-design/place.md)
 - [6.29 Prototype: procedural sky (`?proto=sky`)](game-design/sky-proto.md)
 - [6.30 Dev menu (`?dev=1`)](game-design/dev-menu.md)
 

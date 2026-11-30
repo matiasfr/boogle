@@ -24,7 +24,7 @@ and [updates.ts](../../src/features/updates.ts).
 | Throw what you hold (`toss`)                 | described      | (use)                                                  | RT                                                                       | Toss                                                       | Hands          | holding      |
 | Crouch, ground pound (`guest-crouch`)        | action         | Left Shift (read by hand)                              | LT                                                                       | none                                                       | Getting around | as the guest |
 | Punch, kick, dive (`guest-punch`)            | described      | Left click (the `use` action's empty hands)            | RT                                                                       | Grab, when nothing is in reach                             | Getting around | as the guest |
-| Answer in a talk (`talk-answer`)             | described      | 1-8, ↑ ↓ (E, Space, Enter: next or say it; Esc leaves) | D-pad ↑ ↓ or left stick, A: next or say it (B leaves; X does nothing)    | Tap an answer                                              | Friends        | talking      |
+| Answer in a talk (`talk-answer`)             | described      | 1–8, arrow keys (E, Space, Enter: next or say it; Esc leaves) | D-pad ↑ ↓ or left stick, A: next or say it (B leaves; X does nothing)    | Tap an answer                                              | Friends        | talking      |
 | Honk (`honk`)                                | action         | T                                                      | Y                                                                        | Honk                                                       | Friends        |              |
 | Ping where you look (`ping`)                 | action         | G, middle click                                        | D-pad ←                                                                  | Ping                                                       | Friends        |              |
 | Menu and controls (`pause`)                  | action         | Esc, H (opens on Controls)                             | Menu                                                                     | corner menu button                                         | Menu           |              |
@@ -49,11 +49,10 @@ Notes:
 - **Gamepad diagram** ([src/player/pad-diagram.ts](../../src/player/pad-diagram.ts), 2026-11-01): the pause view's
   Gamepad tab draws a generic controller (two sticks, D-pad, four face buttons, bumpers, triggers, View / Menu, stick
   clicks) between two columns of callouts, one per slot and stick, each with a leader line to its button. The callouts
-  come from the registry (`listControls`, plus hidden actions), so a rebound action moves its callout. A slot nobody claims is dimmed and reads Free (today
-  LB, RB, R3, D-pad ↑, ↓ and →). Glyphs and the drawn face buttons follow the pad's brand: Xbox letters, PlayStation shapes, Switch
+  come from the registry (`listControls`, plus hidden actions), so a rebound action moves its callout. A slot nobody claims is dimmed and reads Free (the available slots depend on the active actions). Glyphs and the drawn face buttons follow the pad's brand: Xbox letters, PlayStation shapes, Switch
   letters; with no pad yet the face buttons are a diamond of four dots with the meant one filled. Situations sit
   above it as chips (LB / RB cycle them on the pad): On foot; Driving when a `driving` row exists (the soapbox,
-  `?proto=soapbox`); Talking (A or X says the picked answer, A also skips the typing, B leaves, the D-pad and left
+  `?proto=soapbox`); Talking (A says the picked answer or skips the typing, B leaves, the D-pad and left
   stick pick; confirm and back swap on a Switch pad). A situation's own buttons get a sun label and a sea line; the
   rest keep their on-foot callout, since they still work there. Another context (`as the guest`) shows on foot only
   on a slot nothing else uses, with the context in brackets. Keyboard and touch players see the diagram on the Gamepad
@@ -62,7 +61,7 @@ Notes:
 - **Face buttons** (2026-11-02, owner's iPad + controller playtest; research in
   [cross-device-input.md](../research/cross-device-input.md), section 8): A jumps and confirms, **X / □ acts on what's
   in front of you** (Talk, Pick up, Take, Get in), **B / ○ is back** everywhere, Y honks. **RT and the left click are one
-  main action** (2026-11-02): holding something it uses or throws it, hold to charge; with empty hands it does nothing (the ball bump, a volleyball dig, was cut the same day).
+  main action** (2026-11-02): holding something it uses or throws it, hold to charge; with empty hands it can harvest on the live railway (the ball bump, a volleyball dig, was cut the same day).
   To grab the ball, talk or pick something up, it's E / X. Touch has one
   button for both, so its label says what it would do: a target in reach (Talk, Pick up, Grab, a ball resting or in the air) wins; then Throw or Sprout for what you hold. Slots are positions in the standard mapping; prompts name them for the
   pad's brand (`body[data-pad]`, set from `Gamepad.id` in [src/features/gamepad.ts](../../src/features/gamepad.ts)):
@@ -81,9 +80,9 @@ Notes:
   Jump takes the vehicle's label, and Toss, Honk and Ping hide.
 - Talk boxes are not modals: they share the NPC talk input ([npcs.md](npcs.md),
   [src/player/conversation.ts](../../src/player/conversation.ts)). The island keeps running and you can look around,
-  but you stand still; it takes the keys it answers with (E, Space, Enter, Esc, ↑ ↓, W S, 1-9) and, on the pad
+  but you stand still; it takes the keys it answers with (E, Space, Enter, Esc, the arrow keys, W S, 1–8) and, on the pad
   (`setPadGrab(fn, slots, { stick: true })` in [src/player/controls.ts](../../src/player/controls.ts)), A, B, X (so
-  interact does nothing mid-talk), the D-pad ↑ ↓ and the left stick, picking with repeat while held. The other buttons
+  interact does nothing mid-talk), all four D-pad directions and the left stick, picking with repeat while held. The other buttons
   keep their actions (Y still honks). The pause view is still a modal ([src/player/modal.ts](../../src/player/modal.ts)), and opening it ends a talk.
 - With a pad, B (back) also leaves a focused text field without doing anything else.
 - While a pad is in use the touch overlay hides and the reticle shows; the next touch brings the touch controls back,

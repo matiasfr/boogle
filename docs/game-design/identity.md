@@ -7,7 +7,7 @@
   random colour are already there; [first-run.md](first-run.md)), and every later visit goes straight in with them.
 - **Changing them.** The pause view's Room page has a You section for your name. On the live railway, the opening You page holds the colour swatches. Changes save as you type or tap. The Pause roster, your avatar and the floating name over you follow (presence on
   its next beat; `who.set` within 3 s, [src/features/identity.ts](../../src/features/identity.ts)).
-- **Starting fresh.** Under Pause → Options, Start fresh turns into "Yes, start fresh" with a warning for 6 s; pressing it again forgets
+- **Starting fresh.** Under Pause → Options → More, Start fresh turns into "Yes, start fresh" with a warning for 6 s; pressing it again forgets
   this device's sign-in and reloads as a new guest. Name, colour, room visits, The Boogler's memory, mini-game and
   soapbox bests are cleared before the new game loads. Settings stay. Pid-keyed finds, wardrobe, reward claims and
   positions remain with their original person; they are never copied to the new guest. The server account and room
@@ -21,8 +21,7 @@
   stale namespaced progress; plain memories reset only when a previously recorded world changes, so the first boot
   after this feature ships preserves current-world memories. Profile pruning requires the same cross-tab Web Lock
   as reward claims. Player-supplied engine files, session plumbing and service-worker caches are untouched.
-- **No rank on the player.** Contribution tiers ([haul.md](haul.md)) stay as data; nothing shows them until rewards
-  are designed (owner, 2 Nov 2026).
+- **No rank on the player.** Classic contribution tiers were kept as data without a player rank (owner, 2 Nov 2026). Classic haul was retired on 13 November.
 - **Sync kind.** Local storage for this browser; Owner presence (`name`, colour) updates avatars immediately. In the live railway, the durable roster is Server kind: authenticated `who.set` commands share the railway request sequence, and acceptance waits for the checkpoint. Global player rows mirror names, colours and stable ordinals to every peer, including late joins and reconnects. The server accepts at most one changing roster command per authenticated player every 3 seconds, including across reconnects. Every peer records one budgeted mark per changed row, including remote edits. Recordings start with a complete roster; later changes and refills coalesce into one complete trailing snapshot per 30-second window, preserving the latest state even if marks were dropped. Names use one canonical trim/control/space/length rule in validation, storage and mirrors. The classic roster registration retired at v40; nonproduction previews have an empty read-only roster.
 - **Files.** [src/player/you-editor.ts](../../src/player/you-editor.ts), [src/player/arrival.ts](../../src/player/arrival.ts),
   [src/player/hud.ts](../../src/player/hud.ts), [src/features/identity.ts](../../src/features/identity.ts).

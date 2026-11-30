@@ -8,7 +8,7 @@ On Jump in, the accepted final lay of line 1 selects the landing. While the line
 
 ## Round 4 shore arrival (historical)
 
-The bare URL (room `boogle`; a retired `?proto=place` address opens the same game) lands a newcomer's existing trolley/title fall on
+At the time of the shore trial, the bare URL (room `boogle`; a retired `?proto=place` address opens the same game) lands a newcomer's existing trolley/title fall on
 the west-shore clearing at local `(-199,10)`, facing inland. Its level 16 m clearing is 3 m high; a broad
 ramp reaches village height by x=-150. The village is reached by walking a 130 m path between the
 cottages, with one low optional rock hop. The target is 25–35 seconds with looking; the measured walk
@@ -28,7 +28,7 @@ save without that sample falls back to SPAWN. Get unstuck keeps its existing nea
 Each newcomer has their own fall while partners keep playing. The `v=village` comparison (the previous landing in
 its own room) went with Place (M13e). `&greeting=off` keeps the shore and removes the ask.
 The classic island has no entry of its own (6 November). Automated browsers skip the intro and start at the landing unless capturing it; `look --island` starts at the island's SPAWN.
-A threshold worker gives a grounded newcomer one visible passing wave and a five-second bubble while
+In the shore trial, a threshold worker gives a grounded newcomer one visible passing wave and a five-second bubble while
 the machine sleeps: “Machine's asleep. Give us a hand?” Optional Talk can recover it. The ask and heard
 history are Local; a partner waking the shared machine cancels it. There is no camera lock or response gate.
 Playtest marks record stood up, reached town, ask heard, machine woken and entered water, including
@@ -71,7 +71,7 @@ stand-up-to-town and town-to-machine durations. The shore follows option A in
   browsers that joined a different world in between.
 - **Returning visit.** With a name saved (and no world reset since the last load), there is no card and no fall: the game goes in on its own as soon as the island
   can be drawn, with the saved name and colour, where you last stood in this room and facing the same way
-  ([src/features/return-spot.ts](../../src/features/return-spot.ts), classic mode). The production railway now records
+  ([src/features/return-spot.ts](../../src/features/return-spot.ts), for prototype entries). The production railway now records
   standing ground, decks and platforms in Local `boogle.railway-pose.v1:<room>:<pid>` memory, every 5 s, on page hide
   and on tab hiding; unchanged spots are written at least once a minute. Aboard, seated, swimming, falling or down,
   it retains the last standing spot and refreshes the time and current `ride` position; it never writes null. The
@@ -106,23 +106,21 @@ stand-up-to-town and town-to-machine durations. The shore follows option A in
   stays up until the body stands where it will stay (at most 10 s more, `src/boot/cover-hold.ts`), and the tab
   publishes no pose until then, so a friend sees you appear in place, never at Home first. If the room answers later
   than that, the screen fades to black for 250 ms before the body moves and back once it has settled. No fall, crane
-  or Act card plays on a return ([return plan](../plans/resume-where-you-were.md), step 5). In classic mode, only
+  or Act card plays on a return ([return plan](../plans/resume-where-you-were.md), step 5). On prototype entries using the older return path, only
   standing terrain counts, excluding a deck, seat or water; Get unstuck forgets its spot. With no record, a different
   world namespace, or ground that has moved or gone under the sea, you get
   the usual spawn (or the room or prototype's own, from the URL). A bare launch of the Home Screen app goes straight back to
   the room or prototype it was last in.
 - **Leaving and starting fresh.** The pause view's Leave goes to a small menu page (`/menu/`) with the game stopped: nothing
-  renders and you leave the room. Back to the island returns to the same address; a lobby picker can go here if there are
-  ever more lobbies. Start fresh asks for confirmation, signs this device out and reloads as a new guest, forgetting
+  renders and you leave the room. Back to the island returns to the same address; a lobby picker was planned for additional lobbies, not built, not in the alpha. Start fresh asks for confirmation, signs this device out and reloads as a new guest, forgetting
   its local visit ([identity.md](identity.md)). The short warning says the room keeps its progress. The server account
   and room remain; the new guest does not inherit the former person's belongings. Leave does not sign out.
   If neither browser store can carry a new identity through reload, Start fresh keeps the current visit and says so.
 - **Welcome back.** A returning player gets a small paper card at the top centre (under the name tag on touch) for
   3.5 s, plus 0.8 s for each line: "Welcome back, <name>", then what changed in this room since this browser was last
-  here, when that is known: "Ana and Bo were here" (players new to the room's roster, or whose plaque points rose),
-  "3 new stretches of track were laid" (in the railway room, stations laid on both lines, read from the railway),
-  "Opening day happened while you were away". In the railway room the plaque points and opening day never change, so
-  only the roster and the stretches can speak; the rest still runs on a classic `?proto=` entry. Nothing changed, or
+  here, when that is known: "Ana and Bo were here" (players new to the room's roster),
+  "3 new stretches of track were laid", and, as applicable, "Connected" and "Built" lines for new stops and plots.
+  The plaque and opening-day summaries belonged to the retired classic systems. Nothing changed, or
   no memory of the room: just the greeting. It waits up to 4 s for the room's state (in the railway room, the
   railway's too), takes no clicks and blocks nothing.
 - **Hooks for later** ([src/player/arrival.ts](../../src/player/arrival.ts)): `isFirstVisit()`, `showCard()`,
@@ -150,7 +148,7 @@ stand-up-to-town and town-to-machine durations. The shore follows option A in
   visit, a south-of-the-court arrival with the ball rolled toward you, a two-group card and timings. It was retired
   (merged) on 2 Nov: its direct entry is how returning players arrive now and its rename editor is the pause view's
   You section; the arrival spot, the ball roll, the trimmed card and the timings went with it. The first-run controls card was removed on 3 Nov: the pause view covers the controls.
-- **Sync kind.** Local (localStorage `boogle.name`, `boogle.color`, `boogle.lastVisit`, `boogle.visit.<room>` (your spot among them)). The welcome back reads lockstep state (roster, sites, opening) and never changes it.
+- **Sync kind.** Local (localStorage `boogle.name`, `boogle.color`, `boogle.lastVisit`, `boogle.visit.<room>` (your spot among them)). Welcome back reads the replicated roster and railway state and never changes it.
 - **Files.** [src/player/arrival.ts](../../src/player/arrival.ts), [src/player/hud.ts](../../src/player/hud.ts) (the
   card), [src/features/welcome-back.ts](../../src/features/welcome-back.ts),
   [src/features/home-app.ts](../../src/features/home-app.ts), [src/features/fall.ts](../../src/features/fall.ts). Scenarios: `arrival`, `home-app`. Identity:
