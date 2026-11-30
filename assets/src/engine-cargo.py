@@ -114,6 +114,9 @@ def brow():
     bmesh.ops.recalc_face_normals(bm,faces=faces)
 
 brow()
+# Smoked sunshades identify the two panes, while the lower opening preserves the cab sightline.
+for x in ((-hx+wall+.10,-.045),(.045,hx-wall-.10)):
+    box(glass,x,(roof-.39,roof-.17),(back-.012,back+.018))
 for x,y,r in [(0,roof+.12,.16),(-.68,floor+.31,.135),(.68,floor+.31,.135)]:
     disc(iron,x,y,back-.045,r,.12)
     disc("fff4ce",x,y,back-.108,r*.74,.032)
@@ -143,7 +146,7 @@ for name,bm in meshes.items():
     obj=bpy.data.objects.new(mesh.name,mesh)
     bpy.context.scene.collection.objects.link(obj)
     bevel=obj.modifiers.new("toy edges","BEVEL")
-    bevel.width=.022 if name=="body" else .008
+    bevel.width=.006
     bevel.segments=1
     obj.modifiers.new("flat faces","WEIGHTED_NORMAL")
 bpy.ops.export_scene.gltf(filepath=sys.argv[sys.argv.index("--")+1],export_format="GLB",export_yup=True,

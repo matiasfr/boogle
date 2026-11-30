@@ -447,11 +447,11 @@
   },
   "engine-cargo": {
     "source": "engine-cargo.py",
-    "sourceHash": "1946f3699f7fe746",
-    "outHash": "33cc941de147072b",
-    "rawBytes": 237896,
-    "bytes": 52436,
-    "triangles": 5716,
+    "sourceHash": "bef17b44ce563bbd",
+    "outHash": "5183e682753a5fc4",
+    "rawBytes": 237688,
+    "bytes": 52660,
+    "triangles": 5804,
     "nodes": [
       "engine_body",
       "engine_door",

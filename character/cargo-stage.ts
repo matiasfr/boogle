@@ -19,6 +19,7 @@ export async function cargoStage(kit: KitPart, figure: Figure, view: string | nu
   async function engine(id: string, x: number) {
     const holder = new THREE.Group();
     holder.position.x = x;
+    if (id === 'engine') holder.rotation.y = Math.PI;
     group.add(holder);
     async function add(asset: string, node: string, finish: THREE.Material) {
       const part = await kit(asset, node);
