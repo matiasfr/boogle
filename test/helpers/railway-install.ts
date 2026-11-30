@@ -802,6 +802,17 @@ export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
     }
   });
 
+  tradeTest('restore rejects a future cave fit that would hold both tables', () => {
+    const s = railwayAtGarage('quay-garage');
+    const cave = ROW_LINE.cave;
+    brought(s, cave);
+    assert.equal(fit(s, cave, 6), 1);
+    const restored = restore(s.w);
+    restored.mut(Line, restored.lookup(Line, cave)!)!.fitted = s.t + 1000000;
+    assert.ok([0, 1].every((site) => tableFree(restored, site) > s.t + 1000000));
+    assert.throws(() => railwayCheck(restored, s.t));
+  });
+
   tradeTest('matched standard and fitted cave hauls deliver the two remaining bills', (t) => {
     const cave = ROW_LINE.cave;
     const k = RAIL_LEGS.findIndex((leg) => leg.id === 'cave');
