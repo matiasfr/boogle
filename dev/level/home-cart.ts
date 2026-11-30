@@ -40,7 +40,7 @@ import clearancePins from './home-cart-pins.json' with { type: 'json' };
 // Renderer-local dimensions have no headless exported records. test/home-cart.test.ts guards these
 // against their production construction sites; derive envelopes here rather than repeat derived sizes.
 export const HOME_STATIC = {
-  lever: { w: 0.5, d: 0.8, along: 1.5, lat: 2.4 },
+  lever: { w: 0.5, d: 0.79, along: 1.5, lat: 2.4 },
   forge: { postX: 1.25, postZ: 1.2, postW: 0.2, beamW: 2.7 },
   depot: { postX: 1.1, postZ: 0.8, postW: 0.14, bearerW: 0.2, along: 6, out: 8 },
   sign: { w: 1.3, border: 0.06, depth: 0.08, post: 0.12, x: -1.2, z: -1.55 },

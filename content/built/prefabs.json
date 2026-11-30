@@ -31764,19 +31764,6 @@
         {
           "at": [
             0,
-            4.45,
-            0
-          ],
-          "half": [
-            3.7,
-            0.75,
-            2.59
-          ],
-          "shape": "box"
-        },
-        {
-          "at": [
-            0,
             0.25,
             0
           ],
@@ -31789,6 +31776,9 @@
         }
       ],
       "key": "town.plot-house-hull",
+      "layout": {
+        "kind": "closed-house-roof"
+      },
       "scope": "owner",
       "visual": {
         "none": true

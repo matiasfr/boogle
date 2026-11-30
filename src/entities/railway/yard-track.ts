@@ -173,7 +173,7 @@ export function createYardTrack(ground: (x: number, z: number) => number) {
           mid.z,
           p.yaw,
           0,
-          (end1 - end0) / SLEEPER_SIZE.length,
+          (end1 - end0 - 0.012) / SLEEPER_SIZE.length,
           1,
           (p.depth - 0.02) / SLEEPER_SIZE.depth,
         ),

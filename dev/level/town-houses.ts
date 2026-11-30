@@ -1,6 +1,6 @@
 // B2: standing houses from the same compiled hull records (the loader yard's open shed has its own), and the optional
 // rooftop route's geometric gaps.
-import { Quaternion, Vector3 } from 'three';
+import { Euler, Quaternion, Vector3 } from 'three';
 import { definitions } from '../../src/prefab/catalogue.ts';
 import { townBuilding, townLocal, TOWN_PLOTS, TOWN_PROPS } from '../../src/place/town-plan.ts';
 import { H } from '../../src/place/terrain.ts';
@@ -46,7 +46,9 @@ export async function checkTownHouses() {
         source: { file: `src/content/prefabs/${yard ? 'loader-yard' : 'town-plot-house'}.ts`, symbol: 'prefabs' },
         shape: { kind: 'box', hx: c.half[0], hy: c.half[1], hz: c.half[2] },
         position: { x: toWorld(p.x), y: H(toWorld(b.x), b.z) + c.at[1], z: p.z },
-        rotation: q,
+        rotation: c.rot
+          ? q.clone().multiply(new Quaternion().setFromEuler(new Euler(c.rot[1], c.rot[0], c.rot[2], 'YXZ')))
+          : q,
         support: 'grounded',
       });
     }
