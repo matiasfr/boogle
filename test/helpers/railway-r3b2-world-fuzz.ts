@@ -24,9 +24,9 @@ import {
 import { fuzzSeeds } from './fuzz.ts';
 import { PIER, seed, tick, HALT_OF } from './railway-r3b2-fixture.ts';
 
-export function ringWorldFuzz(part: 0 | 1 | 2) {
+export function ringWorldFuzz(part: 0 | 1 | 2 | 3) {
   const seeds = fuzzSeeds([0xa11ce, 0x2b2b, 0xd00d]);
-  for (const sd of seeds.filter((_, index) => index % (part === 1 ? 2 : 4) === part))
+  for (const sd of seeds.filter((_, index) => index % 4 === part))
     test(`world fuzz ${sd.toString(16)}: Q7's kit, the ring's footings, brace, weights and rivet under asks and restores`, (t) => {
       const rand = mulberry32(sd);
       let s = seed(railwayAtWorks('crossing-done'));

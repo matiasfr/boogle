@@ -176,10 +176,6 @@ export const SHARDS: readonly (readonly SeedStage[])[] = [
     'bay-reached',
     'cave-first-open',
     'cave-first-reached',
-    // The garage and cave-first branches share the bay approach.
-    'trade-ready',
-    'trade-fitted',
-    'trade-held',
   ],
   ['canopy-open', 'canopy-mid', 'canopy-reached', 'cave-open', 'cave-mid', 'port-reached', 'wall-mid', 'quay-garage'],
   ['yard-built'],
@@ -195,6 +191,8 @@ export const SHARDS: readonly (readonly SeedStage[])[] = [
     'island-reached',
     'arrived',
   ],
+  // The garage branch starts at bay-mid.
+  ['trade-ready', 'trade-fitted', 'trade-held'],
 ];
 type Row = { tick: number; stage: number; after: number };
 type Golden = { worldNs: string; ticks: number; stages: Record<string, Row> };
