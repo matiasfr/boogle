@@ -1,4 +1,4 @@
-// Partition 2/4 of the unchanged route rule cases; every registration belongs to exactly one file.
+// Base partition 3 of 8 for the route rule cases.
 import { routeRulesShard } from './helpers/railway-route-rules.ts';
 
 routeRulesShard(2);
