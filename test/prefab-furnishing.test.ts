@@ -921,7 +921,7 @@ test('town rooms retain old shells, plot boards and state-driven transitions', (
       [
         ['scaffold', plan.scaffold.length],
         ['pieces', plan.pieces.length],
-        ['hulls', plan.hulls.length],
+        ['hulls', 8], // The roof placement owns the ceiling, slopes, attic core and ridge.
         ['poles', plan.poles.length],
         ['proxy', 7],
       ] as const
@@ -943,7 +943,7 @@ test('town rooms retain old shells, plot boards and state-driven transitions', (
     frameOwner.root.rotation.y = plan.yaw;
     const at = bodyCalls.length;
     const mounted = (['hulls', 'poles'] as const).flatMap((phase) =>
-      plan[phase].map((_h, index) => {
+      Array.from({ length: phase === 'hulls' ? 8 : plan.poles.length }, (_, index) => {
         const key = `town.${id}-${phase}-${index}` as const;
         const piece = runtime.instantiate(key, { id: key, prefab: key, pos: [0, 0, 0] }, { owner: frameOwner });
         piece.setEnabled(true);
@@ -955,10 +955,25 @@ test('town rooms retain old shells, plot boards and state-driven transitions', (
       s = Math.sin(plan.yaw);
     prefabGolden(
       bodyCalls.slice(at),
-      [...plan.hulls, ...plan.poles].map((h) => ({
+      [...plan.hulls, ...plan.poles].map((h, index) => ({
         shape: { kind: 'box', hx: h.hx, hy: h.hy, hz: h.hz },
         at: { x: plan.x + h.dx * c + h.dz * s, y: plan.y + h.dy, z: plan.z - h.dx * s + h.dz * c },
-        rotation: new THREE.Quaternion().setFromAxisAngle(THREE.Object3D.DEFAULT_UP, plan.yaw).toArray(),
+        rotation: new THREE.Quaternion()
+          .setFromEuler(
+            new THREE.Euler(
+              index === 7 || index === 8
+                ? (index === 7 ? -1 : 1) *
+                    Math.atan2(
+                      id === 'room-museum' ? 2.8 : id === 'room-shop' ? 2.6 : 2.5,
+                      plots[id.slice(5) as keyof typeof plots].d / 2 + 0.5,
+                    )
+                : 0,
+              plan.yaw,
+              0,
+              'YXZ',
+            ),
+          )
+          .toArray(),
         ...(h.room ? { group: 8 } : {}),
       })),
       `${id} world hulls and scaffolding`,

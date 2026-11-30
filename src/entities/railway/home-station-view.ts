@@ -213,7 +213,7 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
   const legMesh = await drawWorksBoxes(
     owner,
     [stand('J3'), stand('J2')].map((p): WorksBox => ({
-      ...box(p.x, ground(p) + 0.18, p.z, 0.5, 0.36, 0.8, yaw),
+      ...box(p.x, ground(p) + 0.18, p.z, 0.5, 0.36, 0.79, yaw),
       colour: POST,
       solid: false,
     })),
