@@ -128,15 +128,24 @@ function createParts() {
   const list: THREE.BufferGeometry[] = [];
   const clearance: Shape[] = [];
   const colour = new THREE.Color();
-  function add(color: string, geo: THREE.BufferGeometry, m?: THREE.Matrix4) {
+  const bleach = new THREE.Color('#d3bc99');
+  const tint = new THREE.Color();
+  function add(color: string, geo: THREE.BufferGeometry, m?: THREE.Matrix4, timber?: 'board' | 'sill') {
+    colour.set(color);
+    const position = geo.getAttribute('position');
+    const normal = geo.getAttribute('normal');
+    const c = new Float32Array(position.count * 3);
+    for (let k = 0; k < position.count; k++) {
+      tint.copy(colour);
+      // The halt's unit boxes run along the grain in local X. Fade across the narrow top in Z.
+      if (timber === 'board' && normal.getY(k) > 0.9) tint.lerp(bleach, 0.32 + 0.32 * position.getZ(k));
+      if (timber === 'sill' && Math.abs(normal.getX(k)) > 0.9) tint.multiplyScalar(0.59 + 0.24 * position.getY(k));
+      tint.toArray(c, k * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
     if (m) geo.applyMatrix4(m);
     const g = geo.index ? geo.toNonIndexed() : geo;
     g.deleteAttribute('uv');
-    colour.set(color);
-    const n = g.getAttribute('position').count,
-      c = new Float32Array(n * 3);
-    for (let k = 0; k < n; k++) c.set([colour.r, colour.g, colour.b], k * 3);
-    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     list.push(g);
   }
   const merged = () => {
@@ -863,7 +872,12 @@ export function createRingIslandView(g: IslandGround, cones: readonly Cone[], ce
         still: p.prefab !== 'ring.hammer-head',
         ...(p.prefab === 'ring.board-face' ? { makeLabel } : {}),
       });
-      for (const piece of record.pieces) parts.add(piece.color, piece.geometry, piece.matrix);
+      let timber: 'board' | 'sill' | undefined;
+      if (p.id.startsWith('platform/')) {
+        if (p.id.endsWith('/sill')) timber = 'sill';
+        else if (/\/board-[0-3]$/.test(p.id)) timber = 'board';
+      }
+      for (const piece of record.pieces) parts.add(piece.color, piece.geometry, piece.matrix, timber);
       parts.clearance.push(...record.solids);
       records.push(record);
       return record;
