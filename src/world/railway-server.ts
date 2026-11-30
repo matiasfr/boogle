@@ -367,7 +367,7 @@ export function railValid(w: World, e: RailAction, actor: Actor, tick = 0): bool
     case 'rail.install':
       // At the selected post: line 2's upgrade (1), longer boiler (2), big boiler (3); a trade
       // line's Quick (5) or Strong (6) boiler (garage step 4), on the line's install revision.
-      return installAdmits(e.line, e.part) && railInt(e.revision) && atTable();
+      return installAdmits(e.line, e.part, e.site) && railInt(e.revision) && atTable();
     case 'rail.bring':
       // The sim checks the cave leg, the line and the selected table's hold.
       return railInt(e.line, RAIL_LINES.length - 1) && railInt(e.revision) && atTable();

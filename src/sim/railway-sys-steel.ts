@@ -24,7 +24,8 @@ import { LINE2 } from './railway-lines.ts';
 import { kitBills } from './railway-train.ts';
 import { INSTALL_STEEL, TRADE_ROW, installAdmits, steelPool } from './railway-works-layout.ts';
 import { tableBusy, tableOpen, upgradePool } from './railway-queries-works.ts';
-import { LEG_KIT_MOST, legDone, tradeSwapRefusal, tradeOpen } from './railway-queries-route.ts';
+import { LEG_KIT_MOST, garageLineOpen, legDone, tradeSwapRefusal } from './railway-queries-route.ts';
+import { ROW_LINE } from './railway-route.ts';
 import {
   Account,
   Aperture,
@@ -220,7 +221,7 @@ export const install = defineSystem(
   'rail.install',
   { reads: [Train, Leg], writes: [Line, Shed, Steel], phase: 'act', order: 56 },
   (w, { e, tick }: Act) => {
-    if (!railInt(e.line) || !installAdmits(e.line, e.part) || !railInt(e.revision)) return 0;
+    if (!railInt(e.line) || !installAdmits(e.line, e.part, e.site) || !railInt(e.revision)) return 0;
     if (!tableOpen(w, e.site) || (e.site === 1 && e.part === 1)) return 0;
     const id = lineId(w, e.line),
       l = w.get(Line, id)!,
@@ -256,9 +257,11 @@ function fitTrade(w: World, id: number, part: keyof typeof TRADE_ROW, tick: numb
   const l = w.get(Line, id)!,
     row = TRADE_ROW[part],
     price = l.boiler === 0 ? INSTALL_STEEL[part] : 0;
-  if (l.boiler === row || !tradeOpen(w, l.slot) || upgradePool(w) < price) return 0;
-  const refusal = tradeSwapRefusal(w, l.slot, l.rev);
-  if (refusal) return refusal;
+  if (l.boiler === row || !garageLineOpen(w, l.slot) || upgradePool(w) < price) return 0;
+  if (l.slot !== ROW_LINE.cave) {
+    const refusal = tradeSwapRefusal(w, l.slot, l.rev);
+    if (refusal) return refusal;
+  }
   if (tableBusy(w, tick, site)) return 0;
   const m = w.mut(Line, id)!;
   m.boiler = row;

@@ -9,7 +9,7 @@ import type { Line2StationId } from '../sim/railway-line2-layout.ts';
 import { BOILER_MAX, LINE_HALTS } from '../sim/railway-train.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS } from '../sim/railway-lines.ts';
 import { installAdmits, RAIL_ROCKS, type InstallPart } from '../sim/railway-works-layout.ts';
-import { isTradeLine, RAIL_GATES, RAIL_GRANTS, RAIL_LEGS, railPos } from '../sim/railway-route.ts';
+import { ROW_LINE, isTradeLine, RAIL_GATES, RAIL_GRANTS, RAIL_LEGS, railPos } from '../sim/railway-route.ts';
 import { HALT_YARDS } from '../sim/railway-yard-layout.ts';
 import { Pile } from '../sim/railway-components.ts';
 import { railBeamChoppable } from '../sim/railway-queries-line1.ts';
@@ -92,7 +92,7 @@ export function intentOf(e: Record<string, unknown>): RailwayIntent | null {
     e.op === 'rail.install' &&
     railInt(e.site, 1) &&
     e.line === LINE2 &&
-    installAdmits(LINE2, e.part) &&
+    installAdmits(LINE2, e.part, e.site) &&
     railInt(e.revision, BOILER_MAX + 1)
   )
     return { op: e.op, site: e.site, line: LINE2, part: e.part, revision: e.revision };
@@ -101,8 +101,8 @@ export function intentOf(e: Record<string, unknown>): RailwayIntent | null {
   if (
     e.op === 'rail.install' &&
     railInt(e.site, 1) &&
-    isTradeLine(e.line) &&
-    installAdmits(e.line, e.part) &&
+    (isTradeLine(e.line) || e.line === ROW_LINE.cave) &&
+    installAdmits(e.line, e.part, e.site) &&
     railInt(e.revision)
   )
     return { op: e.op, site: e.site, line: e.line, part: e.part, revision: e.revision };
@@ -343,7 +343,7 @@ export const railwayActs = (submit: (intent: RailwayIntent) => boolean, view: ()
     /** Install at Home on the revision of line 2's boiler fit. */
     installBoiler: (site: number, revision: number, part: InstallPart = 2) =>
       railInt(site, 1) &&
-      installAdmits(LINE2, part) &&
+      installAdmits(LINE2, part, site) &&
       railInt(revision, BOILER_MAX + 1) &&
       submit({ op: 'rail.install', site, line: LINE2, part, revision }),
     /** Garage step 4: bring `line`'s copy to the garage table on the bring revision this tab saw (`Shed.bringRev`). */
@@ -355,7 +355,7 @@ export const railwayActs = (submit: (intent: RailwayIntent) => boolean, view: ()
     /** Install `part` on `line` (line 2's 1 to 3, a trade line's 5 Quick and 6 Strong) on its `Line.rev`. */
     installPart: (site: number, line: number, part: InstallPart, revision: number) =>
       railInt(site, 1) &&
-      installAdmits(line, part) &&
+      installAdmits(line, part, site) &&
       railInt(revision) &&
       submit({ op: 'rail.install', site, line, part, revision }),
     /** The greybox route: feed your back's logs and rails into leg `leg`'s current frame (a RAIL_LEGS index); take a

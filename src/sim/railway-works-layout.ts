@@ -12,9 +12,12 @@ export const installPart = (part: unknown): part is InstallPart =>
 /** The boiler row a trade part fits: Quick (part 5) row 4, Strong (part 6) row 5. */
 export const TRADE_ROW = { 5: 4, 6: 5 } as const;
 /** `part` is one `line` can take: line 2's parts 1 to 3, a trade line's 5 and 6 (the server's admission and the rule). */
-export const installAdmits = (line: unknown, part: unknown): part is InstallPart =>
-  installPart(part) &&
-  (line === ROW_LINE.ring ? part <= 3 || part === 7 : isTradeLine(line) && (part === 5 || part === 6));
+export function installAdmits(line: unknown, part: unknown, site: unknown): part is InstallPart {
+  if (!installPart(part)) return false;
+  if (line === ROW_LINE.ring) return part <= 3 || part === 7;
+  if (line === ROW_LINE.cave) return part === 6 && site === 0;
+  return isTradeLine(line) && (part === 5 || part === 6);
+}
 /** The garage table's hold after an accepted rail.bring: the copies' swap (6 s). An install's is WORKS.upgradeTicks. */
 export const BRING_TICKS = 60;
 /** Landed is monotone progression; stock and every steel bill use this one pool. */

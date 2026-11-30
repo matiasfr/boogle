@@ -33,6 +33,7 @@ import {
   RAIL_LEGS,
   RAIL_YARDS,
   ROW_LINE,
+  CAVE_LEG,
   TRADE_LEG,
   TRADE_OPENS,
   isTradeLine,
@@ -53,6 +54,8 @@ export const legDone = (w: World, k: number) => legRow(w, k).laid >= RAIL_LEGS[k
 /** A trade line's Quick or Strong trade is open (garage step 4): its first leg has TRADE_OPENS' sections laid. */
 export const tradeOpen = (w: World, line: number) =>
   isTradeLine(line) && legRow(w, TRADE_LEG[line]!).laid >= TRADE_OPENS[line]!;
+export const garageLineOpen = (w: World, line: number) =>
+  line === ROW_LINE.cave ? legRow(w, CAVE_LEG).laid >= 1 : tradeOpen(w, line);
 /** The most of each kind one kit bill holds, over every leg's sections: a leg-kit train carries at most its row's
  * `kitBills` of it (the load check's cargo bound and boilerAdopt's kit guard). */
 export const LEG_KIT_MOST = Math.max(...RAIL_LEGS.flatMap((l) => l.sections.map((s) => Math.max(s.logs, s.rails))));
@@ -173,9 +176,7 @@ export const tradeBuildDone = (w: World, line: number) =>
   SERVED_LEGS[line]!.every((k) => !legReached(w, k) || legDone(w, k));
 /** A saved second fit may predate either ending leg. */
 export const tradeRepickReached = (w: World, line: number) =>
-  line === ROW_LINE.cave
-    ? legDone(w, TRADE_LEG[line]!)
-    : SERVED_LEGS[line]!.every((k) => RAIL_LEGS[k]!.area === 9 || legDone(w, k));
+  SERVED_LEGS[line]!.every((k) => RAIL_LEGS[k]!.area === 9 || legDone(w, k));
 /** Why a line cannot change its boiler. The garage reads the same saved lays and revision as an install. */
 export function tradeSwapRefusal(w: World, line: number, revision: number) {
   if (revision > 0 && !tradeBuildDone(w, line)) return 'trade-building';

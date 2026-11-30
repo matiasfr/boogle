@@ -773,7 +773,7 @@ export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
     assert.equal(bring(s, line), 1, `line ${line} brought`);
     advance(s, BRING_TICKS);
   }
-  tradeTest('the cave-first re-pick survives the Wall opening and a checkpoint', () => {
+  tradeTest('the cave boiler opens after the first lay, fits once and survives either branch finishing', () => {
     const cave = ROW_LINE.cave;
     const s = legStagesOn(tradeReady(), 'bay-mid', 'cave-first-open');
     assert.equal(bring(s, cave), 0);
@@ -781,43 +781,44 @@ export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
     laySection(s, k);
     brought(s, cave);
     const before = shed(s.w).spent;
+    assert.equal(fit(s, cave, 5), 0);
     assert.equal(fit(s, cave, 6), 1);
-    advance(s, WORKS.upgradeTicks);
-    assert.equal(fit(s, cave, 5), 0);
+    assert.equal(fit(s, cave, 6, 'b', { revision: 0 }), 0);
+    laySection(s, k);
     laySection(s, k);
     assert.equal(fit(s, cave, 5), 0);
-    laySection(s, k);
-    assert.equal(fit(s, cave, 5), 1);
-    assert.equal(fit(s, cave, 6, 'b', { revision: 1 }), 0);
+    assert.equal(fit(s, cave, 6), 0);
     legStagesOn(s, 'bay-reached', 'canopy-reached');
     const loaded = restore(s.w);
     assert.equal(invariant(loaded), null);
-    assert.equal(lineRow(loaded, cave).rev, 2);
+    assert.equal(lineRow(loaded, cave).rev, 1);
     assert.equal(shed(loaded).spent, before + 1);
+    for (const patch of [{ rev: 2 }, { boiler: 4 }]) {
+      const bad = restore(loaded);
+      Object.assign(bad.mut(Line, bad.lookup(Line, cave)!)!, patch);
+      assert.ok(invariant(bad));
+    }
   });
 
-  portQuayTest('a paid cave slot adopts at West landing after joining, including a first fit on the lap', () => {
+  portQuayTest('cave engines adopt at West landing on the lap, including a purchase after joining', () => {
     const cave = ROW_LINE.cave;
     for (const payEarly of [true, false]) {
       const s = railwayAtGarage('quay-garage');
       const before = shed(s.w).spent;
-      assert.equal(bring(s, cave, 'a', { site: 1 }), 1);
-      advance(s, BRING_TICKS);
-      if (payEarly) {
-        assert.equal(fit(s, cave, 5, 'a', { site: 1 }), 1);
-        advance(s, WORKS.upgradeTicks);
-        assert.equal(fit(s, cave, 6, 'a', { site: 1 }), 0);
-      }
+      brought(s, cave);
+      if (payEarly) assert.equal(fit(s, cave, 6), 1);
       legStagesOn(s, 'port-reached', 'wall-closed');
-      assert.equal(fit(s, cave, 6, 'a', { site: 1 }), 1);
+      if (!payEarly) assert.equal(fit(s, cave, 6), 1);
       const loaded = copy(s);
       const slots = LINE_SLOTS[cave]!;
       for (let i = 0; !slots.some((j) => train(loaded.w, j).boiler === 5); i++) {
         assert.ok(i < 16000, 'a cave engine reached West landing');
         advance(loaded, 1);
       }
-      const adopted = slots.map((j) => train(loaded.w, j)).find((r) => r.boiler === 5)!;
-      assert.equal(adopted.at, joinedCaveStop(cave, 0));
+      if (!payEarly) {
+        const adopted = slots.map((j) => train(loaded.w, j)).find((r) => r.boiler === 5)!;
+        assert.equal(adopted.at, joinedCaveStop(cave, 0));
+      }
       assert.equal(shed(loaded.w).spent, before + 1);
       assert.equal(invariant(loaded.w), null);
     }
