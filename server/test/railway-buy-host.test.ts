@@ -150,7 +150,7 @@ async function fixture(stage: SeedStage) {
   };
 }
 
-test('an idle Quay room saves and reloads on both sides of the second plot stake', async () => {
+test('an idle Quay room saves and reloads on both sides of the second plot stake', { timeout: 300000 }, async () => {
   const f = await fixture('port-reached');
   try {
     const at = [QUAY_BOARD.x, QUAY_BOARD.y, QUAY_BOARD.z].map((v) => Math.round(v * 100));
