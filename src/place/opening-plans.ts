@@ -1,6 +1,7 @@
 // Existing authored opening plans, shared by the legacy run and the owned T1 view. No progression or save owner.
 import { TOWN_PROPS } from './town-plan.ts';
 import { H } from './terrain.ts';
+import { boxAt, place } from '../render/box-plan.ts';
 import { FORGE, ORIGIN, TOWN, toWorld, type Plot } from './layout.ts';
 import {
   housePlan as planHouse,
@@ -17,9 +18,18 @@ const blockPlan = (s: BlockSpec, lifts = 1, top?: string) => planBlock(s, H(s.x,
 
 /** The same completed state as sites.snapSite: keep the foundation, remove only temporary scaffold poles. */
 export function openingBuildings() {
+  const chimney = TOWN.camps[0]!.asleep.find((plot) => plot.type === 'stack');
   return [...TOWN.start, ...TOWN.camps.flatMap((camp) => camp.asleep)].map((plot, i) => {
     const plan = planOf(plot);
-    return { id: `opening/${i}/${plot.type}`, plan, boxes: [...plan.scaffold.slice(0, 1), ...plan.pieces] };
+    const campStack = plot === chimney;
+    let pieces = plan.pieces;
+    if (campStack) {
+      plan.scaffold[0]!.color.set('#bd9167');
+      const course = boxAt(plan.x, plan.y, plan.z, place(0, 0.5, 0, 3.7, 0.46, 3.7), '#dcaf7c');
+      course.palette = 'stone';
+      pieces = [course];
+    }
+    return { id: `opening/${i}/${plot.type}`, plan, campStack, boxes: [...plan.scaffold.slice(0, 1), ...pieces] };
   });
 }
 
