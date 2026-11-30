@@ -4,8 +4,16 @@ What the architecture reviewer ([skill](../../.claude/skills/architecture-review
 [source](../research/engine-architecture.md)) has found and what became of it, so a rejected finding doesn't come back.
 Entries are never deleted.
 
-**Last reviewed:** `df6caf0c9` (29 November 2026). No new findings. AR-2 remains open.
-Scenario 4: when Pages updates first, the current room continues while its host matches. A host build or world namespace mismatch pauses play. Reload waits for the published manifest, host and HTML shell to agree. Next scenario is 5.
+**Last reviewed:** `66ac7969d` (30 November 2026). No new findings. AR-2 remains open.
+
+Scenario 5 records a reconnect risk. After 30 minutes hidden, a tab whose heartbeats paused for more than the host's 120-second
+hidden timeout can be disconnected and reconnect when it resumes. Inspected the code only. Next scenario is 6.
+
+The 29 November [nightly counts](https://github.com/matiasfr/boogle/actions/runs/46297596141) at `bd73d49b2`
+recorded 275 draws and 163 shadow draws, up from 245 and 136 in the previous run. First-load gzip was
+1,449 KiB JS and 1,366 KiB WASM against guide values of 550 and 600. The nightly uses SwiftShader and records
+programs at a fixed pose. Cold first-frame time, programs before first frame, hook allocations and mid-play compile
+hitches were unassessed. The count increases need a comparable device timing before attributing player impact.
 
 - **Fingerprint:** check, path and symbol, never a line number.
 - **Status:** `open`, `fixed`, `rejected`, `deferred` or `superseded`.
