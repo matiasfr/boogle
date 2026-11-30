@@ -351,6 +351,36 @@ function west() {
   const cave = frame(WEST_ROOT, shore, perp(shore));
   const strait = unit(-125, 225);
   const exit = frame({ x: 795, z: 75 }, strait, perp(strait));
+  function platform(id: string, start: number, left: number) {
+    // Section dimensions in centimetres, measured from the platform's lower lateral edge.
+    const member = (name: string, s0: number, s1: number, t0: number, t1: number, y: number, h: number) =>
+      sl.box(id + '-' + name, s0 / 100, s1 / 100, (left + t0) / 100, (left + t1) / 100, y / 100, h / 100, 'timber');
+    const pieces = [
+      {
+        ...sl.box(id, start / 100, 40, left / 100, (left + 400) / 100, top, 0.2, 'weathered'),
+        prefab: 'greybox.boarded-deck',
+      },
+      member('stringer-left', start, 4000, 28, 70, 470, 42),
+      member('stringer-right', start, 4000, 330, 372, 470, 42),
+    ];
+    for (const s of [start + 85, 1000, 2000, 3000, 3915]) {
+      pieces.push(member('cap-' + s, s - 30, s + 30, 9, 391, 428, 38));
+      const end = s === start + 85 || s === 3915;
+      const pileTop = end ? 314 : 390;
+      if (end) {
+        pieces.push(
+          member('crib-left-' + s, s - 85, s + 85, 24, 74, 390, 38),
+          member('crib-right-' + s, s - 85, s + 85, 326, 376, 390, 38),
+          member('sill-' + s, s - 38, s + 38, 15, 385, 352, 38),
+        );
+      }
+      pieces.push(
+        member('pile-left-' + s, s - 24, s + 24, 25, 73, pileTop, pileTop + 800),
+        member('pile-right-' + s, s - 24, s + 24, 327, 375, pileTop, pileTop + 800),
+      );
+    }
+    return pieces;
+  }
   // Both rack decks meet the bank. Recess the bank-facing seat between the end bents;
   // the last cave pile extends below the old slab to meet the sloping rock.
   function apron(row: typeof sl, id: string) {
@@ -431,9 +461,9 @@ function west() {
       : [
           { ...sl.box('bed', 0, 60, -BED, BED, WEST_RAIL - 0.1, 1, 'dark'), posts: true },
           // Platform A is the landward one; past s 20 the ground falls under the sea and both stand on posts.
-          { ...sl.box('platform-a', 0, 40, BED, PLAT, top, 2, 'light'), posts: true },
+          ...platform('platform-a', 0, 380),
           // B starts at s 2: from s 0 its root corner stood 1 m inside the `cave` row's corridor, which leaves this root.
-          { ...sl.box('platform-b', 2, 40, -PLAT, -BED, top, 2, 'light'), posts: true },
+          ...platform('platform-b', 200, -780),
           sl.ramp('end-ramp', 0, top, -4, WEST_SHELF, BED + 0.04, PLAT - 0.04, 'grey'),
           ...apron(sl, 'apron'),
           { ...cave.box('cave-bed', 0, 60, -BED, BED, 3.9, 1, 'dark'), posts: true },
