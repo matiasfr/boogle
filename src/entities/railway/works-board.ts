@@ -82,11 +82,8 @@ export function worksFace(
   );
   board.root.name = 'railway:works-board';
   board.setEnabled(true);
-  const paint = () => {
-    const rows = worksBoardRows(at);
-    board.relabel('sign', rows.length ? rows : ['']);
-  };
-  const seatTargets = welcome ? installHomeSeatBoard(owner, at, (rows) => board.relabel('sign', rows)) : () => [];
-  if (!welcome) registerWorksFace(owner, at, halts, paint);
+  const paint = (rows: readonly string[]) => board.relabel('sign', rows.length ? rows : ['']);
+  const seatTargets = welcome ? installHomeSeatBoard(owner, at, paint) : () => [];
+  if (!welcome) registerWorksFace(owner, at, halts, () => paint(worksBoardRows(at)));
   return Object.assign(board.root, { seatTargets });
 }
