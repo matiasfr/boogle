@@ -4,6 +4,8 @@
 
 ## Measured
 
+For the frozen alpha, see the [HOTBOX frame-time readings](../../reports/alpha-frame-times.md) and the [timed route proofs](../../reports/alpha-proofs-timed.md). The readings below are from earlier builds.
+
 **Trees plus shipped rail cart, 4 November follow-up:** this supersedes the earlier tree-only
 comparison below. Fresh main baseline was `37762c28`; while it ran, `origin/main` advanced to
 `88c7c36b` with tooling/dependency changes only. The branch rebased onto that newer commit.

@@ -4,12 +4,16 @@
 
 ## Departures from the brief
 
+The default URL and the retired `?proto=place` entry both open the production railway. A WebSocket room owns shared rules and saves, including carried goods. The browser mirrors the room and keeps personal cosmetics and finds locally. The alpha freezes `WORLD_NS` at `v99` ([alpha wrap-up](../../plans/alpha-wrap-up.md#open-questions)). The prototype architecture below records the earlier Place implementation.
+
 The machine doesn't come back by train: line 1 ends at the village, so it's already there, and a turntable hands it to line 2. The graybox turntable has a pale rim and paired dark rails within its existing disc footprint; collision and turning motion are unchanged.
 Far Head and the extended grid aren't in `npm run level-check`, which doesn't know this land: `node dev/economy/place-level.ts` floods it from spawn at the player's slope limit and lists what's reachable in each state of the job.
 Its cradle isn't solid, unlike the rest of it: a second shape on the flatbed's body made you fall through the deck (see below).
 Most buildings are solid blocks you can't go inside; three you can (above).
 
 ## How it's built
+
+The owner postponed further ECS adoption on 30 November ([alpha wrap-up](../../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort)).
 
 Static station kit batches and log pictograms use instance bounds for scene and shadow frustum culling.
 Bounds refresh after placement and after asynchronous kit geometry replacement. Track kit batches invalidate
@@ -60,7 +64,7 @@ The land is one height function on a 2 m grid (`terrain.ts`, no three.js; 760 x 
 far plane and fog range (`src/proto/crossing/sky.ts`); production water owns the sea and frozen sky, the speed put back past the 237 m soft wall, the player's CCD
 off. Numbers: `TUNE`, the bills (`LINKS`, `FORGE_BILLS`) and the plots (`TOWN`) in `src/place/layout.ts`. The run: `run.ts`. Rungs: `ladder.ts`. Cart and rack: `depot.ts`. Trains and cargo: `cargo.ts`; stations: `halts.ts`. Moments and the pull-out: `celebrate.ts`, through the existing `camConstraints` seam. Gifts, shelf and mounts: `gifts.ts`. Little guys: `folk.ts`. Crystals: `crystals.ts`. The town you go into: `town-life.ts` wires `rooms.ts`, `house.ts`, `shop.ts`, `museum.ts`, `residents.ts`, `talk.ts`, `growth.ts`; every word in `town-lines.ts`. Look evals: `dev/look/evals/place-job.ts`, `place-act.ts` and `place-town-coop.ts`.
 
-The look (`src/place/look.ts`) is the default. It overrides `tod`. `&look=off` gives the old look; `&look=ground,light,contact,kit,mats,gtao` gives single layers (`all`, the default, leaves `gtao` out). To-dos: [look-pass.md](../../plans/look-pass.md).
+The look (`src/place/look.ts`) is the default. It overrides `tod`. `&look=off` gives the old look; `&look=ground,light,contact,kit,mats,gtao` gives single layers (`all`, the default, leaves `gtao` out). Original look pass: [look-pass.md](../../plans/look-pass.md).
 
 The staged [water graduation](../../archive/plans/water-graduation.md) registers the finalized `terrain.ts` grid after
 `buildLand()`, through `water.ts`. Its valid world bounds are x 740–1520, z −280–260; the last row and column are
@@ -69,7 +73,7 @@ included explicitly rather than accepting `H`'s exterior −6 fallback as real g
 instead of evicting a visible shore. Bed/coast stays separate from projected obstacles used by wave shelter.
 This registration supplies the production sea without reshaping Round 4 terrain.
 
-The default page and `?proto=place` use the [production water](../water.md), sampling the actual gorge/shore
+The early Place entry used the [production water](../water.md), sampling the actual gorge/shore
 provider. The old sea, crossing rectangles and separate demo are archived. `water=old` and `water=new` no
 longer select a sea. The classic island, at the world's origin, shares this sea (6 November).
 One late-morning atmosphere bake (`tod=0.24`) completes behind loading, with fixed-gain **Neutral** output.

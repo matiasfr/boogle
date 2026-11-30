@@ -4,6 +4,8 @@
 
 ## Sound
 
+On the alpha route, the act title after the fall can play a two-chord sting. A recent fanfare suppresses it. The fall and the thanks card both start the route music on the Music bus. A live reward plays its fanfare on each eligible page when its card is visible. The [sound audit](../../plans/alpha-sound-audit.md) traces the route's sounds and buses, and the [listening sheet](../../plans/alpha-listening-sheet.md) records what to listen for.
+
 ### Local mix and Buddy contacts (5 November 2026)
 
 The five authored buses are Music −8 dB, Ambience −12 dB, SFX 0 dB, UI −8 dB and
@@ -182,6 +184,6 @@ Listening list for the owner (the implementing agent cannot hear; timbre, balanc
 | First path opens               | Restrained root, fifth and octave.                     |
 | See-saw bounces                | Springy wooden creak rising into the launch.           |
 
-Render the same recipes without normalization via `node dev/audio/render.ts --offline-place` using this job's browser broker. Its manifest distinguishes raw SFX-bus peaks from the live master mix; it cannot establish perceived loudness or speaker quality. The existing glide wind remains on the ambience bus.
+Render the same recipes without normalization via `node dev/audio/render.ts --offline-place` using this job's browser broker. Its manifest distinguishes raw SFX-bus peaks from the live master mix; it cannot establish perceived loudness or speaker quality. In production the second-jump puff, hook fire and finish, and glider opening and closing use Work. The glide wind uses Ambience.
 
 Quiet ambience under everything, in the live game since 9 November as well as here (`src/render/ambience.ts`, started by `src/features/ambience.ts` in Place's world; on the ambience bus, so it starts with the first press, ducks under voices and follows the volume): slow swells of low-passed brown noise, one on each side on its own clock; far gulls every half a minute to two minutes (a lone mew, a pair, a long call, sometimes an answer), panned around; a faint wandering breeze that gives way to the sea at the shore. The sea is loudest within about 18 m of the shore, a little under that on the river bank, and fades by 150 m to 11 dB down, with height counting as distance; it leans towards the water's side as you turn. Numbers: `LEVELS` and `FEEL`. `&ambience=off` turns it off and `&ambience=-6` moves it in dB. Hear it away from the game: `node dev/audio/render.ts --only place`.
