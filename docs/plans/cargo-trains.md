@@ -1,5 +1,7 @@
 # Cargo trains: line 2’s own freight train
 
+> **Suspended** (owner, 30 November 2026, [alpha wrap-up answers](../decisions-process.md#d-2026-11-30-alpha-wrap-up-answers)): this reconciled plan lands as docs only. Nothing is built from it until he asks for it back; its baseline and world version are then checked again.
+
 **30 November 2026 · implementation plan · unbuilt.** Baseline `origin/main` at `4be269f69`, world v98. The joined lap, halt gifts and four outward trade routes are live. Port Quay salt rules land first, then Friends seat-hold rules, then Build 1 Step A. Rebase at that boundary and take the next free world namespace. View work can proceed alongside the rules against their agreed fields. Build 2 takes its own later bump. Build 1 has no open owner questions. [Co-op batch decision](../decisions-core-loop.md#d-2026-11-30-coop-lanes-recommendations)
 
 Once steel comes home, the room can spend two shared steel at either Roundhouse table for a dedicated line 2 work train. It takes over the Quarry’s homeward stone service and carries spare logs and rails out to an open build rack. Solo, a player can leave supplies and ride ahead. In co-op, one friend stocks a bay while another feeds the frame. The loaded open cars show what is on its way. Passengers keep their existing outward town and gift services. [Cargo brief](../brainstorms/cargo-trains.md) · [November desk answers, item 11](../decisions-process.md#d-2026-11-26-decision-desk-answers)

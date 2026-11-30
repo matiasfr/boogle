@@ -1,5 +1,7 @@
 # Garage G-f — the cave line's boiler and works bay
 
+> **Suspended** (owner, 30 November 2026, [alpha wrap-up answers](../decisions-process.md#d-2026-11-30-alpha-wrap-up-answers)): this plan lands as docs only. Nothing is built from it until he asks for it back; its baseline and world version are then checked again.
+
 Implementation brief, 30 November 2026. Baseline: origin/main `c5f7cd311`, world v98. At Home's post, the room can choose a quicker ride or send two sections of kit from West landing. A friend at the railhead can see that choice arrive on a real train. A solo player can make either choice or finish the route with the standard engine. This serves “Communal world, personal things” and “Enjoyable alone and together”. The owner released G-f and authorized draft labels. The rules commit follows Port Quay salt, Friends seat-hold and Cargo trains in that order. Rebase and inspect their landed service, slot, reservation and steel rules before assigning a namespace. Planning and view preparation can overlap. [30 November decision](../decisions-core-loop.md#d-2026-11-30-coop-lanes-recommendations)
 
 ## What v98 already does

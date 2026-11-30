@@ -32,7 +32,11 @@ that writes the plan carries it out, so it can change the plan when a step turns
    "Tools and skills". After each step run its check and `node dev/ship-check.ts` (changed lint, typecheck, the touched
    files' tests; the full `npm run check` belongs to the ship and checkpoints, owner-calls.md, "Build more, test
    less"), and fix what fails. Once a branch's tip is under independent review, run no second full suite (`ship-queue`
-   and CI run it; rerun a single timed-out test alone rather than repeating the whole suite). When a result shows the
+   and CI run it; rerun a single timed-out test alone rather than repeating the whole suite). A new `server/` host
+   test that builds a late seed or steps a room through thousands of ticks runs about ten times slower in CI's server
+   job than alone on HOTBOX, where the limit is 120 s a test: time it alone, and over 10 s here give it
+   `{ timeout: 300000 }` as the pool host test has, or share an existing case's fixture (28 November, #2775, and
+   30 November, #3118: each lost a ship to one such test, 14 s here and over 120 s in CI). When a result shows the
    plan is wrong, revise the plan and say what changed and why in the report. Stop and report instead when the fix
    would break a rule in AGENTS.md or docs/agents/ (sync kind, the "Don't" list, lint boundaries, hotspot files), cross
    step 2's stop walls, or contradict a recorded decision.
