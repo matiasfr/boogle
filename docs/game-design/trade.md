@@ -5,7 +5,7 @@ from Place rather than duplicated. The [slice plan](../plans/town-economy-visibl
 
 ## Outward freight and build kit
 
-A train can load outward freight at an eligible stand when build kit, footings and steel have no trip waiting. A freight stop must also preserve the arrival time of the next section's kit, even if the room pauses before feeding the current frame. At Port Quay the cave trains carry future Wall kit while the rack is full. They can collect salt on a requested Saltpan stop, but automatic salt stops wait until the entire remaining Wall bill has reached the rack or the builders. A room that idles earlier gets no unattended salt. Once the railhead passes the Quay, a player can call the loaded train there as well as at the Saltpan. Otherwise the crates stay aboard until a Quay stop. Port Quay's second plot normally stakes after the last Wall kit arrives and the first plot is bought. On the continuous route the stocked, shut Deep Span gate received eight salt after 76 seconds and all sixteen after 464.4 seconds. On a newly reached Quay a platform call after five idle minutes brought eight salt 92.6 seconds later. Deliveries continue after the lap joins.
+A train can load outward freight at an eligible stand when build kit, footings and steel have no trip waiting. At Port Quay, a cave train holding Wall kit for a closed frame can still stop at Saltpan and deliver salt to the Quay. In a room that stays idle after reaching the Quay, the first eight salt arrive after 109.0 seconds and all sixteen after 403.2 seconds. The room can leave the Wall unfinished. If the builders pause for 90 seconds before feeding the first Wall frame, automatic salt service delays the second kit by 10.6 seconds: it reaches the rack 139.4 seconds after work resumes, up from 128.8 seconds.
 
 ## Quarry freight grows Ring Island
 
@@ -179,7 +179,7 @@ Friends bowl on one lane. Kicking the ball, bumping a standing pin or pulling th
 
 ### Port Quay’s second plot
 
-Outward trains carry up to eight salt from Saltpan per trip. They keep delivering after the White Wall joins the line. Thirteen metres along the apron from the first boards, pale crates and the growing board show how much has arrived. The board names the Saltpan and Quay calls while Wall kit is owed, then names automatic Saltpan trains once the final rack is stocked. After 16 salt and the first purchase, two boards offer the building the room passed over and the [Placeholder: Quay Bell-Crane]. Either costs 300 Boogles at the default tune and adds one far rider per minute when built.
+Outward trains carry up to eight salt from Saltpan per trip. They keep delivering after the White Wall joins the line. Thirteen metres along the apron from the first boards, pale crates and the growing board show how much has arrived. The board reads “Saltpan trains bring salt”. Once the room has bought Plot 1 and received 16 salt, Plot 2 stakes automatically. Its two boards offer the building the room passed over and the [Placeholder: Quay Bell-Crane]. Either costs 300 Boogles at the default tune and adds one far rider per minute when built.
 
 At the crane, run into the striped fender or use [Placeholder: Shove buoy]. Its chain swings across three hanging bells. Strike all three within three seconds to hear their chord. Each player sees a local swing that responds to nearby runners. The spare alley uses the same shared ball and pins as the first plot.
 
