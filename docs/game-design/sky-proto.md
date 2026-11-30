@@ -1,5 +1,7 @@
 # Prototype: procedural sky (`?proto=sky`)
 
+This records the retired prototype. Its loader is absent from main.
+
 Serves DESIGN.md 1, **Toys before chores**: “Every system must be fun to mess with before it has goals.”
 This Local cosmetic study makes the main island a place worth lingering in. Question:
 **Do these clouds and this horizon keep the sky you liked and make it better?**

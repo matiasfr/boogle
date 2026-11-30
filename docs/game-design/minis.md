@@ -1,5 +1,7 @@
 # 6.21 Prototype: mini-game toys (`?proto=minis`)
 
+The loader and both toys were removed from main. The sections below describe the historical build.
+
 *Two toys from the shortlist in [minigames-and-physics-minigames.md](../research/minigames-and-physics-minigames.md)
 (5 and 6), built to inform the pending mini-games design pass. Each is a place with a prop near the court, not a
 mode: walk up, play, walk away. No rewards; nothing gates anything. Serves DESIGN.md 1 (Toys before chores), 2 (Physics
@@ -47,7 +49,7 @@ sounds, confetti), `src/features/proto-minis.ts` and `dev/scenarios/minis.ts` (r
 ## Not built
 
 Ghosts, friends' flags, group scoring, the other shortlist games (topple stack, retired 2026-11-01; soapbox ghost, court pips, Boogler launch, cart
-pile-up, frisbee ring), and any reward.
+pile-up, frisbee ring), and any reward were plans for this prototype, not built and not in the alpha.
 
 ---
 

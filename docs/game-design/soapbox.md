@@ -1,6 +1,6 @@
 # 6.20 Prototype: soapbox (`?proto=soapbox`)
 
-*Retired 2 November: not on the `?play` island, the playlist or the prototype list's live cards. The code stays, and `?proto=soapbox` still loads it, in case it comes back somewhere else.*
+*Retired 2 November from the play island and prototype list, then removed from main. The sections below record the old build and its flags. `?proto=soapbox` no longer loads the cart.*
 
 *A mechanics-only prototype for [find-the-fun](../archive/plans/find-the-fun.md), step 5: "Is driving a vehicle fun?" Feel
 first, no rewards. Serves DESIGN.md 1 (Toys before chores), with 2 (Physics toys first) and 10 (Slapstick over
@@ -152,5 +152,5 @@ and `--size 1180x820` for iPad size). The pilot,
 ## Not built
 
 The muddy shortcut, the plank tally, The Boogler's Puff Boost, pushing a cart with friends, carrying
-the ball, races, rewards and the era hat (proposals: [vertical-slice.md](../archive/proposals/vertical-slice.md) S5 and S6,
+the ball, races, rewards and the era hat were planned, not built and not in the alpha (proposals: [vertical-slice.md](../archive/proposals/vertical-slice.md) S5 and S6,
 [vehicles.md](../archive/proposals/vehicles.md)).

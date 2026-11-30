@@ -59,8 +59,8 @@ All at runtime, under the flag:
   goes from 0.1 to 0.25 m, for depth precision.
 - The fog is 180 to 3600 m, the game's own outdoor range since 7 November ([sky](day-night.md)); only `vast` writes its
   own (9200 m) after `sky.ts` sets it each frame.
-- Four flat rectangles of sea surround the game's fixed 1300 m plane, out to where the fog is solid. They wear the
-  plane's own material (`src/proto/crossing/sea.ts`), so nothing shows where they meet at 650 m.
+- Before the shared sea replaced them, four flat rectangles surrounded the game's fixed 1300 m plane. They wore the
+  plane's own material (`src/proto/crossing/sea.ts`), hiding the join at 650 m.
 - Past the map's 237 m soft wall (`src/entities/player/state.ts`), a later pre-step hook puts back the speed the wall took.
 - The player body's CCD goes off: it stops whole steps on a falling deck at train speed.
 - The camera stays above the water in open sea.
