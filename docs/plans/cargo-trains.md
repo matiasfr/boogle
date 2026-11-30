@@ -1,8 +1,8 @@
 # Cargo trains: line 2’s own freight train
 
-> **Suspended** (owner, 30 November 2026, [alpha wrap-up answers](../decisions-process.md#d-2026-11-30-alpha-wrap-up-answers)): this reconciled plan lands as docs only. Nothing is built from it until he asks for it back; its baseline and world version are then checked again.
+> **30 November 2026 sprint status.** Builds 1 and 2 landed on HOTBOX’s local `main` under the [sprint rules](sprint.md#how-it-runs). Typecheck and changed-file lint passed. The sprint-end verification and fixture work are listed in the [cargo handoff](sprint-owed/cargo-trains.md).
 
-**30 November 2026 · implementation plan · unbuilt.** Baseline `origin/main` at `4be269f69`, world v98. The joined lap, halt gifts and four outward trade routes are live. Port Quay salt rules land first, then Friends seat-hold rules, then Build 1 Step A. Rebase at that boundary and take the next free world namespace. View work can proceed alongside the rules against their agreed fields. Build 2 takes its own later bump. Build 1 has no open owner questions. [Co-op batch decision](../decisions-core-loop.md#d-2026-11-30-coop-lanes-recommendations)
+The original design was reconciled with world v98. Implementation used local `main`, including the shared pool, the guided cave fitting and the Friends seat hold. The sprint owns the coordinated namespace change. [Co-op batch decision](../decisions-core-loop.md#d-2026-11-30-coop-lanes-recommendations)
 
 Once steel comes home, the room can spend two shared steel at either Roundhouse table for a dedicated line 2 work train. It takes over the Quarry’s homeward stone service and carries spare logs and rails out to an open build rack. Solo, a player can leave supplies and ride ahead. In co-op, one friend stocks a bay while another feeds the frame. The loaded open cars show what is on its way. Passengers keep their existing outward town and gift services. [Cargo brief](../brainstorms/cargo-trains.md) · [November desk answers, item 11](../decisions-process.md#d-2026-11-26-decision-desk-answers)
 
@@ -66,18 +66,21 @@ For discretionary middle pickups use a conservative clear-behind gap: separation
 - [x] Install and host admission: `railway-works-layout.ts` (`INSTALL_STEEL`, `installPart`, `installAdmits`), `railway-sys-steel.ts`, `railway-queries-works.ts`, `src/world/railway-server.ts` (`rail.install` already checks reach and dispatches to `installAdmits`). Own the dated change in `src/world/namespace.ts` and affected checkpoint/seed fixtures here.
 - [x] New `test/railway-cargo.test.ts` and `server/test/railway-cargo-host.test.ts`: test both tables, stale revision, concurrent spend, delayed safe join, save/restore before rollout and mid-load, rider/lever/seat exclusions and unchanged passenger quota. Race a bay take with a draw; assert exact witnesses and one delivery after reconnect.
 - [x] Commission with passengers already loaded in each direction. Drive actual ticks through Ring stone including one marked crate, Ring’s same-stand steel pickup, High Gorge steel delivery, cave/through salt and Canopy copper. Assert the town’s stake becomes available, source conservation, manifests and one giver credit. Exercise Q7 and Camp gifts in their reachable pre-steel stages, and reservation exclusions in isolated mixed-state tests. Test Village returns and a stale bill. Compare with uncommissioned controls across the Wall join, busy build errands, idle rooms and both Saltpan stop modes from the landed salt rule. Bound progress by completed circuits; include the occupied-return-to-Village and repeated-stop cases.
-- [ ] Compare seeded passenger end waits/spacing and worst cargo waits pre/post commission, including a solo room and the full joined fleet. Run route, sim, host, checkpoint/rejoin and service-health checks before splitting off the visuals.
+- [x] Write matched seeded comparisons for passenger end waits and spacing, cargo waits and circuit progress before and after the Wall join.
+- [ ] Run the route, sim, host, checkpoint/rejoin and service-health checks at sprint end.
 
 ### Build 1 Step B — garage, consist and loader views
 
 - [x] Under `src/entities/railway/`, `garage-data.ts` owns the tile/part map, `garage-state.ts` the accepted room facts, `garage-view.ts` the install surface. `roundhouse-view.ts` and `boiler-install-view.ts` show rollout at Home whichever site commissioned it.
 - [x] `cars.ts`, `train-view.ts`, `line-cargo.ts` and `train-load.ts` own the amber-lamped engine, two open slatted flats, solid crates and strapped bundles within the existing consist extent. Give departures a heavier chuff and lower two-tone horn. `freight-view.ts` owns the homeward pile and ordinary load flight; `halt-yard-flights.ts` owns accepted bin-to-deck transfers. Keep outward stake and giver effects on their existing deliveries. `halt-map.ts` shows the cargo dot.
-- [ ] Record garage at one/two steel, rollout, Quarry loader, Far Head loaded deck, player riding crates, rack unload and a passed lever still lit for passengers. Compare both silhouettes in motion and Quarry mesh/collider cost. Verify late-join view and log real-time audio/device coverage separately. Update `docs/game-design/place/trains.md`, `docs/game-design/place/garage.md` and `docs/game-design/place/line-2.md`. Step B takes no namespace.
+- [x] Update the trains, garage and line 2 game-design sections.
+- [ ] At sprint end, capture garage costs, rollout, Quarry loader, Far Head cargo, crate riding, rack unload and passenger lever behavior. Compare silhouettes, mesh and collider cost, late-join visuals and real-time audio on devices.
 
 ### Build 2 — homeward Quarry siding, second namespace bump
 
 - [x] `railway-lines.ts` owns Quarry siding geometry, `railway-cargo.ts` its occupied envelope and rejoin permission, `railway-trains.ts` turnout/block protection, `railway-sys-trains.ts` the homeward cargo stop, `railway-check-trains.ts` saved approach/stand/rejoin validation, `src/world/namespace.ts` the next serial bump. Remain in main-line occupancy until the **whole** consist clears the points; reserve a safe re-entry before fouling them. Keep outward gift and trade stands on the platform tracks.
-- [ ] `src/entities/railway/line2-path.ts`, `line2-view.ts` and `freight-view.ts` own turnout motion, tracks and relocated pile. New `dev/level/quarry-siding.ts` checks the surveyed footprint and walk. Add passing, bounded rejoin and restore-mid-turnout cases to the Step A sim/host tests. Compare a passenger’s arrival tick on a clear main with/without a loading cargo train. Capture platform, apron and passing-cab views and a continuous turnout clip. Run level, service, route and rejoin checks.
+- [x] Build the Quarry track, independent turnout blades, relocated pile and walkable plinth. Add the placement and approach-walk check, passenger pass comparison, re-entry and mid-turnout restore tests.
+- [ ] At sprint end, run the level, service, route and rejoin checks and capture the platform, apron, passing cab and continuous turnout clip.
 
 ## Quarry placement survey (27 November)
 

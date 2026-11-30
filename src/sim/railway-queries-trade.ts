@@ -128,8 +128,8 @@ function outwardBlocksBuild(w: World) {
   });
 }
 export function outwardAvailable(w: World, slot: number, yard?: TradeYard) {
+  if (slot === CARGO_SLOT || !ringJoined(w)) return false;
   const car = w.get(Train, w.lookup(Train, slot)!)!;
-  if (!ringJoined(w)) return false;
   const waitingKit =
     yard?.allowWaitingKit === true &&
     !car.wagon &&

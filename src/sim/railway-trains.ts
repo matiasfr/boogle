@@ -70,6 +70,9 @@ export type RailLineRow = { req: number; left0: number; left1: number };
 export const TRAIN_HEAD_PCT = 75;
 /** Train rows by slot. */
 export type Rows = (slot: number) => Readonly<RailTrain>;
+const sidingSignal = QUARRY_SIDING.entry + TRAIN.sepCm;
+const rejoinDue = (r: Readonly<RailTrain> | undefined, tick: number) =>
+  r?.phase === TRAIN_PHASE.STAND && r.from === QUARRY_SIDING.stand && tick - r.arrived >= 2 * TRAIN.dwellTicks;
 /** Each line's train slots, in slot order. */
 export const LINE_SLOTS = originSlots;
 /** A line's train slots: LINE_SLOTS for a catalog line, 0 to `trains - 1` for a fixture line. */
@@ -231,7 +234,19 @@ export function blockFree(
     const r = rows(other);
     // A standing work train is wholly between the points. A committed departure
     // owns its main-line gap again from the instant it starts.
-    if (other === CARGO_SLOT && r.phase === TRAIN_PHASE.STAND && r.from === QUARRY_SIDING.stand) continue;
+    if (other === CARGO_SLOT && r.phase === TRAIN_PHASE.STAND && r.from === QUARRY_SIDING.stand) {
+      // Let the current through moves pass. After a second dwell, stop granting new moves across the exit
+      // until the waiting car has its safe gap. Existing legs keep their destinations.
+      if (
+        track === 1 &&
+        rejoinDue(r, tick) &&
+        me.s >= sidingSignal &&
+        dest < sidingSignal &&
+        !(rows(slot).phase === TRAIN_PHASE.RUN && rows(slot).dest < sidingSignal)
+      )
+        return false;
+      continue;
+    }
     if (slot === CARGO_SLOT && me.s === QUARRY_SIDING.stand && rows(slot).track && r.track) {
       const at = trainAlong(r, line, tick);
       // A passenger already committed through either turnout keeps the road.
@@ -375,6 +390,16 @@ export function planLeg(
       trainCanBrake(s, v, dir, stops[j]!, at(j))
     )
       holds.push({ to: j, dest: stops[j]! });
+  if (
+    lineIndex(line) === LINE2 &&
+    track === 1 &&
+    slot !== CARGO_SLOT &&
+    goal < sidingSignal &&
+    s > sidingSignal &&
+    rejoinDue(rows(CARGO_SLOT), tick) &&
+    trainCanBrake(s, v, dir, sidingSignal, kin)
+  )
+    holds.push({ to: -1, dest: sidingSignal });
   for (const b of protectedBlocks(rows, line, stops, tick))
     if (b.dir === dir && (goal - b.signal) * dir > 0 && trainCanBrake(s, v, dir, b.signal, kin))
       holds.push({ to: -1, dest: b.signal });

@@ -23,16 +23,31 @@ import {
 } from './helpers/rail.ts';
 import { commission, untilCargo, cargoApproach } from './helpers/railway-cargo.ts';
 
-import { freightAboard, plotsStakedOf, yardOpen, pickupCarrier } from '../src/sim/railway-queries-trade.ts';
+import {
+  freightAboard,
+  plotsStakedOf,
+  yardOpen,
+  pickupCarrier,
+  outwardAvailable,
+} from '../src/sim/railway-queries-trade.ts';
 import { Account, HaltYard, Train, Leg, Town, Yard } from '../src/sim/railway-components.ts';
 import { cargoLoad, cargoArrive, spareDrop, spareDraw } from '../src/sim/railway-cargo.ts';
+import { freightStop } from '../src/sim/railway-queries-trade.ts';
+import { freightLoads } from '../src/sim/railway-sys-trade.ts';
 
 import { checkTrade } from '../src/sim/railway-check-trade.ts';
 import { railServing } from '../src/sim/railway-queries-trains.ts';
 import { railwayAtLegs, legStagesOn } from '../src/sim/railway-seed-legs.ts';
 import { benchPlaces, playerCarId, createSeats, sit } from '../src/sim/seats.ts';
 import { CARGO_SLOT, LINE2, RAIL_HALTS, QUARRY_SIDING, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
-import { LINE_SLOTS, cycleTicks, lineSpacing, trainStepLine, type TrainIO } from '../src/sim/railway-trains.ts';
+import {
+  LINE_SLOTS,
+  blockFree,
+  cycleTicks,
+  lineSpacing,
+  trainStepLine,
+  type TrainIO,
+} from '../src/sim/railway-trains.ts';
 import { TRAIN_PHASE, trainIdle, trainStopsOf, trainAlong, type RailTrain } from '../src/sim/railway-train.ts';
 import { railwayAtGarage } from '../src/sim/railway-seed-garage.ts';
 
@@ -70,6 +85,7 @@ for (const site of [0, 1])
     assert.deepEqual(benchPlaces(CARGO_SLOT), []);
     assert.equal(sit(createSeats(), 'a', playerCarId(CARGO_SLOT) + '-seat0'), false);
     assert.equal(pickupCarrier(s.w, passenger, home), false);
+    assert.equal(outwardAvailable(s.w, CARGO_SLOT), false);
     for (const yard of TRADE.yards) assert.equal(pickupCarrier(s.w, CARGO_SLOT, yard), yard === home);
     assert.equal(
       act(s, 'a', 'rail.call', {
@@ -96,6 +112,8 @@ test('a loading consist releases the through road and waits for the passing pass
         to: 1,
         from: QUARRY_SIDING.stand,
         dest: QUARRY_SIDING.stand,
+        arrived: 1000,
+        depart: 1000,
         freight: 8,
       });
     const timetable = { req: 0, left0: -1, left1: -1 };
@@ -118,6 +136,11 @@ test('a loading consist releases the through road and waits for the passing pass
         if (k === CARGO_SLOT) returned = rows[k]!.arrived;
       },
     };
+    if (parked) {
+      assert.equal(blockFree(io.row, LINE2, stops, pax, 1, stops[0]!, 1000), true);
+      assert.equal(blockFree(io.row, LINE2, stops, pax, 1, stops[0]!, 1100), false);
+      assert.equal(blockFree(io.row, LINE2, stops, CARGO_SLOT, 1, stops[0]!, 1100), true);
+    }
     let passed = false;
     for (let tick = 1000; tick < 1000 + 3 * cycleTicks(LINE2, stops); tick++) {
       trainStepLine(io, LINE2, tick);
@@ -430,4 +453,35 @@ test('the cargo patrol leaves both the busy Wall build and the joined salt deliv
     assert.equal(invariant(s.w), null);
     t.diagnostic(JSON.stringify({ installed, wallBuildTicks: buildTicks, salt: town(s.w, 4).salt }));
   }
+});
+
+test('Saltpan preserves the full-load call and the partial pickup on a passenger stand', () => {
+  const s = unaudited(railwayAtGarage('quay-garage'));
+  commission(s);
+  const salt = TRADE.yards[4]!;
+  let slot: number | undefined;
+  untilCargo(
+    s,
+    () => {
+      if (train(s.w, CARGO_SLOT).phase === TRAIN_PHASE.SHED) return false;
+      slot = LINE_SLOTS[salt.line]!.find((k) => {
+        const r = train(s.w, k);
+        return r.phase !== TRAIN_PHASE.SHED && !r.freight && freightStop(s.w, k, r, salt.stop, salt.dir);
+      });
+      return slot !== undefined;
+    },
+    10,
+    'full salt yard justifies an automatic passenger stop',
+  );
+  const phase = unaudited(s);
+  const car = phase.w.mut(Train, phase.w.lookup(Train, slot!)!)!;
+  const stock = phase.w.mut(Yard, phase.w.lookup(Yard, 4)!)!;
+  // A second train took all but one. The existing stand may still load it.
+  stock.made -= stock.stock - 1;
+  stock.stock = 1;
+  Object.assign(car, { phase: TRAIN_PHASE.STAND, at: salt.stop, to: salt.stop, track: 0 });
+  assert.equal(freightStop(phase.w, slot!, car, salt.stop, salt.dir), false);
+  freightLoads(phase.w, slot!);
+  assert.deepEqual([car.freightOrigin, car.freight, stock.stock], [5, 1, 0]);
+  assert.equal(stock.made, stock.stock + freightAboard(phase.w, 4) + town(phase.w, salt.town).salt);
 });
