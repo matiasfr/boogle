@@ -144,6 +144,8 @@ const SEG = 10,
 
 /** Grain frequency in the unit box's own axes. A zero attribute leaves the other route pieces plain. */
 function spanSurface(batch: ReturnType<typeof createBoxBatch>, owner: OwnedView) {
+  // Geometry-only batches still collect boxes, but have no per-instance surface to shade.
+  if (!batch.mesh.instanceMatrix) return { begin: () => batch.begin(), member() {} };
   const grain = new THREE.InstancedBufferAttribute(new Float32Array(batch.mesh.instanceMatrix.count * 4), 4);
   batch.mesh.geometry.setAttribute('spanGrain', grain);
   const g = attribute('spanGrain', 'vec4');
