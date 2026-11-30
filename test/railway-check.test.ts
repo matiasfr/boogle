@@ -5,24 +5,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { World } from '../src/ecs/index.ts';
 import { check } from '../src/sim/railway-drive.ts';
-import { BAD_WORLDS, BAD_PLOT_KINDS, BAD_WORLD_STAGES, DOMINATED, UNREACHABLE } from './fixtures/railway-bad-worlds.ts';
-import { stageWorld, worldVerdict } from './helpers/railway-check.ts';
+import { BAD_WORLDS, DOMINATED, UNREACHABLE } from './fixtures/railway-bad-worlds.ts';
+import { registerBadWorlds } from './helpers/railway-check.ts';
 
-// Built at module scope, outside the 5 s test timeout (as the golden shards do).
-const bases = new Map<string, World>(BAD_WORLD_STAGES.map((stage) => [stage, stageWorld(stage)]));
-const broken = (entry: (typeof BAD_WORLDS)[number]) => {
-  const w = bases.get(entry.stage)!.clone();
-  entry.break(w);
-  return w;
-};
-
-// Each base stage's own acceptance is the golden shards' ("seed stage X: the world check accepts it").
-for (const entry of [...BAD_WORLDS, ...BAD_PLOT_KINDS])
-  test(`bad world ${entry.site}: refused with "${entry.message}" by the world check`, () => {
-    assert.equal(worldVerdict(broken(entry)), entry.message);
-  });
+// The footing conservation check also needs the crossing-done base.
+const broken = registerBadWorlds('early', ['crossing-done']);
 
 // The world check's throw sites, read from its source: every `bad('…')` in the check files, counted with repeats, and
 // the message literals of trainRowBroken, which checkTrains throws (railway-check-trains.ts). Ring Island's are in
