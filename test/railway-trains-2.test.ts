@@ -1,3 +1,3 @@
-import { railwayTrainsFixtures } from './helpers/railway-trains.ts';
+import { railwayTrainsPier } from './helpers/railway-trains.ts';
 
-railwayTrainsFixtures();
+railwayTrainsPier();

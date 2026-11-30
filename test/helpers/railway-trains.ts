@@ -158,10 +158,9 @@ function fundQ6(w: Seed) {
 // The same fuzz from the stages after the pier's twelfth footing (slice 5 R2b's gate: the Quarry stone stop is on), so
 // the worst wait there is judged the WAIT_BOUND way too; its diagnostics give the per-stage figures. leaf-raised's world
 // is gap-footed's with the wagon away, the same trains.
-const FUZZ_STAGES = ['q6-stocked', 'crossing-done', 'deck-laid', 'gap-footed', 'ring-joined'] as const;
+type FuzzStage = 'q6-stocked' | 'crossing-done' | 'deck-laid' | 'gap-footed' | 'ring-joined';
 
-function registerStageFuzz(stages: readonly (typeof FUZZ_STAGES)[number][]) {
-  for (const stage of stages) if (stage !== 'q6-stocked') buildSeedWorld(stage);
+function registerStageFuzz(stages: readonly FuzzStage[]) {
   for (const stage of stages)
     for (const [seed, headPct] of [
       [0xc0ffee, TRAIN_HEAD_PCT],
@@ -270,8 +269,17 @@ function registerStageFuzz(stages: readonly (typeof FUZZ_STAGES)[number][]) {
       });
 }
 
+const runRow = (from: number, to: number, dest: number, depart: number, track = 0, v0 = 0): RailTrain => ({
+  ...standingAt([from], 0, track, depart),
+  phase: TRAIN_PHASE.RUN,
+  at: -1,
+  to,
+  dest,
+  v0,
+});
+
 export function railwayTrainsWorld() {
-  registerStageFuzz(FUZZ_STAGES.slice(0, 3));
+  registerStageFuzz(['q6-stocked']);
 
   test('a held Far Head signal leg lengthens when the pier opens, on a three-train mover fixture', () => {
     const f = new FixtureLine(line2Stops(0), 0);
@@ -319,33 +327,6 @@ export function railwayTrainsWorld() {
       Object.assign(old.mut(Train, trainId(old, k))!, { from: stop + off, dest: stop + off });
       assert.equal(check(old), 'railway: train', `slot ${k} standing at ${stop + off}`);
     }
-  });
-
-  test("the wagon's twelve footings reach the pier under random asks and restores", (t) => {
-    let w = unaudited(railwayAtWorks('cradle-fitted'));
-    const rand = mulberry32(0xfee7);
-    assert.equal(act(w, 'a', 'rail.turn', { to: 1, revision: shedRow(w.w).tableRev }), 1);
-    assert.equal(act(w, 'a', 'rail.install', { site: 0, line: 1, part: 1, revision: 0 }), 1);
-    const start = w.t;
-    const wagons = new Set<number>();
-    for (let guard = 0; worksRow(w.w).pierSet < WORKS.pier; guard++) {
-      assert.ok(guard < 20000, `the crossing finishes (pierSet ${worksRow(w.w).pierSet})`);
-      if (rand() < 0.05) {
-        const id = Math.floor(rand() * RAIL_HALTS.length);
-        if (RAIL_HALTS[id]!.stop < trainStops(w.w, RAIL_HALTS[id]!.line).length) lever(w, id, rand() < 0.5 ? -1 : 1);
-      }
-      if (worksRow(w.w).pierRack > 0) {
-        assert.equal(act(w, 'a', 'rail.footTake', { rack: 1 }), 1);
-        assert.equal(act(w, 'a', 'rail.footSet', { site: 2 }), 1);
-      }
-      railTick(w.w, ++w.t);
-      assert.equal(footingTotal(w.w), worksRow(w.w).poured, `footings conserved at ${w.t}`);
-      trains(w.w).forEach((r, k) => r.wagon && wagons.add(k));
-      if (guard % 200 === 0) assert.equal(invariant(w.w), null);
-      if (rand() < 0.003) w = unaudited({ w: restore(w.w), t: w.t });
-    }
-    assert.equal(wagons.size, 1, 'the wagon stays on one train');
-    t.diagnostic(`crossing after ${((w.t - start) / 10).toFixed(1)} s`);
   });
 
   // ---------------------------------------------------------------- who serves a lever ask
@@ -485,6 +466,53 @@ export function railwayTrainsWorld() {
         assert.ok(Math.abs(gap - even) <= tolerance, `${gaps}: within ${tolerance} ticks of ${even}`);
       assert.equal((gaps[0]! + gaps[1]!) / 2, even);
     });
+
+  test("Far Head's up lever is refused while Far Head is the end; the pier's the way in, always", () => {
+    const w = awake('trains-on');
+    const farHead = haltId(LINE2, 2),
+      pier = haltId(LINE2, 3),
+      village = haltId(LINE2, 0);
+    assert.equal(lever(w, farHead, 1), 0, 'no train stands at the up platform before the pier opens');
+    assert.equal(lever(w, farHead, -1), 1);
+    assert.equal(lever(w, pier, -1), 0, 'no pier halt before Q6');
+    assert.equal(lever(w, village, -1), 0, "the village's way in");
+    const done = awake('q6-done');
+    assert.equal(lever(done, farHead, 1), 1, 'a middle halt once the pier is open');
+    assert.equal(lever(done, pier, 1), 0, "the pier's way in");
+    assert.equal(lever(done, pier, -1), 1);
+    assert.equal(circuitLen(trainStops(done.w, LINE2)), 2 * (TRAIN_STOPS[LINE2]![3]! - TRAIN_STOPS[LINE2]![0]!));
+    assert.equal(RAIL_LINES[LINE2]!.trains, 1);
+  });
+}
+
+export function railwayTrainsPier() {
+  test("the wagon's twelve footings reach the pier under random asks and restores", (t) => {
+    let w = unaudited(railwayAtWorks('cradle-fitted'));
+    const rand = mulberry32(0xfee7);
+    assert.equal(act(w, 'a', 'rail.turn', { to: 1, revision: shedRow(w.w).tableRev }), 1);
+    assert.equal(act(w, 'a', 'rail.install', { site: 0, line: 1, part: 1, revision: 0 }), 1);
+    const start = w.t;
+    const wagons = new Set<number>();
+    for (let guard = 0; worksRow(w.w).pierSet < WORKS.pier; guard++) {
+      assert.ok(guard < 20000, `the crossing finishes (pierSet ${worksRow(w.w).pierSet})`);
+      if (rand() < 0.05) {
+        const id = Math.floor(rand() * RAIL_HALTS.length);
+        if (RAIL_HALTS[id]!.stop < trainStops(w.w, RAIL_HALTS[id]!.line).length) lever(w, id, rand() < 0.5 ? -1 : 1);
+      }
+      if (worksRow(w.w).pierRack > 0) {
+        assert.equal(act(w, 'a', 'rail.footTake', { rack: 1 }), 1);
+        assert.equal(act(w, 'a', 'rail.footSet', { site: 2 }), 1);
+      }
+      railTick(w.w, ++w.t);
+      assert.equal(footingTotal(w.w), worksRow(w.w).poured, `footings conserved at ${w.t}`);
+      trains(w.w).forEach((r, k) => r.wagon && wagons.add(k));
+      if (guard % 200 === 0) assert.equal(invariant(w.w), null);
+      if (rand() < 0.003) w = unaudited({ w: restore(w.w), t: w.t });
+    }
+    assert.equal(wagons.size, 1, 'the wagon stays on one train');
+    t.diagnostic(`crossing after ${((w.t - start) / 10).toFixed(1)} s`);
+  });
+
   test('the wagon train is never held for headway while the pier owes footings', () => {
     const w = railwayAtWorks('wagon-on');
     const k = LINE_SLOTS[LINE2]!.find((s) => row(w, s).wagon)!;
@@ -555,26 +583,60 @@ export function railwayTrainsWorld() {
     until(w, standing(w, A, 3), 1200);
     assert.equal(invariant(w.w), null);
   });
-  test("Far Head's up lever is refused while Far Head is the end; the pier's the way in, always", () => {
-    const w = awake('trains-on');
-    const farHead = haltId(LINE2, 2),
-      pier = haltId(LINE2, 3),
-      village = haltId(LINE2, 0);
-    assert.equal(lever(w, farHead, 1), 0, 'no train stands at the up platform before the pier opens');
-    assert.equal(lever(w, farHead, -1), 1);
-    assert.equal(lever(w, pier, -1), 0, 'no pier halt before Q6');
-    assert.equal(lever(w, village, -1), 0, "the village's way in");
-    const done = awake('q6-done');
-    assert.equal(lever(done, farHead, 1), 1, 'a middle halt once the pier is open');
-    assert.equal(lever(done, pier, 1), 0, "the pier's way in");
-    assert.equal(lever(done, pier, -1), 1);
-    assert.equal(circuitLen(trainStops(done.w, LINE2)), 2 * (TRAIN_STOPS[LINE2]![3]! - TRAIN_STOPS[LINE2]![0]!));
-    assert.equal(RAIL_LINES[LINE2]!.trains, 1);
+
+  test("endMoved at Far Head is v26's Q6 hunk, row for row, on the world", () => {
+    const base = railwayAtTrains('q6-finishing');
+    const probe = { w: restore(base.w), t: base.t };
+    while (qCompleted(probe.w) < 6) railTick(probe.w, ++probe.t);
+    let turned = 0,
+      asked = 0;
+    for (const from of [40000, 46000, 48100, 48180, 48181, 48500, 50000, 52000]) {
+      const w = restore(base.w);
+      for (let t = base.t + 1; t < probe.t; t++) railTick(w, t);
+      // A runs up to Far Head as the line's end, its nose `from` + 8.2 m at the opening tick; B stands at the village.
+      Object.assign(w.mut(Train, trainId(w, A))!, runRow(from, 2, 52400, probe.t));
+      Object.assign(w.mut(Train, trainId(w, A))!, { at: 1 });
+      Object.assign(w.mut(Train, trainId(w, B))!, standingAt(TRAIN_STOPS[LINE2]!, 0, 0, probe.t));
+      Object.assign(w.mut(Train, trainId(w, C))!, standingAt(TRAIN_STOPS[LINE2]!, 1, 1, 1e9)); // v27's third, parked
+      const pre = [train(w, A), train(w, B), train(w, C)].map((r) => ({ ...r }));
+      railTick(w, probe.t);
+      assert.equal(qCompleted(w), 6, 'the pier opened this tick');
+      const out = [...pre];
+      endMoved(
+        {
+          row: (k) => out[k - A]!,
+          set: (k, p) => void (out[k - A] = { ...out[k - A]!, ...p }),
+          stops: () => stopsOf(w, LINE2),
+        },
+        LINE2,
+        2,
+        probe.t,
+      );
+      // A train's yard freight and riders (slice 5) are the tick's, not endMoved's: C stands at the Quarry heading home and
+      // loads, and riders board and step off where trains stand.
+      if (train(w, C).freight > pre[2]!.freight) assert.equal(train(w, C).freightOrigin, 2);
+      const moved = (k: number) => ({
+        ...train(w, k),
+        freight: out[k - A]!.freight,
+        freightOrigin: out[k - A]!.freightOrigin,
+        riders: out[k - A]!.riders,
+      });
+      assert.deepEqual(moved(A), out[0], `A from ${from}`);
+      assert.deepEqual(moved(B), out[1], `B, A from ${from}`);
+      assert.deepEqual(moved(C), out[2], `C, A from ${from}`);
+      if (out[0]!.turn) turned++;
+      else if (out[0]!.req) asked++;
+    }
+    assert.ok(turned >= 3 && asked >= 3, `${turned} turned, ${asked} asked`);
   });
 }
 
-export function railwayTrainsFixtures() {
-  registerStageFuzz(FUZZ_STAGES.slice(3));
+export function railwayTrainsCrossing() {
+  registerStageFuzz(['crossing-done', 'deck-laid']);
+}
+
+export function railwayTrainsRing() {
+  registerStageFuzz(['gap-footed', 'ring-joined']);
 
   // ---------------------------------------------------------------- v27's rules on the fixture line (R3a)
   // docs/plans/ring-island-build1.md, R3a: the island terminus, the moving end and stop, the homeward-only Pier and three
@@ -599,14 +661,7 @@ export function railwayTrainsFixtures() {
     );
     assert.equal(f.broken(), null, `fixture rows at ${t}`);
   }
-  const runRow = (from: number, to: number, dest: number, depart: number, track = 0, v0 = 0): RailTrain => ({
-    ...standingAt([from], 0, track, depart),
-    phase: TRAIN_PHASE.RUN,
-    at: -1,
-    to,
-    dest,
-    v0,
-  });
+
   const standF = (f: FixtureLine, k: number, stop: number, track?: number) => {
     const r = f.rows[k]!;
     return r.phase === TRAIN_PHASE.STAND && r.at === stop && (track === undefined || r.track === track);
@@ -695,52 +750,6 @@ export function railwayTrainsFixtures() {
     assert.equal(g.rows[0]!.phase, TRAIN_PHASE.STAND);
     trainStepLine(g.io(), { ...V, balance: undefined }, 100);
     assert.equal(g.rows[0]!.phase, TRAIN_PHASE.RUN, 'without the hold it leaves');
-  });
-
-  test("endMoved at Far Head is v26's Q6 hunk, row for row, on the world", () => {
-    const base = railwayAtTrains('q6-finishing');
-    const probe = { w: restore(base.w), t: base.t };
-    while (qCompleted(probe.w) < 6) railTick(probe.w, ++probe.t);
-    let turned = 0,
-      asked = 0;
-    for (const from of [40000, 46000, 48100, 48180, 48181, 48500, 50000, 52000]) {
-      const w = restore(base.w);
-      for (let t = base.t + 1; t < probe.t; t++) railTick(w, t);
-      // A runs up to Far Head as the line's end, its nose `from` + 8.2 m at the opening tick; B stands at the village.
-      Object.assign(w.mut(Train, trainId(w, A))!, runRow(from, 2, 52400, probe.t));
-      Object.assign(w.mut(Train, trainId(w, A))!, { at: 1 });
-      Object.assign(w.mut(Train, trainId(w, B))!, standingAt(TRAIN_STOPS[LINE2]!, 0, 0, probe.t));
-      Object.assign(w.mut(Train, trainId(w, C))!, standingAt(TRAIN_STOPS[LINE2]!, 1, 1, 1e9)); // v27's third, parked
-      const pre = [train(w, A), train(w, B), train(w, C)].map((r) => ({ ...r }));
-      railTick(w, probe.t);
-      assert.equal(qCompleted(w), 6, 'the pier opened this tick');
-      const out = [...pre];
-      endMoved(
-        {
-          row: (k) => out[k - A]!,
-          set: (k, p) => void (out[k - A] = { ...out[k - A]!, ...p }),
-          stops: () => stopsOf(w, LINE2),
-        },
-        LINE2,
-        2,
-        probe.t,
-      );
-      // A train's yard freight and riders (slice 5) are the tick's, not endMoved's: C stands at the Quarry heading home and
-      // loads, and riders board and step off where trains stand.
-      if (train(w, C).freight > pre[2]!.freight) assert.equal(train(w, C).freightOrigin, 2);
-      const moved = (k: number) => ({
-        ...train(w, k),
-        freight: out[k - A]!.freight,
-        freightOrigin: out[k - A]!.freightOrigin,
-        riders: out[k - A]!.riders,
-      });
-      assert.deepEqual(moved(A), out[0], `A from ${from}`);
-      assert.deepEqual(moved(B), out[1], `B, A from ${from}`);
-      assert.deepEqual(moved(C), out[2], `C, A from ${from}`);
-      if (out[0]!.turn) turned++;
-      else if (out[0]!.req) asked++;
-    }
-    assert.ok(turned >= 3 && asked >= 3, `${turned} turned, ${asked} asked`);
   });
 
   test("at Q7 a train past the Pier stub's turnout (s 536 m) turns back there; one short runs on with no Pier stop", () => {
