@@ -406,6 +406,37 @@ export function install(
   // The railway's state is an E world (src/sim/railway-components.ts); its rules are systems
   // (src/sim/railway-systems.ts).
   let world = createRailwayWorld();
+  // Inputs to passenger dispatch: stop requests, route/fleet changes and goods which can
+  // change a service stop or dwell. Gathering into a player's own inventory leaves the timetable alone.
+  const serviceActions = new Set([
+    'rail.call',
+    'rail.deposit',
+    'rail.beamDeposit',
+    'rail.rackTake',
+    'rail.forgeTake',
+    'rail.depotTake',
+    'rail.lever',
+    'rail.seaSwitch',
+    'rail.depotRailTake',
+    'rail.boilerFit',
+    'rail.breaker',
+    'rail.strike',
+    'rail.kiln',
+    'rail.footTake',
+    'rail.footSet',
+    'rail.brace',
+    'rail.cradle',
+    'rail.turn',
+    'rail.bring',
+    'rail.steelTake',
+    'rail.steel',
+    'rail.install',
+    'rail.legStock',
+    'rail.gate',
+    'rail.haltPut',
+    'rail.haltTake',
+    'rail.buy',
+  ]);
   let commandRevision = 0;
   const touch = (kind: string, id: number | string) => replication.touch(kind, id);
   const cells = {
@@ -474,7 +505,7 @@ export function install(
         rules.railTune.get('railPricePct'),
       );
       railSettle(world);
-      if (result.status === 'accepted') commandRevision++;
+      if (result.status === 'accepted' && serviceActions.has(e.op)) commandRevision++;
       commit();
       return result.status === 'accepted' && result.accepted > 0
         ? { ...result, effect: railEffect(world, pid, e, before) }
