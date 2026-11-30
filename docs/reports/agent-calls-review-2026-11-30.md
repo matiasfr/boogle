@@ -6,6 +6,8 @@
 **“Confirm the bulk groups” closes 332 rows** in a single answer.\
 **Moot rows wait with their efforts.** Overtaken rows can be reconciled against the cited replacement.
 
+**Answered the same day.** The owner, 30 November 2026, in the orchestrator thread: "confirm all calls and bulk groups". The 15 Decide calls and the 332 bulk rows are confirmed as logged and moved to the [archive](../decisions-archive.md), with one entry per topic (for example [rail](../decisions-rail.md#d-2026-11-30-reviewed-calls-confirmed)). The orchestrator read "all calls" as the Decide list, so the 204 Flags stay open with the 18 Moot and 34 Overtaken rows: 256 open rows in [agent-calls](../agent-calls.md). The `L` numbers below still resolve in the frozen table linked in the next paragraph, not in today’s file.
+
 This is the [weekly ranking](../decisions-process.md#d-2026-11-17-weekly-agent-calls-review) for [wrap-up step 9](../plans/alpha-wrap-up.md#the-work-in-order). The owner rules on the calls. Existing drafts stay available for the words pass, and The Boogler’s copy stays untouched. I favoured a clear next step, viable solo and co-op progress, and optional town toys under [DESIGN.md](../../DESIGN.md). Placement and timing recommendations use main’s source and recorded build evidence. This review did not replay the route.
 
 The `L` references and row ranges are one-based physical lines in the [frozen open-call table](https://github.com/matiasfr/boogle/blob/1097a0459/docs/agent-calls.md). The links alongside individual calls open the corresponding topic. Date or link issues below are audit annotations on the same rows.
