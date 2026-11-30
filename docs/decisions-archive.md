@@ -4,6 +4,17 @@
 
 ## Archive: Core loop, pacing and progression
 
+### Alpha wrap-up answers, 30 November 2026
+
+Ruled in [the alpha wrap-up answers](decisions-process.md#d-2026-11-30-alpha-wrap-up-answers) (owner, 30 November 2026); moved word for word from [agent-calls](agent-calls.md).
+
+| Date | Call | Where | By | Why this pick | Status when archived |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-30 | New: the co-op builds the owner approved on the morning of 30 November that had not started (the seat hold at Home, the shared pool’s step 4, cargo trains, Garage G-f) are postponed until after the alpha; Port Quay’s automatic salt, built and in review, lands | [alpha-wrap-up](plans/alpha-wrap-up.md#design-review-30-november-2026), call 3 | Orchestrator | He asked the same day to cut or postpone what is not in the game and to queue the wrap-up after the running tasks; each of the four is new rules with a world bump and a review. It narrows his earlier go-ahead, so it is the plan’s question 1 | confirmed |
+| 2026-11-30 | New: the world version is frozen at the version on main when the 30 November jobs land, in place of building the save path at the start of Alpha; one last batched bump stays possible for a P1 fix | [alpha-wrap-up](plans/alpha-wrap-up.md#design-review-30-november-2026), call 4 | Orchestrator | With nothing new entering the game the version need not move, so a room survives every deploy with no migration code. It narrows the 12 November answer; the plan’s question 2 | confirmed |
+| 2026-11-30 | New: the polished alpha’s bar is the plan’s ten points; places off the main path may stay clean greybox, and the look pass is the spawn’s Option B and Wave A of the surface pass | [alpha-wrap-up](plans/alpha-wrap-up.md#design-review-30-november-2026), call 5 | Orchestrator | “Polished” had no recorded bar; this one is what a player meets on the route, and surfacing every area would roughly double the look work. The plan’s question 3 | confirmed |
+| 2026-11-30 | Default: the alpha’s ending is what is built (the ride, The Boogler’s hut, the card) with no new Boogler line; the meeting of the 12 November answer waits for his words | [alpha-wrap-up](plans/alpha-wrap-up.md#design-review-30-november-2026), call 8 | Orchestrator | The Boogler’s copy is his. The plan’s question 4 | confirmed |
+
 ### Garage step 4 answers, 24 November 2026
 
 Ruled in [the garage step 4 entry](decisions-rewards.md#d-2026-11-24-garage-step4-strong-window) (owner, 24 November 2026); moved word for word from [agent-calls](agent-calls.md).

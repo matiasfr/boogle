@@ -1,4 +1,4 @@
-> **30 November 2026.** Written by the orchestrator with the owner in the conversation, against main `6f3f99ef8` (world v98, with v99 in review). He said: "I want you to develop a plan and cue it at the top of the backlog after the current running tasks. And this task that I'm going to give you is, I want you to develop a plan to wrap up the development of this game to a polished alpha. Uh, in the near term, essentially cutting or postponing things, which aren't in the game. Uh, so that I can wind down development and provide a polished end to end game. leveraging as much of the work that we've already done as possible." The decision is recorded ([entry](../decisions-process.md#d-2026-11-30-alpha-wrap-up)). Jobs that were running when he said it finish; this plan takes every slot after them. Its [questions](#open-questions) each proceed on their recommendation.
+> **30 November 2026.** Written by the orchestrator with the owner in the conversation, against main `6f3f99ef8` (world v98, with v99 in review). He said: "I want you to develop a plan and cue it at the top of the backlog after the current running tasks. And this task that I'm going to give you is, I want you to develop a plan to wrap up the development of this game to a polished alpha. Uh, in the near term, essentially cutting or postponing things, which aren't in the game. Uh, so that I can wind down development and provide a polished end to end game. leveraging as much of the work that we've already done as possible." The decision is recorded ([entry](../decisions-process.md#d-2026-11-30-alpha-wrap-up)). Jobs that were running when he said it finish; this plan takes every slot after them. He answered its [questions](#open-questions) the same day ([entry](../decisions-process.md#d-2026-11-30-alpha-wrap-up-answers)).
 
 # Alpha wrap-up: finish what is in the game, then wind down
 
@@ -58,7 +58,7 @@ Each step is one job or a small batch. Steps 2 to 7 run side by side once step 1
 | **6. Look** | The look lane already running is kept and bounded: the spawn’s Option B slices, then the [route surface pass](route-surface-pass.md)’s Wave A on main-path places only, one pass each, no new cards. Wave B and anything off the path wait for his walk | The planned view-only slices | Done means 7 |
 | **7. Devices and speed** | A frame-time reading per area on HOTBOX, the phone-speed work his own session is doing, and his iPad taps (the remote device plan’s R2). A fix only where an area reads as broken | Readings run alone; fixes are fix-sized | Done means 8 |
 | **8. The acceptance runs** | The four runs of the [campaign outline](campaign-outline.md#1-what-alpha-means-for-boogle), cut to what this alpha claims: the bot and the loop (Done means 1), the room through a deploy (2), friends through a restart (3), devices (8). Then P1 fixes only | Proof jobs; the long run on command | A dated report, `docs/reports/alpha-acceptance.md`, with each run’s verdict |
-| **9. Wind down** | The game-design chapters brought to the game as built; the backlog reconciled (finished rows leave, postponed rows keep their words under one heading); open agent-calls sorted so he can confirm the defaults in bulk; the state file cut to what a returning session needs; merged worktrees and branches cleared; a page on how to pick the project up again and what keeps costing money while it rests. Then the hourly heartbeat and the daily tidy are switched off on his word | Docs and tidy jobs | He says it is the alpha; a tag marks the commit |
+| **9. Wind down** | The game-design chapters brought to the game as built; the backlog reconciled (finished rows leave, postponed rows keep their words under one heading); open agent-calls sorted so he can confirm the defaults in bulk; the state file cut to what a returning session needs; merged worktrees and branches cleared; a page on how to pick the project up again and what keeps costing money while it rests. The hourly heartbeat and the daily tidy keep going until then and are wound down once he accepts the alpha’s quality | Docs and tidy jobs | He says it is the alpha; a tag marks the commit |
 
 **How it is run.** The [flow decision](../decisions-process.md#d-2026-11-27-flow-one-pass-then-refine) stands: one pass, one look, one review where the stamp asks. The heartbeat keeps running through steps 0 to 8 and fills slots only from this plan. As the punch list empties it starts fewer jobs; it does not invent work to fill eight slots, which replaces the 28 November “empty queue is refilled” rule for as long as this plan is the checkpoint.
 
@@ -82,10 +82,10 @@ His words on each row stay in the backlog. “Postponed” means no new job unti
 | Persistent player accounts | Close | His read of three notes; step 5 of its plan closes then |
 | Chunk, cull and stream the world; device tests | Finish what the readings ask | Step 7 |
 | Grant’s P3 batch | Close | What is left moves to the punch list or the after-alpha list |
-| Friends drop in: the seat hold | **Postponed** ([question 1](#open-questions)) | Its [plan](friends-seat-hold.md) is on main, nothing built |
-| Shared pool, step 4 | **Postponed** (question 1) | Steps 1 to 3 are in the game and stay |
-| Garage choices: G-f | **Postponed** (question 1) | Its plan lands as docs |
-| Cargo trains of their own | **Postponed** (question 1) | Its reconciled plan lands as docs |
+| Friends drop in: the seat hold | **Suspended** (owner, 30 November) | Its [plan](friends-seat-hold.md) is on main, nothing built |
+| Shared pool, step 4 | **Suspended** (owner, 30 November) | Steps 1 to 3 are in the game and stay |
+| Garage choices: G-f | **Suspended** (owner, 30 November) | Its plan lands as docs |
+| Cargo trains of their own | **Suspended** (owner, 30 November) | Its reconciled plan lands as docs |
 | One live game: removing the Jump in rows | Postponed | The Jump in rows are hidden from players for the alpha if the walk finds a guest can reach them |
 | Small choices; the railhead traveller; turnouts; the ECS adoption | Postponed, as they were | Nothing |
 
@@ -101,24 +101,24 @@ Nothing here blocks the agents. In the order it helps most: answer the questions
 | --- | --- | --- |
 | 1 | Wrap up to a polished alpha: stop adding, finish what is in the game, wind down | Decided (owner, 30 November) |
 | 2 | “In the game” is what is on main and reachable when the running jobs land | Default (the orchestrator’s reading of his words) |
-| 3 | The co-op builds he approved the same morning that had not started are postponed | New; it narrows the [30 November co-op batch](../decisions-core-loop.md#d-2026-11-30-coop-lanes-recommendations) on his later words, so it is question 1 |
-| 4 | The world version is frozen in place of a migration path | New; it narrows the [12 November answer](../decisions-core-loop.md#d-2026-11-12-campaign-outline-answered) that the save path is built at the start of Alpha |
-| 5 | The alpha’s bar is the ten points above; off-path greybox may stay | New |
+| 3 | The co-op builds he approved the same morning that had not started are postponed | Decided (owner, 30 November, question 1): suspended |
+| 4 | The world version is frozen in place of a migration path | Decided (owner, 30 November, question 2) |
+| 5 | The alpha’s bar is the ten points above; off-path greybox may stay | Decided for the look (owner, 30 November, question 3); the ten points are a Default |
 | 6 | An unfinished thing on the route is finished, hidden or left, in that order; nothing is deleted | Default |
 | 7 | The heartbeat fills slots only from this plan and stops refilling an empty queue | Default; it replaces the [28 November rule](../decisions-process.md#d-2026-11-28-empty-queue-is-refilled) while this plan is the checkpoint |
-| 8 | The Alpha ending is what is built: the ride, The Boogler’s hut and the card, with no new Boogler line | Default; the meeting of the [12 November answer](../decisions-core-loop.md#d-2026-11-12-campaign-outline-answered) needs his words (question 4) |
+| 8 | The Alpha ending is what is built: the ride, The Boogler’s hut and the card, with no new Boogler line | Decided (owner, 30 November, question 4) |
 
-Calls 2 to 8 are logged in [agent-calls](../agent-calls.md) and proceed.
+Calls 2, 6 and 7 are logged in [agent-calls](../agent-calls.md) and proceed; calls 3, 4, 5 and 8 are answered.
 
 ## Open questions
 
-Each proceeds on its recommendation unless it says it waits.
+All five are answered (owner, 30 November, [entry](../decisions-process.md#d-2026-11-30-alpha-wrap-up-answers)); his answer follows each.
 
-1. **Are the co-op builds from this morning postponed?** The seat hold at Home, the shared pool’s step 4, cargo trains and Garage G-f were approved hours before this plan and none had started building. Recommended: **yes, all four wait until after the alpha**; each is new rules with a world bump and a review, which is the opposite of winding down. Port Quay’s automatic salt was already built and in review, so it lands. Say which, if any, he wants in the alpha.
-2. **Is the world version frozen?** Recommended: **yes, at the version on main when the running jobs land.** A room then survives every deploy with no migration code, and one last bump stays possible if a P1 fix needs it. The cost: a fix that changes a rule waits for that bump or is done another way.
-3. **How far does the look go?** Recommended: **the main path gets its one pass (the spawn’s Option B and Wave A of the surface pass); places off the path stay clean greybox**, and his walk decides on Wave B. The alternative, every area surfaced, is roughly twice the look work before the alpha.
-4. **What does the meeting at the ending say?** The ending today is the ride, The Boogler’s hut and a card, “You made it all the way back. Thanks for playing!”. The decided Alpha ending also has the meeting and one shared moment, and those are The Boogler’s, so the words are his. Recommended: **the alpha ships the ending as built, and a line from him goes in whenever he writes one.** This one waits on him only for the line itself.
-5. **When do the schedules stop?** Recommended: **the hourly heartbeat and daily tidy keep running until the acceptance report, then stop on his word**; he can stop them sooner at any time.
+1. **Are the co-op builds from this morning postponed?** The seat hold at Home, the shared pool’s step 4, cargo trains and Garage G-f were approved hours before this plan and none had started building. Recommended: **yes, all four wait until after the alpha**; each is new rules with a world bump and a review, which is the opposite of winding down. Port Quay’s automatic salt was already built and in review, so it lands. Say which, if any, he wants in the alpha. **Answered: suspended.** “let’s suspend the co-op builds that had not started”.
+2. **Is the world version frozen?** Recommended: **yes, at the version on main when the running jobs land.** A room then survives every deploy with no migration code, and one last bump stays possible if a P1 fix needs it. The cost: a fix that changes a rule waits for that bump or is done another way. **Answered: yes.**
+3. **How far does the look go?** Recommended: **the main path gets its one pass (the spawn’s Option B and Wave A of the surface pass); places off the path stay clean greybox**, and his walk decides on Wave B. The alternative, every area surfaced, is roughly twice the look work before the alpha. **Answered: yes, the main path.**
+4. **What does the meeting at the ending say?** The ending today is the ride, The Boogler’s hut and a card, “You made it all the way back. Thanks for playing!”. The decided Alpha ending also has the meeting and one shared moment, and those are The Boogler’s, so the words are his. Recommended: **the alpha ships the ending as built, and a line from him goes in whenever he writes one.** This one waits on him only for the line itself. **Answered: the ending ships as built.**
+5. **When do the schedules stop?** Recommended: **the hourly heartbeat and daily tidy keep running until the acceptance report, then stop on his word**; he can stop them sooner at any time. **Answered: they keep going for now, and wind down once he accepts the alpha’s quality**, which replaces “until the acceptance report”.
 
 ## Suspect or placeholder lines
 
