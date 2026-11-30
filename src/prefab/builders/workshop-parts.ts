@@ -53,7 +53,7 @@ export function workshopParts(kind: string, hw: number, hd: number) {
     }
     for (let i = 0; i < 4; i++)
       for (let j = 0; j < 4; j++)
-        b(-1.425 + i * 0.95, 0, 3.375 - j * 0.85, 0.92, 0.065, 0.82, [STONE, '#77746c', '#807d74'][(i + j) % 3]!);
+        b(-1.425 + i * 0.95, 0, 3.375 - j * 0.85, 0.91, 0.065, 0.82, [STONE, '#77746c', '#807d74'][(i + j) % 3]!);
   }
   if (kind === 'chimney') {
     // The chimney's brick breast, up to where the chimney starts (2.7 m over the floor), in its corner.
