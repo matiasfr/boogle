@@ -43,19 +43,13 @@ export function paintBoard(
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     const rows = lines.flatMap((line) => (line.startsWith('Thanks ') ? line.split(/(?<=,) /) : [line]));
-    const copper = lines[1]?.match(/^Copper (\d+ \/ \d+)$/);
-    const step = (ch * (copper ? 0.57 : 0.88)) / rows.length;
-    if (copper) {
-      g.fillStyle = '#ffd69b';
-      g.font = `900 ${ch * 0.36}px Figtree, system-ui, sans-serif`;
-      g.fillText(copper[1]!, cw / 2, ch * 0.2, cw * 0.92);
-    }
+    const step = (ch * 0.86) / rows.length;
     rows.forEach((line, i) => {
-      const y = ch * (copper ? 0.38 : 0.06) + step * (i + 0.5);
+      const y = ch * 0.05 + step * (i + 0.5);
+      const count = line.match(/^(?:Timber|Stone|Steel|Salt|Copper) (\d+) \/ (\d+)$/);
       g.fillStyle = '#fff5dc';
-      g.font = `900 ${step * 0.58}px Figtree, system-ui, sans-serif`;
+      g.font = `900 ${step * (count ? 0.9 : i === 0 ? 0.62 : 0.74)}px Figtree, system-ui, sans-serif`;
       g.fillText(line, cw / 2, y, cw * 0.9);
-      const count = lines[i]?.match(/^(?:Timber|Stone|Steel|Salt|Copper) (\d+) \/ (\d+)$/);
       if (!count) return;
       g.fillStyle = '#897968';
       g.fillRect(cw * 0.1, y + step * 0.34, cw * 0.8, step * 0.12);

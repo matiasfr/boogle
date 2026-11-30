@@ -278,7 +278,8 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
               }
             toy.commit();
             toy.mesh.visible = false;
-            return { kind, action, begin, topper, toy };
+            const aboveBoard = new Vector3(position.x, params.y + 2.55, position.z);
+            return { kind, action, begin, topper, toy, aboveBoard };
           })
         : [];
     const parts = kit
@@ -456,6 +457,7 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
           for (const c of p.choices) {
             // Empty hands can inspect a click target; occupied hands keep their touch action.
             c.action.growingPlot = growing;
+            c.action.displayAt = growing ? c.aboveBoard : undefined;
             c.action.click = growing;
             c.action.blocked = growing
               ? 'Needs ' +
