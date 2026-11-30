@@ -10,14 +10,14 @@ The one record of who is running what, and what the eight-job limit is counted f
 
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
-| CI: partition slow `test/railway-install.test.ts` & `test/railway-loader.test.ts` into balanced shard files | The greybox route | codex/split-slow-unit-tests-install-loader | follow-up wake, Codex Sol medium | 2026-11-30 01:40 | shipping in CI (`ship/matias-franco-0fca63a`) |
-| CI: partition slow `test/railway-trade.test.ts` & `test/railway-lap.test.ts` into balanced shard files | The greybox route | codex/split-slow-unit-tests-trade-lap | follow-up wake, Codex Sol medium | 2026-11-30 01:41 | shipping in CI (`ship/matias-franco-28abbfd`) |
 | Fix: grade Ring Island footbridge abutment b landing (`src/entities/ring-island/ground.ts`, `path.ts`, `view.ts`) | Terrain clean-up | codex/ring-island-abutment-b-landing | follow-up wake, Codex Astra medium | 2026-11-30 01:41 | shipping in CI (`ship/matias-franco-91f2583`) |
-| Proofs: Home court low-Detail/friend ring, Critters 2P friend scatter & High Gorge/Quay Lane C (`docs/reports/owed-proofs/`) | Critters and life for the new environments | codex/town-toys-and-critters-proofs | follow-up wake, Codex Astra medium | 2026-11-30 01:41 | shipping in CI (`ship/matias-franco-62ad3ce`) |
-| CI: partition slow `test/railway-gift.test.ts` & `test/railway-line2.test.ts` into balanced shard files | The greybox route | codex/split-slow-unit-tests-gift-line2 | the heartbeat, Codex Sol medium | 2026-11-30 02:09 | building on HOTBOX |
+| CI: partition slow `test/railway-gift.test.ts` & `test/railway-line2.test.ts` into balanced shard files | The greybox route | codex/split-slow-unit-tests-gift-line2 | the heartbeat, Codex Sol medium | 2026-11-30 02:09 | shipping in CI |
 | Fix: Bell Rock lower-deck & upper end-ramp z-fighting cleanup (`src/content/levels/leg2.ts`, `content/built/levels/bell.json`) | Terrain clean-up | codex/bell-upper-deck-zfight-cleanup | the heartbeat, Codex Astra medium | 2026-11-30 02:10 | building on HOTBOX |
 | CI: partition slow `test/railway-leg5-rules.test.ts`, `test/railway-r3b2-review.test.ts` & `test/railway-leg2-rules.test.ts` into balanced shard files | The greybox route | codex/split-slow-unit-tests-r3b2-leg2-leg5 | the heartbeat, Codex Sol medium | 2026-11-30 02:11 | building on HOTBOX |
 | Fix & proofs: `railway-return.ts` board-facing target & real-speed `train`/`deck`/`zero`/`duo` reload proofs (`dev/look/bots/railway-return.ts`) | The greybox route | codex/reload-facing-and-deck-proofs | the heartbeat, Codex Astra medium | 2026-11-30 02:11 | building on HOTBOX |
+| Fix: Home house bed/cabinet & forge workshop floor z-fighting cleanup (`src/content/prefabs/house.ts`, `workshop-kit.ts`) | Terrain clean-up | codex/home-interior-zfight-cleanup | follow-up wake, Codex Astra medium | 2026-11-30 02:19 | building on HOTBOX |
+| CI: partition slow `test/railway-train.test.ts`, `test/railway-trains.test.ts` & `test/railway-adapter.test.ts` into balanced shard files | The greybox route | codex/split-slow-unit-tests-train-trains-adapter | follow-up wake, Codex Sol medium | 2026-11-30 02:20 | building on HOTBOX |
+| CI: partition slow `test/review-town-b2.test.ts`, `test/railway-replicate.test.ts` & `test/railway-steel.test.ts` into balanced shard files | The greybox route | codex/split-slow-unit-tests-replicate-town-steel | follow-up wake, Codex Sol medium | 2026-11-30 02:20 | building on HOTBOX |
 
 ## Where the work stands
 
