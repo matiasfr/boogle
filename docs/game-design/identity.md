@@ -5,10 +5,9 @@
   browser (`boogle.name`, `boogle.color`). You pick them on your first visit's card (a friendly random name, which
   the die button beside it can reroll, and a
   random colour are already there; [first-run.md](first-run.md)), and every later visit goes straight in with them.
-- **Changing them.** The pause view's Room page has a You section: a name box and the colour swatches, saved as you
-  type or tap. The roster, the HUD list, your avatar, the floating name over you and plaque lines follow (presence on
+- **Changing them.** The pause view's Room page has a You section for your name. On the live railway, the opening You page holds the colour swatches. Changes save as you type or tap. The Pause roster, your avatar and the floating name over you follow (presence on
   its next beat; `who.set` within 3 s, [src/features/identity.ts](../../src/features/identity.ts)).
-- **Starting fresh.** On the main pause page, Start fresh turns into "Yes, start fresh" with a warning for 6 s; pressing it again forgets
+- **Starting fresh.** Under Pause → Options, Start fresh turns into "Yes, start fresh" with a warning for 6 s; pressing it again forgets
   this device's sign-in and reloads as a new guest. Name, colour, room visits, The Boogler's memory, mini-game and
   soapbox bests are cleared before the new game loads. Settings stay. Pid-keyed finds, wardrobe, reward claims and
   positions remain with their original person; they are never copied to the new guest. The server account and room

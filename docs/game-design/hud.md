@@ -13,7 +13,7 @@ answers"); the owner kept it (2026-11-01). Local and cosmetic: nothing here is s
   - _deny_ (falling two notes) when a press can't act ("Can't grow here").
   - _count_ per step of the haul count: a small bright clink, climbing with the run (falling when you pour), resetting
     after 0.6 s.
-  - _flap_ when a work-site plaque turns a row over: a quiet split-flap flutter (four tiny card clicks), louder the
+  - _flap_ was used when a classic work-site plaque turned a row over: a quiet split-flap flutter (four tiny card clicks), louder the
     nearer you stand, silent past about 28 m.
 - On phones the shared reward card sits above the action buttons in portrait and to their left in landscape.
 - **Motion** ([src/ui/ui-kit.css](../../src/ui/ui-kit.css)): shared duration and easing tokens and a `linear()` spring

@@ -139,7 +139,7 @@ heights, colliders and hook clearance are unchanged (Grant G26, 15 November).
 - Name: up to 16 characters, control and format characters stripped. Name and colour are kept in localStorage
   (`boogle.name`, `boogle.color`); a first visit's card offers a friendly random name and a random colour, later
   visits go straight in with them, and the pause view's Room page changes them ([identity.md](identity.md)).
-- Remote players show a floating name label; the HUD roster lists everyone, and the net chip says "Live · N on the
+- Remote players show a floating name label; the Pause roster lists everyone, and the net chip says "Live · N on the
   island", "Connecting" or "Solo".
 
 ---

@@ -24,7 +24,7 @@ Not covered: complete town interiors/furniture and room cutaways (coupled to gro
 
 ## Inspection
 
-The owner preferred the reference-guided build B from the recovery rack comparison. It is now `recovery-rack`, a static timber rack with three logs for Buddy-scale review; build A has been removed from the catalogue and source/build set. The unshipped slice-2 supply branch places this same GLB in the forge courtyard, with collision derived from its structure and 0–3 authored logs representing its accepted stock. Slice 2 owns placement and the full counted account. Previz must stay steered to the game's look. The comparison, owner verdict and historical evidence live in [rack-model-compare](../research/rack-model-compare.md).
+The owner preferred the reference-guided build B from the recovery rack comparison. It is now `recovery-rack`, a static timber rack with three logs for Buddy-scale review; build A has been removed from the catalogue and source/build set. The live railway uses this same GLB for recovery racks, with collision derived from its structure and 0–3 authored logs representing its accepted stock. Slice 2 owns placement and the full counted account. Previz must stay steered to the game's look. The comparison, owner verdict and historical evidence live in [rack-model-compare](../research/rack-model-compare.md).
 
 Production joins the rack's 26 static structural primitives into two material meshes at load, retaining the authored collision triangles and independently visible stock logs. The Place feeder similarly joins its static bed and rollers into one instanced steel assembly when the material layer is enabled; contact colours remain baked in each part's original space. Other kit parts retain their distinct materials, grain and moving pivots. These runtime joins leave the source GLBs and the stage's named-part catalogue unchanged.
 
@@ -42,7 +42,7 @@ Neutral studio uses linear HDR → Neutral → sRGB. The legacy Shipped frozen s
 
 The inspector counts triangles, vertices, material slots, unique geometry and texture dimensions/formats; hidden authored wear parts are included. Draw calls are measured from the completed stage render and include floor/reference/helpers, shadows and output. Estimated GPU bytes include geometry buffers and texture mip allocations (actual transcoded compressed mip byte lengths when available), exclude render targets/driver overhead and remain unknown when the texture allocation cannot be inferred. These are not device VRAM measurements.
 
-The generated catalogue checks source-plus-sidecar/output hashes, actual output byte budgets and expected clips at serve/build time. Defaults remain 1 MiB per asset and 12 MiB total downloads; sidecar overrides apply. Rebuild/reload after editing assets. Replaced preview mixers, materials and helpers are disposed, and the document owns its loader/sky lifetime. Two-version comparison is deferred; this version offers reproducible single-view links and Raw/As played comparison.
+The generated catalogue checks source-plus-sidecar/output hashes, actual output byte budgets and expected clips at serve/build time. Defaults remain 1 MiB per asset and 12 MiB total downloads; sidecar overrides apply. Rebuild/reload after editing assets. Replaced preview mixers, materials and helpers are disposed, and the document owns its loader/sky lifetime. Two-version comparison is planned, not built, not in the alpha; this version offers reproducible single-view links and Raw/As played comparison.
 
 ## Agent motion review
 
