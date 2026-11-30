@@ -27,7 +27,8 @@ const NORTH = { x: -Math.sin(RING_TABLE_DISPLAY.yaw), z: -Math.cos(RING_TABLE_DI
 export function createRingMapTable(owner: OwnedView) {
   const canvas = document.createElement('canvas');
   canvas.width = CW * DENSITY;
-  canvas.height = CH * DENSITY;
+  const cuePixels = 104;
+  canvas.height = (CH + cuePixels) * DENSITY;
   const g = canvas.getContext('2d')!;
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
@@ -38,9 +39,23 @@ export function createRingMapTable(owner: OwnedView) {
   const uv = plate.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.004, 0.996);
   const face = new THREE.PlaneGeometry(FACE_W, FACE_D).rotateX(-Math.PI / 2).translate(0, PLATE.y1 + 0.003, 0);
-  const geometry = mergeGeometries([plate, face])!;
+  // Stand the cue on the far edge so Buddy's head clears both rows on the approach.
+  const seam = cuePixels / (CH + cuePixels);
+  const faceUV = face.getAttribute('uv');
+  const cue = new THREE.PlaneGeometry(PLATE.w, 0.78).translate(0, PLATE.y1 + 0.39, -PLATE.d / 2);
+  const backing = new THREE.BoxGeometry(PLATE.w, 0.78, 0.05).translate(0, PLATE.y1 + 0.39, -PLATE.d / 2 - 0.026);
+  const backUV = backing.getAttribute('uv');
+  for (let i = 0; i < backUV.count; i++) backUV.setXY(i, 0.004, 0.996);
+  const cueUV = cue.getAttribute('uv');
+  for (let i = 0; i < faceUV.count; i++) {
+    faceUV.setY(i, seam + faceUV.getY(i) * (1 - seam));
+    cueUV.setY(i, cueUV.getY(i) * seam);
+  }
+  const geometry = mergeGeometries([plate, face, cue, backing])!;
   plate.dispose();
   face.dispose();
+  cue.dispose();
+  backing.dispose();
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'railway:ring-map-table';
   mesh.position.set(RING_MAP_TABLE.x, RING_MAP_TABLE.top, RING_MAP_TABLE.z);
@@ -68,6 +83,14 @@ export function createRingMapTable(owner: OwnedView) {
         scale,
         RING_TABLE_DISPLAY.stackGap,
       );
+      g.fillStyle = '#fff3d6';
+      g.fillRect(0, CH, CW, cuePixels);
+      g.fillStyle = '#2a1c10';
+      g.font = '900 46px Figtree, system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('← HIGH GORGE', CW / 2, CH + 27, CW - 12);
+      g.fillText('STEEL KIT →', CW / 2, CH + 78, CW - 12);
       steps = mapLabelSteps;
       map.needsUpdate = true;
     },
