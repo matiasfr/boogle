@@ -8,11 +8,11 @@ Pending the empty bot queue.
 
 ## 2. White Wall with a late friend
 
-Pending the empty bot queue. In the earlier v4 log, both room mirrors reached tick 38002, from 35348 at stage-in, with at most one tick between pages. The page warp clocks separately reached 1.63× and 1.60× against the requested 2×. The stop lever changed from latched to clear. The old predicate sampled only snapshots with a selected homeward stand and lowered step; the endpoint logs do not identify which train cleared the call.
+Pending the empty bot queue. In the earlier v4 log, both room mirrors reached tick 38002, from 35348 at stage-in, with at most one tick between pages. The page warp clocks separately reached 1.63× and 1.60× against the requested 2×. The stop lever changed from latched to clear. The earlier runner staged the pair around tick 35348. A seed-only train schedule reconstruction puts the first requested homeward stand at tick 35018, about 33 game seconds earlier. Both room mirrors kept advancing. The earlier logs do not name the train that cleared the second request. The timed runner takes the first witnessed coach stand after both guests reach the platform, records every stand separately from the step predicate, and re-requests the stop when the call clears.
 
 ## 3. Station 8 cart — passes
 
-`node .look/late-timing.ts --real rim` on `sea-open`. The loaded cart departed at tick 2447. Both accepted depot counts were 24 at tick 2781. The 334 rule ticks give **33.4 s** from loaded departure to accepted delivery at 1×. The page was on native 1×; the supplied runner did not sample page-clock deficit. Load 3.04 → 6.57, shared true. The page completed 55.1 game frames/s in the final health sample with no graphics errors. The earlier empty leg and the unload animation are outside the measured interval.
+`node .look/late-timing.ts --real rim` on `sea-open`. The loaded cart departed at tick 2447. Both accepted depot counts were 24 at tick 2781. The 334 rule ticks give **33.4 s** from loaded departure to accepted delivery at 1×. The page used native 1×. The first run did not sample a clock pair (load 3.04 → 6.57, shared true). The instrumented repeat, `node .look/late-timing-clock.ts --real rim`, matched both ticks and took 33.398 s on the page, a −0.002 s deficit (load 4.14 → 1.15, shared true). Both runs completed WebGPU frames with no graphics errors. The earlier empty leg and the unload animation are outside the measured interval.
 
 [Delivery still](alpha-proofs-timed/cart-delivered.png) shows rails on the left and the 24-log plaque beyond the foreground Station 8 board, which obscures much of the unloading area. The visible rail plaque still shows 0 during the unload animation.
 
