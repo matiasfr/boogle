@@ -96,6 +96,12 @@ export const descriptors: Record<string, AssetDescriptor> = {
     motion: { kind: 'none', source: 'assets/src/engine-diesel.py' },
     rootNote: 'Round 1. Use dieselView=standing, seated, compare or turn to inspect the cab and chassis.',
   },
+  'engine-cargo': {
+    label: 'Modern cargo engine',
+    category: 'kit',
+    rootNote: 'Cab end faces -Z. Use cargoView=turn, standing, seated or pair to inspect fit or compare with steam A.',
+    motion: { kind: 'none', source: 'assets/src/engine-cargo.py' },
+  },
   'passenger-car': {
     label: 'Passenger car (knifeboard)',
     category: 'kit',

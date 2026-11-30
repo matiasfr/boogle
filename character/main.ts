@@ -499,7 +499,9 @@ async function choose(reframe = true) {
         ? await (await import('./code-preview.ts')).codePreview(entry.codeId, kitPart, stagedBuddy)
         : state.asset === 'engine-diesel' && !state.node
           ? await (await import('./diesel-stage.ts')).dieselStage(q.get('dieselView'), kitPart, stagedBuddy)
-          : undefined;
+          : state.asset === 'engine-cargo' && !state.node
+            ? await (await import('./cargo-stage.ts')).cargoStage(kitPart, stagedBuddy, q.get('cargoView'))
+            : undefined;
     if (token !== generation) {
       code?.dispose();
       return;
@@ -533,6 +535,7 @@ async function choose(reframe = true) {
     select('clip').value = state.clip;
     duration = clips.find((clip) => clip.name === state.clip)?.duration ?? 0;
     if (state.asset === 'buddy' && state.chop !== 'off') duration = CHOP_PREVIEW_DURATION;
+    if (state.asset === 'engine-cargo' && !state.node && q.get('cargoView') === 'turn') duration = 8;
     if (diagnosticRate !== null) duration = (Math.PI * 2) / Math.abs(diagnosticRate);
     else if (entry.motion.kind === 'spin') duration = sailCycleSeconds();
     else if (entry.motion.kind === 'coach-steps') duration = COACH_REVIEW_SECONDS;

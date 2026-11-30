@@ -1,0 +1,9 @@
+{
+  "provenance": "Original Boogle mesh. GE ES44 wide safety cab and hood walkway; the flat lamp-bearing face of a Class 66. The silhouette and proportions are Boogle's.",
+  "budgetKB": 256,
+  "hoodHalfWidth": 0.58,
+  "hoodHeight": 1.5,
+  "railHeight": 0.65,
+  "accent": "ffc32d",
+  "notes": "Cab faces the coupling end (-Z), with a two-pane outlook there and an outlook over the hood in +Z. Both buffers retain A's 0.3375 m projection. New bodywork stays inside the frame ahead (+Z). Game wheel batch at A's axle centres, no steam rods. Same engine.json frame, cab and stool."
+}

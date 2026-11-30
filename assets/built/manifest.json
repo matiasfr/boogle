@@ -444,5 +444,20 @@
       "wing_paint_platform",
       "wing_paint_truck"
     ]
+  },
+  "engine-cargo": {
+    "source": "engine-cargo.py",
+    "sourceHash": "1946f3699f7fe746",
+    "outHash": "33cc941de147072b",
+    "rawBytes": 237896,
+    "bytes": 52436,
+    "triangles": 5716,
+    "nodes": [
+      "engine_body",
+      "engine_door",
+      "engine_stool"
+    ],
+    "animations": [],
+    "textures": []
   }
 }
