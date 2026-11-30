@@ -209,7 +209,7 @@ test('authored layouts reject malformed geometry and mixed expanded data before 
   );
   const resolved = validation.loadLevelArtifact(bell, definitions);
   // Bell's expanded bridge, lower platform framing, signs and bank prefab.
-  assert.equal(resolved.placements.length, 101);
+  assert.equal(resolved.placements.length, 102);
   assert.ok(!('layout' in resolved));
   assert.deepEqual(
     { ...metadata, format: 'boogle-level', place: 'empty', placements: [] },
