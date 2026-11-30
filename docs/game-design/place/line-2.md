@@ -103,9 +103,7 @@ a bent with `head`) or crossover (Far Head's, Ring Island's), and a train Q7 tur
 track instead of jumping across (it once jumped 4 m for a tick). The levers of the **Railhead** (east: way home, live
 once Q7 is laid, sliding with the railhead and offering no prompt while it moves; west: chained until the rivet) and
 **Ring Island** (east: way home, live from the rivet; west: chained) are drawn on those platforms; a chained lever's
-plaque names the halt that opens next. Not yet: the laying machine does not travel out onto the deck (it stays parked
-at the pier head while the deck drops in, then leaves the scene once Q7 is laid: line 2 runs through where it stood), the halt displays' map keeps v26's six stops (the Railhead's and Ring
-Island's names do not fit the 320 x 256 faces beside the Pier's). Not tested on a device.
+plaque names the halt that opens next. The laying machine stays parked at the pier head while the deck drops in, then leaves the scene once Q7 is laid: line 2 runs through where it stood. The halt displays name the Railhead once Q7 is laid and light Ring Island once the rivet is struck. Not tested on a device.
 
 **The railhead and the gap (11 November 2026, R4b; step 4b; calls 14, 16, 49, 51).** Once Q7 is laid line 2 runs on
 from the pier head over **bents 7-13** (u 140-260 m, bowing down 4% to 14.7 m), and every metre a train can stand on has
@@ -177,8 +175,7 @@ counterweight's dip), and is never pinned.
 **The pennant (11 November, owner: "it should maybe be on it's own pole").** The cream pennant that makes the raised leaf
 readable from Home is not on the leaf: it flies from its own fixed pole on a footing in the sea beside the hinge pier
 (island side, out past the Way's left edge), never moves, and stays up after the Meet. Local presentation, no collider.
-**Not built yet:** the splash, the creak on the pawl, the lit bracket, the rivet's glint, and a tumble for the one walked
-clear. Not tested on a device.
+The rivet glints once the leaf lands. Not tested on a device.
 
 **The island halt's foot crossing (12 November 2026; [ring-island-crossing](../../plans/ring-island-crossing.md), steps 1
 and 2).** The two platforms at Ring Island are joined by a walked way over both tracks at their south end (the Way's
