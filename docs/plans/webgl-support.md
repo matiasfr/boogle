@@ -58,6 +58,12 @@ The HOTBOX production preview reached `boot:interactive` offline on WebGPU (NVID
 | 1×, GL framebuffer multisamples 0 | [WebGPU still](webgl-support/step5-home-gpu-1x.jpg) | [GL2 still](webgl-support/step5-home-gl-1x.jpg) | 11 / 10 slots, one draw each |
 | 4×, GL framebuffer multisamples 4 | [WebGPU still](webgl-support/step5-home-gpu-4x.jpg) | [GL2 still](webgl-support/step5-home-gl-4x.jpg) | 11 / 11 slots, one draw each |
 
+### Step 6 results
+
+On HOTBOX both backends reached a server-accepted first T1 log and completed the station. Under deliberate GL context loss, the friend delivered 24 logs. Manual Reload returned the GL player to the same room with those 24 logs and advancing frames. Acceptance added the missing room link to the loss dialog and fixed GL warm-up polling a deleted program. The final GL route and four views returned zero GL errors. Desktop integrated graphics and GL-only mobile hardware remain untested.
+
+[Measurements, commands and both backends’ inspected stills](../reports/webgl-step6-acceptance.md) · [Submerged posts](webgl-support/step6-water-gl.jpg) · [Ring](webgl-support/step6-ring-gl.jpg) · [High Gorge](webgl-support/step6-gorge-gl.jpg) · [Canopy](webgl-support/step6-canopy-gl.jpg) · [Recovery](webgl-support/step6-recovery.jpg)
+
 ## What the pinned renderer actually implements
 
 Paths and line numbers below refer to the baseline. Three paths are relative to node_modules/three/src. package.json:104 permits ^0.187.0, package-lock.json:4534 installs exactly 0.187.0.

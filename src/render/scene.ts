@@ -162,6 +162,7 @@ function stopGraphics(cause: string, message: string) {
       recovery.className = 'card';
       recovery.setAttribute('aria-labelledby', sub.id);
       recovery.append(sub, enter);
+      showRoomLink(sub, location.href);
       recovery.addEventListener('cancel', (event) => event.preventDefault());
       document.body.append(recovery);
       document.getElementById('lobby')?.setAttribute('hidden', '');
@@ -268,7 +269,11 @@ export const rendererReady = initializeRenderer().then((r) => {
     const samples = probeSceneSamples(webgl(), renderer.samples);
     // r187 reads this getter-only field for offscreen targets (including PassNode).
     (renderer as unknown as { _samples: number })._samples = samples;
-    (renderer.backend as unknown as { trackTimestamp: boolean }).trackTimestamp = false;
+    const backend = renderer.backend as unknown as { trackTimestamp: boolean; parallel: unknown };
+    backend.trackTimestamp = false;
+    // r187 polls a deleted program indefinitely if its pipeline is retired during compileAsync.
+    // Use its ordinary GL link path within our existing budgeted warm-up batches.
+    backend.parallel = null;
   } else {
     // three ignores deliberate destruction. Observe it too so a forced loss exercises the real recovery path.
     const device = webgpu();
