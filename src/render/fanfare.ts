@@ -28,9 +28,8 @@ function noise(ctx: AudioContext) {
 // Quieter the further the camera is from (x, z).
 export const near = (x: number, z: number) =>
   1 / (1 + ((camera.position.x - x) ** 2 + (camera.position.z - z) ** 2) / 400);
-function tone(type: OscillatorType, f0: number, f1: number, at: number, dur: number, vol: number) {
+function tone(type: OscillatorType, f0: number, f1: number, at: number, dur: number, vol: number, a = getAudio()) {
   vol *= dbToGain(audioSettings.minisDb);
-  const a = getAudio();
   if (!a) return;
   const { ctx, out } = a;
   const t = ctx.currentTime + at;
@@ -90,14 +89,25 @@ export function fanfare(big: boolean, vol = 1) {
  * follows has its own), so two stingers never stack. */
 export function actSting() {
   if (performance.now() - lastFanfare < 10_000) return;
+  playChords(getAudio());
+}
+export function playRouteMusic() {
+  const audio = getAudio('music');
+  if (!audio) return;
+  const gain = audio.ctx.createGain();
+  gain.connect(audio.out);
+  playChords({ ctx: audio.ctx, out: gain });
+  return () => gain.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.02);
+}
+function playChords(audio: ReturnType<typeof getAudio>) {
   [
     [0, 7, 12],
     [5, 12, 17],
   ].forEach((chord, c) =>
     chord.forEach((s) => {
       const f = 196 * 2 ** (s / 12);
-      tone('triangle', f, f * 1.005, c * 0.32, 1.1, 0.16);
-      tone('sine', f * 2, f * 2, c * 0.32, 0.8, 0.04);
+      tone('triangle', f, f * 1.005, c * 0.32, 1.1, 0.16, audio);
+      tone('sine', f * 2, f * 2, c * 0.32, 0.8, 0.04, audio);
     }),
   );
 }
