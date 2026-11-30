@@ -106,6 +106,21 @@
       "engine_stool"
     ]
   },
+  "engine-diesel": {
+    "source": "engine-diesel.py",
+    "sourceHash": "55792ab7d601ef03",
+    "outHash": "ea167f585b3ace5b",
+    "rawBytes": 134136,
+    "bytes": 30480,
+    "triangles": 4010,
+    "nodes": [
+      "engine_body",
+      "engine_door",
+      "engine_stool"
+    ],
+    "animations": [],
+    "textures": []
+  },
   "feeder-roller": {
     "source": "feeder-roller.py",
     "sourceHash": "33c90b849d25aa5b",

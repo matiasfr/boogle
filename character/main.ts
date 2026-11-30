@@ -497,7 +497,9 @@ async function choose(reframe = true) {
     const code =
       entry.sourceKind === 'code'
         ? await (await import('./code-preview.ts')).codePreview(entry.codeId, kitPart, stagedBuddy)
-        : undefined;
+        : state.asset === 'engine-diesel' && !state.node
+          ? await (await import('./diesel-stage.ts')).dieselStage(q.get('dieselView'), kitPart, stagedBuddy)
+          : undefined;
     if (token !== generation) {
       code?.dispose();
       return;
@@ -609,6 +611,7 @@ function updateLink() {
   const url = new URL(location.href);
   url.search = '';
   const p = url.searchParams;
+  if (state.asset === 'engine-diesel' && q.has('dieselView')) p.set('dieselView', q.get('dieselView')!);
   for (const [key, value] of Object.entries({
     asset: state.asset,
     node: state.node,

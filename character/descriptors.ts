@@ -90,6 +90,12 @@ export const descriptors: Record<string, AssetDescriptor> = {
       source: 'assets/src/engine.py; rods follow the wheel angle and doors swing in src/entities/railway/train-view.ts',
     },
   },
+  'engine-diesel': {
+    label: 'Hood diesel',
+    category: 'kit',
+    motion: { kind: 'none', source: 'assets/src/engine-diesel.py' },
+    rootNote: 'Round 1. Use dieselView=standing, seated, compare or turn to inspect the cab and chassis.',
+  },
   'passenger-car': {
     label: 'Passenger car (knifeboard)',
     category: 'kit',
