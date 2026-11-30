@@ -243,7 +243,14 @@ export function line2Rides(bot: Bot) {
     }
     // At Village the car stops beside the outbound lever. Jump across its side here;
     // aiming diagonally for the island centre can run the rider into the side of the car.
-    const landing = arrivalId === HALT.village2 ? arrival.lever.find((h) => h.dir === 1)! : arrival;
+    let landing: { x: number; z: number } = arrival;
+    if (arrivalId === HALT.village2) {
+      // The levers stand on opposite edges. Finish the jump on the deck between them
+      // so reaching the near lever in midair cannot leave the rider on the car.
+      const near = arrival.lever[0]!;
+      const far = view().halts.find((h) => h.line === 0 && h.stop === 0)!.lever[0]!;
+      landing = { x: (near.x + far.x) / 2, z: (near.z + far.z) / 2 };
+    }
     await hopTo(landing.x, landing.z, `stepped across to the ${arrival.name} halt`, 12000, 0.5);
     await until(() => !aboard() && me.coyote > 0, 'stepped off the train onto the halt', 10000);
     return { slot, row, train, aboard };
