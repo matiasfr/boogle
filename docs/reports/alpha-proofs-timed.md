@@ -11,9 +11,7 @@ The queue was empty before launch. Load 9.40 → 0.66, shared false. Both pages 
 - [Purchase on both pages](alpha-proofs-timed/quay-purchase.jpg) shows the two blue players and the new floor and upright posts from opposite sides of the lot.
 - [Install on both pages](alpha-proofs-timed/quay-installed.jpg) shows the red engine on the table, North–south selected and the green Installed label for Quick.
 
-## 2. White Wall with a late friend
-
-The 1× retry is in progress. In the earlier v4 log, both room mirrors reached tick 38002, from 35348 at stage-in, with at most one tick between pages. The page warp clocks separately reached 1.63× and 1.60× against the requested 2×. The stop lever changed from latched to clear. The earlier runner staged the pair around tick 35348. A seed-only train schedule reconstruction puts the first requested homeward stand at tick 35018, about 33 game seconds earlier. Both room mirrors kept advancing. The earlier logs do not name the train that cleared the second request. The timed runner takes the first witnessed coach stand after both guests reach the platform, records every stand separately from the step predicate, and re-requests the stop when the call clears.
+## 2. White Wall with a late friend — still open In the earlier v4 log, both room mirrors reached tick 38002, from 35348 at stage-in, with at most one tick between pages. The page warp clocks separately reached 1.63× and 1.60× against the requested 2×. The stop lever changed from latched to clear. The earlier runner staged the pair around tick 35348. A seed-only train schedule reconstruction puts the first requested homeward stand at tick 35018, about 33 game seconds earlier. Both room mirrors kept advancing. The earlier logs do not name the train that cleared the second request. The timed runner takes the first witnessed coach stand after both guests reach the platform, records every stand separately from the step predicate, and re-requests the stop when the call clears.
 
 `node --import ./test/helpers/rail-no-audit.ts .look/alpha-two-wall-timed.ts wall --players 2 --warp-speed 2`, from `lap-ride`. Both visible pages recorded three homeward stands with engine, flatbed and kit car before the first homeward rider coach. The coach stood at tick 39157. At tick 39161 both pages read the two right-hand steps at −90° toward the occupied west platform, with both left-hand steps stowed at 0°. Both attempted the front right step and stayed off the coach as it departed. The first approach placed the players down on the track bed beside the platform. The retry starts their jump farther back on the platform.
 
@@ -21,6 +19,12 @@ At 2×, load 3.29 → 0.32, shared false. Both mirrors ended at tick 39232 with 
 
 - [Coach standing](alpha-proofs-timed/wall-step.jpg) shows the red coach alongside the tan platform in both views. The crowd and player models obscure most of the step area.
 - [First boarding attempt](alpha-proofs-timed/wall-attempt.jpg) shows the two blue players below the platform edge as the coach starts away.
+
+The same command with `--warp-speed 1` saw the same types of train stand and the same step sides. Player 1 rode away on the coach roof and received **Request stop: Stack head 3** (tick 39248). Player 2 stayed on the track after the jump attempt (tick 39258). The two-player boarding and homeward transfer remain unverified.
+
+The queue was empty at launch and another bot joined during the 1× retry. Load 3.88 → 2.01, shared true. The sampled page clock deficits were 0.000 s on both pages at 1×. Peak world-clock deficits were 0.143 and 0.060 s with one tick peak gap. Both mirrors ended at tick 39262. The clock check passed and both WebGPU pages completed frames with empty health error lists.
+
+[Real-speed boarding retry](alpha-proofs-timed/wall-retry.jpg) shows player 1 upright on the red coach roof with the stop prompt, and player 2 on the track with the train ahead.
 
 ## 3. Station 8 cart — passes
 
