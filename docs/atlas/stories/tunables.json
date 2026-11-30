@@ -11,14 +11,14 @@
     },
     {
       "go": [["you.features", "you.world"]],
-      "text": "Haul yield submits a bounded lockstep request with its expected revision. The server checks its explicitly assigned controller. Queued is not applied; refusals have correlated receipts.",
-      "cite": [{ "op": "tune.commit" }, { "file": "src/world/rules/tune.ts" }]
+      "text": "A rail tune.commit carries a request ID and expected revision. The server checks the assigned controller, value bounds and revision. The receipt identifies the request and reports the applied revision.",
+      "cite": [{ "file": "src/world/rules/tune.ts", "symbol": "installRailTune" }]
     },
     {
       "hl": ["you.world", "fr.world"],
-      "text": "The eight haul keys apply at their stamped tick and remain hashed. Rail values instead go through the ordered server command boundary: the server applies on arrival, checkpoints a commit before acknowledging it, and both peers mirror its global tuneValue and tuneRev rows. Development shape changes reset the namespace.",
+      "text": "The server applies rail tuning in command order and checkpoints a commit before acknowledging it. Both peers mirror the global tuneValue and tuneRev rows. Development shape changes reset the namespace.",
       "cite": [
-        { "state": "tune" },
+        { "state": "railTune" },
         { "file": "src/sim/tune.ts" },
         { "file": "src/world/classic-replicate.ts" },
         { "file": "src/world/server-ops.ts" }
