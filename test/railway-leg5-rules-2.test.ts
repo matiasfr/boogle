@@ -1,4 +1,4 @@
-// Partition 1/2 of the leg5 rules cases.
+// Wall service health.
 import { leg5RulesShard } from './helpers/railway-leg5-rules.ts';
 
 leg5RulesShard(1);

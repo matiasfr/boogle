@@ -1,3 +1,3 @@
 import { railwayLapRules } from './helpers/railway-lap.ts';
 
-railwayLapRules();
+railwayLapRules(0);

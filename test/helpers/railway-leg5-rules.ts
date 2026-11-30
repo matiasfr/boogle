@@ -18,10 +18,12 @@ import { legRailheadHold } from '../../src/sim/railway-sys-route-kit.ts';
 import { account, act, advance, apply, buildSeedWorld, invariant, unaudited } from './rail.ts';
 import { routeRulesShard } from './railway-route-rules.ts';
 
-export function leg5RulesShard(shard: 0 | 1) {
-  // Keep the Wall service and cave relay cases in separate files.
+export function leg5RulesShard(shard: 0 | 1 | 2) {
   if (shard === 1) {
     routeRulesShard(4);
+    return;
+  }
+  if (shard === 2) {
     test('each outward yard preserves the next section kit deadline after a pause', async (t) => {
       assert.deepEqual(
         TRADE.yards.filter((y) => 'dir' in y).map((y) => y.goods),
