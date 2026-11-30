@@ -6,7 +6,7 @@
 // (Designed for drop-in) and 9 (Leave something for the next visitor: you hear what the others did).
 import { rules, railwayMirror } from '../world/game-world.ts';
 import './welcome-back.css';
-import { publishWelcomeRows, setWelcomeDestination } from '../player/welcome-board.ts';
+import { publishWelcomeRows, setWelcomeDestination, setWelcomePickRefresh } from '../player/welcome-board.ts';
 import { workSite, worksThanks } from '../sim/railway-queries-gift.ts';
 import { roomWorks } from '../sim/railway-queries-room.ts';
 import { defineKind, despawn, spawn, type GameEntity } from '../entity/entity.ts';
@@ -181,6 +181,8 @@ function refreshLiveRow(now: number) {
   lastLive = live;
   publishWelcomeRows(live ? [...arrival.rows.slice(0, -1), live] : arrival.rows);
 }
+
+setWelcomePickRefresh(() => refreshLiveRow(performance.now()));
 
 function show(lines: string[]) {
   const card = document.createElement('div');

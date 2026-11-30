@@ -150,6 +150,7 @@ export function createHostedRoom({
               z: p[2],
               at,
               pid: client.pid,
+              riding: (client.d as { riding?: unknown }).riding,
               ...booglerActivity((client.d as { bg?: unknown }).bg),
             }
           : null;

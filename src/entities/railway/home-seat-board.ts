@@ -35,7 +35,7 @@ export function installHomeSeatBoard(
   let pending: number | false = false;
   let asked = false;
   const note = (text: string) => Object.assign(handsNote, { text, until: performance.now() + 3500 });
-  const info = () => {
+  const info = (fresh = false) => {
     const session = railwayCommands(),
       mirror = railwayMirror;
     if (!session?.read.ready() || !mirror?.synced()) return null;
@@ -44,7 +44,7 @@ export function installHomeSeatBoard(
       a = account(w, pid);
     const held = mirror.seats.hold(pid);
     const hold = held?.epoch === session.read.debug().epoch ? held : undefined;
-    const target = welcomeDestination();
+    const target = welcomeDestination(fresh);
     const trip = target && directStop(w, target.line, target.stop);
     const visit = trip && mirror.seats.visit(trip.line);
     const loaded = !!(
@@ -63,7 +63,7 @@ export function installHomeSeatBoard(
     return { session, hold, target, trip, visit, loaded, full, w };
   };
   function press(expected: ReturnType<typeof info>) {
-    const s = info();
+    const s = info(true);
     if (
       !nearby() ||
       !s ||
@@ -188,8 +188,9 @@ export function installHomeSeatBoard(
         note('Request ' + RAIL_LINES[ticket.line]!.halts[ticket.stop]!.name + ' on board');
       asked = true;
     } else if (ticket && !h && !asked && aboard()?.id !== playerCarId(ticket.slot)) {
+      const current = railwayMirror?.seats.visit(ticket.line)?.visit === ticket.visit;
       ticket = undefined;
-      note(s?.loaded ? 'Seat released' : 'Train departed');
+      if (s) note(current || s.loaded ? 'Seat released' : 'Train departed');
     }
     let row = '';
     if (near && s && (h || s.target)) {

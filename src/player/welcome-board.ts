@@ -1,7 +1,14 @@
 // Browser-local sign text. A hall mounted after the welcome card still receives the latest rows.
 export type WelcomeDestination = { pid: string | null; name: string; line: number; stop: number };
 let destination: WelcomeDestination | null = null;
-export const welcomeDestination = () => destination;
+let refreshPick: (() => void) | undefined;
+export function setWelcomePickRefresh(fn: () => void) {
+  refreshPick = fn;
+}
+export const welcomeDestination = (fresh = false) => {
+  if (fresh) refreshPick?.();
+  return destination;
+};
 export function setWelcomeDestination(next: WelcomeDestination | null) {
   destination = next;
 }

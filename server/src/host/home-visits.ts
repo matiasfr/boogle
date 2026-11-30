@@ -3,10 +3,10 @@ import { directStop, homeLines, homeStand, projectHome, type HomeVisit } from '.
 import { account, beam, boiler, line, rail, train } from '../../../src/sim/railway-rows.ts';
 import { runningLine, trainStops } from '../../../src/sim/railway-queries-trains.ts';
 import { RAIL_TRAINS, RAIL_LINES } from '../../../src/sim/railway-lines.ts';
-import { TRAIN_PHASE } from '../../../src/sim/railway-train.ts';
+import { TRAIN_PHASE, trainAlong } from '../../../src/sim/railway-train.ts';
 import { railLinePoint } from '../../../src/sim/railway-line-path.ts';
 import type { World } from '../../../src/ecs/index.ts';
-import type { SeatHold } from '../../../src/sim/seats.ts';
+import { playerCarId, type SeatHold } from '../../../src/sim/seats.ts';
 import type { ServerEdit, ServerOpContext } from '../../../src/world/server-ops.ts';
 import type { RailwayPosition } from './railway-supply.ts';
 
@@ -22,6 +22,7 @@ export function homeVisits(
   const bound = new Set<number>();
   const identified = new Set<number>();
   let sequence = 0;
+  let currentTick = 0;
   let key = '';
   let revisionSeen = -1;
   // A scheduled arrival or turn already included in the projection is not a timetable change.
@@ -68,6 +69,7 @@ export function homeVisits(
     visits,
     clear,
     update(tick: number, hasHolds = false) {
+      currentTick = tick;
       const w = world();
       if (rail(w).trains < 0 || (!hasHolds && !positions().some((p) => fresh(p) && nearPost(p)))) return clear();
       for (const [l, v] of visits) {
@@ -147,7 +149,33 @@ export function homeVisits(
     },
     reaches(pid: string, h: SeatHold, actor: ServerOpContext['actor']) {
       const p = positions().find((p) => p?.pid === pid);
-      if (!p || !fresh(p) || !homeStand(world(), h.slot)) return false;
+      if (!p || !fresh(p)) return false;
+      if (!homeStand(world(), h.slot)) {
+        // A guest can catch the car before its Home stand. Match the Owner's fresh platform frame
+        // to the assigned car and to the host's running track at the sample time.
+        const ride = p.riding;
+        if (
+          !Array.isArray(ride) ||
+          ride.length !== 5 ||
+          ride[0] !== playerCarId(h.slot) ||
+          !ride.slice(1).every(Number.isFinite) ||
+          Math.abs(ride[1]) > 1.6 ||
+          Math.abs(ride[3]) > 2.1 ||
+          ride[2] < 0 ||
+          ride[2] > 2.8 ||
+          p.y === undefined
+        )
+          return false;
+        const row = train(world(), h.slot);
+        if (row.phase === TRAIN_PHASE.SHED || runningLine(world(), h.slot) !== h.line) return false;
+        const sampleTick = Math.max(row.depart, currentTick - (now() - p.at) / 100);
+        const centre = railLinePoint(h.line, trainAlong(row, h.line, sampleTick));
+        return (
+          Math.hypot(p.x * 100 - centre.x, p.z * 100 - centre.z) <= 750 &&
+          actor.reach(p.x * 100, p.z * 100, 350) &&
+          actor.height(p.y * 100, 180)
+        );
+      }
       const halt = RAIL_LINES[h.line]!.halts[0]!;
       const centre = railLinePoint(h.line, halt.s);
       return (
