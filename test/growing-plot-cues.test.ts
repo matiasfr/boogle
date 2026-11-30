@@ -4,17 +4,17 @@ import test from 'node:test';
 import { paintBoard, growingLines } from '../src/entities/town/plot-board.ts';
 test('the Quay board names the automatic salt delivery', () => {
   const lines = growingLines(0, 0, 8, 16, '', 'Salt');
-  assert.deepEqual(lines.slice(1), ['[Placeholder: Salt 8 / 16]', 'Saltpan trains bring salt']);
+  assert.deepEqual(lines.slice(1), ['Salt 8 / 16', 'Saltpan trains bring salt']);
   assert.deepEqual(growingLines(0, 0, 16, 16, '', 'Salt').slice(1), [
-    '[Placeholder: Salt 16 / 16]',
-    '[Placeholder: Build Plot 1 first]',
+    'Salt 16 / 16',
+    'Build Plot 1 first',
   ]);
 });
 test('a full Canopy copper count names the first plot as the missing step', () => {
   assert.match(growingLines(0, 0, 8, 16, '', 'Copper').at(-1)!, /High Gorge trains bring copper/);
   assert.deepEqual(growingLines(0, 0, 16, 16, '', 'Copper').slice(1), [
-    '[Placeholder: Copper 16 / 16]',
-    '[Placeholder: Build Plot 1 first]',
+    'Copper 16 / 16',
+    'Build Plot 1 first',
   ]);
 });
 for (const [name, timber, stone] of [
@@ -32,7 +32,7 @@ for (const [name, timber, stone] of [
         timber,
         have(stone),
         stone,
-        name === 'Ring donor 10 / 1' ? '[Placeholder: Thanks 10 / 1]' : '',
+        name === 'Ring donor 10 / 1' ? 'Thanks 10 / 1' : '',
         name === 'Quay' ? 'Salt' : 'Stone',
       );
       const bars: number[] = [];
@@ -51,12 +51,8 @@ for (const [name, timber, stone] of [
       paintBoard({ g: g as unknown as CanvasRenderingContext2D, cw: 100, ch: 60 }, lines);
       assert.deepEqual(bars, [...(timber ? [(80 * have(timber)) / timber] : []), (80 * have(stone)) / stone]);
       assert.deepEqual(text, lines);
-      if (timber) assert.ok(lines.includes('[Placeholder: Timber ' + have(timber) + ' / ' + timber + ']'));
-      assert.ok(
-        lines.includes(
-          '[Placeholder: ' + (name === 'Quay' ? 'Salt' : 'Stone') + ' ' + have(stone) + ' / ' + stone + ']',
-        ),
-      );
+      if (timber) assert.ok(lines.includes('Timber ' + have(timber) + ' / ' + timber));
+      assert.ok(lines.includes((name === 'Quay' ? 'Salt' : 'Stone') + ' ' + have(stone) + ' / ' + stone));
       if (name === 'Quay' && have(stone) < 16) assert.match(lines.join(' '), /Saltpan trains/);
     });
 }

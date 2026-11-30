@@ -49,7 +49,7 @@ function canopyPlot(owner: OwnedView, second: boolean) {
     slot: second ? 49 : 48,
     event: 'chime',
     id: second ? 'canopy.chime.49' : 'canopy.chime',
-    verb: '[Placeholder: Ring wind chime]',
+    verb: 'Ring wind chime',
     at: striker,
     calls: chimeCalls(),
     built: () => active === 11,

@@ -101,7 +101,7 @@ const HOUSE_BUILT: JumpLand = { x: 890, y: 17.2, z: 22, yaw: -2.076 };
 export const JUMPS: readonly Jump[] = [
   { stage: 'start', label: 'From the beginning', line: 'A fresh world, nothing built' },
   { stage: 'awake', label: 'Just woke', line: "The track layer is awake; T1's logs are next" },
-  { stage: 't1-laid', menu: false, label: 'Station 1 laid', line: 'Station 2 takes logs and stone (placeholder)' },
+  { stage: 't1-laid', menu: false, label: 'Station 1 laid', line: 'Station 2 takes logs and stone' },
   {
     stage: 'q1-done',
     label: 'Cart starts',
@@ -369,7 +369,7 @@ export const JUMPS: readonly Jump[] = [
     stage: 'notch-open',
     menu: false,
     label: 'Notch open',
-    line: 'Open the Notch barrier at Canopy Town (placeholder)',
+    line: 'Open the Notch barrier at Canopy Town',
   },
   {
     stage: 'lap-ride',
@@ -382,24 +382,24 @@ export const JUMPS: readonly Jump[] = [
     stage: 'notch-reached',
     menu: false,
     label: 'Notch reached',
-    line: 'Take the lantern at Lantern Notch (placeholder)',
+    line: 'Take the lantern at Lantern Notch',
     land: near(rowSide('bay', RAIL_LEGS[6]!.sections[0]!.toCm, 480, 90, 400), 0, 0, 7.9, RAIL_GRANTS[3]!.at),
   },
   {
     stage: 'causeway-open',
     menu: false,
     label: 'Causeway open',
-    line: 'Build the causeway to the Original Island (placeholder)',
+    line: 'Build the causeway to the Original Island',
     land: betweenRackAndFrame(7, 0),
   },
   {
     stage: 'island-reached',
     menu: false,
     label: 'Island reached',
-    line: 'Arrive (placeholder)',
+    line: 'Ring in at the Original Island',
     land: near(rowSide('ns', RAIL_LEGS[7]!.sections[0]!.toCm, 480, 90, 400), 0, 0, 4.9, RAIL_ARRIVAL),
   },
-  { stage: 'arrived', menu: false, label: 'Arrived', line: 'Arrived (placeholder)' },
+  { stage: 'arrived', menu: false, label: 'Arrived', line: 'All lines connected' },
   // Garage step 4 (docs/plans/garage-step4.md, step 3): placeholder tooling copy for the owner, no landings (the usual
   // spawn at Home is the post's side of the island; trade-held's train stands at Bell Rock, which canopy-open's note
   // above keeps unlanded).

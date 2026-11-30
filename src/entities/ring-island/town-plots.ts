@@ -94,7 +94,7 @@ function createPlot(
   const ramp = second ? summitPathFoot() : undefined;
   const boardYaw = ramp ? Math.atan2(ramp.x - boardAt.x, ramp.z - boardAt.z) : yaw + Math.PI / 2;
   const boards = boardKinds.map((kind) => {
-    const name = second ? `[Placeholder: ${PLOT_NAMES[kind]}]` : PLOT_NAMES[kind]!;
+    const name = PLOT_NAMES[kind]!;
     const left = second ? kind !== PLOT_KIND.ringtoss : kind === PLOT_KIND.lookout;
     const offset = left ? -1.2 : 1.2;
     const at = second

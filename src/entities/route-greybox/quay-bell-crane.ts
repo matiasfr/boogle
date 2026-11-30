@@ -48,7 +48,7 @@ export function quayBellCrane(owner: OwnedView, centre: Vector3, yaw: number) {
   }
   const action: Interactable = {
     id: 'quay.crane.shove',
-    verb: '[Placeholder: Shove buoy]',
+    verb: 'Shove buoy',
     at,
     run: () => {
       if (crane.root.visible && me.body && at.distanceTo(me.body.position) <= 2.1) shove(me.body.position);

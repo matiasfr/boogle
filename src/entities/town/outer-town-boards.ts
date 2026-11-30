@@ -56,7 +56,7 @@ export function outerTownBoards(
     const action: Interactable = {
       id: prefix + kind,
       at: p.clone().add(new THREE.Vector3(0, 1, 0)),
-      verb: '[Placeholder: Hold to build]',
+      verb: 'Hold to build',
       run: begin,
       release,
     };
@@ -72,7 +72,7 @@ export function outerTownBoards(
       },
       {
         owner,
-        texts: { offer: ['[Placeholder: ' + name + ']'] },
+        texts: { offer: [name] },
         paintLabel: paintBoard,
         handlers: { 'town.plot-buy': () => [action] },
       },
@@ -111,10 +111,10 @@ export function outerTownBoards(
         if (!visible) continue;
         plot?.entrance?.board(b.action.at, affordable);
         if (revealed || money !== lastMoney || price !== lastPrice)
-          b.record.relabel('label', offerLines('[Placeholder: ' + b.name + ']', b.kind, money, price));
+          b.record.relabel('label', offerLines(b.name, b.kind, money, price));
         b.action.run = affordable ? b.begin : undefined;
         b.action.blocked = money < price ? 'Need ' + (price - money) + ' more Boogles' : undefined;
-        b.action.verb = held === b.kind ? 'Hold ' + Math.floor(progress * 100) + '%' : '[Placeholder: Hold to build]';
+        b.action.verb = held === b.kind ? 'Hold ' + Math.floor(progress * 100) + '%' : 'Hold to build';
         if (near(middle) && near(b.action.at)) targets.push(b.action);
       }
       lastMoney = offered ? money : -1;

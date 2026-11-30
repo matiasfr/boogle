@@ -513,7 +513,7 @@ export function tradeRowsFor(cat: CatId, chosen: PartId, row: number, line: numb
         unit: ' sections',
         one: ' section',
       }
-    : { id: 'kitTrip', label: 'Kit a trip', kind: 'text', now: 0, then: 0, text: 'Nothing to build' };
+    : { id: 'kitTrip', label: 'Kit a trip', kind: 'text', now: 0, then: 0, text: 'No multi-section haul' };
   if (cat === 'engine')
     return [
       {

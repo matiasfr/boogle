@@ -66,7 +66,7 @@ export function canopyTeeterLog(owner: OwnedView, centre: THREE.Vector3, yaw: nu
   }
   const action: Interactable = {
     id: 'canopy.teeter.stomp',
-    verb: '[Placeholder: Stomp the seesaw]',
+    verb: 'Stomp the seesaw',
     at: high,
     run: () => {
       if (me.body && near(me.body.position, high)) stomp();

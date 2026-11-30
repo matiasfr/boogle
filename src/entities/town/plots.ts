@@ -458,18 +458,17 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
             c.action.growingPlot = growing;
             c.action.click = growing;
             c.action.blocked = growing
-              ? '[Placeholder: Needs ' +
+              ? 'Needs ' +
                 ([
                   deliveredWood < freight.wood ? freight.wood - deliveredWood + ' more timber' : '',
                   deliveredStone < freight.stone ? freight.stone - deliveredStone + ' more stone' : '',
                 ]
                   .filter(Boolean)
-                  .join(' / ') || 'town choice') +
-                ']'
+                  .join(' / ') || 'town choice')
               : p.target.blocked;
             c.action.run = p.target.run ? c.begin : undefined;
             c.action.verb = growing
-              ? '[Placeholder: Preview]'
+              ? 'Preview'
               : holding === p.k && heldKind === c.kind
                 ? p.target.verb
                 : 'Hold to build';

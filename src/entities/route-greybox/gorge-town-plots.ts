@@ -73,7 +73,7 @@ function createPlot(owner: OwnedView, slot: 32 | 33) {
   const middle = point(0, 4, 1);
   // Placeholder building names, board text and interactions for the owner.
   const boards = kinds.map((kind, i) => {
-    const name = second ? `[Placeholder: ${PLOT_NAMES[kind]}]` : PLOT_NAMES[kind]!;
+    const name = PLOT_NAMES[kind]!;
     const p = point((second ? kind !== 15 : i === 0) ? -1.2 : 1.2, 4, 0);
     const begin = () => {
       release();

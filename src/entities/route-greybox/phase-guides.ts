@@ -18,6 +18,7 @@ const stations: readonly {
   name: string;
   color: string;
   pitch: number;
+  idleLine: string;
   at: { x: number; y: number; z: number };
   points: Partial<Record<RouteStage, WorksSite>>;
 }[] = [
@@ -26,6 +27,7 @@ const stations: readonly {
     name: 'Gorge watch',
     color: '#cb983e',
     pitch: 170,
+    idleLine: 'Good view from up here. Trains down the gorge, wind in my collar.',
     at: gorgeAt(-2, -23, GORGE_DECK),
     points: { pick: 'pick', inclineGate: 'incline-gate', incline: 'incline-1' },
   },
@@ -34,6 +36,7 @@ const stations: readonly {
     name: 'Junction signalman',
     color: '#c85149',
     pitch: 210,
+    idleLine: 'Switches set, signals clear. Busy little junction when the trains get going.',
     at: { x: -68, y: 4.9, z: -844 },
     points: {
       seeds: 'seeds',
@@ -51,6 +54,7 @@ const stations: readonly {
     name: 'Landing hand',
     color: '#467aab',
     pitch: 195,
+    idleLine: 'Salt breeze, steady rails, and not a single crate in the water. Good day.',
     at: { x: 791, y: 4.9, z: -12 },
     points: { bay: 'bay-1', bayRailhead: 'bay-1', plug: 'plug-gate', cave: 'cave-1' },
   },
@@ -59,6 +63,7 @@ const stations: readonly {
     name: 'Canopy hand',
     color: '#8a68b3',
     pitch: 245,
+    idleLine: 'Breezy up in the canopy today. Even the trains sound lighter up here.',
     at: { x: -1074, y: 13.9, z: -308.4 },
     points: {
       cloth: 'cloth',
@@ -74,6 +79,7 @@ const stations: readonly {
     name: 'Quay hand',
     color: '#378c92',
     pitch: 185,
+    idleLine: 'Harbour’s calm and the rails are busy. Just how a quay ought to be.',
     at: { x: 138.8, y: 3.9, z: 923.8 },
     points: { wall: 'wall-1' },
   },
@@ -81,7 +87,7 @@ const stations: readonly {
 
 export function createRouteGuides(owner: OwnedView, ready: () => boolean) {
   const sites = new Map(WORKS_STEPS.map(({ site, at }) => [site, { x: at.x / 100, z: at.z / 100 }]));
-  const guides = stations.map(({ area, at, name, color, pitch, points }) => {
+  const guides = stations.map(({ area, at, name, color, pitch, idleLine, points }) => {
     let body: Guy | null = null;
     let stage: RouteStage | null = null;
     let target: { x: number; z: number } | null = null;
@@ -97,7 +103,7 @@ export function createRouteGuides(owner: OwnedView, ready: () => boolean) {
       lines: {
         ...ROUTE_LINES,
         idle: {
-          talk: [`[placeholder — owner's line: relaxed idle remark from the ${name.toLowerCase()}]`],
+          talk: [idleLine],
           idle: true,
         },
       },

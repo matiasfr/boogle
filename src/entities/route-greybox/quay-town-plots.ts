@@ -55,7 +55,7 @@ export function createQuayTownPlots(owner: OwnedView) {
       slot: second ? 65 : 64,
       event: 'foghorn',
       id: second ? 'quay.foghorn.65' : 'quay.foghorn',
-      verb: '[Placeholder: Pull foghorn chain]',
+      verb: 'Pull foghorn chain',
       at: striker,
       calls: chimeCalls(2, 1250),
       built: () => active === 12,
@@ -68,7 +68,7 @@ export function createQuayTownPlots(owner: OwnedView) {
     });
     const reset: Interactable = {
       id: second ? 'quay.alley.65.reset' : 'quay.alley.reset',
-      verb: '[Placeholder: Reset buoy pins]',
+      verb: 'Reset buoy pins',
       at: point(1.6, 3.1, 0.9),
       run: quayAlley.reset,
     };

@@ -140,7 +140,7 @@ const subtitles = [
 ];
 
 export function offerLines(name: string, kind: number, money: number, price: number) {
-  return ['[Placeholder: PICK 1 OF 2]', name, '[Placeholder: ' + subtitles[kind] + ']', String(money), String(price)];
+  return ['PICK 1 OF 2', name, subtitles[kind] ?? '', String(money), String(price)];
 }
 
 export function choicePreview(

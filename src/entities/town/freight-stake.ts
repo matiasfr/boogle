@@ -78,11 +78,11 @@ export function freightStake(
               .filter((a) => a.workThanks & 64)
               .map((a) => rules.roster.nameOf(rules.roster.indexOf(a.pid)))
               .filter(Boolean);
-      const thanks = names.length ? '[Placeholder: Thanks ' + names.join(', ') + ']' : '';
+      const thanks = names.length ? 'Thanks ' + names.join(', ') : '';
       const delivered = Math.min(16, count);
       const lines = visible
         ? growingLines(0, 0, delivered, 16, thanks, goods)
-        : ['[Placeholder: Stone ' + delivered + ' / 16]', thanks];
+        : ['Stone ' + delivered + ' / 16', thanks];
       board.setEnabled(true);
       const nextLabel = lines.join('\n');
       if (label !== nextLabel) {
