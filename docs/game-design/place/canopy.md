@@ -25,5 +25,5 @@ only. All copy is placeholder. Not tested on a device.
 **Lantern Notch and the Original Island.** After the Wall, the glider cloth opens Canopy's barrier. The bay rails
 curve between the trunks, cross the sea and stop short of the arch. A lantern lights at the foot of the arch once
 the line is laid. Taking it opens the way to build the causeway from Bell Rock's lower platform. The island's two
-platforms lead down to the beach. Two low rock faces sit beneath the landward deck ends, with open water between the causeway bents. Once a train reaches the halt, a player can use the meeting post there.
-It reads "Meeting (placeholder)" before the room arrives and "Arrived" afterwards.
+platforms lead down to the beach. Two low rock faces sit beneath the landward deck ends, with open water between the causeway bents. The post at the end reads "End of the line" and offers "Ring in", blocked with "Wait for a train first" until a train reaches the halt.
+The first accepted ring-in records the room's arrival and changes the board to "Arrived!". Each player who sees that live change gets the local thanks card once free.

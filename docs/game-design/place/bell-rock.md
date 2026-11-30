@@ -5,8 +5,8 @@
 **Bell Rock upper platform (23 November 2026).** The bay line rounds a 60 m radius bend at the upper halt. The platforms and end ramps follow the bend. The Canopy barrier stands on the outward platform's first frame, beside the rack where the bay train delivers the first kit.
 
 **Greybox leg 2: Bell Rock, Home's West landing, the Gorge's incline platforms (13 November 2026;
-[greybox-leg2-massing](../../archive/plans/greybox-leg2-massing.md)).** Layout only, live for everyone: grey boxes, labelled
-pads and boards, no rails, no rules, nothing to press. Every label is a placeholder.
+[greybox-leg2-massing](../../archive/plans/greybox-leg2-massing.md)).** The first massing was layout only: grey boxes, labelled
+pads and boards, no rails, no rules, nothing to press. Its labels were placeholders.
 
 Static Bell Rock and West landing geometry is authored in `src/content/levels/leg2.ts`, compiled to the Bell/West
 level JSON, and instantiated through the prefab runtime (prefab-data step 7). Pads share the existing cube batch;
@@ -25,8 +25,7 @@ climbs out of the water to the west platform's north end, the one way up from th
 runs up the cut's west wall to **the upper level**: a deck 1.9 m over the west rock with three more pads (Home,
 Canopy Town, Port Quay), a "Market board (placeholder)" overhead at the ramp's head, a short ramp down to the rock,
 and the bay line's two unlaid bed halves bridging the cut, a platform each side of each half, with end ramps down
-to the rock. The east rock and the pinnacle's foot are reached by the bridge only. You get there by the DEV strip's
-Free cam, or by swimming: no line runs there yet.
+to the rock. The east rock and the pinnacle's foot are reached by the bridge only. The incline serves the lower halt, and the bay line serves the upper halt once laid.
 
 **Home's West landing** is a staked survey site on the shelf under the commons' west cliff. Until the build that
 starts the Bell Rock line, every room sees five timber stakes along the bed's first 20 m and the existing
@@ -35,7 +34,7 @@ bed, end ramp or apron stand over the arrival dock. The bay and cave catalog roo
 and they have no trains. The shore path is the way between the landing and the commons. The duplicate grey stair,
 its posts and both parapets were removed in start-area S1 (15 November): they crossed the path and read as a
 competing way into town. The bare cliff cannot be walked up. The [owner's Q1/Q2 answers](../../plans/start-area.md#owner-answers-15-november)
-set the future station's trigger and terrain rule; S5/S6 remain separate work.
+set the future station's trigger and terrain rule; S5/S6 wait for the owner's walk under the [alpha wrap-up](../../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort).
 
 **West landing after the bay build and leg 4 step 4.** From the bay platforms, walk around the shared
 root to the cave apron on the cliff side. Both cave platforms run to s 40. A slipway at the water-side
@@ -62,7 +61,7 @@ incline's kit on its first rack, on line 2's south platform, and the rest on an 
 Gorge's yard), which the `ns` trains take on. **Bell Rock** gains the seeds post on the lower deck ("Take the crystal
 seeds", refused with "The incline isn't laid yet"), the Canopy barrier on the upper deck, shut ("Needs the crystal
 seeds" before pickup, "No line beyond yet" until its section is current), a stall counter on the High Gorge and Ring Island pads once the incline is laid and on Home's once the bay cut
-is, each pad then reading "Connected (placeholder)", and from the incline's last lay a board at the end of the upper
+is, each pad then reading "Connected", and from the incline's last lay a board at the end of the upper
 in-half platform: "LINE TO HOME (WEST LANDING) / BUILT FROM HOME". **The West landing** is unstaked (step 2): its two
 platforms, bed, end ramp and apron, where the bay cut's first kit appears on the rack. The bay and cave rack decks
 stand on three timber bents each, with the dry fill set back beneath the boards. Each built halt of the two

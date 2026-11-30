@@ -45,8 +45,8 @@ with two grey boxes, three staked plots and a board is the stand-in town. A slip
 the gangway. The stacks themselves are the horizon's shapes, made solid while you are within 400 m. **The halt
 map** (step 4b, 12 November) shows the stack line from the rivet on, on every display: solid teal to the line's end,
 dashed on to a dim **High Gorge**, a small square (the building frame) before the name of the stop the frame stands
-at: Ring Island, then the head, a lit stop named **Stack railhead**. The head before it is a plain dot while trains
-still stop there. With High Gorge open its name lights and the third head reads **Stack halt** (placeholder names).
+at: Ring Island, then the head, a lit stop named **Stack head 1**, **Stack head 2** or **Stack head 3**. The head before it is a plain dot while trains
+still stop there. With High Gorge open its name lights and the third head reads **Stack head 3**.
 Trains on the stack line are drawn on its track. The leg is drawn short (30% of its run west, 22% of its run north
 from Ring Island) so the Home island's stops stay apart; names and marks are the size they were, and the Home
 island is drawn 16% to 36% smaller on five of the six displays. Each head's platform and High Gorge's north platform
