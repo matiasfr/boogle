@@ -497,7 +497,7 @@ async function choose(reframe = true) {
     const code =
       entry.sourceKind === 'code'
         ? await (await import('./code-preview.ts')).codePreview(entry.codeId, kitPart, stagedBuddy)
-        : state.asset === 'engine-bullet-a' && !state.node
+        : ['engine-bullet-a', 'engine-bullet-b'].includes(state.asset) && !state.node
           ? await (await import('./bullet-previz.ts')).bulletPreviz(kitPart, stagedBuddy, state.asset)
           : state.asset === 'engine-diesel' && !state.node
             ? await (await import('./diesel-stage.ts')).dieselStage(q.get('dieselView'), kitPart, stagedBuddy)

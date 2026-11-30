@@ -91,6 +91,13 @@ export const descriptors: Record<string, AssetDescriptor> = {
     rootNote: 'Twin headlamps, split windscreen and an ivory body with a blue window band.',
     motion: { kind: 'none', source: 'assets/src/engine-bullet-a.py' },
   },
+  'engine-bullet-b': {
+    label: 'Bullet B - Long duck-bill',
+    category: 'kit',
+    rootNote:
+      'Forward cockpit, flared cheeks and a deep skirt. engineView=turn, standing, seated, compare or coastliner. Liveries: tide, boogle or iris.',
+    motion: { kind: 'none', source: 'assets/src/engine-bullet-b.py' },
+  },
   'engine-bullet': {
     label: 'Bullet power car',
     category: 'kit',

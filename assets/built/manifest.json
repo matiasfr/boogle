@@ -144,6 +144,25 @@
     "animations": [],
     "textures": []
   },
+  "engine-bullet-b": {
+    "source": "engine-bullet-b.py",
+    "sourceHash": "6b9e26ae3a3b7c57",
+    "outHash": "8ec663bd5005e75b",
+    "rawBytes": 237228,
+    "bytes": 49292,
+    "triangles": 7520,
+    "nodes": [
+      "bogie_0",
+      "bogie_1",
+      "canopy",
+      "door_left",
+      "door_right",
+      "interior",
+      "shell"
+    ],
+    "animations": [],
+    "textures": []
+  },
   "engine-bullet-c": {
     "source": "engine-bullet-c.py",
     "sourceHash": "313b9d13bbfecd35",

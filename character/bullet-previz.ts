@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { material } from '../src/render/materials.ts';
 import { ENGINE_WHEELS } from '../src/entities/railway/engine.ts';
 import original from '../assets/src/engine-bullet.json' with { type: 'json' };
+import duckbill from '../assets/src/engine-bullet-b.json' with { type: 'json' };
 import classic from '../assets/src/engine-bullet-a.json' with { type: 'json' };
 import european from '../assets/src/engine-bullet-c.json' with { type: 'json' };
 import type { KitPart } from './engine-previz.ts';
@@ -11,11 +12,18 @@ import { SEATED_HIPS, PLAYER_R } from './car-previz-parts.ts';
 
 /** Actual production meshes displayed in rail coordinates. All adjustments belong to the stage. */
 export async function bulletPreviz(kit: KitPart, figure?: Figure, assetId = 'engine-bullet'): Promise<CodePreview> {
-  const spec = assetId === 'engine-bullet-c' ? european : assetId === 'engine-bullet-a' ? classic : original;
+  const isDuckbill = assetId === 'engine-bullet-b';
+  const spec = isDuckbill
+    ? duckbill
+    : assetId === 'engine-bullet-c'
+      ? european
+      : assetId === 'engine-bullet-a'
+        ? classic
+        : original;
   const view = new URLSearchParams(location.search).get('engineView') ?? 'turn';
   const group = new THREE.Group();
   const paint = material('paintedToy').clone();
-  if (assetId === 'engine-bullet-c') paint.flatShading = false;
+  if (isDuckbill || assetId === 'engine-bullet-c') paint.flatShading = false;
   paint.vertexColors = true;
   if (assetId === 'engine-bullet-a') {
     paint.flatShading = false;
@@ -28,8 +36,8 @@ export async function bulletPreviz(kit: KitPart, figure?: Figure, assetId = 'eng
   glazing.transparent = true;
   glazing.opacity = view === 'seated' ? 0.36 : assetId === 'engine-bullet-c' ? 0.97 : 0.73;
   glazing.depthWrite = false;
-  const livery = new URLSearchParams(location.search).get('livery') ?? 'pearl';
-  const palette = Object.entries(spec.liveries).find(([id]) => id === livery)?.[1] ?? spec.liveries.pearl;
+  const livery = new URLSearchParams(location.search).get('livery') ?? (isDuckbill ? 'tide' : 'pearl');
+  const palette = Object.entries(spec.liveries).find(([id]) => id === livery)?.[1] ?? Object.values(spec.liveries)[0]!;
   const regions = [spec.paintRegions.body, spec.paintRegions.stripe].map((hex, i) => ({
     source: new THREE.Color('#' + hex),
     target: new THREE.Color('#' + palette[i]),
@@ -41,7 +49,11 @@ export async function bulletPreviz(kit: KitPart, figure?: Figure, assetId = 'eng
     node.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.material = part === 'canopy' ? glazing : asset === 'place-kit' ? iron : paint;
-        if (asset === assetId && ['shell', 'door_left', 'door_right'].includes(part) && livery !== 'pearl') {
+        if (
+          asset === assetId &&
+          ['shell', 'door_left', 'door_right'].includes(part) &&
+          livery !== (isDuckbill ? 'tide' : 'pearl')
+        ) {
           const geo = o.geometry.clone();
           owned.push(geo);
           const colors = geo.getAttribute('color');
@@ -82,7 +94,7 @@ export async function bulletPreviz(kit: KitPart, figure?: Figure, assetId = 'eng
     if (family) holder.position.x = 2.15;
     if (!compare && !family) {
       const table = new THREE.Mesh(deck, iron);
-      table.position.set(0, -0.09, -1.33);
+      table.position.set(0, -0.09, isDuckbill ? 0 : -1.33);
       holder.add(table);
     }
     if (!steam) {
