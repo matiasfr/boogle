@@ -76,7 +76,7 @@ For discretionary middle pickups use a conservative clear-behind gap: separation
 
 ### Build 2 — homeward Quarry siding, second namespace bump
 
-- [ ] `railway-lines.ts` owns Quarry siding geometry, `railway-cargo.ts` its occupied envelope and rejoin permission, `railway-trains.ts` turnout/block protection, `railway-sys-trains.ts` the homeward cargo stop, `railway-check-trains.ts` saved approach/stand/rejoin validation, `src/world/namespace.ts` the next serial bump. Remain in main-line occupancy until the **whole** consist clears the points; reserve a safe re-entry before fouling them. Keep outward gift and trade stands on the platform tracks.
+- [x] `railway-lines.ts` owns Quarry siding geometry, `railway-cargo.ts` its occupied envelope and rejoin permission, `railway-trains.ts` turnout/block protection, `railway-sys-trains.ts` the homeward cargo stop, `railway-check-trains.ts` saved approach/stand/rejoin validation, `src/world/namespace.ts` the next serial bump. Remain in main-line occupancy until the **whole** consist clears the points; reserve a safe re-entry before fouling them. Keep outward gift and trade stands on the platform tracks.
 - [ ] `src/entities/railway/line2-path.ts`, `line2-view.ts` and `freight-view.ts` own turnout motion, tracks and relocated pile. New `dev/level/quarry-siding.ts` checks the surveyed footprint and walk. Add passing, bounded rejoin and restore-mid-turnout cases to the Step A sim/host tests. Compare a passenger’s arrival tick on a clear main with/without a loading cargo train. Capture platform, apron and passing-cab views and a continuous turnout clip. Run level, service, route and rejoin checks.
 
 ## Quarry placement survey (27 November)

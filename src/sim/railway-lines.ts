@@ -727,6 +727,8 @@ export const RAIL_TRAINS: readonly { line: number; home: number; track: number; 
   { line: LINE2, home: 0, track: 0, shed: true, cargo: true },
 ];
 export const CARGO_SLOT = RAIL_TRAINS.length - 1;
+/** Quarry's homeward siding, measured along line 2 in cm. */
+export const QUARRY_SIDING = { entry: 27000, clearHigh: 25000, stand: 23700, clearLow: 22000, exit: 20000 } as const;
 /** Every halt, line by line in s order; its index is the halt id. */
 export const RAIL_HALTS: readonly (RailHalt & { line: number; stop: number })[] = RAIL_LINES.flatMap((l, line) =>
   l.halts.map((h, stop) => ({ ...h, line, stop })),

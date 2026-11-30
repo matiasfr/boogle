@@ -23,6 +23,7 @@ import {
   RAIL_LINES,
   RAIL_TRAINS,
   CARGO_SLOT,
+  QUARRY_SIDING,
   LAP_S0,
   LINE2,
   BALANCE_MAX_TICKS,
@@ -227,6 +228,16 @@ export function blockFree(
   const serving = servingSlots(rows, line, stops);
   for (const other of serving) {
     if (other === slot) continue;
+    const r = rows(other);
+    // A standing work train is wholly between the points. A committed departure
+    // owns its main-line gap again from the instant it starts.
+    if (other === CARGO_SLOT && r.phase === TRAIN_PHASE.STAND && r.from === QUARRY_SIDING.stand) continue;
+    if (slot === CARGO_SLOT && me.s === QUARRY_SIDING.stand && rows(slot).track && r.track) {
+      const at = trainAlong(r, line, tick);
+      // A passenger already committed through either turnout keeps the road.
+      if (at >= QUARRY_SIDING.exit - TRAIN.sepCm && Math.min(at, r.dest) <= QUARRY_SIDING.stand + TRAIN.sepCm)
+        return false;
+    }
     const gap = circuitAhead(me.c, trainPose(rows(other), line, stops, tick).c, c);
     if (leg + TRAIN.sepCm > gap) return false;
   }
@@ -340,9 +351,19 @@ export function planLeg(
     // boiler (v28): the pose's speed `v` is what the longer boiler changes.
     kin = lineDef(line),
     at = (j: number) => stopKin(line, j, track);
-  const k = trainNextStop(stops, s, v, dir, reasons, at);
+  const siding =
+    slot === CARGO_SLOT && track === 1 && s >= QUARRY_SIDING.entry + TRAIN_EXTENT.behindCm && reasons(1, dir);
+  const goals = siding ? stops.map((cm, i) => (i === 1 ? QUARRY_SIDING.stand : cm)) : stops;
+  const k = trainNextStop(
+    goals,
+    s,
+    v,
+    dir,
+    slot === CARGO_SLOT && track === 1 ? (i, d) => (i === 1 ? siding : reasons(i, d)) : reasons,
+    at,
+  );
   if (k < 0) return null;
-  const goal = stops[k]!;
+  const goal = goals[k]!;
   // A hold never stands at a halt that refuses this way (no platform for it: the homeward-only Pier going up).
   const holds: { to: number; dest: number }[] = [];
   for (let j = 0; j < stops.length; j++)
@@ -403,6 +424,13 @@ function replan<L extends LineRef>(io: TrainIO<L>, line: L, slot: number, tick: 
     stops = io.stops(line),
     dir = r.track ? -1 : 1;
   const pose = trainPose(r, line, stops, tick);
+  if (
+    slot === CARGO_SLOT &&
+    r.track &&
+    (r.dest === QUARRY_SIDING.stand ||
+      (r.from === QUARRY_SIDING.stand && pose.s + TRAIN_EXTENT.aheadCm >= QUARRY_SIDING.exit))
+  )
+    return;
   const reasons = trainReasons(io.row, line, stops, slot, io.line(line).req, tick, io.service(slot));
   const leg = planLeg(io.row, line, stops, slot, { s: pose.s, v: pose.v, track: r.track }, tick, reasons);
   if (!leg || leg.dest === r.dest) return;
@@ -696,6 +724,9 @@ export function trainRowBroken(
   cargo: number,
   asleep = false,
 ): string | null {
+  const siding = r.slot === CARGO_SLOT && r.track === 1 && r.to === 1 && r.dest === QUARRY_SIDING.stand;
+  if (siding && r.phase === TRAIN_PHASE.RUN && r.from < QUARRY_SIDING.entry + TRAIN_EXTENT.behindCm)
+    return 'railway: siding approach';
   const last = st.length - 1,
     dir = r.track ? -1 : 1;
   if (
@@ -741,10 +772,10 @@ export function trainRowBroken(
         atEnd(r.to, st) ||
         !lineDef(line).halts[r.to]!.end ||
         r.dest !== st[r.to])) ||
-    (r.at >= 0 && r.phase === TRAIN_PHASE.STAND && r.from !== st[r.at]) ||
+    (r.at >= 0 && r.phase === TRAIN_PHASE.STAND && !siding && r.from !== st[r.at]) ||
     // Never standing at a halt that refuses its way (an up train at the homeward-only Pier: it has no platform).
     (r.at >= 0 && r.phase === TRAIN_PHASE.STAND && trainPassesBy(line, r.at, dir, st.length)) ||
-    (r.to >= 0 && r.dest !== st[r.to])
+    (r.to >= 0 && !siding && r.dest !== st[r.to])
   )
     return 'railway: train';
   // A rider's ask is for a middle halt its own way (an end it stops at anyway; the other way it can't serve), and
@@ -769,7 +800,9 @@ export function lineBlocksBroken(trains: readonly Readonly<RailTrain>[], line: L
 export function lineSpacing(rows: Rows, line: LineRef, st: readonly number[], tick: number): string | null {
   // A line with no open end yet (the greybox route's shut rows) has no train in service and nothing to space.
   if (st.length < 2) return null;
-  const slots = servingSlots(rows, line, st),
+  const slots = servingSlots(rows, line, st).filter(
+      (k) => k !== CARGO_SLOT || rows(k).phase !== TRAIN_PHASE.STAND || rows(k).from !== QUARRY_SIDING.stand,
+    ),
     c = circuitLen(st),
     name = typeof line === 'number' ? line : line.id;
   if (slots.length > 1) {
