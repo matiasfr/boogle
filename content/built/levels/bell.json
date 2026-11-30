@@ -734,12 +734,35 @@
             "operand": 0
           },
           "h": 1,
+          "hidden": true,
+          "id": "ramp-parapet-solid",
+          "rise": {
+            "a": 5.9,
+            "b": 16.9,
+            "compute": "sub"
+          },
+          "tone": "pale",
+          "top": 16.9
+        },
+        {
+          "bounds": [
+            -5.6,
+            -26,
+            -21.2,
+            -20.96
+          ],
+          "compute": "rect",
+          "frame": {
+            "operand": 0
+          },
+          "h": 1,
           "id": "ramp-parapet",
           "rise": {
             "a": 5.9,
             "b": 16.9,
             "compute": "sub"
           },
+          "solid": false,
           "tone": "pale",
           "top": 16.9
         },
