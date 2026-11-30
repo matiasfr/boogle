@@ -10,7 +10,6 @@ The one record of who is running what, and what the eight-job limit is counted f
 
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
-| Sprint model: bullet variant A’s repair, on his words "The coupling and the headlights look bad on this one": the nose cap becomes a flush dome that is the tip of the nose, the lamps are set flush into the skin, and the rear coupler is tidied ([engine eras](../plans/engine-eras.md)) | Engine eras | codex/sprint-bullet-a-2 | the orchestrator session, variant A’s builder thread, Codex Astra high | 2026-11-30 22:50 | modelling; at most two repairs |
 | Sprint build: the ECS migration’s pilot, milestones 1 to 3 of [its plan](../plans/ecs-adoption.md): freeze the predecessor (the first test run on the sprint’s tip), prove the checked Becsy package in both shipping targets, prove turn boundaries with rail tune; it stops there and reports | The engine foundation | codex/sprint-ecs | the orchestrator session, Codex Astra high | 2026-11-30 22:38 | building; the one sprint job that runs tests; predecessor failures it finds go to their builders’ threads, not to it; owed file `docs/plans/sprint-owed/sprint-ecs.md` |
 
 ## Where the work stands
