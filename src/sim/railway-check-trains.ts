@@ -14,6 +14,7 @@ import { TRAIN_PHASE, fleetOf, kitBills, trainIdle } from './railway-train.ts';
 import { LEG_KIT_MOST, SERVED_LEGS, legsLaid } from './railway-queries-route.ts';
 import { lines, rail, trains } from './railway-rows.ts';
 import { stopsOf } from './railway-queries.ts';
+import { WORKS } from './railway-works-layout.ts';
 import { railTrainsOf, runningLine } from './railway-queries-trains.ts';
 
 const bad = (what: string): never => {
@@ -64,9 +65,11 @@ export function checkTrains(w: World) {
   rows.forEach((r, slot) => {
     if (r.phase === TRAIN_PHASE.SHED) return;
     const { line, home, track, cargo } = RAIL_TRAINS[slot]!;
+    const commissioned = cargo ? lines(w)[LINE2]!.cargo : -1;
     if (
       cargo &&
-      (lines(w)[LINE2]!.cargo < 0 ||
+      (commissioned < 0 ||
+        r.arrived < commissioned + WORKS.upgradeTicks + WORKS.rollTicks ||
         r.riders ||
         r.req ||
         r.wagon ||

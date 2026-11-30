@@ -23,7 +23,7 @@ import {
 } from './helpers/rail.ts';
 import { commission, untilCargo, cargoApproach } from './helpers/railway-cargo.ts';
 
-import { freightAboard, plotsStaked, yardOpen, pickupCarrier } from '../src/sim/railway-queries-trade.ts';
+import { freightAboard, plotsStakedOf, yardOpen, pickupCarrier } from '../src/sim/railway-queries-trade.ts';
 import { Account, HaltYard, Train, Leg, Town, Yard } from '../src/sim/railway-components.ts';
 import { cargoLoad, cargoArrive, spareDrop, spareDraw } from '../src/sim/railway-cargo.ts';
 
@@ -358,16 +358,32 @@ test('one marked outward crate keeps its passenger and gives one Ring thanks aft
   assert.notEqual(carrier, CARGO_SLOT);
   assert.equal(train(s.w, carrier!).stoneGivers.length, 2);
   assert.equal(account(s.w, 'b')!.quarryStoneGift, 0);
-  const steelStock = () => yard(s.w, 3).stock;
-  const stockAtDeparture = steelStock();
+  const takeOnThisStand = () => train(s.w, carrier!).freightOrigin === 4 && train(s.w, carrier!).at === 5;
   untilCargo(s, () => town(s.w, 1).giftStone === 1, 4, 'Ring received its marked crate');
   assert.equal(train(s.w, carrier!).at, 5);
   assert.equal(train(s.w, carrier!).stoneGivers, '');
-  if (stockAtDeparture === TRADE.freightCap && !steelStock()) assert.equal(train(s.w, carrier!).freightOrigin, 4);
+  if (!takeOnThisStand()) {
+    // A preceding passenger may have emptied the steel yard. Follow subsequent outward stone deliveries.
+    let previous = LINE_SLOTS[LINE2]!.map((k) => train(s.w, k).freightOrigin);
+    untilCargo(
+      s,
+      () => {
+        const rows = LINE_SLOTS[LINE2]!.map((k) => train(s.w, k));
+        const relay = rows.some((r, i) => previous[i] === 3 && r.at === 5 && r.freightOrigin === 4);
+        previous = rows.map((r) => r.freightOrigin);
+        return relay;
+      },
+      8,
+      'Ring passenger drops stone and picks up steel on the same stand',
+    );
+  }
   assert.ok(account(s.w, 'b')!.workThanks & 64);
   s.w = unaudited({ w: restore(s.w), t: s.t }).w;
   untilCargo(s, () => town(s.w, 1).stone >= 16, 8, 'Ring can stake a building');
-  assert.ok(plotsStaked(s.w, 1).length);
+  assert.deepEqual(
+    plotsStakedOf(1, 0, town(s.w, 1).stone, (k) => k === 0, true),
+    [1],
+  );
   assert.equal(town(s.w, 1).giftStone, 1);
   checkTrade(s.w, s.t);
 });

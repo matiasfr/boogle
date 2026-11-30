@@ -7,7 +7,7 @@ import { haltYardId, haltYardOpen } from './railway-queries-yard.ts';
 import { VILLAGE_YARD } from './railway-yard-layout.ts';
 import { RAIL_LEGS } from './railway-route.ts';
 import { trainGaps } from './railway-trains.ts';
-import { TRAIN, BOILER, trainDir } from './railway-train.ts';
+import { TRAIN, BOILER, TRAIN_PHASE, trainDir } from './railway-train.ts';
 
 const cargoId = (w: World) => w.lookup(Train, CARGO_SLOT)!;
 const fastest = BOILER[3];
@@ -44,6 +44,7 @@ export function spareDraw(w: World, stop: number, dir: number) {
 
 export function cargoLoad(w: World) {
   const car = w.get(Train, cargoId(w))!;
+  if (car.phase !== TRAIN_PHASE.STAND) return;
   const draw = spareDraw(w, car.at, trainDir(car));
   if (!draw) return;
   const bin = w.mut(HaltYard, haltYardId(w, draw.yard))!;
@@ -59,10 +60,10 @@ export function spareDrop(w: World, bill: number) {
 
 export function cargoArrive(w: World) {
   const car = w.get(Train, cargoId(w))!;
-  if (!car.spareBill) return;
+  if (car.phase !== TRAIN_PHASE.STAND || !car.spareBill) return;
   const k = (car.spareBill - 1) % RAIL_LEGS.length;
-  const rail = w.mut(Rail, w.single(Rail))!;
   if (car.at === 0) {
+    const rail = w.mut(Rail, w.single(Rail))!;
     rail.rack += car.logs;
     rail.returnedLogs += car.logs;
     w.mut(HaltYard, haltYardId(w, VILLAGE_YARD))!.rails += car.rails;
@@ -78,7 +79,7 @@ export function cargoArrive(w: World) {
     leg.rackRails += rails;
     leg.spareRackLogs += logs;
     leg.spareRackRails += rails;
-    rail.spareOut += logs;
+    w.mut(Rail, w.single(Rail))!.spareOut += logs;
     const m = w.mut(Train, cargoId(w))!;
     m.logs -= logs;
     m.rails -= rails;

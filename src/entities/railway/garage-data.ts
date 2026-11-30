@@ -363,8 +363,10 @@ export function partsOf(room: RoomFacts, line = room.tableLine): Part[] {
           ? 'Running'
           : room.cargoState === 'rolling'
             ? 'Rolling out'
-            : room.steelHome && room.steel >= INSTALL_STEEL[7]
-              ? 'Ready'
+            : room.steel >= INSTALL_STEEL[7]
+              ? room.steelHome
+                ? 'Ready'
+                : 'First steel at Home'
               : `STEEL ${Math.min(room.steel, INSTALL_STEEL[7])}/2`,
       ...(room.cargoState
         ? {}

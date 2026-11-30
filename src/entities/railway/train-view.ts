@@ -214,14 +214,41 @@ export async function createRailwayTrains(
       offset: { x: (b.x[0] + b.x[1]) / 2, y: (b.y[0] + b.y[1]) / 2 - centre, z: (b.z[0] + b.z[1]) / 2 },
     });
     const deck: Shape = { kind: 'box', hx: engine.spec.hx, hy: engine.hy, hz: engine.spec.hz };
+    // The low rectangular water tank sits around the work engine's barrel, forward of the cab doors.
+    const tankTop = shape.ENGINE_BOILER.y + 0.12;
+    const tankBack = shape.ENGINE_CAB.zFront + 0.12;
+    const tankFront = shape.ENGINE_BOILER.zFront - 0.16;
+    const tankWidth = engine.spec.hx - 0.08;
+    const tankSolids: Shape[] = [];
+    if (workTrain) {
+      const h = tankTop - shape.ENGINE_CAB.floor;
+      const tank = new THREE.Mesh(new THREE.BoxGeometry(2 * tankWidth, h, tankFront - tankBack), flat('#695744', 0.55));
+      tank.position.set(0, tankTop - h / 2, (tankFront + tankBack) / 2);
+      owner.add(tank);
+      meshByRole('engine').add(tank);
+      tankSolids.push({
+        kind: 'box',
+        hx: tankWidth,
+        hy: h / 2,
+        hz: (tankFront - tankBack) / 2,
+        offset: { x: 0, y: tank.position.y - centre, z: tank.position.z },
+      });
+    }
     let fitted = true;
     const fit = (on: boolean) => {
       fitted = on;
-      setShapes(engine.body, [deck, ...shape.engineSolids(on).map(solid)]);
+      setShapes(engine.body, [deck, ...shape.engineSolids(on).map(solid), ...tankSolids]);
     };
     fit(false);
-    engine.platform.topAt = (x, z, feet) =>
-      shape.engineDeckAt(x, z, feet === undefined ? -Infinity : feet + centre, fitted) - centre;
+    engine.platform.topAt = (x, z, feet) => {
+      const y = feet === undefined ? -Infinity : feet + centre;
+      const top = shape.engineDeckAt(x, z, y, fitted);
+      return (
+        (workTrain && Math.abs(x) <= tankWidth && z >= tankBack && z <= tankFront && y >= tankTop - 0.3
+          ? Math.max(tankTop, top)
+          : top) - centre
+      );
+    };
     const crateDeck = crates.deck(meshByRole('kit'), () => {}, owner.root);
     // The kit car carries the cargo (the deck above): a freight car, loaded or empty, with stakes and boards and no seats
     // (owner, 10 November: "if there's cargo then it shouldnt have seats"). The players' car is the passenger car, a knifeboard of four seats.
