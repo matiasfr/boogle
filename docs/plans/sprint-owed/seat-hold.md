@@ -14,3 +14,4 @@ Include the seat projection and command contract in the combined namespace bump.
 Review fix 1. Early boarding requires action and presence heights within 1.8 m of the surveyed passenger deck at the sample tick. Added a host refusal case at Camp.
 Review fix 2. Only commands affecting service requests, works, fleet or freight revise the forecast. Gathering wood leaves an advertised booking available.
 Review fix 3. Replacing a live connection releases its reservation before the old socket is dropped.
+Review fix 4. Aboard the printed train, the reminder waits for its ordinary outward lever to offer the ticketed halt.

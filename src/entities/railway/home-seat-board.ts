@@ -2,7 +2,9 @@ import { Vector3 } from 'three/webgpu';
 import { railwayMirror } from '../../world/game-world.ts';
 import { directStop, homeStand } from '../../sim/home-departure.ts';
 import { benchPlaces, playerCarId, type SeatHold } from '../../sim/seats.ts';
-import { account, beam, boiler } from '../../sim/railway-rows.ts';
+import { account, beam, boiler, train } from '../../sim/railway-rows.ts';
+import { trainStops, runningLine } from '../../sim/railway-queries-trains.ts';
+import { trainRequestable } from '../../sim/railway-train.ts';
 import { RAIL_LINES } from '../../sim/railway-lines.ts';
 import { railwayCommands, onRailwayCommands } from './state.ts';
 import { watchWelcomeRows, welcomeDestination } from '../../player/welcome-board.ts';
@@ -184,9 +186,12 @@ export function installHomeSeatBoard(
       if (s.loaded && pending === false) pending = s.session.act('seat.cancel', { visit: h.visit });
     }
     if (s && ticket && !asked && aboard()?.id?.startsWith('railway:train' + ticket.slot + '-')) {
-      if (directStop(s.w, ticket.line, ticket.stop)?.request)
-        note('Request ' + RAIL_LINES[ticket.line]!.halts[ticket.stop]!.name + ' on board');
-      asked = true;
+      const line = runningLine(s.w, ticket.slot);
+      const lever = trainRequestable(train(s.w, ticket.slot), line, trainStops(s.w, line), s.session.read.tick());
+      if (line === ticket.line && lever?.dir === 1 && lever.stop === ticket.stop) {
+        note('Request ' + RAIL_LINES[line]!.halts[ticket.stop]!.name + ' on board');
+        asked = true;
+      }
     } else if (ticket && !h && !asked && aboard()?.id !== playerCarId(ticket.slot)) {
       const current = railwayMirror?.seats.visit(ticket.line)?.visit === ticket.visit;
       ticket = undefined;
