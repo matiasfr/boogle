@@ -11,12 +11,12 @@ import { drawWorksBoxes } from './works-box-view.ts';
 import { box, type WorksBox, type WorksPoint } from './works-shape.ts';
 import { createTill } from './till-view.ts';
 import { worksFace } from './works-board.ts';
+import { drawHallTimber, flagCourse } from './hall-timber-view.ts';
 
 const STONE = '#c8c0b0',
   KERB = '#ddd6c6',
   BRICK = '#a6614a',
   POST = '#5c4530',
-  ROOF = '#c4453a',
   RAIL = '#4c5058',
   BUFFER = '#a33a2c',
   BRASS = '#e6a33e',
@@ -80,6 +80,8 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
     const facing = Math.atan2(layout.SPAWN.x - south.x, layout.SPAWN.z - south.z);
     worksFace(owner, { ...world(south), y: floor }, facing, true, [], true);
     add(box(mid.x, floor - 0.12, mid.z, w + 0.2, 0.24, d + 0.2, yaw), STONE, true);
+    const row = (d + 0.2) / 3;
+    for (let k = 0; k < 3; k++) flagCourse(boxes, at, a + (k - 1) * row, c, floor, w + 0.2, row, 5, k);
     // The way in from the square: the slab's top is 0.12 m over the highest ground under the hall, so over the sand
     // at the north bays its front stands a third of a metre up, more than a walking step. Stone treads across the
     // whole open front, wall to wall, each rise a walking step; toward the south end the ground rises to meet them.
@@ -95,11 +97,18 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
         const top = floor - (k * (floor - low)) / n,
           tread = at(edge - (k - 0.5) * TREAD, (c0 + c1) / 2);
         add(box(tread.x, top - 0.3, tread.z, c1 - c0, 0.6, TREAD, yaw), STONE, true);
+        flagCourse(boxes, at, edge - (k - 0.5) * TREAD, c, top, c1 - c0, TREAD, 5, k);
       }
     }
     // The end walls stop at 2.4 m, with a stone coping; the roof stands on the posts, the corner ones included.
     // The north wall (toward the forge) is in two lengths round the goods door, behind road 1's buffer.
     const door = home.HALL.goodsDoor;
+    // On the forge side the slab is three walking rises above the sand as well.
+    // Keep the threshold between the door jambs; the buffer road stays clear.
+    for (let k = 1; k <= 2; k++) {
+      const tread = at((door.a0 + door.a1) / 2, c - w / 2 - 0.1 - (k - 0.5) * 0.4);
+      add(box(tread.x, floor - 0.115 * k - 0.15, tread.z, 0.4, 0.3, door.a1 - door.a0, yaw), '#c69f74', true);
+    }
     for (const j of [-1, 1]) {
       const spans: [number, number][] =
         j < 0
@@ -125,12 +134,13 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
       for (const x of posts) {
         const post = at(a + i * (d / 2 - 0.2), c + x);
         add(box(post.x, floor + height / 2, post.z, 0.35, height, 0.35, yaw), POST, true);
+        add(box(post.x, floor + 0.15, post.z, 0.46, 0.3, 0.46, yaw), '#b49775');
       }
     for (const i of [-1, 1]) {
       const fascia = at(a + i * (d / 2 - 0.1), c);
       add(box(fascia.x, floor + height - 0.25, fascia.z, w, 0.5, 0.2, yaw), POST);
     }
-    add(box(mid.x, floor + height + 0.15, mid.z, w + 0.8, 0.3, d + 0.8, yaw), ROOF, true);
+    drawHallTimber(owner, at);
     // The little guys walk round the hall (src/place/sites.ts).
     addFoot(mid.x, mid.z, yaw, w / 2, d / 2, owner);
   }
@@ -144,6 +154,9 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
     const top = highest(pts) + 0.1;
     const mid = at((buffers + apron) / 2, c);
     add(box(mid.x, top - 0.15, mid.z, home.ISLAND.width, 0.3, home.ISLAND.apron, yaw), STONE, true);
+    const course = home.ISLAND.apron / 3;
+    for (let k = 0; k < 3; k++)
+      flagCourse(boxes, at, buffers + (k + 0.5) * course, c, top, home.ISLAND.width, course, 3, k);
     // The kerb, from the apron's end round the island's far end: a station waiting for its trains. Kept apart: it
     // goes when the trains come and the deck and ramps drop in on its footprint (`update`, below).
     const pieces = Math.ceil((foot - apron) / 4);
