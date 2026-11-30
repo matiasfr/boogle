@@ -478,5 +478,20 @@
       "wing_paint_platform",
       "wing_paint_truck"
     ]
+  },
+  "engine-electric": {
+    "source": "engine-electric.py",
+    "sourceHash": "7de4df8a97099094",
+    "outHash": "62a356d0b05e7817",
+    "rawBytes": 178988,
+    "bytes": 36508,
+    "triangles": 2422,
+    "nodes": [
+      "engine_body",
+      "engine_door",
+      "engine_stool"
+    ],
+    "animations": [],
+    "textures": []
   }
 }

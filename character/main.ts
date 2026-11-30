@@ -501,7 +501,9 @@ async function choose(reframe = true) {
           ? await (await import('./diesel-stage.ts')).dieselStage(q.get('dieselView'), kitPart, stagedBuddy)
           : state.asset === 'engine-cargo' && !state.node
             ? await (await import('./cargo-stage.ts')).cargoStage(kitPart, stagedBuddy, q.get('cargoView'))
-            : undefined;
+        : state.asset === 'engine-electric' && !state.node
+          ? await (await import('./electric-stage.ts')).electricStage(kitPart, stagedBuddy, q.get('electricView'))
+          : undefined;
     if (token !== generation) {
       code?.dispose();
       return;
@@ -615,6 +617,7 @@ function updateLink() {
   url.search = '';
   const p = url.searchParams;
   if (state.asset === 'engine-diesel' && q.has('dieselView')) p.set('dieselView', q.get('dieselView')!);
+  if (state.asset === 'engine-electric' && q.has('electricView')) p.set('electricView', q.get('electricView')!);
   for (const [key, value] of Object.entries({
     asset: state.asset,
     node: state.node,

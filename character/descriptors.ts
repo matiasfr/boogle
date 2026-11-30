@@ -108,6 +108,13 @@ export const descriptors: Record<string, AssetDescriptor> = {
     rootNote: 'Cab end faces -Z. Use cargoView=turn, standing, seated or pair to inspect fit or compare with steam A.',
     motion: { kind: 'none', source: 'assets/src/engine-cargo.py' },
   },
+  'engine-electric': {
+    label: 'Electric streamliner',
+    category: 'kit',
+    rootNote:
+      'Round 1. The whole asset includes both doors and kit wheels. electricView=pair, standing or seated stages the comparison and cab.',
+    motion: { kind: 'none', source: 'assets/src/engine-electric.py; fixed folded pantograph' },
+  },
   'passenger-car': {
     label: 'Passenger car (knifeboard)',
     category: 'kit',

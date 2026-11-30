@@ -1,0 +1,7 @@
+{
+  "provenance": "Original Boogle toy. The Swiss Re 4/4 I suggests the rounded forehead and Japanese EF58 the sweep of the nose. Ivory enamel belt is this era's accent.",
+  "budgetKB": 256,
+  "ivory": "ffe4ab",
+  "noseOverhang": 0.12,
+  "notes": "Nose reaches 0.12 m ahead of the +2.00 m frame, lamp faces reach 0.148 m, inside A's buffers. Both axles use A's kit wheels. Skirts conceal their upper halves. Folded collector is fixed. Cab and coupling dimensions depend on engine.json."
+}
