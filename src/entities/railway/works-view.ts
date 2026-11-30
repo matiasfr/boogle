@@ -987,7 +987,7 @@ export async function createRailwayWorks(
       const backFree = !mine?.carry && !mine?.stone && !mine?.rails && !mine?.foot;
       const free = backFree && beamRow(rows).holder !== pid && boiler(rows).holder !== pid && !heldId();
       if (
-        w.seams & SEAM_THROAT &&
+        w.breaker === 2 &&
         w.lit < 0 &&
         Math.hypot(p.x - kiln.x, p.z - kiln.z) <= WORKS_KILN.reach / 100 - 0.4 &&
         Math.abs(p.y - WORKS_KILN.y / 100) <= 2.6
@@ -998,6 +998,7 @@ export async function createRailwayWorks(
           w,
           { logs: WORKS.kilnLogs, stone: WORKS.kilnStone },
           { logs: mine?.carry ?? 0, stone: mine?.stone ?? 0, rails: mine?.rails ?? 0 },
+          !!(w.seams & SEAM_THROAT),
         );
         const target = {
           id: 'railway-kiln',
