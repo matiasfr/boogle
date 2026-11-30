@@ -456,10 +456,15 @@ const director = spawn({
     const b = me.body;
     if (!b) return;
 
+    const nearLanding = state === 'fall' && titleHit && b.position.y - TARGET.y < 18;
     if (state === 'fall') {
       if (!titleHit && b.position.y <= TITLE_Y) smashTitle();
       if (titleHit) fallWithYou(b.interpolatedPosition, dt);
-      const pitch = titleHit ? FALL_PITCH : TITLE_PITCH;
+      let pitch = titleHit ? FALL_PITCH : TITLE_PITCH;
+      if (nearLanding && fallArrival.landing && camera.aspect < 1) {
+        const lift = (1 - smoothstep(2, 18, b.position.y - TARGET.y)) * (1 - smoothstep(0.55, 1, camera.aspect));
+        pitch = THREE.MathUtils.lerp(FALL_PITCH, REST_PITCH, lift);
+      }
       cam.pitch += (pitch - cam.pitch) * (1 - Math.exp(-dt * 2.4));
       if (b.position.y - TARGET.y > 8 && !reducedMotion)
         for (let k = 0; k < 3; k++)
@@ -500,15 +505,10 @@ const director = spawn({
     }
 
     let wantFov = state === 'fall' && !reducedMotion ? FALL_FOV * clamp(-b.velocity.y / 15, 0, 1) : 0;
-    const nearLanding = state === 'fall' && titleHit && b.position.y - TARGET.y < 18;
     if (frameWorks && camera.aspect < 1 && (nearLanding || state === 'down' || state === 'done')) {
-      // Keep a landscape-width view of the works through stand-up. Ease back into the walking lens.
-      const base = camera.fov - fov;
-      const spread = THREE.MathUtils.lerp(1.8, 1, smoothstep(0.55, 1, camera.aspect));
-      const wide =
-        2 *
-        THREE.MathUtils.radToDeg(Math.atan((Math.tan(THREE.MathUtils.degToRad(base / 2)) * spread) / camera.aspect));
-      wantFov = (wide - base) * (nearLanding ? 1 : 1 - smoothstep(4, 7, (now - downSince) / 1000));
+      // Leave room beside the receiver while keeping its lettering large enough to read.
+      const extra = 16 * (1 - smoothstep(0.55, 1, camera.aspect));
+      wantFov = extra * (nearLanding ? 1 : 1 - smoothstep(4, 7, (now - downSince) / 1000));
     }
     const step = (wantFov - fov) * (1 - Math.exp(-dt * 5));
     if (Math.abs(step) > 0.01) {
