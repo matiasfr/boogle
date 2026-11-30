@@ -42,7 +42,15 @@ export function paintBoard(
   if (lines[0] === header) {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const rows = lines.flatMap((line) => (line.startsWith('Thanks ') ? line.split(/(?<=,) /) : [line]));
+    const rows = lines.flatMap((line) => {
+      if (line.startsWith('Thanks ')) return line.split(/(?<=,) /);
+      // Keep the full Canopy source readable from across the tracks.
+      if (lines[1]?.startsWith('Copper ') && line.includes(' trains ')) {
+        const split = line.indexOf(' trains ') + ' trains'.length;
+        return [line.slice(0, split), line.slice(split + 1)];
+      }
+      return [line];
+    });
     const step = (ch * 0.86) / rows.length;
     rows.forEach((line, i) => {
       const y = ch * 0.05 + step * (i + 0.5);
