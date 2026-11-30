@@ -56,6 +56,7 @@ test('ball and disc stay held when the Boathouse wall leaves no release clear of
       const throws: THREE.Vector3[] = [];
       const record = (p: THREE.Vector3) => throws.push(p);
       const toss = sourceFunction<(c: number) => void>('src/player/hands.ts', 'throwHeld', {
+        getAudio: () => null,
         me,
         heldId: () => id,
         canThrow: () => true,

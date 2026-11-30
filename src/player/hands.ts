@@ -52,6 +52,8 @@ import { remoteHoldsBall } from '../entities/ball/state.ts';
 import { heldId, take, emptyHand, drop, onHandChange, onLetGo } from './inventory.ts';
 import { sprout } from '../adapters/mushrooms.ts';
 import { pickInteract, NO_TARGETS, type InteractTarget } from '../sim/interact-pick.ts';
+import { getAudio } from '../render/audio.ts';
+import { renderPlaceSound } from '../render/place-sfx.ts';
 import { currentFrame } from '../loop.ts';
 
 export { NO_TARGETS };
@@ -182,6 +184,8 @@ function throwHeld(c: number) {
   if (!shot) return;
   if (id === 'ball') throwBall(shot.p, shot.v);
   else releaseDisc(shot.p, shot.v);
+  const audio = getAudio();
+  if (audio) renderPlaceSound(audio.ctx, audio.out, 'gliderOpen', audio.ctx.currentTime, 0.25);
 }
 
 export const emptyHands: { down: () => boolean; up: () => void } = { down: () => false, up: () => {} };

@@ -77,6 +77,7 @@ stub('../src/player/state.ts', { me });
 stub('../src/netplay/net.ts', { net: { room }, onRoomReady: (callback: (r: typeof room) => void) => callback(room) });
 stub('../src/physics/water-field.ts', { waterField: { surfaceAt: () => 0 } });
 stub('../src/physics/flight.ts', { dropPoint: ({ x, z }: Vector) => new Vector(x, 5, z) });
+stub('../src/render/fanfare.ts', { boing: noop });
 stub('../src/render/splash.ts', { splash: noop });
 
 const { listenForSprouts, spotsAhead, sprout } = await import('../src/adapters/mushrooms.ts');

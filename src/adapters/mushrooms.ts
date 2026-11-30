@@ -15,6 +15,7 @@ import { me } from '../player/state.ts';
 import { net, onRoomReady } from '../netplay/net.ts';
 import { waterField } from '../physics/water-field.ts';
 import { dropPoint } from '../physics/flight.ts';
+import { boing } from '../render/fanfare.ts';
 import { splash } from '../render/splash.ts';
 import { COSMETIC_BOUND, createLimiter } from '../sim/social.ts';
 import type { Body } from '../physics/engine.ts';
@@ -73,17 +74,25 @@ const capShapes = [
 const capBodies = new Map<Body, Shroom>();
 defineKind('mushroom-cap', {}); // no methods: a mushroom's collider, which comes after the pop and goes before the wilt
 
+let bouncingCap: Shroom | undefined;
 export function bounceOffCaps() {
   const b = me.body;
-  if (!b || !capBodies.size) return; // reading the contacts allocates, so no caps skips it
+  if (!b || !capBodies.size) {
+    bouncingCap = undefined;
+    return;
+  } // reading the contacts allocates, so no caps skips it
+  let launched: Shroom | undefined;
   forEachContact(b, (_nx, _ny, _nz, other) => {
     const m = capBodies.get(other);
     if (!m || b.position.y < other.position.y + STEM_H) return false;
+    launched = m;
     b.velocity.y = BOUNCE_SPEED;
     me.coyote = 0;
     m.squishAt = performance.now();
     return true;
   });
+  if (launched && launched !== bouncingCap) boing(0.6, 0.25);
+  bouncingCap = launched;
 }
 
 // Whether the player's body would be inside this mushroom: its collider waits until you step out.

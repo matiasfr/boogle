@@ -5,6 +5,7 @@ import { handPosition, me } from '../../player/state.ts';
 import { launch } from '../../player/throw.ts';
 import { chargeOf } from '../../player/throw-curve.ts';
 import { dustRing } from '../../render/particle-effects.ts';
+import { knock } from '../../render/fanfare.ts';
 import { clank } from '../../render/machine-sfx.ts';
 import { reducedMotion } from '../../constants.ts';
 import { ringTossSync as sync } from './ring-toss-sync.ts';
@@ -94,6 +95,7 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
       velocity.copy(shot.v);
       storePose();
       sync.claim(2);
+      knock(0.25, 0.2);
     },
   };
   const recall: Interactable = { id: 'ring.toss.recall', at: peg, verb: 'Recall ring', run: reset };

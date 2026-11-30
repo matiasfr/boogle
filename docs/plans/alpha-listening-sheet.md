@@ -12,7 +12,9 @@ Use a fresh room with a friend. Tick a line when it sounds right. A star marks a
 - [ ] Hold Install, try a refused install, then finish one. Hear the count, refusal and fitting at their own moments.
 - [ ] Both honk. Ping a place, tap a reply, then reply with a honk. Each player should hear one reply.
 - [ ] Speak in Nearby, walk away, then lock and unlock the phone. Check where your friend's voice returns.
-- [ ] Use the Home toy your room bought. Listen for horn chords, goal bell, cup fanfare or tub clang; bounce on a cap ★ or throw a disc ★.
+- [ ] Use the Home toy your room bought. Listen for horn chords, goal bell, cup fanfare or tub clang.
+- [ ] Bounce twice on a planted cap. Hear one spring boing each time you launch.
+- [ ] Throw a ball or disc. Listen for one short breath of air as it leaves your hands.
 - [ ] Call the train, sit, arrive ★ and depart. Listen for lever, seat, arrival bell and departure whistle.
 - [ ] At the Quarry break a seam, run the cart, load the kiln and watch track go down. Hear cracks, wheels, chuffs and strikes.
 - [ ] Let a friend earn the axe, pack, double jump, hook or glider. Both should hear a fanfare when their own card appears.
@@ -21,8 +23,8 @@ Use a fresh room with a friend. Tick a line when it sounds right. A star marks a
 - [ ] Use the second jump ★, fire and release the hook, open and close the glider. Hear a puff, cable and canopy.
 - [ ] At Far Head, listen for the completion whistle and fanfare over the bed. Startle the quarry animals nearby.
 - [ ] At the Crossing, stay by the winch as it takes up slack. Hear the bell and clank, hauling chuffs and settling thumps.
-- [ ] At Ring Island, ring the harbour bell. Hear the crew answer ★ and the softer greeting when it is offered.
-- [ ] Pick a ring up, throw it ★, hit a post and recall it. Save the metallic scoring note for the post.
+- [ ] At Ring Island, ring the harbour bell. Hear one rising phrase from the whole crew and the softer greeting when it is offered.
+- [ ] Pick a ring up, hold to charge, then release. Hear a soft knock as the ring leaves your hand. Save the metallic scoring note for the post.
 - [ ] By the water, listen for startled birds or fish. If the ray surfaces close by, listen for one soft rush.
 - [ ] At High Gorge, call the horn and wait for the wall to answer. Hook three different rings and listen for the rising notes.
 - [ ] Try the Splash-Board if built and pass wildlife by train. Hear splash-ring bells and a short alarm.
