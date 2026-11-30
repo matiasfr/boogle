@@ -114,6 +114,10 @@ export const UNFOLLOWED: Record<string, { reaches: readonly string[]; why: strin
     reaches: [],
     why: 'evaluates net.ts, return-settle.ts and the arrival reader from sources read by rooted literals the walk follows',
   },
+  'test/boiler-wake-card.test.ts: sourceModule': {
+    reaches: ['src/entities/railway/boiler-view.ts'],
+    why: 'executes the boiler view restore and resync hooks with a pending wake card',
+  },
   'test/friend-arrival-review.test.ts: sourceModule': {
     count: 2,
     reaches: ['src/entities/railway/arrival.ts'],
