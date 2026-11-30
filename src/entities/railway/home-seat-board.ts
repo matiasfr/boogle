@@ -6,7 +6,8 @@ import { account, beam, boiler } from '../../sim/railway-rows.ts';
 import { RAIL_LINES } from '../../sim/railway-lines.ts';
 import { railwayCommands, onRailwayCommands } from './state.ts';
 import { watchWelcomeRows, welcomeDestination } from '../../player/welcome-board.ts';
-import { registerInteractable, handsNote, NO_TARGETS } from '../../player/hands.ts';
+import { handsNote, NO_TARGETS } from '../../player/hands.ts';
+import { instantiate } from '../../prefab/instantiate.ts';
 import { heldId } from '../../player/inventory.ts';
 import { me } from '../../player/player.ts';
 import { aboard } from '../../physics/platforms.ts';
@@ -68,34 +69,38 @@ export function installHomeSeatBoard(
     else if (!s.loaded && !s.full && s.trip && s.visit)
       pending = s.session.act('seat.hold', { ...s.trip, slot: s.visit.slot, visit: s.visit.visit });
   }
-  owner.cleanup(
-    registerInteractable(() => {
-      if (!nearby()) return NO_TARGETS;
-      const s = info();
-      if (!s || !(s.hold || s.target)) return NO_TARGETS;
-      const blocked = s.hold
-        ? undefined
-        : s.loaded
-          ? 'Empty your hands and back'
-          : !s.trip
-            ? 'No direct train'
-            : !s.visit
-              ? 'Departure time pending'
-              : s.full
-                ? 'Seats taken'
-                : undefined;
-      return [
-        {
-          id: 'home-seat',
-          at,
-          r: 3,
-          verb: s.hold ? 'Release seat' : 'Hold seat · ' + s.target!.name.slice(0, 12),
-          blocked,
-          run: press,
-        },
-      ];
-    }),
+  const targets = () => {
+    if (!nearby()) return NO_TARGETS;
+    const s = info();
+    if (!s || !(s.hold || s.target)) return NO_TARGETS;
+    const blocked = s.hold
+      ? undefined
+      : s.loaded
+        ? 'Empty your hands and back'
+        : !s.trip
+          ? 'No direct train'
+          : !s.visit
+            ? 'Departure time pending'
+            : s.full
+              ? 'Seats taken'
+              : undefined;
+    return [
+      {
+        id: 'home-seat',
+        at,
+        r: 3,
+        verb: s.hold ? 'Release seat' : 'Hold seat · ' + s.target!.name.slice(0, 12),
+        blocked,
+        run: press,
+      },
+    ];
+  };
+  const control = instantiate(
+    'railway.seat-post-control',
+    { id: 'home-seat', prefab: 'railway.seat-post-control', pos: [at.x, at.y, at.z] },
+    { owner, handlers: { 'railway.hold-seat': targets } },
   );
+  control.setEnabled(true);
   let off: (() => void)[] = [];
   const reset = () => {
     ticket = undefined;
@@ -193,4 +198,5 @@ export function installHomeSeatBoard(
       paint(rows);
     }
   }, 45);
+  return control.targets;
 }

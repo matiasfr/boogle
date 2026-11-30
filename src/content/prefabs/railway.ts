@@ -6,6 +6,13 @@ import { definePrefab } from '../../prefab/types.ts';
 import { PLAYER_R } from '../../constants.ts';
 
 export const prefabs = [
+  definePrefab({
+    key: 'railway.seat-post-control',
+    visual: { none: true },
+    colliders: [],
+    scope: 'owner',
+    interactions: [{ action: 'railway.hold-seat' }],
+  }),
   // The engine (assets/src/engine.py), baked per node by src/entities/railway/engine-kit.ts; its collider is the car's.
   definePrefab({ key: 'railway.engine', visual: { asset: 'engine' }, colliders: [], scope: 'owner' }),
   // The knifeboard fittings on the flatbed (assets/src/passenger-car.py, src/entities/railway/car-kit.ts).

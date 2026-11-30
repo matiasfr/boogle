@@ -86,7 +86,7 @@ export function worksFace(
     const rows = worksBoardRows(at);
     board.relabel('sign', rows.length ? rows : ['']);
   };
-  if (welcome) installHomeSeatBoard(owner, at, (rows) => board.relabel('sign', rows));
-  else registerWorksFace(owner, at, halts, paint);
-  return board.root;
+  const seatTargets = welcome ? installHomeSeatBoard(owner, at, (rows) => board.relabel('sign', rows)) : () => [];
+  if (!welcome) registerWorksFace(owner, at, halts, paint);
+  return Object.assign(board.root, { seatTargets });
 }
