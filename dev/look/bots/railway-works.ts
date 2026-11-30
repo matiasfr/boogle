@@ -228,6 +228,18 @@ export async function splitRockToCrossing({ bot, checkpoint }: WorksRoute, from:
     await checkpoint('upgrade installed');
     await until(() => trains().some((r) => r.wagon), 'line 2 couples the footing wagon');
     await checkpoint('wagon coupled');
+    // From the upgrade post the walk to the Village platform crosses the departing wagon's track.
+    // Let its tail leave the crossing before walking over to call the next train.
+    const village = view().halts[HALT.village2]!;
+    await until(() => {
+      const wagonTrain = view().trains.find((t) => t.wagon);
+      return (
+        wagonTrain &&
+        wagonTrain.to !== village.stop &&
+        wagonTrain.cars.every((car) => Math.hypot(car.x - village.x, car.z - village.z) > 25)
+      );
+    }, 'the coupled wagon clears the Village crossing');
+    await walk(village.x, village.z, 0.5);
   }
   // 8. Ride the wagon's train to the pier; set twelve footings from the pier rack into the sea.
   await ride(HALT.village2, 3);
@@ -241,7 +253,17 @@ export async function splitRockToCrossing({ bot, checkpoint }: WorksRoute, from:
     return { x: p.x - p.uz * lat + ORIGIN.x, z: p.z + p.ux * lat + ORIGIN.z };
   };
   // A train standing at the pier fills the track there (s 721-736): cross only while it is away.
-  const trackClear = () => until(() => trains().every((r) => r.phase === 1 || r.at !== 3), 'no train at the pier');
+  const pierStop = view().halts[HALT.pier]!.stop;
+  const trackClear = () =>
+    until(
+      () =>
+        view().trains.every(
+          (t) =>
+            t.line !== 1 ||
+            (t.to !== pierStop && t.cars.every((car) => Math.hypot(car.x - pierRack.x, car.z - pierRack.z) > 25)),
+        ),
+      'the Pier track is clear of approaching and departing cars',
+    );
   const step = async (along: number, lat: number, beat: string) => {
     if (Math.abs(lat) < 1.9) await trackClear();
     const p = beside(along, lat);
