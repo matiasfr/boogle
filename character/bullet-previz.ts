@@ -5,11 +5,12 @@ import original from '../assets/src/engine-bullet.json' with { type: 'json' };
 import classic from '../assets/src/engine-bullet-a.json' with { type: 'json' };
 import european from '../assets/src/engine-bullet-c.json' with { type: 'json' };
 import type { KitPart } from './engine-previz.ts';
+import type { CodePreview } from './code-preview.ts';
 import type { Figure } from './car-previz.ts';
 import { SEATED_HIPS, PLAYER_R } from './car-previz-parts.ts';
 
 /** Actual production meshes displayed in rail coordinates. All adjustments belong to the stage. */
-export async function bulletPreviz(kit: KitPart, figure?: Figure, assetId = 'engine-bullet') {
+export async function bulletPreviz(kit: KitPart, figure?: Figure, assetId = 'engine-bullet'): Promise<CodePreview> {
   const spec = assetId === 'engine-bullet-c' ? european : assetId === 'engine-bullet-a' ? classic : original;
   const view = new URLSearchParams(location.search).get('engineView') ?? 'turn';
   const group = new THREE.Group();
