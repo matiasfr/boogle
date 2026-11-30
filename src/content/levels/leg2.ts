@@ -144,8 +144,9 @@ const platforms = bellChords.flatMap((c, i) =>
         ),
         over: true,
       },
+      // Inset both ramp sides 4 cm where the platform overlaps its head.
       ramp: outer
-        ? { ...p.frame.ramp(id + '-end', edge, UPPER, foot, ROCK, inner, outerEdge, 'grey'), over: true }
+        ? { ...p.frame.ramp(id + '-end', edge, UPPER, foot, ROCK, inner + 0.04, outerEdge - 0.04, 'grey'), over: true }
         : null,
       reserve: i % 2 === 0 ? p.frame.reserve(id + ' lever end', 0, 3, inner, outerEdge, UPPER, UPPER + CLEAR) : null,
       middle: p.frame.at(p.lengthCm / 200, 0),
@@ -193,7 +194,7 @@ function bell() {
     { ...ne.box('ns-bed', -60, 60, -BED, BED, NS_RAIL - 0.1, 0.4, 'dark'), posts: true },
     ...lowerPlatform('lower-east', -20, BED, 9),
     ...lowerPlatform('lower-west', -28, -PLAT, -BED),
-    { ...ne.box('lower-deck', -26, 26, -24, -PLAT, LOWER, 0.5, 'grey'), posts: true },
+    { ...ne.box('lower-deck', -26, 26, -24.04, -PLAT, LOWER, 0.5, 'grey'), posts: true },
     // Nobody is stranded: a swimmer in the cut climbs out here, at the west platform's north end.
     ne.ramp('slipway', -48, -1.4, -28, LOWER, -7.7, -5.3, 'light'),
     // The ramp up the cut's west wall, 5.4 in 10 (the Ring ramps' pitch), a parapet on its open side.
