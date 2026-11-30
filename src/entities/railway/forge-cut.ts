@@ -6,11 +6,8 @@ import { LINE2_BOILER } from '../../sim/railway-line2-layout.ts';
 type Point = { x: number; y: number; z: number };
 /** Seconds the cut holds, and the cut home after it (a blend across 500 m would be a smear, so it is a cut). */
 export const FORGE_CUT = { seconds: 2.5, back: 0.001 } as const;
-/** Metres from the pedestal's foot: where the camera stands as the cut lands, where it has drifted by its end, and
- * what it looks at (over the pedestal, toward the forge behind it, so the chimney's plume starts in frame). The
- * camera stands on Grant's side of the apron, across road 1 from the pedestal (his 7 m pass at 24:57), west of the
- * halt's post, which filled a third of the frame from 3 m further east (looked at, 15 November). */
-const VIEW = { from: [1.9, 3.7, 9.3], to: [1.5, 3.4, 8.3], at: [-1.2, 2.9, -1.8] } as const;
+/** Start, end and aim in metres from the pedestal's foot. Frame the lift between the pedestal and the jib. */
+const VIEW = { from: [2.8, 6.8, 17], to: [2.4, 6.5, 16], at: [0, 6.1, 0] } as const;
 /** The breaker's cut (the pier's show): nearer and from low down, looking up, so the hammer the crane stands up under
  * its hook is tall in the frame with the sky behind its head, not a grey stick against the bush and the fence
  * (looked at, 15 November: the playtester quit at the pier not knowing a hammer waited). It stands clear of the

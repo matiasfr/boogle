@@ -10,7 +10,8 @@ import type { OwnedView } from '../../render/owned-view.ts';
 import type { Interactable } from '../../player/hands.ts';
 import type { Body } from '../../physics/engine.ts';
 import type { Got } from '../../render/reward-reveal.ts';
-import { cam, me } from '../../player/player.ts';
+import { cam, camConstraints, me } from '../../player/player.ts';
+import { camera } from '../../render/scene.ts';
 import { frameHasRemote, frameOccupied } from './frame-occupied.ts';
 import { goldMote } from './breaker-view.ts';
 import { reducedMotion } from '../../constants.ts';
@@ -151,6 +152,25 @@ export async function createRailwayLine2(
     cam.yaw = yawToForge(p.x, p.z);
     forgeTurns++;
   }
+  const portraitWeight = () => 1 - THREE.MathUtils.smoothstep(camera.aspect, 0.55, 1);
+  // At the lever the player still owns the camera. Give its normal collision-tested arm more room
+  // on a narrow screen, easing back to the ordinary distance as the player leaves the apron.
+  const leverPosition = new THREE.Vector3(tech.LEVER.x + ox, tech.LEVER.y, tech.LEVER.z);
+  const frameShutGate: (typeof camConstraints)[number] = (look, pos) => {
+    const p = me.body?.position;
+    if (!p || camera.aspect >= 1) return false;
+    const distance = leverPosition.distanceTo(p);
+    if (distance >= 9 || line2GateOpen(rd.world())) return false;
+    const weight = portraitWeight() * (1 - THREE.MathUtils.smoothstep(distance, 4, 9));
+    pos.x += Math.sin(cam.yaw) * 19 * weight;
+    pos.z += Math.cos(cam.yaw) * 19 * weight;
+    pos.y += 11 * weight;
+    look.x -= Math.cos(cam.yaw) * 4 * weight;
+    look.z += Math.sin(cam.yaw) * 4 * weight;
+    return false;
+  };
+  camConstraints.push(frameShutGate);
+  owner.cleanup(() => camConstraints.splice(camConstraints.indexOf(frameShutGate), 1));
   function showSwitch(kind: 'sea' | 'quarry') {
     switchKind = kind;
     const gate = tech.GATES[kind];
@@ -162,6 +182,15 @@ export async function createRailwayLine2(
       gate.z + (kind === 'sea' ? 16 : 24),
     );
     const focus = new THREE.Vector3(gate.x + ox, gate.y + 2.5, gate.z);
+    if (kind === 'quarry') {
+      const portrait = portraitWeight();
+      // Pull back along the sightline and leave room on the stock side of the arch.
+      const setback = new THREE.Vector3(-12, 10, 18).multiplyScalar(portrait);
+      from.add(setback);
+      to.add(setback);
+      focus.x -= 5 * portrait;
+      focus.z -= 3 * portrait;
+    }
     switchCamera.play(from, to, focus, 3.2, kind === 'sea' ? 1.2 : 3.2);
     return switchCamera.active();
   }
