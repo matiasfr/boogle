@@ -35,6 +35,25 @@ const compiled = await build({
 const key = 'boogle.account';
 const credentialA = { version: 1, token: 'a'.repeat(64), pid: 'aaaaaaaaaa', expiresAt: 9_000_000_000_000 };
 const reply = (pid: string) => new Response(JSON.stringify({ pid, expiresAt: credentialA.expiresAt }));
+for (const lostReply of [false, true]) {
+  test(`Save PIN preserves another tab's sign-in before its storage event (lost reply: ${lostReply})`, async () => {
+    const local = new Store();
+    local.setItem(key, JSON.stringify(credentialA));
+    const newer = JSON.stringify({ ...credentialA, token: 'b'.repeat(64), pid: 'bbbbbbbbbb' });
+    let saving = false;
+    const current = tab(local, undefined, async (input) => {
+      if (!saving) return reply(credentialA.pid);
+      if (lostReply && String(input).endsWith('/create')) throw new Error('lost reply');
+      local.setItem(key, newer);
+      return Response.json({ ...credentialA, accountId: 'c'.repeat(36), pin: '12345' });
+    });
+    await current.api.prepareAccount();
+    saving = true;
+    await assert.rejects(current.api.saveAccountPin(), /Sign-in changed\. Reload to check this account\./);
+    assert.equal(local.getItem(key), newer);
+    assert.equal(current.api.accountStatus().accountId, undefined);
+  });
+}
 class Store {
   data = new Map<string, string>();
   denyRemoval = false;

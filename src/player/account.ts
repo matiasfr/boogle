@@ -11,6 +11,7 @@ let savedPid: string | undefined;
 let preparing: Promise<void> | undefined;
 let persistent = true;
 let visitStorage = false;
+let memoryOnly = false;
 let state: AccountState = 'offline';
 let problem: string | undefined;
 let standIn: string | undefined;
@@ -158,7 +159,6 @@ async function registerGuest(token: string, waitForHost: boolean) {
   }
 }
 async function prepare(forJump: boolean) {
-  let memoryOnly = false;
   let saved: string | null = null;
   try {
     saved = sessionStorage.getItem(ACCOUNT_KEY);
@@ -260,12 +260,19 @@ export async function signInAccount(pin: string): Promise<void> {
 export async function saveAccountPin(replace = false): Promise<string> {
   const current = credential;
   if (switching || !current?.pid || state !== 'ready') throw new Error('Reload to reconnect before saving a PIN.');
+  const changed = new Error('Sign-in changed. Reload to check this account.');
   const keep = (value: unknown) => {
     const next = resolved(current.token, value);
-    if (switching || credential?.token !== current.token || next.pid !== current.pid || !next.accountId)
-      throw new Error('Sign-in changed. Reload to check this account.');
+    if (
+      switching ||
+      credential?.token !== current.token ||
+      (!memoryOnly && !holds(current.token)) ||
+      next.pid !== current.pid
+    )
+      throw changed;
+    if (!next.accountId) throw new Error('PIN unavailable.');
     credential = next;
-    save(next);
+    if (!memoryOnly) save(next);
     problem = undefined;
     return next;
   };
@@ -277,9 +284,11 @@ export async function saveAccountPin(replace = false): Promise<string> {
     return pin;
   } catch (error) {
     // A lost create/rotate reply is not failure on the server. Recover status, never invent/reveal the old PIN.
+    if (error === changed) throw error;
     try {
       keep(await request('session', current.token));
-    } catch {
+    } catch (recoveryError) {
+      if (recoveryError === changed) throw recoveryError;
       /* Keep the current identity; a reload can retry resolution. */
     }
     if ((error as { status?: number } | null)?.status === 429) throw error;
