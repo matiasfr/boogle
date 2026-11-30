@@ -2,13 +2,13 @@ import { growingPromptX } from '../src/ui/prompt-position.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { paintBoard, growingLines } from '../src/entities/town/plot-board.ts';
-test('the Quay board explains both platform calls while the Wall kit is owed', () => {
-  const lines = growingLines(0, 0, 8, 16, '', 'Salt', true);
-  assert.deepEqual(lines.slice(1), [
-    '[Placeholder: Salt 8 / 16]',
-    '[Placeholder: Wall kit first · Call at Saltpan & Quay]',
+test('the Quay board names the automatic salt delivery', () => {
+  const lines = growingLines(0, 0, 8, 16, '', 'Salt');
+  assert.deepEqual(lines.slice(1), ['[Placeholder: Salt 8 / 16]', 'Saltpan trains bring salt']);
+  assert.deepEqual(growingLines(0, 0, 16, 16, '', 'Salt').slice(1), [
+    '[Placeholder: Salt 16 / 16]',
+    '[Placeholder: Build Plot 1 first]',
   ]);
-  assert.match(growingLines(0, 0, 8, 16, '', 'Salt').at(-1)!, /Saltpan trains/);
 });
 test('a full Canopy copper count names the first plot as the missing step', () => {
   assert.match(growingLines(0, 0, 8, 16, '', 'Copper').at(-1)!, /High Gorge trains bring copper/);

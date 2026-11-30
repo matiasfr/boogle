@@ -45,7 +45,7 @@ import {
 } from './railway-queries.ts';
 import { gorgeStop, joinedCaveStop, lapSlots, runLine } from './railway-lap.ts';
 import { RAIL_LEGS } from './railway-route.ts';
-import { heldKit, legDone, legHeldRoom, legKitSurplus, legKitWaiting, legRow } from './railway-queries-route.ts';
+import { legDone, legKitSurplus, legKitWaiting, legRow } from './railway-queries-route.ts';
 
 export const yardId = (w: World, slot: number) => w.lookup(Yard, slot)!;
 export const townId = (w: World, slot: number) => w.lookup(Town, slot)!;
@@ -121,20 +121,11 @@ function outwardBlocksBuild(w: World) {
     return !!next && (next.logs > row.rackLogs + row.heldLogs || next.rails > row.rackRails + row.heldRails);
   });
 }
-// True while a discretionary stop would change the timetable of a future kit.
-export function outwardKitOwed(w: World, yard: TradeYard) {
-  const k = yard.protectKitLeg;
-  if (k === undefined || legDone(w, k)) return false;
-  const remaining = legHeldRoom(w, k),
-    held = heldKit(w, k),
-    rack = legRow(w, k);
-  return remaining.logs > rack.rackLogs + held.logs || remaining.rails > rack.rackRails + held.rails;
-}
-export function outwardAvailable(w: World, slot: number, yard?: TradeYard, extraStop = false) {
+export function outwardAvailable(w: World, slot: number, yard?: TradeYard) {
   const car = w.get(Train, w.lookup(Train, slot)!)!;
-  if (!ringJoined(w) || (extraStop && yard && outwardKitOwed(w, yard))) return false;
+  if (!ringJoined(w)) return false;
   const waitingKit =
-    yard?.protectKitLeg !== undefined &&
+    yard?.allowWaitingKit === true &&
     !car.wagon &&
     !car.workStop &&
     !car.foot &&
@@ -220,7 +211,7 @@ export function freightStop(
   if (y < 0) return false;
   const yard: TradeYard = TRADE.yards[y]!;
   if (k === 0 || k >= stopsOf(w, runLine(slot, joined)).length - 1) return false;
-  if (yard.dir === 1 && !outwardAvailable(w, slot, yard, true)) return false;
+  if (yard.dir === 1 && !outwardAvailable(w, slot, yard)) return false;
   // Ring is already the outward stone train's delivery stop. Pick up the next load
   // on that stand (or a requested stand), keeping build feeders on their timetable.
   if (yard.pickupStop === 'existing-stand' || !yardOpen(w, yard)) return false;

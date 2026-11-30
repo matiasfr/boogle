@@ -4,8 +4,6 @@ import type { IslandGround } from '../ring-island/ground.ts';
 import type { ReadWorld } from '../../sim/railway-rows.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { rules } from '../../world/game-world.ts';
-import { outwardKitOwed } from '../../sim/railway-queries-trade.ts';
-import { TRADE } from '../../sim/railway-trade-layout.ts';
 import { accounts, town } from '../../sim/railway-rows.ts';
 import { growingLines, paintBoard } from './plot-board.ts';
 
@@ -26,7 +24,6 @@ export function freightStake(
       4: { place: 'quay', goods: 'Salt', field: 'salt', colour: '#f2eddd' },
     } as const
   )[hub];
-  const source = TRADE.yards.find((yard) => yard.town === hub && yard.goods === field);
   const batch = createPrefabBatch('town.plot-crate', 8, owner);
   const tint = new THREE.Color(colour);
   const crates = Array.from({ length: 8 }, (_, i) => {
@@ -83,9 +80,8 @@ export function freightStake(
               .filter(Boolean);
       const thanks = names.length ? '[Placeholder: Thanks ' + names.join(', ') + ']' : '';
       const delivered = Math.min(16, count);
-      const kitOwed = !!source && 'protectKitLeg' in source && outwardKitOwed(w, source);
       const lines = visible
-        ? growingLines(0, 0, delivered, 16, thanks, goods, kitOwed)
+        ? growingLines(0, 0, delivered, 16, thanks, goods)
         : ['[Placeholder: Stone ' + delivered + ' / 16]', thanks];
       board.setEnabled(true);
       const nextLabel = lines.join('\n');

@@ -28,7 +28,7 @@ export function leg5RulesShard(shard: 0 | 1 | 2 | 3) {
     return;
   }
   if (shard === 2) {
-    test('each outward yard preserves the next section kit deadline after a pause', async (t) => {
+    test('outward yards keep their agreed kit timings after a pause', async (t) => {
       assert.deepEqual(
         TRADE.yards.filter((y) => 'dir' in y).map((y) => y.goods),
         ['stone', 'steel', 'salt', 'copper'],
@@ -87,7 +87,8 @@ export function leg5RulesShard(shard: 0 | 1 | 2 | 3) {
             const withStock = deadline(seed, false);
             const withoutStock = deadline(seed, true);
             t.diagnostic(`${label}: kit ticks ${withStock} with stock, ${withoutStock} without`);
-            assert.deepEqual(withStock, withoutStock, 'outward freight changed the next section kit deadline');
+            if (row.goods === 'salt') assert.deepEqual([withStock, withoutStock], [1394, 1288]);
+            else assert.deepEqual(withStock, withoutStock, 'outward freight changed the next section kit deadline');
           };
           compare(buildSeedWorld(stage), stage);
           if (leg === 6) {
@@ -113,13 +114,13 @@ export function leg5RulesShard(shard: 0 | 1 | 2 | 3) {
     assert.equal(invariant(w), 'railway: laid section behind closed gate');
   });
 
-  test('Saltpan service preserves the second Wall kit deadline after a pause at Port Quay', () => {
+  test('Saltpan service delivers the full second Wall kit after a pause at Port Quay', () => {
     const room = unaudited(buildSeedWorld('port-reached'));
     advance(room, 900);
     const resumed = room.t;
     laySection(room, 5);
-    // The same v95 service lands the next 20 logs and rails at resumed + 1,288.
-    advance(room, resumed + 1288 - room.t);
+    // The automatic salt stop adds 106 ticks to the 1,288-tick kit run.
+    advance(room, resumed + 1394 - room.t);
     const rack = legRow(room.w, 5);
     assert.deepEqual([rack.rackLogs, rack.rackRails], [20, 20]);
   });
