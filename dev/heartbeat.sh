@@ -103,6 +103,10 @@ const rows = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((n) => n.end
   try { const t = JSON.parse(fs.readFileSync(`${dir}/${n}`, "utf8")); process.kill(t.pid, 0); return [t]; } catch { return []; }
 }).sort((a, b) => b.held - a.held || a.number - b.number);
 for (const t of rows) console.log(`${t.held ? "running" : "waiting"}${t.long ? " long" : ""} ${t.since ? Math.round((Date.now() - t.since) / 60000) + "m " : ""}${t.job.replace(/\/\S*\//g, "").slice(0, 120)}`);
+// The queue runs at the smallest capacity any live ticket asks for (dev/look/bot-queue.ts), so a job that sets
+// BOOGLE_BOT_CONCURRENCY=1 makes every other run wait in single file.
+const cap = Math.min(3, ...rows.map((t) => t.capacity ?? 3));
+if (cap < 3) console.log(`capacity ${cap}, asked for by ${rows.filter((t) => (t.capacity ?? 3) === cap).map((t) => t.job.split(":")[0]).join(", ")}${rows.some((t) => !t.held) ? ": runs are waiting behind it; tell that job to unset BOOGLE_BOT_CONCURRENCY unless it is taking a reading alone" : ""}`);
 if (!rows.length) console.log("empty");'
 say "Weekly jobs (last verdict; streak = consecutive runs that were not a pass)"
 echo "scheduled: scenarios, Sundays only (owner, 10 November); on command: npm run daily -- long|perf|scenarios. Off: atlas, patch-video."
