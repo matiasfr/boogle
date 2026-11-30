@@ -15,6 +15,7 @@ import { triggerAction } from '../../../src/player/controls.ts';
 import { RING_HALT, STEEL, ringAt } from '../../../src/sim/railway-ring-layout.ts';
 import { LINE2 } from '../../../src/sim/railway-lines.ts';
 import { LINE_SLOTS } from '../../../src/sim/railway-trains.ts';
+import { TRAIN_PHASE } from '../../../src/sim/railway-train.ts';
 import { garageRow, polarAt } from '../../../src/entities/railway/garage-geo.ts';
 import { garage } from '../../../src/entities/railway/garage-state.ts';
 import { HALT, line2Rides } from './railway-ride.ts';
@@ -155,12 +156,12 @@ export async function steelRoute({ bot, checkpoint }: SteelRoute) {
     garage.api!.close();
     await checkpoint('boiler installed');
   }
-  check(
-    await bot.until(
-      () => LINE_SLOTS[LINE2]!.every((slot) => train(rw(), slot).boiler >= 1),
-      120000,
-      'Every line 2 train wears the longer boiler',
-    ),
-    'Every line 2 train wears the longer boiler',
+  await untilTicks(
+    () => {
+      const serving = LINE_SLOTS[LINE2]!.map((slot) => train(rw(), slot)).filter((r) => r.phase !== TRAIN_PHASE.SHED);
+      return serving.length > 0 && serving.every((r) => r.boiler === 2);
+    },
+    'every serving line 2 train adopted the longer boiler at Home',
+    6000,
   );
 }
