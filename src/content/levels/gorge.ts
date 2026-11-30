@@ -45,12 +45,13 @@ function placements() {
     }
   // The concourse behind the buffers, joining both platforms; the gangway from it to the foot of the stair.
   // The removable terminal deck covers the crossing until the Wall joins (leg-view.ts).
-  out.push(span(gorgeAt(-2, 5.8, 3.35), gorgeAt(-2, 10.3, GORGE_DECK), 4, 0.3, GREY_LIGHT));
+  out.push(span(gorgeAt(-2, 5.8, 3.35), gorgeAt(-2, 10.3, GORGE_DECK), 3.98, 0.3, GREY_LIGHT));
   out.push(levelBox(-4, STAIR.a0, STAIR.inner, -9.3, GORGE_DECK - 0.5, GORGE_DECK, GREY));
   for (const c of [-9, 13, -25, -40])
     out.push(levelBox(-2.3, -1.7, c - 0.3, c + 0.3, -8, GORGE_DECK - 0.5, GREY_DARK, false));
   // The barrier's pad behind the south platform, reached over the concourse along the platform.
-  out.push(levelBox(11, 19, 10.2, 16.5, GORGE_DECK - 0.5, GORGE_DECK, GREY));
+  // Lift both faces a centimetre where the pad overlaps the incline slabs.
+  out.push(levelBox(11, 19, 10.2, 16.5, GORGE_DECK - 0.49, add(GORGE_DECK, 0.01), GREY));
   out.push(levelBox(-4, 11, 10.2, 13.3, GORGE_DECK - 0.5, GORGE_DECK, GREY));
   // The slipway from the split's water up to the gangway (nobody is stranded: a glide down may end in the water).
   out.push(span(gorgeAt(14, -29, -1.4), gorgeAt(STAIR.a0, -29, GORGE_DECK), 2.4, 0.3, GREY_LIGHT));
@@ -63,7 +64,15 @@ function placements() {
       y1 = add(y0, STAIR.rise),
       from = up ? STAIR.a0 : STAIR.a1,
       to = up ? STAIR.a1 : STAIR.a0;
-    out.push(span(gorgeAt(from, mid, y0), gorgeAt(to, mid, y1), STAIR.w, 0.4, k % 2 ? GREY : GREY_LIGHT));
+    out.push(
+      span(
+        gorgeAt(from, mid, y0),
+        gorgeAt(to, mid, y1),
+        k === 0 ? STAIR.w - 0.02 : STAIR.w,
+        0.4,
+        k % 2 ? GREY : GREY_LIGHT,
+      ),
+    );
     // A solid 1 m parapet on each open side (the wall closes the inner strip's other side).
     for (const edge of up ? [c0 + STAIR.w] : [c0, c0 + STAIR.w])
       out.push(span(gorgeAt(from, edge, add(y0, 1)), gorgeAt(to, edge, add(y1, 1)), 0.2, 1, PARAPET));
