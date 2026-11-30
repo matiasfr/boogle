@@ -6,6 +6,8 @@ Boogle is a small multiplayer browser game built with [three.js](https://threejs
 
 **Contributing?** Start with [CONTRIBUTING.md](CONTRIBUTING.md), then read [DESIGN.md](DESIGN.md) (the principles that decide design arguments), [docs/decisions.md](docs/decisions.md) (the owner's decisions) and [docs/plans/find-the-fun.md](docs/archive/plans/find-the-fun.md) (what we're prototyping now).
 
+**Returning after a break?** See [Picking Boogle up again](docs/picking-up-again.md).
+
 ## Run it locally
 
 ```sh
