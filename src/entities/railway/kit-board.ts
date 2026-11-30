@@ -14,7 +14,17 @@ import { LINE_SLOTS } from '../../sim/railway-trains.ts';
 import { TRAIN_PHASE, trainAlong } from '../../sim/railway-train.ts';
 import { RAIL_LEGS } from '../../sim/railway-route.ts';
 import { trainStops } from '../../sim/railway-queries-trains.ts';
-import { legKitDrop, legKitRoom, legRow, legsServed, legYard } from '../../sim/railway-queries-route.ts';
+import { giftUnload } from '../../sim/railway-queries-gift.ts';
+import {
+  NONE,
+  heldKit,
+  legKitDrop,
+  legKitHalt,
+  legKitRoom,
+  legRow,
+  legsServed,
+  legYard,
+} from '../../sim/railway-queries-route.ts';
 import { aperture, train, type ReadWorld } from '../../sim/railway-rows.ts';
 
 export const PLATE_LOOK = { ground: '#fff3d6', ink: '#2a1c10' };
@@ -79,7 +89,7 @@ export function kitMarks(w: ReadWorld, tick: number): Map<number, string> {
 }
 function lineMarks(w: ReadWorld, tick: number, line: number, out: Map<number, string>) {
   const k = legsServed(w, line)[0] ?? -1,
-    carriers: { slot: number; logs: number; rails: number; eta: number }[] = [];
+    carriers: { slot: number; eta: number }[] = [];
   const rackS = k < 0 ? 0 : (trainStops(w, line)[legKitDrop(w, line, k)] ?? 0);
   let reservedLogs = 0;
   let reservedRails = 0;
@@ -107,41 +117,61 @@ function lineMarks(w: ReadWorld, tick: number, line: number, out: Map<number, st
       continue;
     }
     const along = trainAlong(t, line, tick);
-    carriers.push({ slot, logs: t.logs, rails: t.rails, eta: t.track ? along + rackS : Math.max(0, rackS - along) });
+    carriers.push({ slot, eta: t.track ? along + rackS : Math.max(0, rackS - along) });
   }
   if (k < 0 || !carriers.length) return;
   const leg = RAIL_LEGS[k]!,
     row = legRow(w, k),
     lack = leg.sections.map((s, j) => (j < row.laid ? { logs: 0, rails: 0 } : { logs: s.logs, rails: s.rails }));
-  /** Takes `n` units of `key` off the sections' lack from section `from` on. */
+  /** Returns the first section that takes any of these units, or lack.length if none does. */
   const fill = (key: 'logs' | 'rails', n: number, from: number) => {
+    let first = lack.length;
     for (let j = from; j < lack.length && n > 0; j++) {
       const d = Math.min(n, lack[j]![key]);
+      if (d) first = Math.min(first, j);
       lack[j]![key] -= d;
       n -= d;
     }
+    return first;
   };
-  fill('logs', row.logs + row.rackLogs + row.heldLogs + reservedLogs, row.laid);
-  fill('rails', row.rails + row.rackRails + row.heldRails + reservedRails, row.laid);
+  const held = heldKit(w, k);
+  fill('logs', row.logs + row.rackLogs + held.logs + reservedLogs, row.laid);
+  fill('rails', row.rails + row.rackRails + held.rails + reservedRails, row.laid);
+  // Gifts pour into the open bill, even when the rack is full. Only ordinary kit carries forward to later sections.
+  function allocationFor(carrierLine: number) {
+    const atHome = legKitDrop(w, carrierLine, k) === legKitHalt(carrierLine, w);
+    const { rack, yard } = legKitRoom(w, carrierLine, k);
+    const logsFrom = !atHome && rack.logs + yard.logs > 0 ? row.laid : row.laid + 1;
+    const railsFrom = !atHome && rack.rails + yard.rails > 0 ? row.laid : row.laid + 1;
+    const earlierGifts = { logs: 0, rails: 0 };
+    return (slot: number) => {
+      const t = train(w, slot);
+      const gift = atHome ? NONE : giftUnload(w, carrierLine, k, t, earlierGifts);
+      earlierGifts.logs += gift.logs;
+      earlierGifts.rails += gift.rails;
+      const current = lack[row.laid]!;
+      current.logs = Math.max(0, current.logs - gift.logs);
+      current.rails = Math.max(0, current.rails - gift.rails);
+      const logs = fill('logs', t.logs - t.gift, logsFrom);
+      const rails = fill('rails', t.rails - t.giftRails, railsFrom);
+      return gift.logs || gift.rails ? row.laid : Math.min(logs, rails);
+    };
+  }
   // A yard leg's kit this line brings (line 2's to High Gorge) is behind its yard and its own line's trains.
   if (leg.line !== line) {
     const yard = legYard(w, k);
     fill('logs', yard.logs, row.laid);
     fill('rails', yard.rails, row.laid);
+    const allocate = allocationFor(leg.line);
     for (const slot of LINE_SLOTS[leg.line]!) {
-      const t = train(w, slot);
-      if (!t.legKit) continue;
-      fill('logs', t.logs, row.laid);
-      fill('rails', t.rails, row.laid);
+      if (train(w, slot).legKit) allocate(slot);
     }
   }
   carriers.sort((a, b) => a.eta - b.eta || a.slot - b.slot);
-  for (const c of carriers) {
-    const j = lack.findIndex((l) => (c.logs > 0 && l.logs > 0) || (c.rails > 0 && l.rails > 0));
-    if (j < 0) continue;
-    out.set(c.slot, String(j + 1));
-    fill('logs', c.logs, j);
-    fill('rails', c.rails, j);
+  const allocate = allocationFor(line);
+  for (const { slot } of carriers) {
+    const j = allocate(slot);
+    if (j < lack.length) out.set(slot, String(j + 1));
   }
 }
 /** A kit car's board: one badge on a post at the car's rear end, over the load, its two faces to the platforms

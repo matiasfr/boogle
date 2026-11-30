@@ -9,6 +9,7 @@ import { haltYardStock } from './railway-queries-yard.ts';
 import { HALT_YARDS, VILLAGE_YARD } from './railway-yard-layout.ts';
 import { legBuilt, RAIL_TRAINS } from './railway-lines.ts';
 import {
+  giftAtFrame,
   giftBill,
   giftBillId,
   legDone,
@@ -16,6 +17,7 @@ import {
   legOpen,
   legRow,
   legYard,
+  NONE,
   STOCKED_LEGS,
 } from './railway-queries-route.ts';
 import { RAIL_LEGS } from './railway-route.ts';
@@ -42,6 +44,24 @@ export function giftPourRoom(w: World, k: number, mark: 'gift' | 'giftRails' = '
   const frame = mark === 'giftRails' ? giftBillId(w, k) : undefined;
   const relay = legMintLine(k) !== line ? giftAboard(w, legMintLine(k), mark, frame) + legYard(w, k)[mark] : 0;
   return Math.max(0, bill - giftAboard(w, line, mark, frame) - relay);
+}
+/** What an arriving passenger can pour into this bill or its relay. Boards can account for earlier arrivals. */
+export function giftUnload(
+  w: World,
+  line: number,
+  k: number,
+  car: { gift: number; giftRails: number; giftBill: number },
+  earlier = NONE,
+) {
+  if (!car.gift && !car.giftRails) return NONE;
+  const committed = car.gift && !giftAtFrame(w, line, k) ? legYard(w, k).gift + giftAboard(w, RAIL_LEGS[k]!.line) : 0;
+  return {
+    logs: car.gift && Math.min(car.gift, Math.max(0, giftBill(w, line, k) - committed - earlier.logs)),
+    rails:
+      car.giftRails && car.giftBill === giftBillId(w, k)
+        ? Math.min(car.giftRails, Math.max(0, giftBill(w, line, k, 'rails') - earlier.rails))
+        : 0,
+  };
 }
 // Destinations are the existing Line 2 stops. Zero is an unmarked car.
 export const QUARRY_YARD = HALT_YARDS.findIndex((y) => y.id === 'quarry');
