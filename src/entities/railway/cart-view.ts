@@ -179,7 +179,8 @@ export async function createRailwayCart(
   // ---------------------------------------------------------------- the rack's tag
   // A painted board on its own post at the rack's other near corner, beside its stock board (stock-sign.ts), facing
   // the same way (owner, 9 November: signs in the world before hovering text).
-  const tag = signBoard(owner, { w: 1.6, h: 0.7, px: 512, foot: 1.05, posts: 'one' });
+  const rimLift = 0.6;
+  const tag = signBoard(owner, { w: 1.6, h: 0.7, px: 512, foot: 1.05 + rimLift, posts: 'one' });
   tag.mesh.visible = false;
   let tagText = '';
   const rackAt = new THREE.Vector3();
@@ -332,9 +333,11 @@ export async function createRailwayCart(
       if (tag.mesh.visible) {
         const yaw = depotYaw(served);
         depotPlace(served, rackAt);
-        tag.mesh.position.set(-1.2, 0, 1.65).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw).add(rackAt);
-        tag.mesh.position.y = rackAt.y - 0.16;
-        tag.mesh.rotation.y = yaw + Math.PI / 2;
+        // At Q5 the works approach crosses the track beside the rack. Clear the guest's shoulder.
+        const atRim = served === 4;
+        tag.mesh.position.set(atRim ? 0 : -1.2, 0, 1.65).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw).add(rackAt);
+        tag.mesh.position.y = rackAt.y - 0.16 - (atRim ? 0 : rimLift);
+        tag.mesh.rotation.y = yaw + Math.PI / 2 + (atRim ? 0.35 : 0);
         // The shipment's numbers under the status (cart-tag.ts), never a bare "More coming".
         const load = cartTagLine(w);
         if (tagText !== title + '|' + load) {
