@@ -17,8 +17,10 @@ export function kilnPrompt(
   kiln: { logs: number; stone: number },
   need: { logs: number; stone: number },
   back: { logs: number; stone: number; rails: number },
+  throatOpen: boolean,
 ): KilnPrompt {
   const bill = kilnBill(kiln.logs, kiln.stone, need.logs, need.stone);
+  if (!throatOpen) return { note: bill, blocked: 'Strike the throat seam first' };
   const lackLogs = Math.max(0, need.logs - kiln.logs),
     lackStone = Math.max(0, need.stone - kiln.stone);
   const addLogs = Math.min(back.logs, lackLogs),

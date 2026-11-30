@@ -118,6 +118,7 @@ Read in sequence across `forge-guide.ts`, `stages.ts`, `works-lines.ts`, `kiln-p
   - **B:** `Grab the breaker`
   - **C:** `Pick up the breaker`
   - **Why:** Matches the in-world interact verb verbatim and is true for the breaker tool.
+- **Kiln before the throat seam opens:** `Strike the throat seam first` (blocked Fill the kiln prompt, draft for owner edit).
 - **First seam (Roundhouse slab), distant seam (kiln throat), kiln bill, stall footings, cradle rails, turntable, garage upgrade, pier footings:** All other active lines in `FOREMAN_LINES`, `KILN_HAND_LINES`, `ROUNDHOUSE_HAND_LINES`, `kilnPrompt`, and `CRADLE_COPY` are true at their stages. See Closing List for the kiln prompt visibility gate (`works-view.ts:990`) and the kiln hand's early `'pier'` transition (`stages.ts:33-34`).
 
 ---
@@ -550,7 +551,7 @@ All entries below had a trailing `(placeholder)` stripped so no player ever read
   - Plus PIN/sign-in/replace/sign-out notes (:80, 85, 112, 116, 122, 132, 133).
 
 ### Items that need a logic change to be fully true (left untouched in code)
-1. **Quarry kiln prompt before throat seam (`src/entities/railway/works-view.ts:990`):** `railway-kiln` is gated on `w.seams & SEAM_THROAT && w.lit < 0`. If a player climbs or glides to the kiln before striking the throat seam, no kiln prompt or blocked reason appears at all. Showing a blocked prompt (e.g. `'Strike the throat seam first'`) before `SEAM_THROAT` requires relaxing that guard in `works-view.ts`.
+1. **Quarry kiln prompt before throat seam:** Reviewed with the Quarry lines above. The blocked reason appears once the breaker is taken and lasts until the throat seam opens.
 2. **Kiln hand's `'pier'` stage starts before the wagon is built (`src/components/phase-guide/stages.ts:33-34`):** `kilnHandStage` switches from `'footings'` to `'pier'` as soon as `shed(w).stall >= WORKS.stall`, before the cradle rails, turntable turn, and garage upgrade are done. Its current line (`'The Roundhouse wagon hauls footings out to the pier rack — from there, shoulder and set them on the pier.'`) is accurate as a general description, but adding a dedicated `'wagon'` stage between `'footings'` and `'pier'` would let the kiln hand point players back to the Roundhouse if they visit Quarry halt before commissioning the wagon.
 3. **Welcome-back help tally & swimmer halt (`src/features/welcome-back.ts:74-79, 151-161`):** As noted in the punch list, the last returning friend can still see the previous site's help tally (`worksThanks(w, Math.max(0, stop))`), and a nearby swimmer can read as `'at <Halt>'` via `friendDestination`. Both need logic changes, not string edits.
 4. **Garage `kitTrip` readout (`src/entities/railway/garage-state.ts:18-22`):** Using `'No multi-section haul'` resolves the contradiction with `'Locked while building'` on the final section of a trade line using strings only. If you ever want the readout to distinguish `"1 section left"` from `"Line complete"`, `tradeRowsFor` will need the remaining-section count instead of a boolean `kitTrip`.
