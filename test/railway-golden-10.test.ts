@@ -1,4 +1,4 @@
-// Loader-yard wagon/deck branches: accepted seed operations and the unchanged pinned golden.
+// Loader-yard wagon branch.
 import { goldenShard } from './helpers/railway-golden.ts';
 
 goldenShard(10);
