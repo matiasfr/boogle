@@ -156,8 +156,12 @@ export function lapServiceShard() {
 
 const BASE_SHARDS: readonly number[] = [0, 1, 2, 3, 6, 7, 8, 9];
 
+// Each of these cases dominated its file in audited CI run 46369009004.
+const SECOND_HALF_CASES =
+  /^(?:High Gorge opens on the fourth; `pick`|the server: each op's ids|two-line service health)/;
+
 // Partition registration only. Keep the cases' bodies and options independent of the file that runs them.
-export function routeRulesShard(shard: number) {
+export function routeRulesShard(shard: number, half: 1 | 2 = 1) {
   const slot = BASE_SHARDS.indexOf(shard);
   let caseIndex = 0;
   function test(name: string, optionsOrFn: TestOptions | TestFn, fn?: TestFn) {
@@ -170,6 +174,7 @@ export function routeRulesShard(shard: number) {
       // The opt-in schedule cases share one distribution between producers and consumer.
       if (shard !== 0) return;
     } else if (caseIndex++ % BASE_SHARDS.length !== slot) return;
+    if (SECOND_HALF_CASES.test(name) !== (half === 2)) return;
     if (typeof optionsOrFn === 'function') void nodeTest(name, optionsOrFn);
     else void nodeTest(name, optionsOrFn, fn);
   }
