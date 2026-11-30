@@ -79,3 +79,9 @@ body.touch .held {
 body.holding-throwable:not(.main-throws) .tbtn.toss {
   display: block;
 }
+@media (orientation: landscape) and (max-height: 400px) {
+  body.touch .tbtn.toss {
+    right: calc(192px + env(safe-area-inset-right, 0px));
+    bottom: calc(106px + env(safe-area-inset-bottom, 0px));
+  }
+}

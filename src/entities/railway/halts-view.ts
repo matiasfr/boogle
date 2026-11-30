@@ -708,16 +708,11 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
       ? x.stop < stopsNow[x.line]!.length &&
         ((x.rowId !== undefined && x.rowId !== x.id) || (x.ring?.need ?? x.need)!())
       : halts[x.id]!.up && halts[x.id]!.lever.group.visible && (!x.up || upWanted(x.id));
-  /** Whether a lever stands over: the line's ask that way stands and no train of the line stands here leaving that way. */
+  /** The line clears its platform request when the serving train leaves in that direction. */
   function over(x: Spot) {
     const w = adapter.read.world(),
       n = stopsNow[x.line]!.length;
-    if (!reqHas(lineRow(w, x.line).req, x.stop, x.dir, n)) return false;
-    return !someTrain(
-      w,
-      x.line,
-      (r) => r.phase === TRAIN_PHASE.STAND && r.at === x.stop && (r.track ? -1 : 1) === x.dir,
-    );
+    return reqHas(lineRow(w, x.line).req, x.stop, x.dir, n);
   }
   /** Rides a ring lever to `u` metres (the slide is `dt`-eased at 7 m/s: a bent in about 3 s, with no prompt while it
    * moves: the railhead's out with its platform, and any east one to its other end when its way changes). */

@@ -28,7 +28,7 @@ answers"); the owner kept it (2026-11-01). Local and cosmetic: nothing here is s
   the same text refreshing instead of stacking, 2.5 s by default. A hands note ("Can't grow here", "Nothing to plant
   here") is a coral _deny_ that goes first; "Boogle was updated" is a sticky _news_ notice with a Reload sticker
   ([telemetry-and-updates.md](telemetry-and-updates.md)) that waits under anything newer. The name tag gives way while
-  a notice shows.
+  a notice shows. On short landscape phones the notice sits left of Drop and Toss sits below Drop.
 - **World first**: shared news stays in the world, never in the lane. Classic work-site plaques and their per-player contribution rows were retired on 13 November 2026.
 - **Files.** [src/ui/](../../src/ui/), [src/features/held.ts](../../src/features/held.ts),
   [src/features/prompt.ts](../../src/features/prompt.ts), [src/features/haul-stack.ts](../../src/features/haul-stack.ts),
