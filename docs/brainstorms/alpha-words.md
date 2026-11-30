@@ -516,7 +516,7 @@ All entries below had a trailing `(placeholder)` stripped so no player ever read
   - `wall.frames[0]` (:1628): `After the line to Canopy`
   - `NOTCH` (:1634): `After the White Wall`
   - `CAUSEWAY` (:1640): `After the line to Lantern Notch`
-- **`src/world/railway-jump.ts`** (`menu: false` internal seed metadata, :104, 372, 385, 392, 399, 402): stripped `(placeholder)` from all 6 internal seed descriptions (`Station 2 takes logs and stone`, `Open the Notch barrier at Canopy Town`, `Take the lantern at Lantern Notch`, `Build the causeway to the Original Island`, `Ring in at the Original Island`, `All lines connected`).
+- **`src/world/railway-jump.ts`** (`menu: false` internal seed metadata, six descriptions ending `(placeholder)`): left as they are. No player sees them (only `menu: true` rows reach the Jump in list, `src/features/jump-in.ts`), and the file is on a reviewed path, so the orchestrator took them out of this pass.
 
 ---
 
