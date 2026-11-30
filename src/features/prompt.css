@@ -7,6 +7,9 @@
   top: 0;
   will-change: transform;
 }
+body.touch .hud:has(> .prompt:not([hidden])) > .hint {
+  visibility: hidden;
+}
 .prompt-in {
   position: absolute;
   left: 0;
