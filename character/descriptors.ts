@@ -106,7 +106,7 @@ export const descriptors: Record<string, AssetDescriptor> = {
   'engine-cargo': {
     label: 'Modern cargo engine',
     category: 'kit',
-    rootNote: 'Cab end faces -Z. Use cargoView=turn, standing, seated or pair to inspect fit or compare with steam A.',
+    rootNote: 'Six-axle hood unit. Use cargoView=turn, standing, seated or pair. Liveries: boogle, coast, orchard, alpine.',
     motion: { kind: 'none', source: 'assets/src/engine-cargo.py' },
   },
   'engine-electric': {

@@ -1,5 +1,5 @@
-"""Modern freight toy. Game metres (x,y,z) -> Blender (x,-z,y), exported Y-up.
-All geometry is closed. Local parts take linear vertex paint and join by moving module.
+"""Boogle heavy freight diesel. Game metres (X across, Y up, +Z nose) -> Blender (x,-z,y).
+Closed rings describe the hull sections. Each truck/wheelset has its own local pivot.
 """
 import bpy
 import bmesh
@@ -7,148 +7,220 @@ import json
 import math
 import sys
 from pathlib import Path
-from mathutils import Matrix
+from mathutils import Vector
 
-base = json.loads(Path(__file__).with_name("engine.json").read_text())
-spec = json.loads(Path(__file__).with_suffix(".json").read_text())
-s, frame, cab = base["scale"], base["frame"], base["cab"]
-half = frame["hx"] * s
-length = max((cab["zFront"] - cab["zBack"]) * s, cab["post"] + cab["door"] + cab["ahead"])
-stretch = length - (cab["zFront"] - cab["zBack"]) * s
-end = frame["hz"] * s + stretch / 2
-front = cab["zFront"] * s + stretch / 2
-back = front - length
-floor = cab["floor"] * s + 0.02
-roof = floor + cab["fits"] + cab["headroom"]
-door0 = back + cab["post"]
-door1 = door0 + cab["door"]
-door_top = min(roof - 0.12, floor + cab["fits"] + cab["doorHead"])
-hx, wall = cab["hxIn"] + cab["wall"], cab["wall"]
-red, iron, glass, yellow = "e8392a", "292e37", "283943", spec["accent"]
+s = json.loads(Path(__file__).with_suffix(".json").read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
-meshes = {name: bmesh.new() for name in ("body", "door", "stool")}
+parts = {}
+pivots = {}
+main, stripe = s["liveries"]["boogle"]
+iron, steel, rim, pane, light = "28313a", "53606b", "86909a", "4d8297", "fff0c2"
+H, W, floor = s["deckHalfLength"], s["deckHalfWidth"], s["floor"]
 
 
-def solid(color, center, size, part="body", radii=None, axial=False):
-    bm = meshes[part]
+def xyz(p):
+    return Vector((p[0], -p[2], p[1]))
+
+
+def paint(bm, faces, color):
     layer = bm.loops.layers.float_color.get("Col") or bm.loops.layers.float_color.new("Col")
-    if radii:
-        verts = bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=radii[0],
-                                      radius2=radii[1], depth=size)["verts"]
-        if axial:
-            bmesh.ops.rotate(bm, verts=verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi/2, 3, "X"))
-    else:
-        verts = bmesh.ops.create_cube(bm, size=1)["verts"]
-        bmesh.ops.scale(bm, verts=verts, vec=(size[0], size[2], size[1]))
-    x,y,z = center
-    bmesh.ops.translate(bm, verts=verts, vec=(x,-z,y))
-    rgb = [int(color[i:i+2],16)/255 for i in (0,2,4)]
+    rgb = [int(color[i:i+2], 16)/255 for i in (0, 2, 4)]
     linear = tuple(v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4 for v in rgb)
-    for face in {f for v in verts for f in v.link_faces}:
-        for loop in face.loops:
-            loop[layer] = (*linear,1)
-
-
-def box(color, x, y, z, part="body"):
-    axes = (x,y,z)
-    solid(color, [(a+b)/2 for a,b in axes], [b-a for a,b in axes], part)
-
-
-def disc(color,x,y,z,r,depth,part="body",axial=True):
-    solid(color,(x,y,z),depth,part,(r,r),axial)
-
-
-# Frame and coupling buffer centres from A's unit chassis.
-box(iron,(-.4*s,.4*s),(.3*s,.96*s),(-end+.08*s,end-.08*s))
-box(yellow,(-half,half),(.94*s, floor-.02),(-end,end))
-for side in (-1,1):
-    solid(iron,(0,.625*s,side*(end-.02*s)),(2*half,.35*s,.2*s))
-    for x in (-.55*s,.55*s):
-        disc(iron,x,.62*s,side*(end+.13*s),.09*s,.22*s)
-        disc(iron,x,.62*s,side*(end+.245*s),.13*s,.05*s)
-box(iron,(-hx+.03,hx-.03),(floor-.04,floor),(back+.01,front-.01))
-for sign in (-1,1):
-    side = sorted((sign*(hx-wall),sign*hx))
-    for z in [(back,door0),(door1,front)]:
-        box(red,side,(floor-.03,roof),z)
-    box(red,side,(door_top,roof),(door0,door1))
-    step=(cab["haltDeck"]+floor)/2
-    box(iron, sorted((sign*(hx-.1),sign*(hx+.2))), (step-.04,step+.03),(door0+.1,door1-.1))
-# Window openings and chunky centre mullions at both ends of the walking cab.
-for z in [(back,back+wall),(front-wall,front)]:
-    w=hx-wall
-    box(red,(-w,w),(floor-.025,roof-.86),z)
-    box(red,(-w,w),(roof-.18,roof),z)
-    for x in [(-w,-w+.10),(-.045,.045),(w-.10,w)]:
-        box(red,x,(roof-.86,roof-.18),z)
-box(red,(-hx-.045,hx+.045),(roof,roof+.12),(back-.045,front+.045))
-# Mirror this one door at runtime, like A.
-for y,z in [((floor-.02,door_top-.62),(door0+.005,door1-.005)),
-            ((door_top-.17,door_top-.01),(door0+.005,door1-.005)),
-            ((door_top-.62,door_top-.17),(door0+.005,door0+.18)),
-            ((door_top-.62,door_top-.17),(door1-.18,door1-.005))]:
-    box(red,(hx-.05,hx-.01),y,z,"door")
-box(iron,(hx-.012,hx+.035),(floor+.92,floor+.99),(door1-.23,door1-.08),"door")
-seat=floor+base["stool"]["seat"]
-sx,sz=-(cab["hxIn"]-.58/2-.1),front-.6
-disc("a9794c",sx,seat-.03,sz,.2,.06,"stool",False)
-disc(iron,sx,(floor+seat)/2-.02,sz,.05,seat-floor,"stool",False)
-disc(iron,sx,floor+.015,sz,.17,.05,"stool",False)
-disc(iron,sx,floor+base["stool"]["footrest"],sz,.15,.026,"stool",False)
-hw=spec["hoodHalfWidth"]
-top=floor+spec["hoodHeight"]
-box(red,(-hw,hw),(floor-.022,top),(front,end-.18))
-# Canted roof shoulders, with the lamp socket nested into the brow.
-def brow():
-    bm = meshes["body"]
-    layer = bm.loops.layers.float_color.get("Col")
-    rows = [[bm.verts.new((x,-z,y)) for x,y in [(-hx-.04,roof+.115),(hx+.04,roof+.115),
-              (hx-.16,roof+.31),(-hx+.16,roof+.31)]] for z in (back-.035,front+.035)]
-    faces = [bm.faces.new(rows[0]),bm.faces.new(rows[1])]
-    for i in range(4):
-        j=(i+1)%4
-        faces.append(bm.faces.new((rows[0][i],rows[0][j],rows[1][j],rows[1][i])))
     for face in faces:
         for loop in face.loops:
-            loop[layer]=(0.80695,0.04092,0.02315,1)
-    bmesh.ops.recalc_face_normals(bm,faces=faces)
+            loop[layer] = (*linear, 1)
 
-brow()
-# Smoked sunshades identify the two panes, while the lower opening preserves the cab sightline.
-for x in ((-hx+wall+.10,-.045),(.045,hx-wall-.10)):
-    box(glass,x,(roof-.39,roof-.17),(back-.012,back+.018))
-for x,y,r in [(0,roof+.12,.16),(-.68,floor+.31,.135),(.68,floor+.31,.135)]:
-    disc(iron,x,y,back-.045,r,.12)
-    disc("fff4ce",x,y,back-.108,r*.74,.032)
-# Horn faces the cab end. Recessed-looking dark insert within a grey flared rim.
-hz=back+.5
-solid(iron,(0,roof+.35,hz),(.18,.16,.16))
-solid("555961",(0,roof+.48,hz),.47,"body",(.16,.07),True)
-disc(iron,0,roof+.48,hz-.238,.117,.012)
-for sign in (-1,1):
-    rail_x=sign*(half-.065)
-    rail_y=floor+spec["railHeight"]
-    disc(iron,rail_x,rail_y,(front+end-.1)/2,.054,end-.1-front)
-    for z in (front+.08,(front+end)/2,end-.17):
-        disc(iron,rail_x,(floor+rail_y)/2-.015,z,.05,rail_y-floor+.02,axial=False)
-    # Three wide, recessed-looking radiator openings at eye level.
-    for z in (front+.42,front+1.07,front+1.72):
-        solid(iron,(sign*(hw+.006),top-.39,z),(.036,.47,.46))
-        for dy in (-.11,.075):
-            solid("575b60",(sign*(hw+.035),top-.39+dy,z),(.045,.052,.405))
-box("393c42",(-hw+.06,hw-.06),(top-.02,top+.065),(front+.08,end-.28))
 
-for name,bm in meshes.items():
-    mesh=bpy.data.meshes.new("engine_"+name)
+def rings(part, color, rows):
+    if part not in parts:
+        parts[part] = bmesh.new()
+    bm = parts[part]
+    rings = [[bm.verts.new(xyz(p)) for p in row] for row in rows]
+    faces = [bm.faces.new(rings[0]), bm.faces.new(rings[-1])]
+    for lower, upper in zip(rings, rings[1:]):
+        for i in range(len(lower)):
+            j = (i+1) % len(lower)
+            faces.append(bm.faces.new((lower[i], lower[j], upper[j], upper[i])))
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    paint(bm, faces, color)
+
+
+def hull(part, color, levels):
+    """Each horizontal octagon specifies height, half-width, rear/front z and corner cut."""
+    rows = []
+    for y, w, a, b, c in levels:
+        rows.append([(x,y,z) for x,z in [(-w+c,a),(w-c,a),(w,a+c),(w,b-c),(w-c,b),(-w+c,b),(-w,b-c),(-w,a+c)]])
+    rings(part,color,rows)
+
+
+def box(part,color,x,y,z,dx,dy,dz):
+    rings(part,color,[[(x+u*dx/2,y+h*dy/2,z+v*dz/2) for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+                      for h in (-1,1)])
+
+
+def tube(part,color,a,b,r,r2=None,n=12):
+    axis = (Vector(b)-Vector(a)).normalized()
+    cross = axis.cross(Vector((0,1,0)) if abs(axis.y)<.9 else Vector((1,0,0))).normalized()
+    up = axis.cross(cross)
+    rings(part,color,[[Vector(p)+radius*(cross*math.cos(i*math.tau/n)+up*math.sin(i*math.tau/n))
+                       for i in range(n)] for p,radius in [(a,r),(b,r if r2 is None else r2)]])
+
+
+# Load-bearing spine, deck, tapered pilots and a chamfered belly tank between trucks.
+hull("chassis",iron,[(1.02,W-.14,-H+.12,H-.12,.16),(1.19,W,-H,H,.19)])
+hull("paint_stripe",stripe,[(1.19,W,-H,H,.19),(1.30,W,-H,H,.19)])
+hull("chassis",steel,[(1.30,W-.01,-H+.01,H-.01,.18),(floor,W-.01,-H+.01,H-.01,.18)])
+hull("chassis",iron,[(.23,.69,-1.58,1.58,.18),(.42,.93,-1.70,1.70,.15),(.93,.93,-1.70,1.70,.15),(1.09,.72,-1.63,1.63,.12)])
+for sign in [-1,1]:
+    z = sign*(H-.12)
+    hull("chassis",steel,[(.15,1.08,z-.1,z+.1,.07),(.91,1.19,z-.08,z+.08,.06),(1.08,1.17,z-.07,z+.07,.06)])
+    box("chassis",iron,0,s["couplerHeight"],sign*(H+.08),.27,.19,.42)
+    box("chassis",steel,0,s["couplerHeight"],sign*(H+.25),.39,.23,.14)
+
+# Independent freight trucks. The tyre meets the rail at y=0, x=+/-gauge/2.
+for i,cz in enumerate(s["truckCentres"]):
+    truck = ["rear_truck","front_truck"][i]
+    pivots[truck]=(0,.61,cz)
+    box(truck,iron,0,.78,cz,1.24,.45,2.10)
+    for side in (-1,1):
+        box(truck,steel,side*.78,.64,cz,.19,.28,2.20)
+    for j in range(3):
+        z=cz+(j-1)*s["axlePitch"]
+        axle=f"{truck}_axle_{j+1}"
+        r=s["wheelRadius"]
+        pivots[axle]=(0,r,z)
+        tube(axle,iron,(-.56,r,z),(.56,r,z),.11)
+        for side in (-1,1):
+            x=side*s["railGauge"]/2
+            tube(axle,rim,(x-.09,r,z),(x+.09,r,z),r,n=20)
+            tube(axle,steel,(x+side*.097,r,z),(x+side*.14,r,z),r*.84,n=16)
+            tube(truck,iron,(side*.68,r+.05,z),(side*.91,r+.05,z),.18,n=8)
+            tube(truck,rim,(side*.90,r+.05,z),(side*.95,r+.05,z),.105,n=8)
+
+# Hood core and flared cooling compartment, each with clipped corners.
+hull("paint_body",main,[(floor+.012,.69,-4.30,1.416,.09),(2.84,.69,-4.30,1.416,.09),(3.02,.53,-4.23,1.38,.09)])
+hull("paint_body",main,[(2.43,.70,-4.32,-1.90,.12),(3.17,1.10,-4.38,-1.80,.16),(3.31,1.03,-4.33,-1.84,.14)])
+# Crew cab at the nose. Both side portals remain open behind the windscreen.
+for side in (-1,1):
+    box("paint_body",main,side*1.13,2.04,2.94,.14,1.36,.68)
+    box("paint_body",main,side*1.14,2.43,1.44,.12,2.14,.16)
+    box("paint_body",main,side*1.143,3.40,2.33,.135,.22,1.72)
+box("paint_body",main,0,2.40,1.44,2.17,2.08,.12)
+# Safety nose tapers toward the coupler and rises to the base of the windshield.
+hull("paint_body",main,[(floor+.018,1.18,3.09,4.42,.27),(2.22,1.18,3.09,4.40,.27),(2.67,1.10,3.09,4.12,.22)])
+hull("paint_body",main,[(3.48,1.29,1.29,3.23,.18),(3.58,1.32,1.27,3.28,.20),(3.80,.99,1.41,3.09,.20)])
+# Raked windscreen and gasket, with an actual glazed opening behind it.
+def wind(part,color,left,right,bottom,top,offset):
+    def z(y): return 3.47-(y-2.64)*.36+offset
+    rings(part,color,[[(x,y,z(y)+d) for x,y in [(left,bottom),(right,bottom),(right,top),(left,top)]]
+                       for d in (0,.035)])
+for left,right in [(-1.12,-1.035),(-.049,.049),(1.035,1.12)]:
+    wind("chassis",iron,left,right,2.61,3.51,.006)
+for low,high in [(2.61,2.68),(3.43,3.50)]:
+    wind("chassis",iron,-1.04,1.04,low,high,.009)
+for left,right in [(-1.04,-.04),(.04,1.04)]:
+    wind("cab_glass",pane,left,right,2.66,3.45,-.018)
+for side in (-1,1):
+    door="door_right" if side>0 else "door_left"
+    pivots[door]=(side*1.14,floor,1.54)
+    box(door,steel,side*1.145,1.97,2.06,.105,1.19,1.05)
+    for z in [1.57,2.54]:
+        box(door,steel,side*1.145,2.91,z,.103,.71,.078)
+    box(door,steel,side*1.145,3.25,2.06,.104,.08,1.05)
+# Seat pan, pedestal and shaped backrest face +Z.
+driver=s["driver"]
+x,y,z=driver["x"],driver["seat"],driver["z"]
+tube("interior",steel,(x,floor,z),(x,y-.10,z),.12)
+box("interior",iron,x,y-.065,z,.53,.13,.49)
+box("interior",iron,x,y+.25,z-.22,.54,.54,.09)
+# Twin radiator shutters follow the swept wing side instead of sitting on a vertical plate.
+for side in (-1,1):
+    def shutter(z0,z1,low,high,depth,color,thick):
+        rows=[]
+        for d in (0,thick):
+            rows.append([(side*(.70+(y-2.43)*(.40/.74)+depth+d),y,z) for y,z in
+                         [(low,z0),(low,z1),(high,z1),(high,z0)]])
+        rings("chassis",color,rows)
+    for a,b in [(-4.13,-3.14),(-3.03,-2.05)]:
+        shutter(a,b,2.55,3.13,.012,iron,.028)
+        for y in [2.65,2.80,2.95]:
+            shutter(a+.04,b-.04,y,y+.049,.041,steel,.023)
+    for z in [-1.18,-.34,.50]:
+        box("chassis",iron,side*.704,2.58,z,.045,.30,.62)
+        box("chassis",steel,side*.731,2.58,z,.036,.055,.54)
+    # Continuous guard beside the machinery, interrupted at the access ladder below the cab door.
+    x=side*1.285
+    y=floor+.68
+    for start,end in [(-4.43,1.46),(2.69,4.43)]:
+        tube("paint_stripe",stripe,(x,y,start),(x,y,end),.047,n=10)
+        count=round((end-start)/1.15)
+        for j in range(count+1):
+            zp=start+(end-start)*j/count
+            tube("paint_stripe",stripe,(x,floor-.005,zp),(x,y,zp),.044,n=10)
+    for yy in [.54,.81,1.08]:
+        box("chassis",steel,side*1.22,yy,2.08,.31,.075,.83)
+    for zp in (1.70,2.46):
+        box("chassis",iron,side*1.11,.85,zp,.085,.89,.075)
+    # Handholds and accent stripe low on the nose. The glowing faces sit on the front pilot deck.
+    box("chassis",iron,side*.95,1.49,4.40,.36,.32,.24)
+    tube("chassis",light,(side*.95,1.51,4.51),(side*.95,1.51,4.55),.10,n=12)
+    box("cab_glass",pane,side*1.128,3.07,2.92,.042,.68,.56)
+    box("chassis",iron,side*1.14,3.07,2.65,.08,.81,.075)
+    for z in (1.58,2.52):
+        box("chassis",iron,side*1.123,2.06,z,.05,.27,.05)
+# The wing has a second intake across the tail, visible from the loading road.
+for x in (-.34,.34):
+    box("chassis",iron,x,2.87,-4.339,.58,.34,.065)
+    for y in (2.80,2.91):
+        box("chassis",steel,x,y,-4.377,.50,.045,.034)
+# Wide cast equalizers join the three visible journals; tank bands stop between the trucks.
+for i,cz in enumerate(s["truckCentres"]):
+    truck = ["rear_truck","front_truck"][i]
+    for side in (-1,1):
+        for offset in (-.41,.41):
+            box(truck,steel,side*.85,.48,cz+offset,.14,.13,.43)
+            for zz in (-.095,.095):
+                tube(truck,rim,(side*.85,.52,cz+offset+zz),(side*.85,.66,cz+offset+zz),.061,n=8)
+for z in (-1.28,1.28):
+    hull("chassis",steel,[(.222,.70,z-.065,z+.065,.025),(.416,.943,z-.07,z+.07,.025),
+                          (.935,.943,z-.07,z+.07,.025),(1.063,.75,z-.065,z+.065,.025)])
+# Fill the wedge between the raked front glazing and the cab side glass.
+for side in (-1,1):
+    rings("cab_glass",pane,[[(side*(1.112+d),y,z) for y,z in [(2.72,3.18),(2.72,3.42),(3.39,3.185)]]
+                            for d in (0,.022)])
+# Fan collars and three crossing bars over each deep fan well.
+for z in (-3.69,-2.51):
+    tube("chassis",steel,(0,3.29,z),(0,3.37,z),.49,n=20)
+    tube("chassis",iron,(0,3.372,z),(0,3.40,z),.43,n=20)
+    for angle in (0,math.pi/3,2*math.pi/3):
+        xx,zz=.395*math.cos(angle),.395*math.sin(angle)
+        tube("chassis",steel,(-xx,3.412,z-zz),(xx,3.412,z+zz),.024,n=6)
+    tube("chassis",steel,(0,3.402,z),(0,3.448,z),.11,n=12)
+# Raised air intake, exhaust and roof horn give the top line a hierarchy.
+hull("paint_body",main,[(2.99,.55,.30,1.41,.10),(3.24,.52,.32,1.40,.10)])
+box("chassis",iron,0,3.14,-.68,.34,.30,.43)
+box("chassis",steel,0,3.31,-.68,.39,.07,.48)
+tube("chassis",steel,(0,3.75,1.76),(0,3.89,1.76),.077)
+for x in (-.115,.115):
+    tube("chassis",iron,(x,3.92,1.53),(x,3.92,1.98),.045,.106)
+    tube("chassis",steel,(x,3.92,1.965),(x,3.92,1.992),.112)
+    tube("chassis",iron,(x,3.92,1.99),(x,3.92,2.00),.079)
+# High mounted headlamp and the short nose's paint band. Follow its corner cuts.
+box("chassis",iron,0,3.61,3.22,.56,.18,.18)
+for x in [-.14,.14]:
+    tube("chassis",light,(x,3.61,3.309),(x,3.61,3.33),.068)
+hull("paint_stripe",stripe,[(2.13,1.187,3.30,4.414,.269),(2.22,1.187,3.30,4.414,.269)])
+
+
+for name,bm in parts.items():
+    pivot=xyz(pivots.get(name,(0,0,0)))
+    bmesh.ops.translate(bm,verts=list(bm.verts),vec=-pivot)
+    mesh=bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
     mesh.color_attributes.active_color=mesh.color_attributes["Col"]
-    obj=bpy.data.objects.new(mesh.name,mesh)
+    obj=bpy.data.objects.new(name,mesh)
+    obj.location=pivot
     bpy.context.scene.collection.objects.link(obj)
-    bevel=obj.modifiers.new("toy edges","BEVEL")
-    bevel.width=.006
-    bevel.segments=1
-    obj.modifiers.new("flat faces","WEIGHTED_NORMAL")
 bpy.ops.export_scene.gltf(filepath=sys.argv[sys.argv.index("--")+1],export_format="GLB",export_yup=True,
                           export_apply=True,export_materials="NONE",export_vertex_color="ACTIVE",export_animations=False)
-

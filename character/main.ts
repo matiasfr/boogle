@@ -500,7 +500,9 @@ async function choose(reframe = true) {
         : state.asset === 'engine-diesel' && !state.node
           ? await (await import('./diesel-stage.ts')).dieselStage(q.get('dieselView'), kitPart, stagedBuddy)
           : state.asset === 'engine-cargo' && !state.node
-            ? await (await import('./cargo-stage.ts')).cargoStage(kitPart, stagedBuddy, q.get('cargoView'))
+            ? await (
+                await import('./cargo-stage.ts')
+              ).cargoStage(kitPart, stagedBuddy, q.get('cargoView'), asset!.instance(), q.get('livery'))
             : state.asset === 'engine-electric' && !state.node
               ? await (await import('./electric-stage.ts')).electricStage(kitPart, stagedBuddy, q.get('electricView'))
               : undefined;
