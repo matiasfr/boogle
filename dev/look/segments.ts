@@ -167,7 +167,8 @@ export function railSegmentOptions(args: string[]) {
   // never reaches the stop would finish its own route and pass without it.
   if (to === 'deep-span' && from !== 'wall-deep') throw new Error('--to deep-span requires --from wall-deep');
   if (from === 'wall-deep' && to && to !== 'deep-span') throw new Error('--from wall-deep plays to deep-span');
-  if (from === 'crossing-done' && to !== 'Q7') throw new Error('--from crossing-done plays to Q7');
+  if (from === 'crossing-done' && to !== 'Q7' && to !== 'railhead')
+    throw new Error('--from crossing-done plays to Q7 or railhead');
   if (to === 'Q7' && from && from !== 'crossing-done' && from !== 'wagon-on')
     throw new Error('--to Q7 requires a Pier route');
   if (from === 'works-arrive' && to !== 'wagon' && to !== 'crossing')
@@ -179,7 +180,7 @@ export function railSegmentOptions(args: string[]) {
     throw new Error('--to crossing from a seed requires --from works-arrive or wagon-on');
   if (to) {
     const legStop = LEG_STOPS.includes(to);
-    if (legStop && seed && seed.railFrom !== 'legs') {
+    if (legStop && seed && seed.railFrom !== 'legs' && !(seed.railFrom === 'steel' && to === 'gorge')) {
       const candidates = (Object.keys(RAIL_FROM) as (keyof typeof RAIL_FROM)[]).filter(
         (k) =>
           (k === 'ring-joined' || RAIL_FROM[k].railFrom === 'legs') &&

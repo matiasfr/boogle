@@ -99,8 +99,9 @@ export async function ringIslandRoute({ bot, checkpoint }: RingRoute) {
   // 1. Line 2 from the Village to the Railhead, the end of the line; step off onto its platform.
   const pier = view().halts[HALT.pier]!;
   const village = view().halts[HALT.village2]!;
-  const from = bot.dist(pier.x, pier.z) < bot.dist(village.x, village.z) ? HALT.pier : HALT.village2;
-  const rode = await ride(from, STOP.railhead);
+  // Once Q7 is laid the Pier serves only homeward trains. Change at the Village for the Railhead.
+  if (bot.dist(pier.x, pier.z) < bot.dist(village.x, village.z)) await ride(HALT.pier, village.stop);
+  const rode = await ride(HALT.village2, STOP.railhead);
   const platform = cm(head().platform);
   await hopTo(platform.x, platform.z, 'stepped off the train onto the railhead platform');
   await until(() => !rode.aboard() && me.coyote > 0 && !me.swimming, 'standing on the railhead platform', 10000);
