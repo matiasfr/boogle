@@ -2,9 +2,7 @@
 
 - **What and how it plays.** One thing in your hands, or nothing; it is drawn in your hand and everyone sees it. New
   visits start empty-handed: what you hold isn't saved. Picking something up replaces what you hold. A displaced seed bag disappears. The ball and disc use their own release paths. The ball is in your
-  hand while you own it and leaves when ownership does. Using what you hold: a bag of seeds sprouts mushrooms, anything
-  else winds up a throw. Winding up a throw, you pick up nothing: an item already on its way goes back on the ground.
-  In the live room the held ball can be thrown. Seeds use Sprout.
+  hand while you carry it and leaves when ownership does. A bag of seeds uses Sprout. The held ball and disc use Throw.
 - **Controls.** E / pad X picks up; use (click / pad RT); Toss on touch. No keys or buttons to change what you hold: no
   1-5, LB or RB (the owner cut the hotbar, 2 November: [decisions.md](../decisions.md)).
 - **Sync kind.** Local for what you hold; Owner for what others see (presence `hd`, a catalog index or −1). Ball and disc use their own Owner state. The classic `gift.take` and `gift.toss` operations are retired.
