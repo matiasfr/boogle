@@ -37,15 +37,15 @@ test('the cave plug graph permits opening before Canopy is laid', () => {
   assert.ok(!plug.requires.some((edge) => edge.on === 'canopy-3' && edge.by === 'rules'));
 });
 
-test('the wake bot suggests the ring-joined leg route to the gorge', () => {
+test('the gorge accepts both the wake route and the ring-joined leg route', () => {
   assert.equal(railSegmentOptions(['--from', 'ring-joined', '--to', 'gorge']).seed?.railFrom, 'legs');
-  assert.throws(() => railSegmentOptions(['--to', 'gorge']), /\bring-joined\b/);
+  assert.equal(railSegmentOptions(['--to', 'gorge']).seed, undefined);
 });
 
-test('the wake bot omits the deep-span-only seed from its Wall suggestions', () => {
+test('an incompatible seed omits the deep-span-only seed from its Wall suggestions', () => {
   assert.throws(() => railSegmentOptions(['--from', 'wall-deep', '--to', 'wall']), /plays to deep-span/);
   assert.throws(
-    () => railSegmentOptions(['--to', 'wall']),
+    () => railSegmentOptions(['--from', 'deck-laid', '--to', 'wall']),
     (error: Error) => {
       assert.doesNotMatch(error.message, /\bwall-deep\b/);
       return true;
