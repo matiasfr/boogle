@@ -19,6 +19,7 @@ import { SERVER_IMAGE_PATHS } from '../dev/server-build.ts';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // The prepared Boogler land loader ships before the server starts calling it (players plan, step 3).
 const ENTRIES = [
+  'src/ecs/becsy-runtime.ts',
   'server/src/index.ts',
   'server/src/seeds/prebuild.ts',
   'server/src/host/land.ts',
@@ -393,7 +394,13 @@ test('the server image resolves every package the server imports', () => {
   const problems: string[] = [];
   for (const [file, spec] of walk().bare) {
     // Node resolves a bare import from the importing file's folder up; only server/node_modules is in the image.
-    if (!file.startsWith('server/')) problems.push(`${file} imports ${spec}: only server/ files can use packages`);
+    if (file === 'src/ecs/becsy-runtime.ts' && spec === '@lastolivegames/becsy/lib/index.js') {
+      assert.match(read('server/Dockerfile'), /^RUN ln -s server\/node_modules \/app\/node_modules$/m);
+      for (const prefix of ['', 'server/']) {
+        assert.equal(JSON.parse(read(prefix + 'package.json')).dependencies[packageName(spec)], '0.16.1');
+        assert.equal(JSON.parse(read(prefix + 'package-lock.json')).packages['node_modules/' + packageName(spec)].version, '0.16.1');
+      }
+    } else if (!file.startsWith('server/')) problems.push(`${file} imports ${spec}: only server/ files can use packages`);
     else if (!deps.includes(packageName(spec))) problems.push(`${file} imports ${spec}: not a server dependency`);
   }
   assert.deepEqual(problems, []);

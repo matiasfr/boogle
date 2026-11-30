@@ -20,3 +20,9 @@ Three predecessor test failures in 139 targeted cases. The other 136 passed and 
 - Sixth lay fleet (2cd8ce006). The catalogue count returned 12 against the old assertion of 11. Counted the 11 passenger slots and checked the cargo slot's line separately. Passenger fleet size remains 11.
 
 No gameplay calls. Device verification belongs to sprint end.
+
+## Package
+
+BASE is eb390d184. Both manifests and lockfiles pin 0.16.1. The Chromium probe runs with `node dev/becsy-browser-probe.ts`. The minified Vite production probe including the test systems weighs 106,609 bytes (25,708 gzip). Two independent native worlds read 13 and 29. Both targets rejected the undeclared write and the precedence cycle, and the second room still read 29 after the first failed. Node's test has an external process timeout. Chromium's deadline runs in the controlling Node process.
+
+Docker was unavailable on HOTBOX. The Node run copied the Dockerfile inputs into a temporary directory outside the checkout, installed only the server lock's production dependencies and linked the shared package directory. The awake seed prebuild and the seed worker both produced tick 41 there. The Alpine image itself remains unverified.

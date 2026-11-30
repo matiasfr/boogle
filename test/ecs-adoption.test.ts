@@ -1,10 +1,34 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
 import { hashTune } from '../src/sim/tune.ts';
 import { serverWorld } from './helpers/server-world.ts';
 import { act, advance, buildSeedWorld } from '../src/sim/railway-seeds.ts';
 import { restore } from '../src/sim/railway-drive.ts';
 import { upgradePool } from '../src/sim/railway-queries-works.ts';
+
+test('the production Node entry rejects an undeclared write and a cycle with two live rooms', () => {
+  // A broken cycle detector can block the JS thread. Enforce the deadline outside the runtime.
+  const probe = new URL('./helpers/becsy-probe.ts', import.meta.url).href;
+  const json = execFileSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `import {packageProbe} from ${JSON.stringify(probe)}; console.log(JSON.stringify(await packageProbe()));`,
+    ],
+    {
+      timeout: 10000,
+      encoding: 'utf8',
+      env: { ...process.env, NODE_ENV: 'production' },
+    },
+  );
+  const report = JSON.parse(json);
+  assert.deepEqual(report.values, [13, 29]);
+  assert.equal(report.survivor, 29);
+  assert.match(report.write, /didn't mark component .+ as writeable/);
+  assert.match(report.cycle, /Precedence cycles detected/);
+});
 
 // Captured on fe7ee03887b753f577b350222e3bb55b9f448947 before introducing Becsy.
 test('the predecessor tune stream preserves receipts, revision, mirror and checkpoint identity', () => {
