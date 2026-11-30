@@ -378,7 +378,8 @@ export function makeBot(opts: BotOptions = {}) {
           if (Math.hypot(body().position.x - was.x, body().position.z - was.z) < 0.6) {
             // Something the plan didn't know, a machine or a train. Hop; then rule that spot out and think again.
             holdups++;
-            if (me.coyote > 0) {
+            // A railway seat consumes the jump to stand up, even above the deck.
+            if (me.coyote > 0 || (await import('../../src/entities/railway/seat.ts')).seated()) {
               me.jumpQueued = 0.2;
               await wait(250);
             }
