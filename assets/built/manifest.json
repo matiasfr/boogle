@@ -536,5 +536,24 @@
       "wing_paint_platform",
       "wing_paint_truck"
     ]
+  },
+  "engine-bullet-a": {
+    "source": "engine-bullet-a.py",
+    "sourceHash": "87a564deb8ed74ab",
+    "outHash": "5b190560554552a5",
+    "rawBytes": 314148,
+    "bytes": 59088,
+    "triangles": 9042,
+    "nodes": [
+      "bogie_0",
+      "bogie_1",
+      "canopy",
+      "door_left",
+      "door_right",
+      "interior",
+      "shell"
+    ],
+    "animations": [],
+    "textures": []
   }
 }

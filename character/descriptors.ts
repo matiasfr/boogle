@@ -85,6 +85,12 @@ export const descriptors: Record<string, AssetDescriptor> = {
     rootNote: 'Continuous smoke-blue windscreen, sliding crew doors and a low shovel nose.',
     motion: { kind: 'none', source: 'assets/src/engine-bullet-c.py' },
   },
+  'engine-bullet-a': {
+    label: 'Classic round-nose bullet',
+    category: 'kit',
+    rootNote: 'Twin headlamps, split windscreen and an ivory body with a blue window band.',
+    motion: { kind: 'none', source: 'assets/src/engine-bullet-a.py' },
+  },
   'engine-bullet': {
     label: 'Bullet power car',
     category: 'kit',
@@ -176,7 +182,7 @@ export const descriptors: Record<string, AssetDescriptor> = {
     label: 'Conductor cap trial',
     category: 'props',
     rootNote:
-      'Rigid Head attachment. Inspect worn via Buddy â†’ Hat â†’ Conductor trial; origin is Head rest [0, 1.12, 0].',
+      'Rigid Head attachment. Inspect worn via Buddy → Hat → Conductor trial; origin is Head rest [0, 1.12, 0].',
   },
   buddy: {
     motion: { kind: 'clips', source: 'src/player/buddy/rig.ts and assets/built/hero-clips.glb' },

@@ -1,0 +1,15 @@
+{
+  "budgetKB": 256,
+  "paintRegions": { "body": "fff1d8", "stripe": "2458aa" },
+  "liveries": { "pearl": ["fff1d8", "2458aa"], "boogle": ["d83e34", "ffdab2"], "spruce": ["286859", "ffbc56"] },
+  "rear": -6.0,
+  "noseStart": 0.6,
+  "noseEnd": 4.9,
+  "halfWidth": 1.26,
+  "floor": 0.78,
+  "door": [-1.0, 0.25],
+  "seat": [0.35, 1.27, 1.67],
+  "bogies": [-4.63, 1.39],
+  "rearCoupling": [0, 0.52, -6.38],
+  "notes": "Classic toy power car. A 0 Series-inspired circular fairing, paired lamps and raised split screen, with the short wheelbase and broad paint bands of Plarail toys. Original geometry. Rail origin, 1 m wheel gauge. Approximately 11.4 m long, 2.564 m wide over handles, 3.00 m tall beside engine A at 4.675 x 2.31 x 3.30 m (L/W/H). Fits the 15.70 x 3.20 bridge and 3.60 x 4.60 doorway, exceeds the bay depth of 11 m. With the rear coupling at 16.20 m the nose overhangs the Home deck end at 20.77 m."
+}

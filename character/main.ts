@@ -497,15 +497,17 @@ async function choose(reframe = true) {
     const code =
       entry.sourceKind === 'code'
         ? await (await import('./code-preview.ts')).codePreview(entry.codeId, kitPart, stagedBuddy)
-        : state.asset === 'engine-diesel' && !state.node
-          ? await (await import('./diesel-stage.ts')).dieselStage(q.get('dieselView'), kitPart, stagedBuddy)
-          : state.asset === 'engine-cargo' && !state.node
-            ? await (
-                await import('./cargo-stage.ts')
-              ).cargoStage(kitPart, stagedBuddy, q.get('cargoView'), asset!.instance(), q.get('livery'))
-            : state.asset === 'engine-electric' && !state.node
-              ? await (await import('./electric-stage.ts')).electricStage(kitPart, stagedBuddy, q.get('electricView'))
-              : undefined;
+        : state.asset === 'engine-bullet-a' && !state.node
+          ? await (await import('./bullet-previz.ts')).bulletPreviz(kitPart, stagedBuddy, state.asset)
+          : state.asset === 'engine-diesel' && !state.node
+            ? await (await import('./diesel-stage.ts')).dieselStage(q.get('dieselView'), kitPart, stagedBuddy)
+            : state.asset === 'engine-cargo' && !state.node
+              ? await (
+                  await import('./cargo-stage.ts')
+                ).cargoStage(kitPart, stagedBuddy, q.get('cargoView'), asset!.instance(), q.get('livery'))
+              : state.asset === 'engine-electric' && !state.node
+                ? await (await import('./electric-stage.ts')).electricStage(kitPart, stagedBuddy, q.get('electricView'))
+                : undefined;
     if (token !== generation) {
       code?.dispose();
       return;
