@@ -223,3 +223,21 @@ test('a room reset forgets that room only, and its reward claims', () => {
   assert.equal(pruneClaims(profile('rail-v19-a', 'rail-v19-ab'), 'rail-v19', 'rail-v19-a'), profile('rail-v19-ab'));
   assert.equal(pruneClaims(profile('rail-v19-a'), 'rail-v19', 'rail-v19-a'), null);
 });
+
+
+test('restoring the original birth resets only a browser that joined the replacement', () => {
+  const room = 'rail-v19-a';
+  const wardrobe = 'boogle.railway-wardrobe.v0:' + room + ':p';
+  const visitor = storage({ [wardrobe]: 'original' });
+  const absent = storage({ [wardrobe]: 'original' });
+  function join(browser: Storage, born: string) {
+    if (roomReborn(browser, room, born)) resetForRoom(browser, room, 'a');
+  }
+  for (const browser of [visitor, absent]) join(browser, 'original');
+  join(visitor, 'replacement');
+  assert.equal(visitor.getItem(wardrobe), null);
+  visitor.setItem(wardrobe, 'found after replacement');
+  for (const browser of [visitor, absent]) join(browser, 'original');
+  assert.equal(visitor.getItem(wardrobe), null);
+  assert.equal(absent.getItem(wardrobe), 'original');
+});
