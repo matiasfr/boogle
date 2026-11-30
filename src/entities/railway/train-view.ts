@@ -61,7 +61,7 @@ import { spareFlights } from './halt-yard-flights.ts';
 import { gorgeRiderPlatform } from './rider-platform.ts';
 import { coachStepAmount, poseCoachSteps } from './coach-motion.ts';
 import { gorgeStop, runLine } from '../../sim/railway-lap.ts';
-import { line2Lat, endMergeM, departureHalt, sidingOffset, onSiding } from './line2-path.ts';
+import { QUARRY_LOADER, line2Lat, endMergeM, departureHalt, sidingOffset, onSiding } from './line2-path.ts';
 import { isRowLine, rowLat } from './row-path.ts';
 import type { Car } from './car.ts';
 import { BOTTOM, carAlong, carPath, mirroredLat, poseOnPath } from './car-path.ts';
@@ -309,8 +309,9 @@ export async function createRailwayTrains(
     meshByRole('engine').add(stopLamp);
     const { bundle, timber, stones } = giftBundle(owner, lashMaterial);
     bundle.rotation.y = Math.PI / 2;
-    bundle.position.set(0, carByRole('kit').spec.top, carByRole('kit').spec.hz - 0.45);
-    meshByRole('kit').add(bundle);
+    const bundleCar = workTrain ? 'player' : 'kit';
+    bundle.position.set(0, carByRole(bundleCar).spec.top, carByRole(bundleCar).spec.hz - 0.45);
+    meshByRole(bundleCar).add(bundle);
     const railBundle = new THREE.Group();
     const iron = flat('#63798b', 0.65);
     for (const offset of [-0.15, 0.15]) {
@@ -322,7 +323,7 @@ export async function createRailwayTrains(
     railBundle.position.copy(bundle.position);
     railBundle.position.z -= 1;
     railBundle.visible = false;
-    meshByRole('kit').add(railBundle);
+    meshByRole(bundleCar).add(railBundle);
     const pennant = createPennant(owner);
     pennant.position.y = 3.3;
     pennant.scale.setScalar(0.45);
@@ -494,7 +495,7 @@ export async function createRailwayTrains(
   // A cave engine may still wear its inherited Village boiler until it reaches West landing.
   const wearsLong = (tr: (typeof trains)[number], row: number) =>
     rowLong(tr.line === ROW_LINE.cave && (row === 2 || row === 3) ? LINE2 : tr.line, row);
-  const wearsTail = (tr: (typeof trains)[number], row: number) => rowTail(tr.line, row);
+  const wearsTail = (tr: (typeof trains)[number], row: number) => !!tr.steel && rowTail(tr.line, row);
   // Cache available role-to-car collections once. A line without a steel car never selects a steel layout.
   const carLayouts = new Map(
     trains.map((tr) => [
@@ -633,7 +634,8 @@ export async function createRailwayTrains(
     const works = shown && on ? roomWorks(w) : null;
     trains.forEach((tr) => {
       // The pennant identifies trains serving the works' current line.
-      tr.pennant.visible = !!works && !works.done && works.halt?.line === trackLine(tr.slot);
+      tr.pennant.visible =
+        !RAIL_TRAINS[tr.slot]!.cargo && !!works && !works.done && works.halt?.line === trackLine(tr.slot);
       const row = trainRow(w, tr.slot),
         joined = stops2.length > gorgeStop + 1,
         running = runLine(tr.slot, joined),
@@ -1532,8 +1534,15 @@ export async function createRailwayTrains(
           row.at === 1 &&
           row.freight > tr.last.freight
         ) {
-          const deck = tr.bundle.getWorldPosition(new THREE.Vector3());
-          pieces.send('stone', new THREE.Vector3(1123, 25.6, -3.3), deck, { dur: 0.55, apex: 1.6 }, owner);
+          const deck = tr.meshByRole('kit').getWorldPosition(new THREE.Vector3());
+          deck.y += tr.carByRole('kit').spec.top + 0.4;
+          pieces.send(
+            'stone',
+            new THREE.Vector3(QUARRY_LOADER.x, QUARRY_LOADER.top + 0.7, QUARRY_LOADER.z),
+            deck,
+            { dur: 0.55, apex: 1.6 },
+            owner,
+          );
         }
         tr.railBundle.visible = row.giftRails > 0 || !!(row.spareBill && row.rails);
         tr.stones.visible = row.workStone > 0;

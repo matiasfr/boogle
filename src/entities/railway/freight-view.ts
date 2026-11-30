@@ -15,6 +15,7 @@ import { ringAt, RING_STEEL_YARD } from '../../sim/railway-ring-layout.ts';
 import { legDone } from '../../sim/railway-queries-route.ts';
 import { gorgeAt, rowSide } from '../../sim/railway-route.ts';
 import { H } from '../../place/terrain.ts';
+import { QUARRY_LOADER } from './line2-path.ts';
 
 // Designer ruling, 16 November: Place-local pile and board anchors, clear of the halt decks and rear ramps.
 // A2's 0.78 m crates and 0.84 m pitch, in two layers of four.
@@ -86,7 +87,12 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
     yard: TRADE.yards[1]!,
     slot: 1,
     siding: true,
-    site: { pile: { x: toWorld(123), z: -3.3 }, board: { x: toWorld(125.3), z: -3.3 }, yaw: 0.054, floor: () => 24.9 },
+    site: {
+      pile: QUARRY_LOADER,
+      board: { x: QUARRY_LOADER.x + 2.3, z: QUARRY_LOADER.z },
+      yaw: 0.054,
+      floor: () => QUARRY_LOADER.top,
+    },
   });
   const yards = locations.map(({ yard, slot, site, siding }) => {
     const { pile, board: sign, yaw, floor } = site;

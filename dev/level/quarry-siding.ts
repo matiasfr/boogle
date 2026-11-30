@@ -1,4 +1,4 @@
-import { line2World, line2Y, sidingOffset } from '../../src/entities/railway/line2-path.ts';
+import { QUARRY_LOADER, line2World, line2Y, sidingOffset } from '../../src/entities/railway/line2-path.ts';
 import { QUARRY_SIDING, TRAIN_EXTENT } from '../../src/sim/railway-lines.ts';
 import { H } from '../../src/place/terrain.ts';
 
@@ -20,9 +20,10 @@ export function checkQuarrySiding() {
     if (previous !== undefined && Math.abs(y - previous) > 0.6) issues.push(`walk at ${s} m`);
     previous = y;
   }
-  for (const x of [1121, 1123, 1125])
-    for (const z of [-4.5, -3.3, -2.1]) {
-      if (Math.abs(24.9 - H(x, z)) > 0.68) issues.push(`pile plinth at ${x}, ${z}`);
+  const pile = QUARRY_LOADER;
+  for (const x of [pile.x - pile.w / 2, pile.x, pile.x + pile.w / 2])
+    for (const z of [pile.z - pile.d / 2, pile.z, pile.z + pile.d / 2]) {
+      if (Math.abs(pile.top - H(x, z)) > pile.h) issues.push(`pile plinth at ${x}, ${z}`);
     }
   return { name: 'Quarry siding', issues, failures: issues.length };
 }
