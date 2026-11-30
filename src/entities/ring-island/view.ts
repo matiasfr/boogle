@@ -436,7 +436,7 @@ function generatedCounts() {
  * `yaw` (along the deck), and with `bent` that bent's `bent-d` (along the deck) and `bent-under` (the underside there);
  * `on` is a point `d` along the deck from a, `side` to its right and `dy` over its top). */
 function summitFrames(g: IslandGround, centre: { x: number; z: number }) {
-  const { way, bridgeLeg } = summitPath(g, centre),
+  const { way: walk, bridgeLeg } = summitPath(g, centre),
     { a, b } = summitBridge(g),
     B = SUMMIT_BRIDGE;
   const span = Math.hypot(b.x - a.x, b.z - a.z),
@@ -447,6 +447,8 @@ function summitFrames(g: IslandGround, centre: { x: number; z: number }) {
     y: a.y + ((b.y - a.y) * d) / span + dy,
     z: a.z + az * d + ax * side,
   });
+  // The summit-side landing supplies the ground between b and the first summit trail beam.
+  const way = walk.filter((_, i) => i !== bridgeLeg + 1);
   // The path's beams: 6 m lengths a leg, none on the approach's last leg (the trail and the landing) or the deck.
   const legs = way
     .slice(0, -1)
@@ -928,7 +930,8 @@ export function createRingIslandView(g: IslandGround, cones: readonly Cone[], ce
   // are the ground's, drawn here between the deck and the parapets.
   const CX = centre.x,
     CZ = centre.z;
-  furnish((p) => p.id.startsWith('path/'));
+  // Carry the turn through two lengths so even its inner edge clears the end of the landing.
+  furnish((p) => p.id.startsWith('path/') && p.id !== 'path/leg5/1' && p.id !== 'path/leg5/2');
   furnish((p) => p.id === 'bridge/deck');
   {
     const { a, b } = summitBridge(g),
@@ -977,8 +980,43 @@ export function createRingIslandView(g: IslandGround, cones: readonly Cone[], ce
       }
     }
     const lift = 0.03; // the ground's own (below)
+    const first = summitAt.path({ leg: 4, k: 0 });
+    const second = summitAt.path({ leg: 4, k: 1 });
+    const dx = second.x1! - first.x0!,
+      dz = second.z1! - first.z0!;
+    const run = Math.hypot(dx, dz);
+    // Start on the landing's entire far edge. Turn and narrow to the next beam's width,
+    // easing out the hillside's cross-fall so the far row meets that beam's level top.
+    function uphill(t: number, side: number) {
+      const start = on(span + LANDING.length, (side * B.width) / 2);
+      const x = THREE.MathUtils.lerp(start.x, second.x1! - (side * half * dz) / run, t);
+      const z = THREE.MathUtils.lerp(start.z, second.z1! + (side * half * dx) / run, t);
+      const ground = g.islandH(x, z) + lift + LANDING.lift * Math.min(1, t * run);
+      const level = g.islandH(first.x0! + t * dx, first.z0! + t * dz) + 0.12;
+      return new THREE.Vector3(x, THREE.MathUtils.lerp(ground, level, t * t), z);
+    }
+    const rows = Math.ceil(run / LANDING.step);
+    for (let row = 0; row < rows; row++) {
+      const t = row / rows,
+        next = (row + 1) / rows;
+      for (let side = -1; side < 1; side += 0.5)
+        face([uphill(t, side), uphill(t, side + 0.5), uphill(next, side + 0.5), uphill(next, side)], up);
+      for (const side of [-1, 1]) {
+        const p = uphill(t, side),
+          q = uphill(next, side);
+        const foot = (v: THREE.Vector3) => new THREE.Vector3(v.x, g.islandH(v.x, v.z) - 0.1, v.z);
+        face([p, q, foot(q), foot(p)], new THREE.Vector3(-dz * side, 0, dx * side));
+      }
+    }
     const { vertices: v } = g.patch;
-    for (const k of g.patch.landing) surface.push(v[k * 3]!, v[k * 3 + 1]! + lift, v[k * 3 + 2]!);
+    for (const k of g.patch.landing) {
+      const x = v[k * 3]!,
+        z = v[k * 3 + 2]!;
+      // The summit landing owns its cells. Ease the ground's draw offset to zero at the timber.
+      const beyondB = (x - b.x) * ax + (z - b.z) * az;
+      const offset = beyondB < -span / 2 ? lift : lift * THREE.MathUtils.clamp(beyondB / LANDING.length, 0, 1);
+      surface.push(x, v[k * 3 + 1]! + offset, z);
+    }
     const trailGeo = new THREE.BufferGeometry();
     trailGeo.setAttribute('position', new THREE.Float32BufferAttribute(surface, 3));
     trailGeo.computeVertexNormals();

@@ -162,15 +162,16 @@ test('off the bridge the path is never within 1.3 m of cut ground (under 0.2 m)'
   assert.ok(facts.cut.depth < 0.2, `${facts.cut.depth} m cut at ${facts.cut.at} m`);
 });
 
-test('the unaffected abutment b still stands on uncut ground around its full margin', () => {
-  const { b } = summitBridge(g);
-  for (let radius = 0; radius <= 2; radius += 0.5) {
-    for (let sample = 0; sample < 32; sample++) {
-      const angle = (sample * Math.PI) / 16,
-        x = b.x + radius * Math.cos(angle),
-        z = b.z + radius * Math.sin(angle);
-      assert.ok(g.cone(x, z) - g.islandH(x, z) < 0.1);
-    }
+test('the summit landing meets the deck across its full width', () => {
+  const { a, b } = summitBridge(g);
+  const span = Math.hypot(b.x - a.x, b.z - a.z),
+    ux = (b.x - a.x) / span,
+    uz = (b.z - a.z) / span;
+  for (const side of [-1.5, 0, 1.5]) {
+    const x = b.x - uz * side,
+      z = b.z + ux * side;
+    assert.ok(Math.abs(g.islandH(x + ux * 1e-6, z + uz * 1e-6) - b.y) < 1e-6);
+    assert.ok(g.islandH(x - ux * 1e-6, z - uz * 1e-6) < b.y - SUMMIT_BRIDGE.thick);
   }
 });
 
@@ -227,14 +228,14 @@ test('off the bridge the path, the landing included at every offset, is never st
   assert.ok(facts.steepest.grade < 0.25, `${facts.steepest.grade} at ${facts.steepest.at} m`);
 });
 
-test('the path crosses the cutting on the bridge leg and is about 330 m', () => {
+test('the path crosses the cutting on the bridge leg and is about 333 m', () => {
   const { way, bridgeLeg } = summitPath(g, centre),
     { a, b, approach } = summitBridge(g);
   assert.equal(bridgeLeg, 3);
   assert.deepEqual(way[2], [approach.x, approach.z]);
   assert.deepEqual(way[bridgeLeg], [a.x, a.z]);
   assert.deepEqual(way[bridgeLeg + 1], [b.x, b.z]);
-  assert.ok(Math.abs(facts.length - 330) < 2, `${facts.length} m`);
+  assert.ok(Math.abs(facts.length - 333) < 2, `${facts.length} m`);
 });
 
 test('the rim rocks stand on uncut ground behind the summit-side rim, off the path and the bridge', () => {

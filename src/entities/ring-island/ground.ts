@@ -22,7 +22,7 @@ export const ISLAND_CUT_MAX = 2;
  * `length` m before a, `half` m either side of the deck's axis, solid ground from the trail's own height (`lift` over
  * it, so the drawn ground's 3 cm meets the drawn trail) to the deck's top, on a `step` by `stepAcross` grid. */
 export const LANDING = {
-  length: SUMMIT_BRIDGE.approach / 2,
+  length: SUMMIT_BRIDGE.landingLength,
   half: 1.3,
   lift: 0.01,
   step: 0.5,
@@ -161,8 +161,8 @@ export function createIslandGround(cones: readonly Cone[], centre: { x: number; 
   }
   const uncappedH = (x: number, z: number) => triangleH(x, z, at);
   const { a, b } = summitBridge({ uncappedH });
-  // The footbridge's walk-on at a (docs/plans/terrain-clean.md, step 7): two footprints cut exactly into the grid's
-  // triangles, a patch drawn and solid in place of those cells. Under the deck's first 4 m and its half-metre shoulders
+  // Each footbridge end has two footprints cut exactly into the grid's triangles, drawn and solid in place of those
+  // cells. Under the deck's outer 4 m and its half-metre shoulders
   // the ground is capped 0.13 m under the timber (0.1 m once drawn a hair high), so nothing stands through the deck. On
   // the landing (LANDING) the ground is the landing: it twists from the trail's cross-fall to the deck's level top.
   const span = Math.hypot(b.x - a.x, b.z - a.z),
@@ -175,51 +175,70 @@ export function createIslandGround(cones: readonly Cone[], centre: { x: number; 
   const deckCap = (x: number, z: number) =>
     a.y + grade * along(x, z) - (SUMMIT_BRIDGE.thick / 2) * (1 + Math.hypot(1, grade)) - 0.13001;
   // The landing's surface: a small grid (LANDING.step along, LANDING.stepAcross across) from the trail's own ground at
-  // its start, LANDING.lift over it, to the deck's top at a, interpolated on that grid's triangles so the patch below
+  // its start, LANDING.lift over it, to the deck's top, interpolated on that grid's triangles so the patch below
   // cuts it exactly.
   const L = LANDING,
     nu = Math.round(L.length / L.step),
     nv = Math.round((2 * L.half) / L.stepAcross);
-  const fu = (x: number, z: number) => (along(x, z) + L.length) / L.step,
-    fv = (x: number, z: number) => (across(x, z) + L.half) / L.stepAcross;
-  const landing = new Float64Array((nu + 1) * (nv + 1));
-  for (let m = 0; m <= nv; m++) {
-    const s = -L.half + m * L.stepAcross,
-      start = uncappedH(a.x - ux * L.length - uz * s, a.z - uz * L.length + ux * s) + L.lift;
-    for (let k = 0; k <= nu; k++) landing[k * (nv + 1) + m] = start + ((a.y - start) * k) / nu;
-  }
-  function landingH(x: number, z: number) {
-    const u0 = Math.min(nu, Math.max(0, fu(x, z))),
-      v0 = Math.min(nv, Math.max(0, fv(x, z)));
-    const k = Math.min(nu - 1, Math.floor(u0)),
-      m = Math.min(nv - 1, Math.floor(v0));
-    const u = u0 - k,
-      v = v0 - m;
-    const n = (dk: number, dm: number) => landing[(k + dk) * (nv + 1) + m + dm]!;
-    return u + v <= 1
-      ? n(0, 0) + (n(1, 0) - n(0, 0)) * u + (n(0, 1) - n(0, 0)) * v
-      : n(1, 1) + (n(0, 1) - n(1, 1)) * (1 - u) + (n(1, 0) - n(1, 1)) * (1 - v);
-  }
   type Vertex = { x: number; y: number; z: number };
   type Line = (p: Vertex) => number;
   /** `set`: the ground is `floor` (the landing); otherwise `floor` caps it (the deck). `lines` split it further. */
-  type Footprint = { d0: number; d1: number; half: number; floor: typeof landingH; set: boolean; lines: Line[] };
-  const landingLines: Line[] = [];
-  for (let k = 1; k < nu; k++) landingLines.push((p) => fu(p.x, p.z) - k);
-  for (let m = 1; m < nv; m++) landingLines.push((p) => fv(p.x, p.z) - m);
-  for (let n = 1; n < nu + nv; n++) landingLines.push((p) => fu(p.x, p.z) + fv(p.x, p.z) - n);
-  const footprints: Footprint[] = [
-    {
-      d0: 0,
-      d1: 4,
-      half: SUMMIT_BRIDGE.width / 2 + 0.5,
-      floor: deckCap,
-      set: false,
-      // Where the deck's end meets the landing, so each wall there has one neighbour.
-      lines: [(p) => across(p.x, p.z) - L.half, (p) => across(p.x, p.z) + L.half],
-    },
-    { d0: -L.length, d1: 0, half: L.half, floor: landingH, set: true, lines: landingLines },
-  ];
+  type Footprint = {
+    d0: number;
+    d1: number;
+    half: number;
+    floor: (x: number, z: number) => number;
+    set: boolean;
+    lines: Line[];
+  };
+  function endFootprints(end: typeof a, endD: number, direction: number, half: number): Footprint[] {
+    const stepAcross = (2 * half) / nv;
+    const fu = (x: number, z: number) => (direction * (along(x, z) - endD) + L.length) / L.step,
+      fv = (x: number, z: number) => (across(x, z) + half) / stepAcross;
+    const landing = new Float64Array((nu + 1) * (nv + 1));
+    for (let m = 0; m <= nv; m++) {
+      const s = -half + m * stepAcross,
+        start =
+          uncappedH(end.x - direction * ux * L.length - uz * s, end.z - direction * uz * L.length + ux * s) + L.lift;
+      for (let k = 0; k <= nu; k++) landing[k * (nv + 1) + m] = start + ((end.y - start) * k) / nu;
+    }
+    function landingH(x: number, z: number) {
+      const u0 = Math.min(nu, Math.max(0, fu(x, z))),
+        v0 = Math.min(nv, Math.max(0, fv(x, z)));
+      const k = Math.min(nu - 1, Math.floor(u0)),
+        m = Math.min(nv - 1, Math.floor(v0));
+      const u = u0 - k,
+        v = v0 - m;
+      const n = (dk: number, dm: number) => landing[(k + dk) * (nv + 1) + m + dm]!;
+      return u + v <= 1
+        ? n(0, 0) + (n(1, 0) - n(0, 0)) * u + (n(0, 1) - n(0, 0)) * v
+        : n(1, 1) + (n(0, 1) - n(1, 1)) * (1 - u) + (n(1, 0) - n(1, 1)) * (1 - v);
+    }
+    const landingLines: Line[] = [];
+    for (let k = 1; k < nu; k++) landingLines.push((p) => fu(p.x, p.z) - k);
+    for (let m = 1; m < nv; m++) landingLines.push((p) => fv(p.x, p.z) - m);
+    for (let n = 1; n < nu + nv; n++) landingLines.push((p) => fu(p.x, p.z) + fv(p.x, p.z) - n);
+    return [
+      {
+        d0: Math.min(endD, endD + direction * 4),
+        d1: Math.max(endD, endD + direction * 4),
+        half: SUMMIT_BRIDGE.width / 2 + 0.5,
+        floor: deckCap,
+        set: false,
+        // Where the deck's end meets the landing, so each wall there has one neighbour.
+        lines: [(p) => across(p.x, p.z) - half, (p) => across(p.x, p.z) + half],
+      },
+      {
+        d0: Math.min(endD, endD - direction * L.length),
+        d1: Math.max(endD, endD - direction * L.length),
+        half,
+        floor: landingH,
+        set: true,
+        lines: landingLines,
+      },
+    ];
+  }
+  const footprints = [...endFootprints(a, 0, 1, L.half), ...endFootprints(b, span, -1, SUMMIT_BRIDGE.width / 2)];
   const within = (f: Footprint, x: number, z: number) => {
     const d = along(x, z);
     return d >= f.d0 - 1e-9 && d <= f.d1 + 1e-9 && Math.abs(across(x, z)) <= f.half + 1e-9;
