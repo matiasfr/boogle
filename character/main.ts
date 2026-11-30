@@ -616,9 +616,10 @@ function updateLink() {
   const url = new URL(location.href);
   url.search = '';
   const p = url.searchParams;
-  if (state.asset === 'engine-diesel' && q.has('dieselView')) p.set('dieselView', q.get('dieselView')!);
-  if (state.asset === 'engine-electric' && q.has('electricView')) p.set('electricView', q.get('electricView')!);
-  if (state.asset === 'engine-electric' && q.has('livery')) p.set('livery', q.get('livery')!);
+  if (state.asset === 'engine-diesel' || state.asset === 'engine-electric') {
+    const viewKey = state.asset === 'engine-diesel' ? 'dieselView' : 'electricView';
+    for (const key of [viewKey, 'livery']) if (q.has(key)) p.set(key, q.get(key)!);
+  }
   for (const [key, value] of Object.entries({
     asset: state.asset,
     node: state.node,

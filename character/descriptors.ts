@@ -97,10 +97,11 @@ export const descriptors: Record<string, AssetDescriptor> = {
     },
   },
   'engine-diesel': {
-    label: 'Hood diesel',
+    label: 'Coastliner diesel',
     category: 'kit',
     motion: { kind: 'none', source: 'assets/src/engine-diesel.py' },
-    rootNote: 'Round 1. Use dieselView=standing, seated, compare or turn to inspect the cab and chassis.',
+    rootNote:
+      'Front driving cab. dieselView=turn, standing, seated or compare. Liveries: coast, boogle, night and alpine.',
   },
   'engine-cargo': {
     label: 'Modern cargo engine',
