@@ -10,6 +10,10 @@ The scaffolded statue sits in the middle of the ring road with MUSEUM legible be
 
 A camera square to the Seed Shed board shows its full face, including “+1 rider/min” and “168 / 150”. The neighbouring Horn Pavilion board falls outside that view. Facing both from 7 m shows both names but cuts off their outer edges. From the oblique hall approach the smaller lettering compresses. In an initial build-prompt view the floating “Hold to build” label covered part of the touch-camera instruction and the boards were out of frame. Visible draft copy for the owner includes “[Placeholder: PICK 1 OF 2]” and “[Placeholder: Bounce on mushrooms]”.
 
+![Hold to build at the affordable Seed Shed board](home-phone-build-prompt.jpg)
+
+In a follow-up 390 × 844 Chromium touch capture before the first camera drag, the full Hold to build sticker sits below the Seed Shed board. The camera instruction yields while the sticker is visible. The room offered the plot for 150 with 168 available.
+
 ## Forge doorway and workshop chair
 
 ![The workbench and pedestal through the doorway, then Buddy seated in side profile](home-forge-workshop.jpg)
