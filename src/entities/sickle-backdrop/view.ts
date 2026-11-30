@@ -71,6 +71,7 @@ export function createBackdrop() {
   let saltFlat: THREE.Mesh | undefined;
   const chalkParts = new Map<THREE.BufferGeometry, string>();
   const sandstone = new Set<THREE.BufferGeometry>();
+  const bellWalls: THREE.BufferGeometry[] = [];
   const stackPieces = new Map<string, THREE.Matrix4[]>();
   const matrix = new THREE.Matrix4();
   const add = (geo: THREE.BufferGeometry, tint: string) => {
@@ -102,8 +103,12 @@ export function createBackdrop() {
         geo.setIndex([...indices]);
         const flat = geo.toNonIndexed();
         flat.computeVertexNormals();
-        add(flat, tint);
-        if (tint === CLIFF) sandstone.add(parts.at(-1)!);
+        if (tint === CLIFF) {
+          // The broad backing stays visible through breaks in the kit. Sample its beds at the
+          // same height as the resident courses, including at the waterline on long triangles.
+          addPart(bellWalls, flat, matrix.identity(), '#eeeeee');
+          flat.dispose();
+        } else add(flat, tint);
         geo.dispose();
       }
       continue;
@@ -470,6 +475,10 @@ export function createBackdrop() {
   );
   for (const part of parts) part.dispose();
   const horizon = new THREE.Mesh(geometry, material);
+  const bell = new THREE.Mesh(mergeParts(bellWalls), kitMaterial());
+  bell.name = 'bell:bank-backing';
+  horizon.add(bell);
+  for (const wall of bellWalls) wall.dispose();
   horizon.name = 'Sickle Isles horizon';
   // Keep the single shadowless horizon draw. Only upload a cape's range on a
   // residency change, after the near owner has joined the scene. A placement
