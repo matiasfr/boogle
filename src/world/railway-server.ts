@@ -405,6 +405,7 @@ export function install(
   // The railway's state is an E world (src/sim/railway-components.ts); its rules are systems
   // (src/sim/railway-systems.ts).
   let world = createRailwayWorld();
+  let commandRevision = 0;
   const touch = (kind: string, id: number | string) => replication.touch(kind, id);
   const cells = {
     tree: (_id: number, f: Fields) =>
@@ -472,6 +473,7 @@ export function install(
         rules.railTune.get('railPricePct'),
       );
       railSettle(world);
+      if (result.status === 'accepted') commandRevision++;
       commit();
       return result.status === 'accepted' && result.accepted > 0
         ? { ...result, effect: railEffect(world, pid, e, before) }
@@ -589,6 +591,7 @@ export function install(
     felled: (slot: number) => world.get(Tree, world.lookup(Tree, slot)!)!.left === 0,
     /** The world itself, for tests and tools (state only through the systems). */
     world: () => world,
+    commandRevision: () => commandRevision,
     advance,
   };
 }

@@ -1,5 +1,6 @@
 import type { World } from '../ecs/index.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS } from './railway-lines.ts';
+import { cycleTicks } from './railway-trains.ts';
 import { joinedCaveStop } from './railway-lap.ts';
 import { runningLine, trainStops } from './railway-queries-trains.ts';
 import { rail, train } from './railway-rows.ts';
@@ -34,7 +35,7 @@ export function projectHome(w: World, start: number, step: (w: World, tick: numb
     0,
     ...waiting.map((l) => {
       const stops = trainStops(w, l);
-      return Math.ceil((2 * (stops.at(-1)! - stops[0]!)) / 100) + stops.length * 150 + 1200;
+      return cycleTicks(l, stops) + 2 * (stops.length - 2) * 50 + 1200;
     }),
   );
   const slots = RAIL_TRAINS.flatMap((t, slot) => (!t.cargo && waiting.includes(runningLine(w, slot)) ? [slot] : []));

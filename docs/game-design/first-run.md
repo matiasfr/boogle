@@ -35,6 +35,10 @@ Playtest marks record stood up, reached town, ask heard, machine woken and enter
 stand-up-to-town and town-to-machine durations. The shore follows option A in
 [shore-arrival research](../research/shore-arrival.md), recommendations 1–6.
 
+## Home welcome post
+
+The south post keeps the live friend row. Within three metres it also shows a direct departure to that friend's halt, or to the active works for a solo guest. Press Interact with hands and back empty to hold a bench place. Press again at the post to release it. A friend moving on leaves the accepted destination on the ticket. Rejoining still uses the ordinary arrival rules.
+
 ## Existing arrival
 
 - **Identity before arrival.** Boot resolves the device session before loading the game, with a five-second limit.

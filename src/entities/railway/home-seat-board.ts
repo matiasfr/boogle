@@ -8,7 +8,7 @@ import { railwayCommands, onRailwayCommands } from './state.ts';
 import { watchWelcomeRows, welcomeDestination } from '../../player/welcome-board.ts';
 import { handsNote, NO_TARGETS } from '../../player/hands.ts';
 import { instantiate } from '../../prefab/instantiate.ts';
-import { heldId } from '../../player/inventory.ts';
+import { heldId, onHandChange } from '../../player/inventory.ts';
 import { me } from '../../player/player.ts';
 import { aboard } from '../../physics/platforms.ts';
 import { islandLever } from '../../place/home-station.ts';
@@ -62,9 +62,20 @@ export function installHomeSeatBoard(
     const full = !!visit && benchPlaces(visit.slot).every((id) => mirror.seats.occupant(id));
     return { session, hold, target, trip, visit, loaded, full, w };
   };
-  function press() {
+  function press(expected: ReturnType<typeof info>) {
     const s = info();
-    if (!nearby() || !s || pending !== false) return;
+    if (
+      !nearby() ||
+      !s ||
+      !expected ||
+      pending !== false ||
+      s.hold?.visit !== expected.hold?.visit ||
+      (!s.hold &&
+        (s.visit?.visit !== expected.visit?.visit ||
+          s.target?.pid !== expected.target?.pid ||
+          s.trip?.stop !== expected.trip?.stop))
+    )
+      return;
     if (s.hold) pending = s.session.act('seat.cancel', { visit: s.hold.visit });
     else if (!s.loaded && !s.full && s.trip && s.visit)
       pending = s.session.act('seat.hold', { ...s.trip, slot: s.visit.slot, visit: s.visit.visit });
@@ -91,7 +102,7 @@ export function installHomeSeatBoard(
         r: 3,
         verb: s.hold ? 'Release seat' : 'Hold seat · ' + s.target!.name.slice(0, 12),
         blocked,
-        run: press,
+        run: () => press(s),
       },
     ];
   };
@@ -135,6 +146,13 @@ export function installHomeSeatBoard(
   );
   owner.cleanup(() => off.forEach((fn) => fn()));
   owner.cleanup(
+    onHandChange(() => {
+      if (!heldId()) return;
+      const s = info();
+      if (s?.hold && pending === false) pending = s.session.act('seat.cancel', { visit: s.hold.visit });
+    }),
+  );
+  owner.cleanup(
     watchWelcomeRows((rows) => {
       history = rows;
       refresh = -Infinity;
@@ -171,7 +189,7 @@ export function installHomeSeatBoard(
       asked = true;
     } else if (ticket && !h && !asked && aboard()?.id !== playerCarId(ticket.slot)) {
       ticket = undefined;
-      note('Train departed');
+      note(s?.loaded ? 'Seat released' : 'Train departed');
     }
     let row = '';
     if (near && s && (h || s.target)) {
@@ -179,7 +197,8 @@ export function installHomeSeatBoard(
       if (v) {
         const label = RAIL_LINES[v.line]!.name + ' #' + (v.slot + 1);
         const stop = h?.stop ?? s.trip!.stop;
-        const seconds = Math.max(0, Math.ceil(((s.visit?.due ?? 0) - s.session.read.tick()) / 10));
+        const departure = railwayMirror?.seats.visit(v.line);
+        const seconds = Math.max(0, Math.ceil(((departure?.due ?? 0) - s.session.read.tick()) / 10));
         const eta = String(Math.floor(seconds / 60)) + ':' + String(seconds % 60).padStart(2, '0');
         row =
           (h ? 'Seat held' : homeStand(s.w, v.slot) ? 'Boarding' : 'Next train') +
@@ -187,7 +206,9 @@ export function installHomeSeatBoard(
           label +
           ' to ' +
           RAIL_LINES[v.line]!.halts[stop]!.name +
-          (h ? '' : ' · ' + (seconds ? '~' + eta : 'Waiting for signal'));
+          ((h ? directStop(s.w, h.line, h.stop) : s.trip)?.request ? ' (request)' : '') +
+          ' · ' +
+          (seconds ? '~' + eta : 'Waiting for signal');
       } else row = s.trip ? 'Departure time pending' : 'No direct train';
     }
     const rows = [...history];

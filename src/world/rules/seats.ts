@@ -15,15 +15,15 @@ import {
   cancelHold,
   benchPlaces,
 } from '../../sim/seats.ts';
-import type { ServerOps, ServerEdit } from '../server-ops.ts';
+import type { ServerOps, ServerEdit, ServerOpContext } from '../server-ops.ts';
 import type { Replicator } from '../replicate-server.ts';
 
 export const SEAT_SIT_MS = 400;
 const choices = (e: ServerEdit) => (e.alt === undefined ? [e.id] : Array.isArray(e.alt) ? [e.id, ...e.alt] : null);
 
 type TripAuthority = {
-  offer(pid: string, edit: ServerEdit): SeatTrip | null;
-  reaches(pid: string, hold: SeatHold): boolean;
+  offer(pid: string, edit: ServerEdit, actor: ServerOpContext['actor']): SeatTrip | null;
+  reaches(pid: string, hold: SeatHold, actor: ServerOpContext['actor']): boolean;
 };
 export function installSeats(ops: ServerOps, replication: Replicator, now: () => number, trips?: TripAuthority) {
   const seats = createSeats();
@@ -35,8 +35,8 @@ export function installSeats(ops: ServerOps, replication: Replicator, now: () =>
   };
   let selected: SeatTrip | null = null;
   ops.define('seat.hold', {
-    validate(e) {
-      const trip = trips?.offer(e.u, e);
+    validate(e, { actor }) {
+      const trip = trips?.offer(e.u, e, actor);
       if (!trip || seatOf(seats, e.u) || holdOf(seats, e.u)) return false;
       selected = trip;
       return pickSeat(seats, e.u, benchPlaces(trip.slot)) !== null || 'taken';
@@ -60,19 +60,19 @@ export function installSeats(ops: ServerOps, replication: Replicator, now: () =>
       return true;
     },
   });
-  const reachable = (e: ServerEdit, ids: string[]) =>
+  const reachable = (e: ServerEdit, ids: string[], actor: ServerOpContext['actor']) =>
     ids.filter((id) => {
       const hold = seats.holds.get(id);
-      return !hold || (hold.pid === e.u && hold.epoch === e.epoch && trips?.reaches(e.u, hold));
+      return !hold || (hold.pid === e.u && hold.epoch === e.epoch && trips?.reaches(e.u, hold, actor));
     });
   let chosen: string | null = null;
   ops.define('seat.sit', {
-    validate(e) {
+    validate(e, { actor }) {
       const ids = choices(e);
       if (!validSeatList(ids)) return false;
       const at = now();
       if (at - (lastSit.get(e.u) ?? -Infinity) < SEAT_SIT_MS) return 'rate';
-      chosen = pickSeat(seats, e.u, reachable(e, ids));
+      chosen = pickSeat(seats, e.u, reachable(e, ids, actor));
       if (!chosen) return 'taken';
       lastSit.set(e.u, at); // Only an accepted sit spends cadence; stand keeps it until actual departure.
       return true;

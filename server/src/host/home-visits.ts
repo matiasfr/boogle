@@ -7,7 +7,7 @@ import { TRAIN_PHASE } from '../../../src/sim/railway-train.ts';
 import { railLinePoint } from '../../../src/sim/railway-line-path.ts';
 import type { World } from '../../../src/ecs/index.ts';
 import type { SeatHold } from '../../../src/sim/seats.ts';
-import type { ServerEdit } from '../../../src/world/server-ops.ts';
+import type { ServerEdit, ServerOpContext } from '../../../src/world/server-ops.ts';
 import type { RailwayPosition } from './railway-supply.ts';
 
 export function homeVisits(
@@ -16,11 +16,24 @@ export function homeVisits(
   positions: () => (RailwayPosition | null)[],
   now: () => number,
   changed: () => void,
+  revision = () => 0,
 ) {
   const visits = new Map<number, HomeVisit>();
   const bound = new Set<number>();
+  const identified = new Set<number>();
   let sequence = 0;
   let key = '';
+  let revisionSeen = -1;
+  // A scheduled arrival or turn already included in the projection is not a timetable change.
+  const expected = new Map<number, string>();
+  const signatureOf = (w: World) =>
+    JSON.stringify(
+      homeLines.map((l) => [
+        trainStops(w, l),
+        line(w, l),
+        RAIL_TRAINS.flatMap((_, k) => (runningLine(w, k) === l ? [train(w, k)] : [])),
+      ]),
+    );
   let projection: ReturnType<typeof projectHome> | undefined;
   const fresh = (p: RailwayPosition | null): p is RailwayPosition => !!p && now() >= p.at && now() - p.at < 2000;
   const nearPost = (p: RailwayPosition) =>
@@ -45,16 +58,18 @@ export function homeVisits(
   function clear() {
     if (visits.size) changed();
     visits.clear();
+    identified.clear();
     bound.clear();
     projection = undefined;
+    expected.clear();
     key = '';
   }
   return {
     visits,
     clear,
-    update(tick: number) {
+    update(tick: number, hasHolds = false) {
       const w = world();
-      if (rail(w).trains < 0 || (!positions().some((p) => fresh(p) && nearPost(p)) && !visits.size)) return clear();
+      if (rail(w).trains < 0 || (!hasHolds && !positions().some((p) => fresh(p) && nearPost(p)))) return clear();
       for (const [l, v] of visits) {
         const r = train(w, v.slot);
         if (
@@ -69,19 +84,25 @@ export function homeVisits(
         } else if (homeStand(w, v.slot)) bound.add(v.slot);
       }
       // Legs, platform calls and stop openings change service. An unchanged stand keeps its visit through a revised ETA.
-      const signature = JSON.stringify(
-        homeLines.map((l) => [
-          trainStops(w, l),
-          line(w, l).req,
-          RAIL_TRAINS.flatMap((_, k) => (runningLine(w, k) === l ? [train(w, k)] : [])),
-        ]),
-      );
-      if (signature !== key) {
-        projection = projectHome(w, tick, advance);
-        key = signature;
+      const signature = signatureOf(w);
+      const expectedNow = expected.get(tick) ?? key;
+      expected.delete(tick);
+      if (!key || signature !== expectedNow || revision() !== revisionSeen) {
+        identified.clear();
+        expected.clear();
+        revisionSeen = revision();
+        let previous = signature;
+        projection = projectHome(w, tick, (copy, t) => {
+          advance(copy, t);
+          const next = signatureOf(copy);
+          if (next !== previous) expected.set(t, next);
+          previous = next;
+        });
       }
+      key = signature;
       if (
         projection?.advance(32, (line, slot, due) => {
+          identified.add(line);
           const old = visits.get(line);
           if (old?.slot === slot && old.due === due) return;
           if (old && old.slot !== slot) bound.delete(old.slot);
@@ -89,8 +110,15 @@ export function homeVisits(
           if (homeStand(w, slot)) bound.add(slot);
           changed();
         })
-      )
+      ) {
         projection = undefined;
+        for (const [l, v] of visits)
+          if (!identified.has(l)) {
+            visits.delete(l);
+            bound.delete(v.slot);
+            changed();
+          }
+      }
     },
     valid(h: SeatHold) {
       return (
@@ -100,20 +128,31 @@ export function homeVisits(
         !!directStop(world(), h.line, h.stop)
       );
     },
-    offer(pid: string, edit: ServerEdit) {
+    offer(pid: string, edit: ServerEdit, actor: ServerOpContext['actor']) {
+      if (!actor.reach((1000 + SOUTH_POST.x) * 100, SOUTH_POST.z * 100, 300) || !actor.height(HALL.floor * 100, 300))
+        return null;
       const p = positions().find((p) => p?.pid === pid);
       if (!p || !fresh(p) || !nearPost(p) || !empty(pid) || !Number.isInteger(edit.stop)) return null;
       const v = visits.get(edit.line as number);
-      if (!v || v.visit !== edit.visit || v.slot !== edit.slot || !directStop(world(), v.line, edit.stop as number))
+      if (
+        !v ||
+        !identified.has(v.line) ||
+        revisionSeen !== revision() ||
+        v.visit !== edit.visit ||
+        v.slot !== edit.slot ||
+        !directStop(world(), v.line, edit.stop as number)
+      )
         return null;
       return { ...v, stop: edit.stop as number };
     },
-    reaches(pid: string, h: SeatHold) {
+    reaches(pid: string, h: SeatHold, actor: ServerOpContext['actor']) {
       const p = positions().find((p) => p?.pid === pid);
       if (!p || !fresh(p) || !homeStand(world(), h.slot)) return false;
       const halt = RAIL_LINES[h.line]!.halts[0]!;
       const centre = railLinePoint(h.line, halt.s);
       return (
+        actor.reach(centre.x, centre.z, 350) &&
+        actor.height(halt.platforms[0]!.y, 300) &&
         Math.hypot(100 * p.x - centre.x, 100 * p.z - centre.z) <= 350 &&
         Math.abs((p.y ?? Infinity) * 100 - halt.platforms[0]!.y) <= 300
       );

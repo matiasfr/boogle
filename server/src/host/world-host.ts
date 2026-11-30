@@ -76,12 +76,22 @@ export function createRailwayWorldHost({
   const railTune = installRailTune(sync, ops, replication);
   projectRailTune(replication, railTune);
   const api = installRailway(sync, { railTune }, replication);
-  const visits = homeVisits(api.world, api.advance, positions, now, () => replication.touchAll('homeVisit'));
+  const visits = homeVisits(
+    api.world,
+    api.advance,
+    positions,
+    now,
+    () => replication.touchAll('homeVisit'),
+    () => railTune.tune.revision + api.commandRevision(),
+  );
   const seats = installSeats(ops, replication, now, visits);
   projectSeats(replication, seats, visits.visits);
-  sync.onTick((tick) => {
-    visits.update(tick);
+  const expireHolds = () => {
     for (const h of seats.seats.holds.values()) if (!visits.valid(h)) seats.cancel(h.pid);
+  };
+  sync.onTick((tick) => {
+    visits.update(tick, seats.seats.holds.size > 0);
+    expireHolds();
   }, 'home seats');
   const rules = { roster, railTune, railway: api, seats };
   const sent = new Set<(message: Msg) => void>();
@@ -186,6 +196,7 @@ export function createRailwayWorldHost({
     deliver(message: unknown, from: string) {
       if (!requests.failed() && !supply.current()) supply.maintain();
       status.deliver(message, from);
+      expireHolds();
     },
     step: status.step,
     status: status.status,

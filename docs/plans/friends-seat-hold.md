@@ -24,9 +24,9 @@ The owner chose the next real departure on 2026-11-30 and authorized draft words
 
 ## Build order and file ownership
 
-1. [x] **Rules and tests.** Host Home visits, reservation admission, atomic sit conversion, expiry and complete projections. Runtime verification and the namespace bump belong to the sprint end.
+1. [x] **Rules and tests.** Isolate the route/visit query beside the railway train queries. Use the departure rules in `railway-trains.ts` and `railway-sys-trains.ts` as the forecast oracle. Keep schedule writes with the existing train system. Implement authenticated hold/release, atomic sit conversion, expiry and complete projections alongside `src/sim/seats.ts` and `src/world/rules/seats.ts`. Share seat identity with the player prefab; verify host admission, lifecycle, namespace and server image inputs. Finish the host race proof before promising a seat in the view. This step owns no hall or board files.
 2. [x] **Board and boarding cues.** Integrate **after `codex/spawn-upgrade-home-hall-b` lands**, on its resulting hall geometry. Re-read the post's placement and approach before touching `home-station-view.ts`; main's current south anchor uses `a + d/2 - 1, c + w/2 - 2.9`. Reuse its welcome `worksFace`, #2778's refresh and existing player interactions. In range, temporarily use one history row for the departure, retaining the friend row and restoring history on exit. Mark the correct platform and bench through their owners. Keep a stable countdown column, shorten the visible friend name first, and keep halt and time legible at 390 px. Reduced motion uses the same stationary marker, text and contrast without pulsing or camera movement. Dispose markers, subscriptions and interaction targets with their view.
-3. **Integration proof.** Exercise the normal interaction and seat paths below. Update the owning first-run/place as-built sections and log small gameplay calls in the implementation branch after verification.
+3. [x] **Integration proof preparation.** Adapter/host and seeded forecast tests, first-run/place sections and the sprint-owed handoff landed. The runtime proof checklist below stays open until the combined sprint verification.
 
 ## Draft copy for owner pass
 

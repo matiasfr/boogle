@@ -1,5 +1,7 @@
 # Home seat hold
 
+Step 3 added the seeded departure comparison and a real adapter/host reservation race. Include `test/home-departure.test.ts`, `server/test/seat-hold.test.ts`, `server/test/home-seat-trip.test.ts`, existing seat/replication/checkpoint suites and the railway golden suite in the combined run. Check a lever extending the same visit and delays under changing fleet, freight and block conditions. The forecast excludes the sprint's new dedicated cargo slot. The board suffix “(request)” is draft copy too.
+
 Draft words for owner edit: Next train, Boarding, Waiting for signal, Seat held, Hold seat, Release seat, Seats taken, Empty your hands and back, No direct train, Departure time pending, Request <halt> on board, Train departed, Seat released, works. The two static gold rings mark the platform edge and bench place. The nearest reachable reserved seat takes precedence in the ordinary Sit picker.
 
 At sprint end, capture the south welcome post at Home, both Village platforms, the marked player bench, an ordinary Sit and a passenger request. Repeat with two guests, a full train, a missed departure and solo works. Capture 390 × 844 with reduced motion and long names.

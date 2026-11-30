@@ -16,7 +16,7 @@ import { getRoomId, remotes } from '../netplay/net.ts';
 import { INTERP_MS } from '../constants.ts';
 import { HALL } from '../place/home-station.ts';
 import { toWorld } from '../place/layout.ts';
-import { friendDestination } from '../place/friend-arrival.ts';
+import { friendDestination, nearbyHalt } from '../place/friend-arrival.ts';
 import { RAIL_LINES } from '../sim/railway-lines.ts';
 import { createReturnHalts } from '../entities/railway/return-halts.ts';
 import { worldStatus } from '../world/sync.ts';
@@ -152,7 +152,7 @@ function refreshLiveRow(now: number) {
     const pick = friendDestination(friends, standing, home, works);
     const solo = ![...remotes.values()].some((r) => r.entered && r.pid !== identity.pid);
     const candidate =
-      pick ?? (solo ? friendDestination([{ ...works, pid: null, name: 'works' }], standing, home, works) : null);
+      pick ?? (solo ? { friend: { pid: null, name: 'works' }, platforms: nearbyHalt(works, standing) } : null);
     const target = candidate?.platforms[0];
     if (candidate && target?.line !== undefined && target.stop !== undefined)
       setWelcomeDestination({
