@@ -25,13 +25,11 @@ on:
 permissions:
   contents: read
 
-# A newer run cancels an older one in its group, queued or running, on a PR and on main: main's runs (one dispatched
-# per merge) only need a verdict on the newest commit, and older ones held runners from ship branches. A ship/** push
-# run is never cancelled: automerge.yml merges on that exact run. Deploys and the smoke are other workflows with their
-# own groups and are never cancelled by this.
+# PR updates cancel stale runs. Running CI on main can finish across merges, and automerge.yml can get a verdict
+# on the exact ship/** push that it merges.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}${{ github.event_name == 'schedule' && '-daily' || '' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && github.event_name != 'schedule') }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
