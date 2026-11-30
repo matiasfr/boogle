@@ -174,11 +174,11 @@
   },
   "engine-electric": {
     "source": "engine-electric.py",
-    "sourceHash": "5a571d8f51540da9",
-    "outHash": "4718440772e5ffc4",
-    "rawBytes": 333788,
-    "bytes": 64132,
-    "triangles": 4604,
+    "sourceHash": "aa01a5fca19a1927",
+    "outHash": "47855578ec33d01e",
+    "rawBytes": 367288,
+    "bytes": 65284,
+    "triangles": 4954,
     "nodes": [
       "electric_accent",
       "electric_body",

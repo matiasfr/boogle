@@ -1,5 +1,5 @@
 {
-  "provenance": "Original twin-cab electric. EF58 supplied the swept nose and Swiss Re 4/4 I the rounded cab forehead. Appearance reference only.",
+  "provenance": "Original modern twin-cab electric. The Siemens Vectron inspires the upright faceted cab and broad windscreen; the TRAXX inspires the flat equipment sides. The LED mask and splayed collector are original Boogle shapes.",
   "budgetKB": 256,
   "halfWidth": 1.18,
   "noseShoulder": 2.66,
@@ -19,13 +19,13 @@
   "gauge": 1.0,
   "couplingHeight": 0.52,
   "paintRegions": {
-    "body": "126759",
-    "accent": "ffe6b5"
+    "body": "145666",
+    "accent": "b5df55"
   },
   "liveries": {
     "Alpine": [
-      "126759",
-      "ffe6b5"
+      "145666",
+      "b5df55"
     ],
     "Boogle": [
       "e8392a",
@@ -40,6 +40,6 @@
       "d7edda"
     ]
   },
-  "notes": "Mid-length rail origin. Body tips at +/-4.26 m, 0.26 m ahead of the underframe ends. Rear coupling centre is at rail +0.52 m. Source swatches in COLOR_0 independently select body and accent including their patches on each sliding door. Both bogies pivot about their own bolster; collector is a separate rigid roof fitting.",
-  "dimensions": "L x H x W, metres: 8.70 x 3.78 x 2.50 over couplers, collector and steps. Engine A is 4.675 x 3.295 x 2.31. Home turntable deck 15.70 x 3.20 fits. Works door 3.60 x 4.60 and 11.0 m bay depth fit. Home road 1 stop at s14, coupling end at s16.20, nose end at s24.90: exceeds deck end s20.77 by 4.13 m. Rear door is alongside the deck; forward door misses."
+  "notes": "Mid-length rail origin. Crash fairing tips at +/-4.33 m, 0.33 m ahead of the underframe ends. Rear coupling centre is at rail +0.52 m. Source swatches in COLOR_0 independently select body and accent including their patches on each sliding door. Both bogies pivot about their own bolster; collector is a separate rigid roof fitting.",
+  "dimensions": "L x H x W, metres: 8.70 x 4.38 x 2.50 over couplers, collector and steps. Engine A is 4.675 x 3.295 x 2.31. Home turntable deck 15.70 x 3.20 fits. Works door 3.60 x 4.60 and 11.0 m bay depth fit. Home road 1 stop at s14, coupling end at s16.20, nose end at s24.90: exceeds deck end s20.77 by 4.13 m. Rear door is alongside the deck; forward door misses."
 }

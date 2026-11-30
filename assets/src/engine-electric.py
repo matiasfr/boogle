@@ -61,33 +61,26 @@ def skin(points, color, name, outward):
     mesh(points, [order], color, name)
 
 
-# A station on the continuous skin. With increasing height the nose draws in and the roof rolls over.
-# The accent dips below the headlights at the tip and kicks upward at the middle of the flank.
-def profile(y, width, reach, t, station):
+# Clipped front corners, a broad flat windscreen and a short wedge down to the coupler.
+def profile(y, width, reach, station):
     x, z, cap = station
-    tip = max(0, cap)
-    sweep = (-.50*tip**2 + .17*(1 if z > 0 else 0)) if t == 'belt' else 0
-    brow = .08*tip if t == 'brow' else 0
-    return (width*x, y+sweep+brow, z + (1 if z > 0 else -1)*reach*tip)
+    return (width*x, y, z + (1 if z > 0 else -1)*reach*cap)
 
 
 stations = []
-# Travel around both prows with a shared flat station at each door jamb.
 for end in (1,-1):
-    for k in range(17):
-        a = k*math.pi/16
-        stations.append((end*math.cos(a), end*shoulder, math.sin(a)))
-    for z in (d1,d0,.16,-.16,-d0,-d1):
+    for x, reach in [(1,0),(1,.68),(.83,.96),(.65,1),(-.65,1),(-.83,.96),(-1,.68),(-1,0)]:
+        stations.append((end*x,end*shoulder,reach))
+    for z in (d1,d0,-d0,-d1):
         stations.append((-end,end*z,0))
 
-# height, half-width, longitudinal nose radius, optional sweep, paint for the band above.
+# Height, half width, forward extent from the shoulder, finish of the band above.
 levels = [
-    (.81,h-.17,nose-.10,'','equipment'),(.97,h-.045,nose-.01,'','body'),
-    (1.14,h,nose,'','body'),(1.57,h,nose-.04,'belt','accent'),
-    (1.74,h,nose-.09,'belt','body'),(2.08,h-.015,nose-.17,'brow','accent'),
-    (2.18,h-.022,nose-.23,'brow','glass'),(2.86,h-.12,nose-.72,'','accent'),
-    (2.92,h-.14,nose-.78,'','body'),(3.06,h-.23,nose-.98,'','roof'),
-    (3.15,h-.42,nose-1.14,'','roof')
+    (.68,h-.24,nose-.17,'equipment'),(.87,h-.09,nose+.02,'equipment'),
+    (1.16,h,nose-.01,'body'),(1.43,h,nose-.055,'accent'),
+    (1.55,h,nose-.085,'body'),(1.80,h,nose-.16,'equipment'),
+    (1.89,h-.025,nose-.19,'glass'),(2.86,h-.13,nose-.53,'equipment'),
+    (2.99,h-.17,nose-.59,'body'),(3.16,h-.28,nose-.70,'roof')
 ]
 colors = {'body':body,'accent':accent,'glass':glass,'roof':dark,'equipment':iron}
 for i, a in enumerate(stations):
@@ -98,11 +91,13 @@ for i, a in enumerate(stations):
     doorname = 'door_' + ('right' if a[0]>0 else 'left') + ('_front' if mid>0 else '_rear')
     for low, high in zip(levels,levels[1:]):
         region = low[-1]
-        if side and region in ('glass','accent') and low[0] >= 2.08 and abs(mid) < d1:
+        if (side and low[0] >= 1.80 and abs(mid) < d1) or (region == 'glass' and not side and max(a[2],b[2]) < .68):
             region = 'body'
+        if region == 'accent' and not side and max(a[2],b[2]) > .68:
+            region = 'equipment'
         name = region if region in ('body','accent') else 'equipment'
-        pts = [profile(*level[:4],st) for st,level in ((a,low),(b,low),(b,high),(a,high))]
-        if doorway and .97 <= low[0] < 2.86:
+        pts = [profile(*level[:3],st) for st,level in ((a,low),(b,low),(b,high),(a,high))]
+        if doorway and .87 <= low[0] < 2.86:
             # The whole door slides into its pocket, carrying both paint colours.
             name = doorname
             pts = [(x*.986,y,z) for x,y,z in pts]
@@ -111,9 +106,9 @@ for i, a in enumerate(stations):
         if side and abs(mid) >= d0:
             # Dark cabin lining behind enamel. The opposite door is visible from the open doorway.
             lining = [(x*.96,y,z) for x,y,z in pts]
-            skin(lining,iron,doorname if doorway and .97 <= low[0] < 2.86 else 'equipment',(-normal[0],0,0))
+            skin(lining,iron,doorname if doorway and .87 <= low[0] < 2.86 else 'equipment',(-normal[0],0,0))
 # Close the roof, including the tapered ends.
-skin([profile(*levels[-1][:4],st) for st in stations],dark,'equipment',(0,1,0))
+skin([profile(*levels[-1][:3],st) for st in stations],dark,'equipment',(0,1,0))
 box((-.99,.99),(.96,spec['floor']),(-3.54,3.54),iron)
 box((-.68,.68),(.55,.95),(-4,4),dark)
 box((-.81,.81),(.46,.91),(-1.35,1.35),iron)
@@ -150,26 +145,74 @@ for end,label in ((1,'front'),(-1,'rear')):
         if DETAIL:
             rod((side*.94,.43,center-.38),(side*.94,.43,center+.38),.055,dark,name)
     if DETAIL:
-        for x in (-.42,.42):
-            tip=shoulder+nose-.13
-            rod((x,1.36,end*(tip-.19)),(x,1.36,end*tip),.177,iron)
-            rod((x,1.36,end*(tip-.006)),(x,1.36,end*(tip+.022)),.135,'ffe9bf')
-        rod((0,2.26,end*(shoulder+nose-.23)),(0,2.86,end*(shoulder+nose-.72)),.031,chrome)
+        # Lights follow the crash mask around the cheek. Width is signed about the nose centre.
+        def lamp_point(x,y,proud):
+            idx = next(i for i in range(len(levels)-1) if levels[i][0] <= y <= levels[i+1][0])
+            lo,hi = levels[idx:idx+2]
+            t = (y-lo[0])/(hi[0]-lo[0])
+            w = lo[1]+(hi[1]-lo[1])*t
+            r = lo[2]+(hi[2]-lo[2])*t
+            cap = 1 if x<=.65 else 1-.04*(x-.65)/.18 if x<=.83 else .96-.28*(x-.83)/.17
+            return (side*w*x,y,end*(shoulder+r*cap+proud))
+        for side in (-1,1):
+            # Split each lens and bezel where the cheek changes plane.
+            for left,right,bottom,thickness,color,offset in [
+                (.30,.92,1.34,.195,dark,.028),(.35,.88,1.387,.098,'ddfcff',.047)]:
+                cuts=[left,.65,.83,right]
+                for x0,x1 in zip(cuts,cuts[1:]):
+                    def led_height(x):
+                        return bottom + .23*(x-left)
+                    shape=[(x0,led_height(x0)),(x1,led_height(x1)),
+                           (x1,led_height(x1)+thickness),(x0,led_height(x0)+thickness)]
+                    skin([lamp_point(x,y,offset) for x,y in shape],color,'equipment',(side*.15,0,end))
+        # A graphite impact fairing below the paint, with a stepped central drawgear recess.
+        for side in (-1,1):
+            verts=[(side*x,y,end*z) for x,y,z in
+                   [(.18,.67,4.23),(.82,.76,4.17),(1.00,1.15,4.15),(.26,1.20,4.33),
+                    (.17,.67,3.99),(.80,.74,3.91),(.98,1.08,3.90),(.25,1.08,4.04)]]
+            faces=[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]
+            mesh(verts,faces if end*side>0 else [f[::-1] for f in faces],'596873')
+        for width,y0,y1,color,offset in ((.35,2.88,2.99,dark,.02),(.28,2.905,2.965,'ddfcff',.035)):
+            side=1
+            skin([lamp_point(x,y,offset) for x,y in [(-width,y0),(width,y0),(width,y1),(-width,y1)]],
+                 color,'equipment',(0,0,end))
+
 if DETAIL:
-    # Raised monitor with chamfered ends and three broad inset panes on either side.
-    outline = [(-1.93,3.135),(-1.59,3.35),(1.59,3.35),(1.93,3.135)]
-    verts = [(x,y,z) for x in (-.64,.64) for z,y in outline]
-    mesh(verts,[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],iron)
     for side in (-1,1):
-        for z in (-.98,0,.98):
-            box(sorted((side*.637,side*.652)),(3.18,3.29),(z-.41,z+.41),glass)
-    box((-.38,.38),(3.34,3.41),(-.23,.23),dark)
-    for x in (-.28,.28):
-        points=[(x,3.43,0),(x,3.57,.81),(x,3.72,0),(x,3.57,-.81)]
-        rod((x,3.40,0),points[0],.095,dark,'pantograph')
-        for i,a in enumerate(points):
-            rod(a,points[(i+1)%4],.047,chrome,'pantograph',10)
-    rod((-.47,3.73,0),(.47,3.73,0),.052,iron,'pantograph')
+        def span(x0,x1):
+            return sorted((side*x0,side*x1))
+        # Three roof-edge intake cassettes and two inset service panels beneath them.
+        for z in (-.83,0,.83):
+            box(span(1.075,1.16),(2.55,2.89),(z-.37,z+.37),dark)
+            for y in (2.60,2.71,2.81):
+                box(span(1.156,1.175),(y,y+.035),(z-.31,z+.31),iron)
+        for z in (-.60,.60):
+            box(span(1.16,1.19),(1.81,2.38),(z-.51,z+.51),iron)
+            box(span(1.185,1.201),(1.85,2.34),(z-.47,z+.47),body,'body')
+        for z in (-.79,0,.79):
+            box(span(.80,.96),(.43,.87),(z-.36,z+.36),iron)
+            box(span(.95,.975),(.48,.80),(z-.31,z+.31),dark)
+    # Low converter housing behind the raised, insulated collector.
+    box((-.63,.63),(3.14,3.38),(-2.04,-.58),iron)
+    for z in (-1.78,-1.32,-.86):
+        box((-.53,.53),(3.37,3.42),(z-.17,z+.17),dark)
+    box((-.57,.57),(3.14,3.24),(.06,1.60),iron)
+    for x in (-.36,.36):
+        for z in (.28,1.38):
+            rod((x,3.22,z),(x,3.46,z),.089,chrome)
+            for y in (3.27,3.36):
+                rod((x,y,z),(x,y+.045,z),.14,'78aaa9')
+        rod((x,3.46,.20),(x,3.46,1.46),.066,dark,'pantograph')
+    # Cant the two sides out at the elbows; head-on the arms describe a second diamond.
+    for side in (-1,1):
+        for end in (-1,1):
+            heel=(side*.21,3.46,.83)
+            elbow=(side*.62,3.89,.83+end*.79)
+            head=(side*.17,4.32,.83)
+            rod(heel,elbow,.055,chrome,'pantograph',10)
+            rod(elbow,head,.051,iron,'pantograph',10)
+        rod((side*.36,3.46,.83),(side*.21,3.46,.83),.065,dark,'pantograph')
+    rod((-.63,4.32,.83),(.63,4.32,.83),.06,chrome,'pantograph')
 
 for name, parts in groups.items():
     bpy.ops.object.select_all(action='DESELECT')

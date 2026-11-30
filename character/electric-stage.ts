@@ -1,4 +1,5 @@
-// Round 2. Stage the electric in its own cab and wheel frame beside the original fitted engine.
+// Isolated cab and era comparisons on the character stage.
+import { dieselStage } from './diesel-stage.ts';
 import spec from '../assets/src/engine-electric.json' with { type: 'json' };
 import * as THREE from 'three/webgpu';
 import { ENGINE_WHEELS } from '../src/entities/railway/engine.ts';
@@ -26,7 +27,7 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
     return piece;
   }
   const electric = new THREE.Group();
-  electric.position.x = view === 'pair' ? -2 : 0;
+  electric.position.x = view === 'diesel' ? -2.7 : view === 'pair' ? -2 : 0;
   group.add(electric);
   const owned: THREE.BufferGeometry[] = [];
   const swatches = Object.values(spec.paintRegions).map((hex) => new THREE.Color('#' + hex));
@@ -53,6 +54,11 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
       }
       o.geometry = g;
     });
+  }
+  const diesel = view === 'diesel' ? await dieselStage('turn', kit, figure) : undefined;
+  if (diesel) {
+    diesel.group.position.x = 2.7;
+    group.add(diesel.group);
   }
   if (view === 'pair') {
     const steam = new THREE.Group();
@@ -83,6 +89,7 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
     seek() {},
     advance() {},
     dispose() {
+      diesel?.dispose();
       rider?.dispose();
       painted.dispose();
       iron.dispose();
