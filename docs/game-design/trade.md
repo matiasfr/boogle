@@ -1,11 +1,13 @@
 # Trade
 
-As built on main, 17 November 2026. This extends the town-economy section introduced by K2 (#1932), moved here
+First recorded on main, 17 November 2026. This extends the town-economy section introduced by K2 (#1932), moved here
 from Place rather than duplicated. The [slice plan](../plans/town-economy-visible.md) records its history.
 
 ## Outward freight and build kit
 
-A train can load outward freight at an eligible stand when build kit, footings and steel have no trip waiting. At Port Quay, a cave train holding Wall kit for a closed frame can still stop at Saltpan and deliver salt to the Quay. In a room that stays idle after reaching the Quay, the first eight salt arrive after 109.0 seconds and all sixteen after 403.2 seconds. The room can leave the Wall unfinished. If the builders pause for 90 seconds before feeding the first Wall frame, automatic salt service delays the second kit by 10.6 seconds: it reaches the rack 139.4 seconds after work resumes, up from 128.8 seconds.
+Dedicated cargo trains were planned, not built and not in the alpha. The owner suspended them on [30 November](../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort).
+
+A train can load outward freight at an eligible stand when build kit, footings and steel have no trip waiting. At Port Quay, a cave train holding Wall kit for a closed frame can still stop at Saltpan and deliver salt to the Quay. The room can leave the Wall unfinished. In the recorded idle-room run after reaching the Quay, the first eight salt arrived after 109.0 seconds and all sixteen after 403.2 seconds. In the recorded run with a 90-second pause before feeding the first Wall frame, automatic salt service delayed the second kit by 10.6 seconds: it reached the rack 139.4 seconds after work resumed, up from 128.8 seconds.
 
 ## Quarry freight grows Ring Island
 
@@ -52,7 +54,7 @@ The timber train has no rider route and no coach; the garage's works copy also e
 The Cars tile reads both numbers from data: "4 seats, 8 riders", with Seats 4 and Riders 8. Its description is the
 placeholder "The knifeboard car seats 4 players; the riders' coach behind it seats 8." The coach does not consume a
 boiler allowance; the existing boiler readouts now count 4 / 4 / 5 cars. [R2b measurements and evidence](../research/rider-coach-r2b.md).
-The full six-train fleet keeps every car's wheels. Controller checks reach the coach roof at Home, Quarry and
+The six-train fleet in the R2b review kept every car's wheels. Controller checks reach the coach roof at Home, Quarry and
 Ring Island and while leaving Home. Quarry's canopy is also reachable from the existing cab; the tested exits
 add no route. Held Home trains clear the turnouts, cart leg, quest frames and ridge trestle edges
 ([review measurements and proofs](../research/rider-coach-r2b-review-fixes.md)).
@@ -123,8 +125,7 @@ by day too, gone with the roof while you're inside; [first-house.ts](../../src/e
 The retired engine driver lives there ([decision](../decisions-characters.md#d-2026-11-19-first-house-resident)), a
 sixth resident at the back of the front room facing the door, beside the clear floor where his table will stand (room
 x 1.3 to 3.3 m, z −2.1 to 0.9 m). His `…` shows from the road while you can see him through the door; inside he says
-his hello once and Talk opens his card. His name and every line are marked placeholders (`[owner's line: …]`) until
-the owner writes them ([town-lines.ts](../../src/entities/town/town-lines.ts)).
+his hello once and Talk opens his card. The current draft includes his name and dialogue ([town-lines.ts](../../src/entities/town/town-lines.ts)).
 Little guys gather and use their existing town lines. A player inside the footprint is moved to its edge as the
 hulls arrive; one resting beside it, on a room's slab or doorstep, is left where they stand. Reloads use the accepted purchase tick to resume or snap completed construction. Each completed
 fare-raising house adds one rider per minute in each direction. Every bought building doubles the remaining prices
@@ -181,7 +182,7 @@ Friends bowl on one lane. Kicking the ball, bumping a standing pin or pulling th
 
 Outward trains carry up to eight salt from Saltpan per trip. They keep delivering after the White Wall joins the line. Thirteen metres along the apron from the first boards, pale crates and the growing board show how much has arrived. The board reads “Saltpan trains bring salt”. Once the room has bought Plot 1 and received 16 salt, Plot 2 stakes automatically. Its two boards offer the building the room passed over and the [Placeholder: Quay Bell-Crane]. Either costs 300 Boogles at the default tune and adds one far rider per minute when built.
 
-At the crane, run into the striped fender or use [Placeholder: Shove buoy]. Its chain swings across three hanging bells. Strike all three within three seconds to hear their chord. Each player sees a local swing that responds to nearby runners. The spare alley uses the same shared ball and pins as the first plot.
+At the crane, run into the striped fender or use “Shove buoy”. Its chain swings across three hanging bells. Strike all three within three seconds to hear their chord. Each player sees a local swing that responds to nearby runners. The spare alley uses the same shared ball and pins as the first plot.
 
 ### Canopy Town's first choice
 
@@ -189,6 +190,6 @@ Completing the Bell Rock–Canopy leg stakes slot 48 on the meadow off the homew
 
 ### Canopy Town's copper plot
 
-After the Wall closes, High Gorge trains carry copper to Canopy automatically. The Gorge yard shows its current stock. Canopy's second plot shows delivered crates, stakes, string and a count toward sixteen. Its board says “[Placeholder: High Gorge trains bring copper]” while the count grows, and “[Placeholder: Build Plot 1 first]” at sixteen if the first plot is still unbought. After the first purchase and sixteen copper, the room can spend 300 Boogles at default prices on the remaining first offer or “[Placeholder: Canopy Teeter-Log]”.
+After the Wall closes, High Gorge trains carry copper to Canopy automatically. The Gorge yard shows its current stock. Canopy's second plot shows delivered crates, stakes, string and a count toward sixteen. Its board says “High Gorge trains bring copper” while the count grows, and “Build Plot 1 first” at sixteen if the first plot is still unbought. After the first purchase and sixteen copper, the room can spend 300 Boogles at default prices on the remaining first offer or “[Placeholder: Canopy Teeter-Log]”.
 
 The log sits across the porch apron under a woven banner. Land on the raised end or use its stomp prompt to flip the seed pod into the wooden drum. A friend landing on the raised end can launch a player standing at the other end. Each page handles its own log and launch. Reduced Motion holds the toy still and keeps its sound.

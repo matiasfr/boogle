@@ -4,8 +4,7 @@ The live game defaults to a Local, non-walkable horizon from the same map page J
 `src/sickle/map-data.ts`. One merged vertex-coloured material draws the White Wall, Canopy crown masses,
 clipped Gorge, High Port with its harbour and cranes, Lantern Notch's arch and the mainland coast/city.
 Ring Island and the Original Island retain their existing live meshes. It adds no colliders, railways,
-labels, flags, panels, shared state or per-frame work. The current line-2 production area is unchanged;
-Split-rock Works is a separate job. Existing outdoor fog (180–3600 m) fades the horizon.
+labels, panels or shared state. The backdrop adjusts its draw range when the live Port Quay area mounts. Existing outdoor fog (180–3600 m) fades the horizon.
 The White Wall's chalk islets rise in three broad steps and stay chalk (`#c9c5bb`). The untinted island walls use the cliff kit's sandstone pigment sampled at vertices, with lighter horizontal ledges. All quality tiers share the same shadowless silhouette.
 The dev greybox and the walkable blockout replace this horizon while on, avoiding duplicate islands.
 
@@ -18,7 +17,7 @@ walk out along a future line's deck and stand on every island. No panel, labels,
 other players without the flag see none of it. Its chunk loads only behind the flag. Riding a future line stays in the
 greybox, since the live trains are server-owned.
 
-Every future line is a train service in `src/sim/railway-world-lines.ts` (generated with the
+Each planning route is represented as a train service in `src/sim/railway-world-lines.ts` (generated with the
 [world-blockout page](../world/world-blockout.html) by `dev/level/world-blockout.ts`), in the sim's own shape: world-cm
 track vertices, stops along the line, halts and the train's speed. Every corridor is double track (owner, 10 November):
 two tracks on 4 m centres on a 7.6 m deck, a 40 m platform outside each track at every halt, and a crossover or a 40 m

@@ -2,7 +2,7 @@
 
 - **What.** One sky everywhere in the world: the summer sky at a fixed late-morning time of day (owner calls, 3–6
   November), over the real sea. There is no day/night cycle; the classic island's 20-minute day, its sun and moon
-  billboards and its moonlit nights were removed when it joined the one world (6 November). Evening is decided later.
+  billboards and its moonlit nights were removed when it joined the one world (6 November). The prepared evening look is available with `?evening=1` or `?evening=preview`.
   Night-only content stays in the code for that later evening and does not appear at the fixed time: the lighthouse lamp
   and beams, the meadow's fireflies and the blob shadows that stand in when no key light is up.
 - **View distance.** Outdoors the fog runs from 180 to 3600 m and the camera's far plane sits at 1.3 times that

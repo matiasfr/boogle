@@ -1,6 +1,6 @@
 # 6.10 Critters
 
-All are Local cosmetics (Math.random allowed). The fish and gulls belong to the classic island: they are in the scene and updated only while the player is within 160 m of its centre (out past 190 m), see [classic-zone.ts](../../src/island/classic-zone.ts).
+Critters are Local cosmetics (Math.random allowed). The crossing visitor's pass is timed from the room clock. The fish and gulls belong to the classic island: they are in the scene and updated only while the player is within 160 m of its centre (out past 190 m), see [classic-zone.ts](../../src/island/classic-zone.ts).
 
 At the six outer places, a nearby friend's movement can disturb local animals. Birds lift, schools scatter, and crabs and bark gliders scuttle. Each reacting group can sound once at its site. Flutters, moths and glow-motes stay silent. A jump between distant presence snapshots does not count as an approach. Classic fish, gulls and fireflies hold their resting poses with reduced motion.
 
