@@ -43,7 +43,7 @@ import { signBoard } from '../../render/sign-board.ts';
 import { playObjective } from '../../proto/mark.ts';
 import { worksFace } from '../railway/works-board.ts';
 import { roomWorks } from '../../sim/railway-queries-room.ts';
-import { WORKS_LINES, WORKS_COMPLETE, WORKS_VARIANTS } from '../railway/works-lines.ts';
+import { WORKS_ACTIONS, WORKS_LINES, WORKS_COMPLETE, WORKS_VARIANTS } from '../railway/works-lines.ts';
 import { LAP_S0, LINE2, WALL_LEG, RAIL_LINES, legBuilt, trainPassesBy } from '../../sim/railway-lines.ts';
 import { joinedCaveStop, lapSlots } from '../../sim/railway-lap.ts';
 import { TRAIN_PHASE } from '../../sim/railway-train.ts';
@@ -1506,6 +1506,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
   function note(r: NonNullable<ReturnType<typeof rows>>) {
     const work = roomWorks(r.wd);
     let text = work.done ? WORKS_COMPLETE : WORKS_LINES[work.site].objective;
+    if (work.site === 'arrive' && r.reached && !work.done) text = WORKS_ACTIONS.arrive;
     if (work.site === 'steelworks') {
       const s = steel(r.wd);
       if (s.yardLogs + s.yardRails + s.logs + s.rails > 0) text = WORKS_VARIANTS.feeding;
