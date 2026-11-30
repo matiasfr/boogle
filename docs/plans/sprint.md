@@ -80,4 +80,4 @@ No gameplay call is made here: each effort keeps its own plan’s design review.
 ## Open questions
 
 1. **Stop the alpha’s acceptance batch?** **Answered: "yes stop it."** It was stopped on 30 November at 22:01 UTC; its two commits (the first run’s record and one driver fix, unproven) are on the local main.
-2. **Is the ECS checked Becsy?** Recommended: **yes**. The [migration plan](ecs-adoption.md) is written on it (14 milestones, 25 to 35 commits, 70 to 110 files) and asks the same question; it proceeds on yes unless he says otherwise.
+2. **Is the ECS checked Becsy?** Recommended: **yes**. The [migration plan](ecs-adoption.md) is written on it (14 milestones, 25 to 35 commits, 70 to 110 files) and asks the same question; it proceeds on yes unless he says otherwise. *30 November, later: the pilot’s turn-boundary gate failed ([report](sprint-owed/sprint-ecs.md#turn-boundary-result)), so the migration is held at milestone 3 and the question is back with him: harden E, or a second pilot with every command waiting its turn.*
