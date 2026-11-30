@@ -2,39 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Train } from '../src/sim/railway-components.ts';
 import { legKitCap, legRow } from '../src/sim/railway-queries-route.ts';
-import { RAIL_GATES, ROW_LINE } from '../src/sim/railway-route.ts';
-import { line, shed, train } from '../src/sim/railway-rows.ts';
-import { BRING_TICKS } from '../src/sim/railway-works-layout.ts';
+import { train } from '../src/sim/railway-rows.ts';
 import { laySection } from '../src/sim/railway-seed-legs.ts';
 import { TRAIN, TRAIN_PHASE, boilerCars, kitBills } from '../src/sim/railway-train.ts';
 import { stopsOf } from '../src/sim/railway-queries.ts';
 import { endBlocks, LINE_SLOTS } from '../src/sim/railway-trains.ts';
 import { legRailheadHold } from '../src/sim/railway-sys-route-kit.ts';
-import { act, advance, buildSeedWorld, invariant, restore, steelHome, unaudited, type Seed } from './helpers/rail.ts';
-
-const BAY = ROW_LINE.bay,
-  CUT = 2,
-  CANOPY = 3;
-const gate = RAIL_GATES.findIndex((g) => g.id === 'canopy');
-function until(s: Seed, predicate: () => boolean, message: string) {
-  for (let k = 0; !predicate(); k++) {
-    assert.ok(k < 8000, message);
-    advance(s, 1);
-  }
-}
-/** bay-mid with the works lit and the first steel home, by accepted ops and ticks only (built once). */
-let baySteel: Seed | undefined;
-const bayMidSteel = () => unaudited((baySteel ??= steelHome(buildSeedWorld('bay-mid'))));
-/** Garage step 4: the bay line's copy brought to the table, then the copies' swap waited out. */
-function bringBay(s: Seed) {
-  assert.equal(act(s, 'a', 'rail.bring', { site: 0, line: BAY, revision: shed(s.w).bringRev }), 1);
-  advance(s, BRING_TICKS);
-}
-/** Strong (part 6) installed on the bay line, by accepted rail.install. */
-function fitStrong(s: Seed) {
-  assert.equal(act(s, 'a', 'rail.install', { site: 0, line: BAY, part: 6, revision: line(s.w, BAY).rev }), 1);
-  assert.equal(line(s.w, BAY).boiler, 5);
-}
+import { act, invariant, restore, unaudited } from './helpers/rail.ts';
+import { BAY, CUT, CANOPY, gate, bayMidSteel, bringBay, fitStrong, until } from './helpers/railway-leg3-hold.ts';
 
 test('Strong fitted by rail.bring and rail.install loads two bills, holds at Bell Rock and unloads at the next head', { timeout: 300000 }, (t) => {
   const s = bayMidSteel();
@@ -84,20 +59,4 @@ test('Strong fitted by rail.bring and rail.install loads two bills, holds at Bel
   until(s, () => row().at === 3 && legRow(s.w, CANOPY).rackLogs === 20 && row().logs === 0, 'same train unloads at head 1');
   assert.equal(invariant(s.w), null);
   t.diagnostic(`head 1 racked ${s.t - laid} ticks after the lay; deadline ${deadline}`);
-});
-
-test('a train carrying one Canopy bill tops up at West landing when it adopts Strong', { timeout: 300000 }, () => {
-  const s = bayMidSteel();
-  bringBay(s);
-  const slot = LINE_SLOTS[BAY]![0]!;
-  const row = () => train(s.w, slot);
-  until(
-    s,
-    () => legRow(s.w, CUT).rackLogs === 20 && row().legKit && row().logs === 20 && row().track === 0 && row().at === 0,
-    'a standard train carries its first Canopy bill while the last bay section waits',
-  );
-  fitStrong(s);
-  until(s, () => row().boiler === 5 && row().logs === 40 && row().rails === 40, 'top up the existing bill');
-  assert.equal(row().at, 0);
-  assert.equal(invariant(s.w), null);
 });
