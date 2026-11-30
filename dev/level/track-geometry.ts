@@ -150,11 +150,20 @@ export async function collectTrackGeometry() {
     },
   };
   await yard.draw(owner as unknown as import('../../src/render/owned-view.ts').OwnedView);
+  const { createBoxBatch } = sourceModule<typeof import('../../src/entities/railway/box-batch.ts')>(
+    fs.readFileSync('src/entities/railway/box-batch.ts', 'utf8'),
+    { THREE, material: () => new THREE.MeshBasicNodeMaterial() },
+  );
+  const hall = sourceModule<typeof import('../../src/entities/railway/hall-timber-view.ts')>(
+    fs.readFileSync('src/entities/railway/hall-timber-view.ts', 'utf8'),
+    { HALL: home.HALL, box: shape.box, createBoxBatch, instantiate: () => ({ setEnabled() {} }) },
+  );
   // Home's static boxes are captured before drawWorksBoxes can allocate bodies.
   const { createHomeStation } = capturedModule<typeof import('../../src/entities/railway/home-station-view.ts')>(
     'src/entities/railway/home-station-view.ts',
     {
       ...shape,
+      ...hall,
       line2Completed: () => 1,
       line2Trains: () => true,
       worksFace() {}, // Prefab sign faces are outside the station-box capture.
@@ -200,10 +209,37 @@ export async function collectTrackGeometry() {
     },
   );
   let batch = 0;
+  const hallMeshes: THREE.InstancedMesh[] = [];
   await createHomeStation(
     { read: { world() {} } } as unknown as Parameters<typeof createHomeStation>[0],
-    {} as Parameters<typeof createHomeStation>[1],
+    { add: (mesh: THREE.InstancedMesh) => hallMeshes.push(mesh) } as unknown as Parameters<typeof createHomeStation>[1],
   );
+  for (const mesh of hallMeshes) {
+    const matrix = new THREE.Matrix4(),
+      colour = new THREE.Color();
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix);
+      mesh.getColorAt(i, colour);
+      faces.push(
+        ...geometryFaces(
+          mesh.geometry,
+          matrix,
+          `Home/hall/truss/${i}`,
+          false,
+          {
+            material: 'greybox stone',
+            color: colour.toArray(),
+            castShadow: true,
+            receiveShadow: true,
+            vertexColors: false,
+          },
+          'Home/hall/truss',
+        ),
+      );
+    }
+    mesh.dispose();
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) material.dispose();
+  }
   for (const geometry of cached.values()) geometry.dispose();
   asset.scene.traverse((o) => {
     if (o instanceof THREE.Mesh) {
