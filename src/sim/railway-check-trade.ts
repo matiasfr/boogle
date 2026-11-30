@@ -65,6 +65,7 @@ export function checkTrade(w: World, tick = RAILWAY_MAX_INT) {
         !railInt(r.freight, TRADE.freightCap) ||
         !railInt(r.freightOrigin, TRADE.yards.length) ||
         Boolean(r.freight) !== Boolean(r.freightOrigin) ||
+        (!!origin && RAIL_TRAINS[r.slot]!.cargo && (origin.goods !== 'stone' || origin.home !== 0 || !!r.spareBill)) ||
         (!!origin && (!yardServes(origin, r.slot, legDone(w, WALL_LEG)) || (origin.dir === 1 && !yardOpen(w, origin))))
       );
     }) ||

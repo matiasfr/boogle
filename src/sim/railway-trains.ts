@@ -369,6 +369,7 @@ export function planLeg(
   for (let j = 0; j < stops.length; j++)
     if (
       j !== k &&
+      !(slot === CARGO_SLOT && track === 1 && j === 1 && rows(slot)?.at === 1) &&
       (goal - stops[j]!) * dir > 0 &&
       !trainPassesBy(line, j, dir, stops.length) &&
       trainCanBrake(s, v, dir, stops[j]!, at(j))

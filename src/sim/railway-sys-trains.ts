@@ -197,7 +197,8 @@ function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick:
   if (slot === CARGO_SLOT) {
     return (k, dir) =>
       (r.spareBill > 0 && k === spareDrop(w, r.spareBill)) ||
-      ((freightStop(w, slot, r, k, dir, joined) || !!spareDraw(w, k, dir)) && cargoGap(w, stopsOf(w, LINE2), tick));
+      ((freightStop(w, slot, r, k, dir, joined) || !!spareDraw(w, k, dir)) &&
+        cargoGap(w, stopsOf(w, LINE2), tick, k === 1 && dir === -1));
   }
   const route = legKitService(w, slot, r);
   const yard: TradeYard | undefined = TRADE.yards[r.freightOrigin - 1];

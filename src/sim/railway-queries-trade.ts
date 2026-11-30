@@ -111,7 +111,7 @@ function outwardBlocksBuild(w: World) {
   const activeTrip = RAIL_TRAINS.some(({ line }, slot) => {
     const car = w.get(Train, w.lookup(Train, slot)!)!;
     if (car.phase === TRAIN_PHASE.SHED) return false;
-    if (car.foot || car.steel || car.workStop) return true;
+    if (car.foot || car.steel || car.workStop || car.spareBill) return true;
     if (!car.logs && !car.rails) return slot !== CARGO_SLOT && kitOwed(w, car, line);
     if (!legKitWaiting(w, line, car)) return true;
     const surplus = legKitSurplus(w, slot);

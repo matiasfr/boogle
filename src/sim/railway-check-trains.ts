@@ -72,6 +72,7 @@ export function checkTrains(w: World) {
         r.wagon ||
         r.foot ||
         r.workStop ||
+        ((r.logs > 0 || r.rails > 0) && !r.spareBill) ||
         r.steel ||
         r.gift ||
         r.giftRails ||

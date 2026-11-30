@@ -11,14 +11,15 @@ import { TRAIN, BOILER, trainDir } from './railway-train.ts';
 
 const cargoId = (w: World) => w.lookup(Train, CARGO_SLOT)!;
 const fastest = BOILER[3];
-const clearBehind =
-  TRAIN.sepCm +
-  (fastest.speed * fastest.speed) / (2 * fastest.brake) +
-  fastest.speed * (TRAIN.dwellTicks + fastest.speed / fastest.accel + fastest.speed / fastest.brake);
+const braking = Math.ceil((fastest.speed * fastest.speed) / (2 * fastest.brake));
+// Distance lost to a cruising follower during deceleration, dwell and acceleration, plus its own braking room.
+const recovery = Math.ceil((fastest.speed * (fastest.speed / fastest.accel + fastest.speed / fastest.brake)) / 2);
+const clearBehind = TRAIN.sepCm + braking + fastest.speed * TRAIN.dwellTicks + recovery;
 
-export function cargoGap(w: World, stops: readonly number[], tick: number) {
+export function cargoGap(w: World, stops: readonly number[], tick: number, siding: boolean) {
   const gaps = trainGaps((slot) => w.get(Train, w.lookup(Train, slot)!)!, LINE2, stops, CARGO_SLOT, tick);
-  return !gaps || gaps.behind >= clearBehind;
+  // The loading consist clears the main in the siding. Only its approach consumes the follower's gap.
+  return !gaps || gaps.behind >= (siding ? TRAIN.sepCm + 2 * braking : clearBehind);
 }
 
 /** One trip reserves one section. Re-read both the demand and the bay at the stand. */
@@ -34,8 +35,9 @@ export function spareDraw(w: World, stop: number, dir: number) {
   for (const [i, k] of chain.legs.entries()) {
     if (!chain.loading[i] || legKitDrop(w, LINE2, k) === stop) continue;
     const { rack } = legKitRoom(w, LINE2, k);
-    const takeLogs = Math.min(logs, rack.logs, chain.owed[i]!.logs);
-    const takeRails = Math.min(bin.rails, rack.rails, chain.owed[i]!.rails);
+    const aboard = chain.aboard[i]!;
+    const takeLogs = Math.min(logs, Math.max(0, rack.logs - aboard.logs), chain.owed[i]!.logs);
+    const takeRails = Math.min(bin.rails, Math.max(0, rack.rails - aboard.rails), chain.owed[i]!.rails);
     if (takeLogs || takeRails) return { yard, bill: giftBillId(w, k), logs: takeLogs, rails: takeRails };
   }
 }
