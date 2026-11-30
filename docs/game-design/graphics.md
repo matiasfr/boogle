@@ -11,11 +11,9 @@
   late-morning summer sky (owner, 6 November; original cumulus art, no flag) at `tod=0.24`, with metered Neutral. The cube supplies background, directional fog,
   environment and hemisphere fill, with the matching real sun and shadows. Live tuning and Looks remain.
   The separate `sky=demo` loader, `skyBake` diagnostic and `proto=water` demo are archived; the
-  [sky comparison](../research/sky-comparison.md) is historical evidence. Classic retains its own sea/sky
-  under the owner's scenario-cost exception. `water=new` and `water=old` no longer select a renderer.
+  [sky comparison](../research/sky-comparison.md) is historical evidence. The separate classic entry and its sea/sky comparison are historical. The original island shares the live game's sea and sky. `water=new` and `water=old` no longer select a renderer.
 
-- **What.** Regular room links use WebGPU. During the fallback rollout, `?forceWebGL=1` selects WebGL 2 and
-  `?webglFallback=1` allows it when WebGPU initialization fails. Both use the same scene and renderer. A loading screen
+- **What.** Regular room links use WebGPU. `?forceWebGL=1` selects WebGL 2. WebGL 2 fallback is enabled by default when WebGPU is unavailable. Both use the same scene and renderer. A loading screen
   (key art, the title, a progress bar and a gear that keeps turning: download, graphics device, shaders) paints before the game's code arrives and
   covers the lobby while the graphics device, player's body, shaders and first GPU frame prepare; the room connects meanwhile ([src/boot/](../../src/boot/)).
   Graphics initialization failure uncovers the lobby notice with Jump in disabled and the exact room URL available to copy.
@@ -114,7 +112,7 @@
   inside one merged draw share an id and do not show: use the Dev scan or `npm run zfight`. Code loads only when the
   mode is chosen; off, it adds nothing to any frame. Proof: [yard sleepers](../reviews/overlap-view/yard-sleepers-overlap.png)
   beside the [normal view](../reviews/overlap-view/yard-sleepers-normal.png) (`--rail-seed house-built`).
-- **Player Graphics.** Pause → Graphics lazily loads a small page using the existing modal's keyboard,
+- **Player Graphics.** Pause → Options → Graphics lazily loads a small page using the existing modal's keyboard,
   gamepad and touch navigation. Desktop puts it beside the scene; phone uses a scrollable card with the
   scene visible above. No new bindings. Choices are Local, bounded, and stored in `boogle.graphics.v1`;
   storage failures keep live choices for the visit and explain that reload-only changes cannot apply.

@@ -28,8 +28,8 @@ it. Its own room, `proto-crossing`, and Local: no ops, states, presence or messa
   behind it (about 300 m wide and 120 m tall, a tower on its summit taller still, a blocky town at its foot) is a
   silhouette with no colliders.
 - **The look.** A first pass at the owner's pick from the previz (shot 2, after Super Mario Sunshine): a late-morning
-  sky, honey timber, pale piers, and the sea below. The card opens at `&tod=0.07`, which holds the sun ahead and to the
-  right; without it the sky follows the world clock, and golden hour and the moonlit night are the game's own.
+  sky, honey timber, pale piers, and the sea below. The early card used `&tod=0.07` and the former world clock.
+  The shared frozen sky now provides the light.
 - **The sea's colour.** Blue by depth and drifting toward the sky at a low angle, with a lane of sun glitter under the
   sun: world-locked flecks up close that fade into a soft sheen far off. Numbers: `LOOK` in `tuning.ts`.
 - **The sea.** Mostly open: one islet, three rock stacks, one big far islet and a wreck, none of them solid.
@@ -59,8 +59,8 @@ All at runtime, under the flag:
   goes from 0.1 to 0.25 m, for depth precision.
 - The fog is 180 to 3600 m, the game's own outdoor range since 7 November ([sky](day-night.md)); only `vast` writes its
   own (9200 m) after `sky.ts` sets it each frame.
-- Four flat rectangles of sea surround the game's fixed 1300 m plane, out to where the fog is solid. They wear the
-  plane's own material (`src/proto/crossing/sea.ts`), so nothing shows where they meet at 650 m.
-- Past the map's 237 m soft wall (`src/entities/player/state.ts`), a later pre-step hook puts back the speed the wall took.
+- Before the shared sea replaced them, four flat rectangles surrounded the game's fixed 1300 m plane. They wore the
+  plane's own material (`src/proto/crossing/sea.ts`), hiding the join at 650 m.
+- The prototype disables the map's soft wall (`softWall.at = Infinity`).
 - The player body's CCD goes off: it stops whole steps on a falling deck at train speed.
 - The camera stays above the water in open sea.

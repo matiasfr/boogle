@@ -9,13 +9,13 @@
   as a held chord with 14 sparkles per player involved (cooldown 1.2 s). Your own honks are capped at one per
   300 ms; received honks at 3 per sender per second. Distance fades the volume.
 - **Ping.** G / middle click / pad D-pad ← / touch Ping: a marker where you aim, labelled "Ball!" (the aim passes
-  within 1.6 m of the ball), "Train!" (within 3 m of a train deck), "Rails here" (within 3 m of a rail stack or the
+  within 1.6 m of the ball), "Train!" (within 3 m of a train deck), "Rails here!" (within 3 m of a rail stack or the
   next railhead section's bed), or "Look!" in that priority order, in your colour with your name, for
   4 s (0.5 s fade), pinned to the screen edge with an arrow when off screen. Range 90 m, own cooldown 1 s, received
   one per 800 ms per sender.
 - **Reply.** Ping within 6° of a friend's live marker or tap their card on touch. Everyone who can still see that ping
   sees your name and “On my way” in your colour and hears your chime. Each reply extends the card by 2 s and shares
-  the ping cooldown. “Train!”, “Rails here” and “On my way” are placeholder words for the owner.
+  the ping cooldown. “Train!”, “Rails here!” and “On my way” are placeholder words for the owner.
   Honk while someone else's ping is the newest live marker and its card shows your name and a musical note in
   your colour. Each tab updates the same reply row when it hears the honk, at any distance.
 - **Ping sound.** Two soft sine notes in your colour's pitch an octave up (a fifth for ball, sixth for train, fourth for rails and third for look),
@@ -66,7 +66,7 @@ chip for each person in voice: a green dot glows while they talk, grey means con
 is talking, or the count of people in voice. When you are muted the pill greys and the mic is struck through in coral.
 Tapping the pill mutes or unmutes. During play, **V** (D-pad ↓ on a pad, which play leaves free) mutes or unmutes;
 it does nothing outside voice. It is kept off the controls guide, and while you are in voice the Pause row says
-"[V] mutes" with the key for your input.
+the mute key for your input followed by “mutes”.
 
 - **How.** Audio-only WebRTC between every pair of tabs in voice (a mesh: fine for 2 to 4). Echo cancellation, noise
   suppression and auto gain are on. Public STUN only (Google, Cloudflare), with no TURN relay, so strict NATs and some

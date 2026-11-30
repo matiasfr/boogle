@@ -34,7 +34,7 @@ the recorded morning settings on current source; it is not an archived morning s
 1.12/3.2 and underwater +0.81 EV, retained by the owner's 6 November town-cell-1 choice. This historical wedge
 explicitly retains the original cloud/profile settings; `cloud-defaults.ts` compared the accepted combined look (deleted
 at M13c).
-Material and later pipeline passes have not started.
+At this checkpoint, material and later pipeline passes had not started.
 
 The colour audit corrects missing sRGB tags on the coloured canvas textures for honk sparkles, the frisbee
 twinkle and lighthouse halo. Their authored colours and alpha stay the same; RGB now decodes once into linear
@@ -221,7 +221,7 @@ ripples ring out from splashes in the same draw. One opaque-depth copy gives whi
 water (rocks, legs, swimmers, floating things) and a soft waterline against rock. The light cyan shallows and the
 foam lip are the owner's must-keeps: per sea pixel they cost one coast-texture read and a few multiply-adds.
 
-**The coast texture** (`coast.ts`, RG16F, about 1 m a texel over every registered shore plus 120 m of sea, packed
+**The coast texture (10 November measurement)** (`coast.ts`, RG16F, about 1 m a texel over every registered shore plus 120 m of sea, packed
 as one row per region: Home and Place 2015 × 780, Ring Island's shore (`src/entities/ring-island/shore.ts`, since
 R2b) 990 × 960, so 2015 × 1740 texels and **14.0 MB** (14,024,400 bytes, measured 10 November; 6.3 MB before the
 island), baked in about 0.54 s at load on a loaded machine) is baked once per shore revision from the providers' own bed functions: G is the real bed (continued past
@@ -237,8 +237,8 @@ lights the ground under the shallows through the receivers (`receivers.ts`), whi
 it by the water above. Each web adds its own faint lines as well as their crossings, so the net reads up close.
 The receivers' cost is per terrain pixel under or at the water: two tile reads and a few multiply-adds; no pass.
 
-**Underwater** is one flat fog in the existing output quad (`underwater.ts`): the CPU water field says whether the
-camera is under; if so, the scene's depth fogs toward the sea's deep colour (a cave pond's is near black). Dry
+**Underwater** is one depth-based fog in the existing output quad (`underwater.ts`): the CPU water field says whether the
+camera is under; if so, scene depth controls absorption and the blend toward the sea's deep colour (near black in a cave pond). Dry
 frames pay one uniform branch. From below there is no surface (the sea is front-face only), so looking up shows fog.
 
 **Between Sunshine and Odyssey** (owner, 10 November: "the water should look somewhere in the range of Mario odyssey

@@ -24,12 +24,12 @@ and [updates.ts](../../src/features/updates.ts).
 | Throw what you hold (`toss`)                 | described      | (use)                                                  | RT                                                                       | Toss                                                       | Hands          | holding      |
 | Crouch, ground pound (`guest-crouch`)        | action         | Left Shift (read by hand)                              | LT                                                                       | none                                                       | Getting around | as the guest |
 | Punch, kick, dive (`guest-punch`)            | described      | Left click (the `use` action's empty hands)            | RT                                                                       | Grab, when nothing is in reach                             | Getting around | as the guest |
-| Answer in a talk (`talk-answer`)             | described      | 1-8, ↑ ↓ (E, Space, Enter: next or say it; Esc leaves) | D-pad ↑ ↓ or left stick, A: next or say it (B leaves; X does nothing)    | Tap an answer                                              | Friends        | talking      |
+| Answer in a talk (`talk-answer`)             | described      | 1–8, arrow keys (E, Space, Enter: next or say it; Esc leaves) | D-pad ↑ ↓ or left stick, A: next or say it (B leaves; X does nothing)    | Tap an answer                                              | Friends        | talking      |
 | Honk (`honk`)                                | action         | T                                                      | Y                                                                        | Honk                                                       | Friends        |              |
 | Ping where you look (`ping`)                 | action         | G, middle click                                        | D-pad ←                                                                  | Ping                                                       | Friends        |              |
 | Menu and controls (`pause`)                  | action         | Esc, H (opens on Controls)                             | Menu                                                                     | corner menu button                                         | Menu           |              |
 | Back (`back`)                                | action         | (Esc, in each menu and talk)                           | B: closes talks and menus, leaves a text box, puts a wound-up throw away | close buttons                                              | Menu           |              |
-| Reload for the new version (`update-reload`) | action, hidden | (notice button)                                        | first free slot, only while the update notice shows                      | notice button                                              | none           |              |
+| Reload for the new version (`update-reload`) | historical     | (former notice button)                                 | formerly borrowed the first free slot                                     | former notice button                                       | none           | retired      |
 
 Notes:
 
@@ -39,21 +39,20 @@ Notes:
 - Conversations capture all four D-pad directions (and arrow keys); left/right move across answers without firing Ping or Flag. All four grabbed directions repeat while held.
 
 - **Place chopping:** E and X/Square first choose an ordinary interaction, including a blocked one. With no ordinary target and empty hands, they chop/break the nearest harvest target. RT/left click still harvest directly. Touch uses the same priority, so its label and the floating prompt describe the action that will run; one press cannot interact and chop together. The Place `Chop` guide row lists E/left click, X/RT and touch Chop using existing labels.
-- **Place Ping and Drop:** Ping remains G/middle click/D-pad left; Drop remains right click/R3. Fresh play shows both separate touch buttons beside each other, with Drop visible while carrying a load, including the great beam or boiler. Drop puts big cargo on reachable dry ground in front of you; either player can use its existing shoulder interaction to reclaim it. Unsafe ground returns it to its pickup spot, and dropping a helped beam releases the helper. Ordinary back piles keep their existing behavior. Ping remains available with an empty back. D-pad up remains free for the update notice.
-- **Place Ping and Drop:** Ping remains G/middle click/D-pad left; Drop remains right click/R3. Fresh play shows both separate touch buttons beside each other, with Drop visible while carrying a load. Ping remains available with an empty back. D-pad up remains free for the update notice.
+- **Place Ping and Drop:** Ping remains G/middle click/D-pad left; Drop remains right click/R3. Fresh play shows both separate touch buttons beside each other, with Drop visible while carrying a load, including the great beam or boiler. Drop puts big cargo on reachable dry ground in front of you; either player can use its existing shoulder interaction to reclaim it. Unsafe ground returns it to its pickup spot, and dropping a helped beam releases the helper. Ordinary back piles keep their existing behavior. Ping remains available with an empty back. D-pad up remains free during play.
+- **Place Ping and Drop:** Ping remains G/middle click/D-pad left; Drop remains right click/R3. Fresh play shows both separate touch buttons beside each other, with Drop visible while carrying a load. Ping remains available with an empty back. D-pad up remains free during play.
   Ping hits actual scenery within 90 m, including Place outside the classic island grid; a miss marks 30 m along the view without clamping to that grid. The cosmetic message validator accepts these world coordinates; older tabs may ignore pings outside their smaller envelope.
-- **Playtest Flag** (the live game, `src/features/playtest-flag.ts`): M / D-pad right records a `flag` playData mark with time, position, activity, back contents (logs, rails, stone and a footing, from the railway's read) and the ridden platform. A soft UI tick is the only acknowledgement; no prompt or typed note. The generated pause controls guide lists Flag under Menu, for every player, playtester or not (a default; on the owner's small-calls list). Touch omits it: the action area already holds Jump, the main action, Drop and Ping. F remains Hook; D-pad up remains free for updates.
+- **Playtest Flag** (the live game, `src/features/playtest-flag.ts`): M / D-pad right records a `flag` playData mark with time, position, activity, back contents (logs, rails, stone and a footing, from the railway's read) and the ridden platform. A soft UI tick is the only acknowledgement; no prompt or typed note. The generated pause controls guide lists Flag under Menu, for every player, playtester or not (a default; on the owner's small-calls list). Touch omits it: the action area already holds Jump, the main action, Drop and Ping. F remains Hook; D-pad up remains free during play.
 
 - **Dev free camera:** after explicitly enabling Dev, Free cam owns movement and interaction until Return, even with the dock collapsed. WASD flies, Space rises, Shift lowers, and dragging the scene looks. Touch has held Forward/Back/Left/Right/Up/Down buttons outside the dock; pad sticks fly/look, LB lowers, RB rises, and B returns. Speed is adjustable. Dock inputs retain their normal text/slider behavior. Tapping the scene releases dock focus, including after Return on touch. Blur clears held camera input. The camera never moves the avatar; other players still see its ordinary physical position. Camera bookmarks and speed persist locally, but active camera/input ownership does not.
 
 - **Gamepad diagram** ([src/player/pad-diagram.ts](../../src/player/pad-diagram.ts), 2026-11-01): the pause view's
   Gamepad tab draws a generic controller (two sticks, D-pad, four face buttons, bumpers, triggers, View / Menu, stick
   clicks) between two columns of callouts, one per slot and stick, each with a leader line to its button. The callouts
-  come from the registry (`listControls`, plus hidden actions), so a rebound action moves its callout. A slot nobody claims is dimmed and reads Free (today
-  LB, RB, R3, D-pad ↑, ↓ and →). Glyphs and the drawn face buttons follow the pad's brand: Xbox letters, PlayStation shapes, Switch
+  come from the registry (`listControls`, plus hidden actions), so a rebound action moves its callout. A slot nobody claims is dimmed and reads Free (the available slots depend on the active actions). Glyphs and the drawn face buttons follow the pad's brand: Xbox letters, PlayStation shapes, Switch
   letters; with no pad yet the face buttons are a diamond of four dots with the meant one filled. Situations sit
   above it as chips (LB / RB cycle them on the pad): On foot; Driving when a `driving` row exists (the soapbox,
-  `?proto=soapbox`); Talking (A or X says the picked answer, A also skips the typing, B leaves, the D-pad and left
+  `?proto=soapbox`); Talking (A says the picked answer or skips the typing, B leaves, the D-pad and left
   stick pick; confirm and back swap on a Switch pad). A situation's own buttons get a sun label and a sea line; the
   rest keep their on-foot callout, since they still work there. Another context (`as the guest`) shows on foot only
   on a slot nothing else uses, with the context in brackets. Keyboard and touch players see the diagram on the Gamepad
@@ -62,7 +61,7 @@ Notes:
 - **Face buttons** (2026-11-02, owner's iPad + controller playtest; research in
   [cross-device-input.md](../research/cross-device-input.md), section 8): A jumps and confirms, **X / □ acts on what's
   in front of you** (Talk, Pick up, Take, Get in), **B / ○ is back** everywhere, Y honks. **RT and the left click are one
-  main action** (2026-11-02): holding something it uses or throws it, hold to charge; with empty hands it does nothing (the ball bump, a volleyball dig, was cut the same day).
+  main action** (2026-11-02): holding something it uses or throws it, hold to charge; with empty hands it can harvest on the live railway (the ball bump, a volleyball dig, was cut the same day).
   To grab the ball, talk or pick something up, it's E / X. Touch has one
   button for both, so its label says what it would do: a target in reach (Talk, Pick up, Grab, a ball resting or in the air) wins; then Throw or Sprout for what you hold. Slots are positions in the standard mapping; prompts name them for the
   pad's brand (`body[data-pad]`, set from `Gamepad.id` in [src/features/gamepad.ts](../../src/features/gamepad.ts)):
@@ -70,8 +69,7 @@ Notes:
   a Switch pad confirm and back swap places in menus and talks (`menuSlot`), Nintendo's own convention.
 - **Free pad slots** (`npm run registry -- --json`): D-pad ↑ and D-pad ↓. Production Hook owns RB after acquisition, Glide owns LB as an alternate once the room has the glider (Jump opens and closes it); Drop owns R3; Flag owns D-pad →.
   Place uses LB, RB and R3 for its moves, and D-pad → for its own Flag. Claims in `src/proto/` don't count as taken
-  and can't clash with the game's in the registry. The update notice borrows D-pad ↑ while it is up (or the first free
-  slot if that is ever taken), so AGENTS.md requires at least one to stay unclaimed.
+  and can't clash with the game's in the registry. The old update notice borrowed D-pad ↑ when it was up. Release changes now use the release dialog.
 - Touch buttons for Honk and Ping are built by the registry; Jump and the main button are in `index.html`;
   Toss is built by [held.ts](../../src/features/held.ts).
 - There is no Dive action, C binding, touch button or guide row. On Place and crossing, high falls plunge and resurface
@@ -81,9 +79,9 @@ Notes:
   Jump takes the vehicle's label, and Toss, Honk and Ping hide.
 - Talk boxes are not modals: they share the NPC talk input ([npcs.md](npcs.md),
   [src/player/conversation.ts](../../src/player/conversation.ts)). The island keeps running and you can look around,
-  but you stand still; it takes the keys it answers with (E, Space, Enter, Esc, ↑ ↓, W S, 1-9) and, on the pad
+  but you stand still; it takes the keys it answers with (E, Space, Enter, Esc, the arrow keys, W S, 1–8) and, on the pad
   (`setPadGrab(fn, slots, { stick: true })` in [src/player/controls.ts](../../src/player/controls.ts)), A, B, X (so
-  interact does nothing mid-talk), the D-pad ↑ ↓ and the left stick, picking with repeat while held. The other buttons
+  interact does nothing mid-talk), all four D-pad directions and the left stick, picking with repeat while held. The other buttons
   keep their actions (Y still honks). The pause view is still a modal ([src/player/modal.ts](../../src/player/modal.ts)), and opening it ends a talk.
 - With a pad, B (back) also leaves a focused text field without doing anything else.
 - While a pad is in use the touch overlay hides and the reticle shows; the next touch brings the touch controls back,

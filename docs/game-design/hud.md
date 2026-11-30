@@ -13,7 +13,7 @@ answers"); the owner kept it (2026-11-01). Local and cosmetic: nothing here is s
   - _deny_ (falling two notes) when a press can't act ("Can't grow here").
   - _count_ per step of the haul count: a small bright clink, climbing with the run (falling when you pour), resetting
     after 0.6 s.
-  - _flap_ when a work-site plaque turns a row over: a quiet split-flap flutter (four tiny card clicks), louder the
+  - _flap_ was used when a classic work-site plaque turned a row over: a quiet split-flap flutter (four tiny card clicks), louder the
     nearer you stand, silent past about 28 m.
 - On phones the shared reward card sits above the action buttons in portrait and to their left in landscape.
 - **Motion** ([src/ui/ui-kit.css](../../src/ui/ui-kit.css)): shared duration and easing tokens and a `linear()` spring
@@ -26,8 +26,7 @@ answers"); the owner kept it (2026-11-01). Local and cosmetic: nothing here is s
 - **One notification lane** ([src/ui/notify.ts](../../src/ui/notify.ts)): a single pill where the held thing's name tag is
   (under it on touch), for things only you need to know. One notice at a time, at most three waiting,
   the same text refreshing instead of stacking, 2.5 s by default. A hands note ("Can't grow here", "Nothing to plant
-  here") is a coral _deny_ that goes first; "Boogle was updated" is a sticky _news_ notice with a Reload sticker
-  ([telemetry-and-updates.md](telemetry-and-updates.md)) that waits under anything newer. The name tag gives way while
+  here") is a coral _deny_ that goes first. The sticky update notice with a Reload sticker is historical. The current release dialog is described in [Telemetry and updates](telemetry-and-updates.md). The name tag gives way while
   a notice shows. On short landscape phones the notice sits left of Drop and Toss sits below Drop.
 - **World first**: shared news stays in the world, never in the lane. Classic work-site plaques and their per-player contribution rows were retired on 13 November 2026.
 - **Files.** [src/ui/](../../src/ui/), [src/features/held.ts](../../src/features/held.ts),
