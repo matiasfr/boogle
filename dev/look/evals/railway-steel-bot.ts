@@ -44,12 +44,6 @@ background(
       throw new Error('Steel seed did not arrive');
     const route = { bot, checkpoint: railCheckpoint(bot, 'Steel seeded', facts) };
     await steelRoute(route);
-    // The route's last beat: every line 2 train wears the longer boiler once the install has been adopted at the Village.
-    await bot.until(
-      () => LINE_SLOTS[LINE2]!.every((slot) => train(rw(), slot).boiler >= 1),
-      120000,
-      'Every line 2 train wears the longer boiler',
-    );
     if (new URLSearchParams(location.search).get('railStop') === 'gorge reached') {
       const { legRoute } = (await import(
         '/dev/look/bots/railway-legs.ts' as string

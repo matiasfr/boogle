@@ -7,13 +7,14 @@
 // reads the rows first, so the bot also resumes from `steel-kit`, `steel-lit` and `steel-home` seeds. Inspection
 // observes; it never seeds a world or moves a player. A fall into the sea is a finding (no recovery).
 import type { Bot } from '../bot.ts';
-import { account, aperture, line, railAt, railPid, railRead, rw, shed, steel } from '../rail-read.ts';
+import { account, aperture, line, railAt, railPid, railRead, rw, shed, steel, train } from '../rail-read.ts';
 import { me } from '../../../src/player/player.ts';
 import { input } from '../../../src/player/input.ts';
 import { interactTarget } from '../../../src/player/hands.ts';
 import { triggerAction } from '../../../src/player/controls.ts';
 import { RING_HALT, STEEL, ringAt } from '../../../src/sim/railway-ring-layout.ts';
 import { LINE2 } from '../../../src/sim/railway-lines.ts';
+import { LINE_SLOTS } from '../../../src/sim/railway-trains.ts';
 import { garageRow, polarAt } from '../../../src/entities/railway/garage-geo.ts';
 import { garage } from '../../../src/entities/railway/garage-state.ts';
 import { HALT, line2Rides } from './railway-ride.ts';
@@ -154,4 +155,12 @@ export async function steelRoute({ bot, checkpoint }: SteelRoute) {
     garage.api!.close();
     await checkpoint('boiler installed');
   }
+  check(
+    await bot.until(
+      () => LINE_SLOTS[LINE2]!.every((slot) => train(rw(), slot).boiler >= 1),
+      120000,
+      'Every line 2 train wears the longer boiler',
+    ),
+    'Every line 2 train wears the longer boiler',
+  );
 }
