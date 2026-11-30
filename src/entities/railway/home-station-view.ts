@@ -103,6 +103,12 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
     // The end walls stop at 2.4 m, with a stone coping; the roof stands on the posts, the corner ones included.
     // The north wall (toward the forge) is in two lengths round the goods door, behind road 1's buffer.
     const door = home.HALL.goodsDoor;
+    // On the forge side the slab is three walking rises above the sand as well.
+    // Keep the threshold between the door jambs; the buffer road stays clear.
+    for (let k = 1; k <= 2; k++) {
+      const tread = at((door.a0 + door.a1) / 2, c - w / 2 - 0.1 - (k - 0.5) * 0.4);
+      add(box(tread.x, floor - 0.115 * k - 0.15, tread.z, 0.4, 0.3, door.a1 - door.a0, yaw), '#c69f74', true);
+    }
     for (const j of [-1, 1]) {
       const spans: [number, number][] =
         j < 0
