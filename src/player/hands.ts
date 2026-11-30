@@ -68,6 +68,7 @@ export type Interactable = InteractTarget & {
   at: THREE.Vector3;
   /** Optional point for the floating prompt when its subject is offset from the interaction's scoring point. */
   displayAt?: THREE.Vector3;
+  directionTo?: { rack: THREE.Vector3; pennant: THREE.Vector3 };
   click?: boolean;
   show?: (html: string) => void; // draws the prompt itself (the Boogler's name tag); src/features/prompt.ts
   fadeAfter?: number; // seconds before the floating hint fades; the interaction stays available
