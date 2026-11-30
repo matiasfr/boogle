@@ -21,47 +21,53 @@ export async function bellCut(owner: OwnedView, placements: readonly Placement[]
     if (bank.shape !== 'trimesh') continue;
     const ring = bank.vertices.length / 9;
     const point = (i: number) => new THREE.Vector3().fromArray(bank.vertices, i * 3);
-    for (let i = 0; i < ring; i++) {
+    const [first, last]: [number, number] = side === 0 ? [10, 17] : [6, 9];
+    for (let i = first; i <= last; i++) {
       const j = (i + 1) % ring;
-      const a = point(i + ring),
-        b = point(j + ring);
-      if (
-        Math.min(a.z, b.z) < -882 ||
-        Math.max(a.z, b.z) > -824 ||
-        (side === 0 ? Math.min(a.x, b.x) < -90 : Math.max(a.x, b.x) > -26)
-      )
-        continue;
-      const footA = point(i + 2 * ring),
-        footB = point(j + 2 * ring);
-      const width = Math.hypot(a.x - b.x, a.z - b.z);
-      const count = Math.max(1, Math.ceil(width / 10));
-      const normal = new THREE.Vector3(b.z - a.z, 0, a.x - b.x).normalize();
-      for (let k = 0; k < count; k++) {
-        const course = kit.get('face_10')!.clone();
-        const pos = course.getAttribute('position');
-        const surface = new THREE.Vector3();
-        for (let v = 0; v < pos.count; v++) {
-          const u = THREE.MathUtils.clamp((k + 0.5 - pos.getX(v) / 10) / count, 0, 1);
-          const h = THREE.MathUtils.clamp(0.4 + pos.getY(v) * 0.039, 0, 0.98);
-          // Interpolate on either side of the actual wall diagonal (b to footA).
-          // A single transformed plane would cut through the twist toward the toe.
-          if (h >= u)
-            surface
-              .copy(a)
-              .multiplyScalar(h - u)
-              .addScaledVector(b, u)
-              .addScaledVector(footA, 1 - h);
-          else
-            surface
-              .copy(footB)
-              .multiplyScalar(u - h)
-              .addScaledVector(b, h)
-              .addScaledVector(footA, 1 - u);
-          surface.addScaledVector(normal, 0.25 + pos.getZ(v) * 0.09);
-          pos.setXYZ(v, surface.x, surface.y, surface.z);
+      // West sections 10–17 and east 7–9 already have face_10 below the brow.
+      // Finish the brow on the two west end returns, and the east southern return (6).
+      const eastReturn = side === 1 && i === 6;
+      const hasBrokenBrow = side === 0 && (i === first || i === last);
+      for (let row = hasBrokenBrow ? 0 : ring; row <= ring; row += ring) {
+        const a = point(i + row),
+          b = point(j + row);
+        const footA = point(i + row + ring),
+          footB = point(j + row + ring);
+        const shortCourse = row === 0 || eastReturn;
+        const width = Math.hypot(a.x - b.x, a.z - b.z);
+        const count = Math.max(1, Math.ceil(width / 10));
+        const normal = new THREE.Vector3(b.z - a.z, 0, a.x - b.x).normalize();
+        for (let k = 0; k < count; k++) {
+          const course = kit.get(shortCourse ? 'low_face' : 'face_10')!.clone();
+          const pos = course.getAttribute('position');
+          const surface = new THREE.Vector3();
+          for (let v = 0; v < pos.count; v++) {
+            const u = THREE.MathUtils.clamp((k + 0.5 - pos.getX(v) / (shortCourse ? 5.1 : 10)) / count, 0, 1);
+            const h = THREE.MathUtils.clamp(
+              shortCourse ? (pos.getY(v) + 0.05) / 3.1 : 0.4 + pos.getY(v) * 0.039,
+              0,
+              0.98,
+            );
+            // Interpolate on either side of the actual wall diagonal (b to footA).
+            // A single transformed plane would cut through the twist toward the toe.
+            if (h >= u)
+              surface
+                .copy(a)
+                .multiplyScalar(h - u)
+                .addScaledVector(b, u)
+                .addScaledVector(footA, 1 - h);
+            else
+              surface
+                .copy(footB)
+                .multiplyScalar(u - h)
+                .addScaledVector(b, h)
+                .addScaledVector(footA, 1 - u);
+            surface.addScaledVector(normal, shortCourse ? 0.08 + pos.getZ(v) * 0.025 : 0.25 + pos.getZ(v) * 0.09);
+            pos.setXYZ(v, surface.x, surface.y, surface.z);
+          }
+          course.computeVertexNormals();
+          courses.push(course);
         }
-        course.computeVertexNormals();
-        courses.push(course);
       }
     }
   }
@@ -111,7 +117,7 @@ function boardUpperBay(owner: OwnedView, placements: readonly Placement[]) {
   for (const p of platforms) {
     align(p);
     const [width, height, length] = p.scale!;
-    box(width + 0.025, height + 0.025, length + 0.025, 0, 0, '#715d4c');
+    box(width + 0.025, height + 0.025, length + 0.025, 0, 0, p.id.includes('-in-') ? '#695545' : '#796451');
     const boards = boardCount(p);
     if (!boards) continue;
     // Leave a strip of the bearer exposed where neighbouring chords overlap.
@@ -193,7 +199,9 @@ function boreCollars(owner: OwnedView) {
         const t = exit ? face : Math.max(57, face);
         const p = gorgeAt(along.x * t - along.y * lateral, along.y * t + along.x * lateral, y);
         pos.setXYZ(i, p.x, p.y, p.z);
-        colors.push(shade.r, shade.g, shade.b);
+        // The throat and soffit stay in shade; the mouth's outward arris catches daylight.
+        const light = 0.68 + depth * 0.22 + up * 0.1;
+        colors.push(shade.r * light, shade.g * light, shade.b * light);
       }
       geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
       geometry.computeVertexNormals();
