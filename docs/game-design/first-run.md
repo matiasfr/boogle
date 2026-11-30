@@ -8,7 +8,7 @@ On Jump in, the accepted final lay of line 1 selects the landing. While the line
 
 ## Round 4 shore arrival (historical)
 
-At the time of the shore trial, the bare URL (room `boogle`; a retired `?proto=place` address opens the same game) lands a newcomer's existing trolley/title fall on
+At the time of the shore trial, the bare URL (room `boogle`; a retired `?proto=place` address opened the same game) landed a newcomer's existing trolley/title fall on
 the west-shore clearing at local `(-199,10)`, facing inland. Its level 16 m clearing is 3 m high; a broad
 ramp reaches village height by x=-150. The village is reached by walking a 130 m path between the
 cottages, with one low optional rock hop. The target is 25–35 seconds with looking; the measured walk
@@ -28,7 +28,7 @@ save without that sample falls back to SPAWN. Get unstuck keeps its existing nea
 Each newcomer has their own fall while partners keep playing. The `v=village` comparison (the previous landing in
 its own room) went with Place (M13e). `&greeting=off` keeps the shore and removes the ask.
 The classic island has no entry of its own (6 November). Automated browsers skip the intro and start at the landing unless capturing it; `look --island` starts at the island's SPAWN.
-In the shore trial, a threshold worker gives a grounded newcomer one visible passing wave and a five-second bubble while
+In the shore trial, a threshold worker gave a grounded newcomer one visible passing wave and a five-second bubble while
 the machine sleeps: “Machine's asleep. Give us a hand?” Optional Talk can recover it. The ask and heard
 history are Local; a partner waking the shared machine cancels it. There is no camera lock or response gate.
 Playtest marks record stood up, reached town, ask heard, machine woken and entered water, including

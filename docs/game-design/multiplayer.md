@@ -8,7 +8,7 @@ A deployed room admits pages built for its server revision and world. Friends ca
 
 Our server hosts every room ([src/net/ws-room.ts](../../src/net/ws-room.ts), [src/net/README.md](../../src/net/README.md),
 [server/README.md](../../server/README.md)). Each tab opens one WebSocket to it at `/room/<world room>`, where the
-world room is `v99-<room>` (with long room names shortened and hashed) (the world namespace,
+world room is `rail-v99-<room>` for the live railway or `v99-<room>` for ordinary rooms (long room names are shortened and hashed) (the world namespace,
 [src/world/namespace.ts](../../src/world/namespace.ts); the `?room=` URL and the pause title show the plain name).
 The server owns the shared rules and clock, relays presence (latest
 wins per player, 20 ms apart) and messages, and saves the world to its own disk. Ids in messages are each tab's stable
@@ -100,7 +100,7 @@ balances. Tokens outside the window and invalid sessions still require reconcili
 
 | What                                          | Where                                                                          | Key or route                                                  | Scope                       |
 | --------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- | --------------------------- |
-| World snapshot (every state in `RULES`, tick) | The server's disk, every 2 s if changed, every 30 s and on shutdown regardless | `DATA_DIR/v99-<room>.json` (`GET /rooms/v99-<room>/snapshot`) | per room                    |
+| World snapshot (every state in `RULES`, tick) | The server's disk, every 2 s if changed, every 30 s and on shutdown regardless | `DATA_DIR/rail-v99-<room>.json` (`GET /rooms/rail-v99-<room>/snapshot`) for the live railway | per room                    |
 | Name, colour                                  | localStorage                                                                   | `boogle.name`, `boogle.color`                                 | global                      |
 | Player id and device session                  | localStorage or a tab-only sessionStorage fallback                            | `boogle.account`                                            | per device session          |
 | The Boogler's memory of you                   | localStorage                                                                   | `boogle.boogler`                                              | global, not per room        |
