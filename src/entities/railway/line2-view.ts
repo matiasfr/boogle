@@ -3,6 +3,10 @@
 // Geometry and colliders are rebuilt from accepted construction state; nothing here transfers material.
 import * as THREE from 'three/webgpu';
 import { createRailheadDeck } from './railhead-state.ts';
+import { quarrySiding } from './quarry-siding.ts';
+import { onSiding } from './line2-path.ts';
+import { CARGO_SLOT } from '../../sim/railway-lines.ts';
+import { train as cargoRow } from '../../sim/railway-rows.ts';
 import { besideLine, buildTrack, thud } from './rail-kit.ts';
 import type { RailwayAdapter } from '../../adapters/railway-session.ts';
 import type { RailwayAccepted, RailwayCorrection } from '../../adapters/railway-effects.ts';
@@ -328,6 +332,7 @@ export async function createRailwayLine2(
   }
 
   // ---------------------------------------------------------------- the quarry line, its frames and the depot rack
+  const siding = quarrySiding(owner);
   const track = buildTrack(quarry, (_k, kind, x, y, z) => thud(machine, kind, x, y, z), owner, 'panels');
   const frames = quarry.stations
     .slice(0, LINE2_STATIONS.length)
@@ -1169,6 +1174,7 @@ export async function createRailwayLine2(
         jobs = jobsOf(w),
         completed = line2Completed(w),
         gateOpen = line2GateOpen(w);
+      siding(farHeadLaid(w), onSiding(cargoRow(w, CARGO_SLOT)));
       const owed = waitsForTrain(w, active);
       if (tick !== shownTick) {
         shownTick = tick;

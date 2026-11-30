@@ -61,7 +61,7 @@ import { spareFlights } from './halt-yard-flights.ts';
 import { gorgeRiderPlatform } from './rider-platform.ts';
 import { coachStepAmount, poseCoachSteps } from './coach-motion.ts';
 import { gorgeStop, runLine } from '../../sim/railway-lap.ts';
-import { line2Lat, endMergeM, departureHalt } from './line2-path.ts';
+import { line2Lat, endMergeM, departureHalt, sidingOffset, onSiding } from './line2-path.ts';
 import { isRowLine, rowLat } from './row-path.ts';
 import type { Car } from './car.ts';
 import { BOTTOM, carAlong, carPath, mirroredLat, poseOnPath } from './car-path.ts';
@@ -542,7 +542,10 @@ export async function createRailwayTrains(
   };
   readStops(adapter.read.world());
   function latOf(tr: (typeof trains)[number], row: Readonly<RailTrain>, s: number) {
-    if (tr.line === LINE2) return line2Lat(row, s, stops2, merge2, true);
+    if (tr.line === LINE2)
+      return (
+        line2Lat(row, s, stops2, merge2, true) + (RAIL_TRAINS[tr.slot]!.cargo && onSiding(row) ? sidingOffset(s) : 0)
+      );
     // The greybox route's own lines (./row-path.ts): right-hand running about the row's centre.
     if (isRowLine(tr.line)) return rowLat(tr.line, row, s, stopsAll[tr.line]!);
     if (!row.track) return 0;
@@ -1243,7 +1246,7 @@ export async function createRailwayTrains(
       // Standing on a car or sitting in one of its chairs (a sitter is off the deck: carry.seat).
       const on = aboard();
       const tr = on && trains.find((t) => carsOf(t).some((c) => c.platform === on));
-      if (!tr) return [];
+      if (!tr || RAIL_TRAINS[tr.slot]!.cargo) return [];
       // The bell cord requests a stop on the track beneath this car.
       const k = trackLine(tr.slot);
       // The open stops, not their count: a count reads the railhead at its last head.
@@ -1520,6 +1523,17 @@ export async function createRailwayTrains(
               }
             });
           }
+        }
+        if (
+          !skipGiftFlights &&
+          tr.last &&
+          RAIL_TRAINS[tr.slot]!.cargo &&
+          standing &&
+          row.at === 1 &&
+          row.freight > tr.last.freight
+        ) {
+          const deck = tr.bundle.getWorldPosition(new THREE.Vector3());
+          pieces.send('stone', new THREE.Vector3(1123, 25.6, -3.3), deck, { dur: 0.55, apex: 1.6 }, owner);
         }
         tr.railBundle.visible = row.giftRails > 0 || !!(row.spareBill && row.rails);
         tr.stones.visible = row.workStone > 0;

@@ -17,17 +17,17 @@ import { H } from '../../place/terrain.ts';
 // A2's 0.78 m crates and 0.84 m pitch, in two layers of four.
 const CENTRES = [
   { x: 12.2, z: -143.64, board: { x: 13.8, z: -143.64, yaw: 0 } },
-  { x: 74.98, z: 28.57, board: { x: 76.58, z: 28.48, yaw: 0.054 } },
+  { x: 123, z: -3.3, board: { x: 125.3, z: -3.3, yaw: 0.054 } },
   { x: 75.14, z: 31.57, board: { x: 76.74, z: 31.48, yaw: 0.054 } },
 ] as const;
 const TINT = { wood: '#a8703a', stone: '#8f959c', steel: '#849bae', salt: '#f2eddd', copper: '#ba744f' };
 const metres = ({ x, z }: { x: number; z: number }) => ({ x: x / 100, z: z / 100 });
 const sites = [
-  ...CENTRES.map((c) => ({
+  ...CENTRES.map((c, i) => ({
     pile: { x: toWorld(c.x), z: c.z },
     board: { x: toWorld(c.board.x), z: c.board.z },
     yaw: c.board.yaw,
-    floor: H,
+    floor: i === 1 ? () => 24.9 : H,
   })),
   {
     pile: metres(ringAt(44550, 1100)),

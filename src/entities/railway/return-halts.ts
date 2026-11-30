@@ -49,6 +49,7 @@ export function createReturnHalts(world: RailwayAdapter['read']['world']): Retur
     passengerDecks(line, stop) {
       const w = world();
       return RAIL_TRAINS.flatMap((train, slot) => {
+        if (train.cargo) return [];
         const row = trainRow(w, slot);
         if (row.phase !== TRAIN_PHASE.STAND || row.at !== stop || runningLine(w, slot) !== line) return [];
         const car = roleIndex(consistOf({ line: train.line, wagon: false, steel: false }), 'player');
