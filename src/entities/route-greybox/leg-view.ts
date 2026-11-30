@@ -537,7 +537,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
     townBoard = sign(3.2, 1.3, 1.2, 'two', 512),
     homeBoard = sign(5.2, 1.4, 0.9, 'two', 768),
     causewayBoard = sign(5.2, 1.4, 0.9, 'two', 768),
-    meetingBoard = sign(3.2, 1.3, 1.2, 'one', 512);
+    meetingBoard = sign(2.5, 1.1, 1.2, 'one', 512);
 
   // ---------------------------------------------------------------- one leg's deck, pieces and signs
   function legView(sp: LegSpec) {
@@ -552,12 +552,14 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
       departures = halts.flatMap((h, stop) => {
         // Each leg stands its own halts' boards (the bay line's are the bay cut's and leg 3's).
         if (h.leg?.slot !== sp.k) return [];
-        const at = h.s / 100 - (stop === 0 ? 14 : h.end?.kind === 'stub' ? 5 : 4);
-        const board = sign(2.6, 1.3, 1.4, 'two', 512);
+        const deepApproach = sp === wall && h.leg.section === 4;
+        const at = h.s / 100 - (stop === 0 ? 14 : h.end?.kind === 'stub' ? 5 : 4) + (deepApproach ? 1.45 : 0);
+        const foot = deepApproach ? 2.5 : 1.4;
+        const board = sign(2.6, 1.3, foot, 'two', 512);
         const point = geo.world(at, sp.plat.lat + 1.5, { x: 0, z: 0 });
         const face = worksFace(owner, { ...point, y: geo.y(at) + sp.plat.up }, 0, false, [{ line: sp.leg.line, stop }]);
         board.mesh.add(face);
-        face.position.set(0, 0.38, 0);
+        face.position.set(0, foot - 1.02, 0);
         return [{ stop, at, board }];
       });
     /** The departure boards' lines: the line's open stops, rebuilt when their count changes. */
@@ -1298,7 +1300,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
       );
     }
     if (near(MEETING_AT, 450)) {
-      show(meetingBoard, MEETING_AT, MEETING_AT.y, 0, -1, [
+      show(meetingBoard, { x: MEETING_AT.x, z: MEETING_AT.z - 0.2 }, MEETING_AT.y, 0, -1, [
         { t: r.arrived ? 'Arrived!' : 'End of the line', size: 0.28 },
       ]);
     }
@@ -1653,7 +1655,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
         const target = {
           id: 'railway-leg-arrive',
           verb: 'Ring in',
-          at: v3(MEETING_AT, MEETING_AT.y + 1.6),
+          at: v3(MEETING_AT, MEETING_AT.y + 3),
         };
         out.push(
           r.reached
