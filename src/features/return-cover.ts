@@ -17,7 +17,9 @@ if (productionRailway) {
   const spot =
     !fallsIn() && storedReturn(localStore(), returnKey(railwayRoomId(getRoomId()), identity.pid), Date.now()).spot;
   returnSettle.source(() => !!spot || (!isFirstVisit() && !replacedStage));
-  if (spot && spot.ride?.halt) {
+  if (spot && !spot.ride) {
+    returnArea.platform = spot;
+  } else if (spot && spot.ride?.halt) {
     const first = returnCandidates(spot, haltLandings())[0];
     if (first?.halt === spot.ride.halt) returnArea.platform = first;
   }
