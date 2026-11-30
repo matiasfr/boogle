@@ -396,7 +396,7 @@ export async function createRailwayTrains(
       doors: ((model as { doors?: THREE.Object3D[] }).doors ?? []).map((mesh) => ({ mesh, angle: 0, held: 0 })),
       cab: (model as { cab?: ReturnType<typeof engineKit.engineBodyWithCab> }).cab ?? null,
       cut: { roof: 0, back: 0, front: 0, left: 0, right: 0 } as Record<CabFace, number>,
-      last: null as RailTrain | null,
+      last: null as ReturnType<typeof trainRow> | null,
       count: -1,
       puffs: 0,
       speed: 0,
@@ -1277,8 +1277,12 @@ export async function createRailwayTrains(
       trains.forEach((tr) => {
         const row = trainRow(w, tr.slot);
         let riderPlatform;
+        const standing = on && row.phase === TRAIN_PHASE.STAND && row.at >= 0;
+        if (standing && tr.seen && tr.last?.phase === TRAIN_PHASE.RUN && !tr.last.freight && !row.freight) {
+          const engine = tr.carByRole('engine');
+          bell(engine.x, engine.z, undefined, 0.04);
+        }
         if (tr.riderCar) {
-          const standing = on && row.phase === TRAIN_PHASE.STAND && row.at >= 0;
           tr.coachStepDown = Math.max(0, Math.min(0.25, tr.coachStepDown + (standing ? dt : -dt)));
           if (standing) {
             // The platform at this stand belongs to the running line.

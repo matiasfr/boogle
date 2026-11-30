@@ -400,6 +400,7 @@ export async function createRailwayTools(
         }
         jumps++;
         const p = b.interpolatedPosition;
+        placeSound('secondJump', p.x, p.z);
         if (!reducedMotion) sparkle.sparkleBurst(p.x, p.y - PLAYER_R, p.z, emit, readableIntensity());
       }
       if (!second) return;

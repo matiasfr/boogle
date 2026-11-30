@@ -12,6 +12,8 @@ import { closeModal, openModal } from '../player/modal.ts';
 import { inputState } from '../player/input-state.ts';
 import { me } from '../player/player.ts';
 import { momentBusy } from '../render/buddy-frame.ts';
+import { playRouteMusic } from '../render/fanfare.ts';
+import { uiSound } from '../ui/ui-sound.ts';
 import { routeRow } from '../sim/railway-queries-route.ts';
 
 let previous: number | undefined;
@@ -19,9 +21,12 @@ let owed = false;
 let mine = false;
 let card: HTMLElement | null = null;
 let dismissAt = 0;
+let fadeMusic: (() => void) | undefined;
 let observerInput: AbortController | null = null;
 
 function close() {
+  fadeMusic?.();
+  fadeMusic = undefined;
   observerInput?.abort();
   observerInput = null;
   if (card && mine) closeModal();
@@ -34,7 +39,9 @@ function close() {
 }
 
 function dismiss() {
-  if (performance.now() >= dismissAt) close();
+  if (!card || performance.now() < dismissAt) return;
+  uiSound('tick');
+  close();
 }
 
 function show() {
@@ -49,6 +56,7 @@ function show() {
   button.onclick = dismiss;
   card.append(line, button);
   (document.querySelector('.hud') ?? document.body).append(card);
+  fadeMusic = playRouteMusic();
   dismissAt = performance.now() + (mine ? 1500 : 0);
   if (mine) {
     openModal({
