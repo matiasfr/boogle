@@ -241,7 +241,10 @@ export function line2Rides(bot: Bot) {
       for (const [i, p] of up.path.entries())
         check(await bot.straight(p.x, p.z, 0.5, 12000), `${arrival.name} plank crossing, step ${i + 1}`);
     }
-    await hopTo(arrival.x, arrival.z, `stepped across to the ${arrival.name} halt`, 12000, 0.5);
+    // At Village the car stops beside the outbound lever. Jump across its side here;
+    // aiming diagonally for the island centre can run the rider into the side of the car.
+    const landing = arrivalId === HALT.village2 ? arrival.lever.find((h) => h.dir === 1)! : arrival;
+    await hopTo(landing.x, landing.z, `stepped across to the ${arrival.name} halt`, 12000, 0.5);
     await until(() => !aboard() && me.coyote > 0, 'stepped off the train onto the halt', 10000);
     return { slot, row, train, aboard };
   };
