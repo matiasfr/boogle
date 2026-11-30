@@ -22,14 +22,15 @@ export default {
 
       await shot('how');
 
-      await click('[data-story="opening"]');
+      await click('[data-story="railway"]');
       await click('[data-nav="1"]');
       await click('[data-nav="1"]');
       t.check(
-        `${scheme}: opening story at step 3`,
+        `${scheme}: railway story at step 3`,
         (await page.locator('.cap-top span').first().innerText()).includes('Step 3 of'),
       );
-      await shot('how-opening-step3');
+      await shot('how-railway-step3');
+      await click('[data-story="railway"]'); // Close the preview before walking every story from its first step.
 
       const stories = await page
         .locator('[data-story]')
