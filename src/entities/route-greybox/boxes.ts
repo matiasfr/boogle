@@ -1,5 +1,16 @@
 import * as THREE from 'three/webgpu';
-import { attribute, materialColor, mix, positionGeometry, smoothstep } from 'three/tsl';
+import {
+  attribute,
+  instanceIndex,
+  materialColor,
+  mix,
+  mx_noise_float,
+  positionGeometry,
+  positionWorld,
+  select,
+  smoothstep,
+  vec3,
+} from 'three/tsl';
 import { patchNode } from '../../render/material-patch.ts';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { standWhenClear } from '../railway/frame-occupied.ts';
@@ -101,6 +112,24 @@ export async function drawGreyBoxes(owner: OwnedView, placements: readonly Place
       still: true, // the area's root stays at the origin; it mounts and unmounts whole
       ...(slots(p) ? { batch: { target: batch, index } } : {}),
     });
+    if (p.id === 'west.bed' && batch.mesh.instanceMatrix) {
+      const bedSlot = index;
+      const stone = (batch.mesh.material as THREE.MeshStandardNodeMaterial).clone();
+      const setup = stone.setup;
+      stone.setup = function (builder) {
+        // A coarse aggregate at the crown gives way to darker compacted stone below.
+        const grit = mx_noise_float(positionWorld.mul(8));
+        const crown = smoothstep(-0.2, 0.38, positionGeometry.y.add(grit.mul(0.18)));
+        const tone = mix(vec3(0.69, 0.62, 0.52), vec3(1.62, 1.39, 1.12), crown).mul(grit.mul(0.48).add(1));
+        patchNode(this, 'colorNode', (previous) =>
+          (previous ?? materialColor).mul(select(instanceIndex.equal(bedSlot), tone, vec3(1))),
+        );
+        this.setup = setup;
+        return setup.call(this, builder);
+      };
+      batch.mesh.material = stone;
+      owner.cleanup(() => stone.dispose());
+    }
     index += slots(p);
     clearance.add(instance);
     solids += instance.solids.length;
