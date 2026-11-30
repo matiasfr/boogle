@@ -4,12 +4,16 @@ import * as THREE from 'three/webgpu';
 import * as catalog from '../src/sim/railway-lines.ts';
 import * as rowPath from '../src/entities/railway/row-path.ts';
 import { gorgeStop } from '../src/sim/railway-lap.ts';
+import { trainStops } from '../src/sim/railway-queries-trains.ts';
 import { buildSeedWorld } from '../src/sim/railway-seeds.ts';
 import { createHaltHarness } from './helpers/prefab-halts.ts';
 
 test('High Gorge and Wall head 5 levers offer both directions in the joined room', async () => {
-  const seed = buildSeedWorld('arrived');
+  let seed = buildSeedWorld('awake');
+  assert.ok(trainStops(seed.w, catalog.LINE2).length <= gorgeStop + 1, 'Line 2 is unjoined at construction');
   const { active, calls, halt, me, owner } = await createHaltHarness(() => seed);
+  seed = buildSeedWorld('arrived');
+  assert.ok(trainStops(seed.w, catalog.LINE2).length > gorgeStop + 1, 'Line 2 is joined at restore');
   halt.restore();
   const gorgeId = catalog.RAIL_HALTS.findIndex((h) => h.line === catalog.LINE2 && h.stop === gorgeStop);
   const handles = halt.inspect().ringLevers.filter((p) => p.halt === gorgeStop && p.on);
