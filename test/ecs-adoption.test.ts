@@ -1,11 +1,40 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hashTune, serializeTune } from '../src/sim/tune.ts';
+import { createTune, hashTune, serializeTune } from '../src/sim/tune.ts';
 import { serverWorld } from './helpers/server-world.ts';
 import { act, advance, buildSeedWorld } from '../src/sim/railway-seeds.ts';
 import { restore } from '../src/sim/railway-drive.ts';
 import { upgradePool } from '../src/sim/railway-queries-works.ts';
 import { fixture } from '../server/test/helpers/rail-tune.ts';
+import { buildSeedDoc } from '../server/src/seeds/build.ts';
+import type { RecoveryEnvelope } from '../src/world/sync.ts';
+import { railPredict } from '../src/world/railway-predict.ts';
+import { account } from '../src/sim/railway-rows.ts';
+
+test('the awake checkpoint keeps its tick, RNG seed and default tune', async () => {
+  const doc = await buildSeedDoc('awake');
+  const saved = (doc.data as RecoveryEnvelope).checkpoint;
+  assert.deepEqual([doc.tick, saved.tick, saved.seed], [41, 41, 20261028]);
+  assert.deepEqual(saved.data.railTune, serializeTune(createTune()));
+});
+
+test('a predicted steel take and feed each publish their result on return', () => {
+  const host = serverWorld();
+  const mirror = host.join('a');
+  const seed = buildSeedWorld('steel-kit');
+  host.railway.world().load(seed.w.snapshot());
+  host.railway.touchAll();
+  host.flush();
+  const shown = mirror.confirmed().clone();
+  const actor = account(seed.w, 'a')!;
+  for (const [op, sequence, carried, level] of [
+    ['rail.steelTake', 1, 12, 0],
+    ['rail.steel', 2, 0, 12],
+  ] as const) {
+    const edit = { op, kind: 1, epoch: actor.epoch, request: actor.request + sequence };
+    assert.deepEqual(railPredict(shown, 'a', edit, seed.t), { n: 12, effect: { carried, level } });
+  }
+});
 
 test('the live host exposes the second tune edit before the same-turn tick, checkpoint and departure', async (t) => {
   const f = await fixture(t);
