@@ -41,6 +41,18 @@ A proposal, his to change. It adds no step to the game: each engine takes a spee
 
 Round 1’s “view-only swap” no longer holds. A body with a different size and different seats changes the engine’s collider, seats, door and coupling length in the shared rules, so wiring an era into the game is a rules job with a world bump, done after he has picked looks.
 
+## The bullet: three directions (30 November)
+
+Round 2’s bullet was a smooth lofted skin and came out lumpy. Round 3 rebuilt it from four flat planes, and he said: "The bullet train is kind of ugly. Maybe we can use a better design or another iteration". A bullet train’s character is its curved nose: flat facets lose it and a careless loft ripples. So three designs are built side by side, each with curved forms on regular cross-section rings, for him to pick a direction:
+
+| Variant | Asset id | Design |
+| --- | --- | --- |
+| A | `engine-bullet-a` | The classic round nose of the first bullet trains: a friendly round nose cap, big round headlights, a split windscreen above like eyes. The charming one |
+| B | `engine-bullet-b` | The long duck-bill of today’s Japanese trains: a low flowing S-curve nose, a small flush canopy, a two-tone livery that follows the curve. The dramatic one |
+| C | `engine-bullet-c` | The sleek European nose: a rounded shovel nose, one wide low windscreen flowing into a window band the length of the carriage. The elegant one |
+
+`engine-bullet` (round 3) stays for comparison until he picks.
+
 ## How round 1 runs
 
 One job an engine, four side by side, each following the [asset-author skill](../../.claude/skills/asset-author/SKILL.md): a previz from a real game still and a front, side and back sheet first ([previz before modelling](../agents/owner-calls.md#previz)), then one parametric Blender recipe (`assets/src/<id>.py` with its JSON), the built GLB, the inspection sheet, and the model staged with Buddy in the cab and beside engine A at game distance. Each gets its entry in the asset viewer ([owner call](../agents/owner-calls.md#asset-viewer)). At most two repairs, then it stops with one question for him.
