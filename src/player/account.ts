@@ -12,6 +12,7 @@ let preparing: Promise<void> | undefined;
 let persistent = true;
 let visitStorage = false;
 let memoryOnly = false;
+let hadDurableCredential = false;
 let state: AccountState = 'offline';
 let problem: string | undefined;
 let standIn: string | undefined;
@@ -74,6 +75,23 @@ function holds(token: string): boolean {
     return saved !== null && readCredential(saved).token === token;
   } catch {
     return false;
+  }
+}
+
+// A tab-only visit can start without durable storage. A readable replacement or removal still supersedes it.
+function durableSignInChanged(token: string): boolean {
+  if (!visitStorage) return false;
+  let saved: string | null;
+  try {
+    saved = localStorage.getItem(ACCOUNT_KEY);
+  } catch {
+    return false;
+  }
+  if (saved === null) return hadDurableCredential;
+  try {
+    return readCredential(saved).token !== token;
+  } catch {
+    return true;
   }
 }
 
@@ -169,13 +187,13 @@ async function prepare(forJump: boolean) {
   } catch {
     /* Session storage is optional too. */
   }
-  if (saved === null) {
-    try {
-      saved = localStorage.getItem(ACCOUNT_KEY);
-    } catch {
-      persistent = false;
-      visitStorage = true; // The unreadable store may contain an account: never overwrite it.
-    }
+  try {
+    const durable = localStorage.getItem(ACCOUNT_KEY);
+    hadDurableCredential = durable !== null;
+    saved ??= durable;
+  } catch {
+    persistent = false;
+    visitStorage = true; // The unreadable store may contain an account: never overwrite it.
   }
   if (saved !== null) {
     try {
@@ -267,12 +285,13 @@ export async function saveAccountPin(replace = false): Promise<string> {
       switching ||
       credential?.token !== current.token ||
       (!memoryOnly && !holds(current.token)) ||
+      durableSignInChanged(current.token) ||
       next.pid !== current.pid
     )
       throw changed;
     if (!next.accountId) throw new Error('PIN unavailable.');
+    // The token and PID already identify this session. Boot refreshes the returned metadata from the server.
     credential = next;
-    if (!memoryOnly) save(next);
     problem = undefined;
     return next;
   };
