@@ -20,7 +20,7 @@ His words: “Let’s take the postponed parts as well and bundle them in togeth
 | 6 | Turnouts: real points wherever tracks merge or cross | [turnouts](turnouts.md) | Nothing: all seven steps were already on main, J11 included. Its [owed file](sprint-owed/turnouts.md) lists the looks for the end |
 | 7 | The railhead traveller | [railhead-traveller](railhead-traveller.md) | Nothing: all five steps were already on main. Its [owed file](sprint-owed/railhead-traveller.md) says what to watch and hear at the end |
 | 8 | One live game: the Jump in rows go | [room-fast-forward](room-fast-forward.md) | Step 7. His replacing a room on production with `ADVANCE_KEY` stays his, at the end |
-| 9 | The engine foundation: an established ECS | [owner call](../agents/owner-calls.md#engine-first), [ecs-alternatives-live](../research/ecs-alternatives-live.md) | A migration plan first, then the migration. See [the ECS](#the-ecs-goes-last-and-keeps-its-goldens) |
+| 9 | The engine foundation: an established ECS | [owner call](../agents/owner-calls.md#engine-first), [ecs-alternatives-live](../research/ecs-alternatives-live.md) | A migration plan first, then the migration. See [the ECS](#the-ecs-goes-last-and-keeps-its-goldens). *Out of the sprint, 30 November: the pilot failed its turn-boundary gate and he kept the in-house engine* |
 
 The alpha wrap-up’s three jobs that were running when the sprint began (the acceptance batch, its review, the backlog reconcile) land on the local main when they report.
 
@@ -52,6 +52,8 @@ The orchestrator’s call, his to overrule:
 ## The end: one verification, one ship
 
 Starts when efforts 1 to 9 have landed, or on his word.
+
+**Started 30 November on his word** ("sounds good I like the designs. i'll take your latest picks/opiniions. Let's keep our own engine for now."), on efforts 1 to 8. Effort 9 leaves the sprint: the in-house engine is kept ([owner call](../agents/owner-calls.md#engine-first)), so the Becsy package, runtime and probes are taken out of the tree first, and the frozen predecessor fixtures and its three test fixes stay. GitHub’s main had not moved (step 1 is a no-op). Steps 2 and 4 run as one job, with step 3’s four reviewers beside it; steps 5 and 6 follow once the suites are green, the bot run alone on the machine.
 
 1. Merge GitHub’s main into the local main if anything landed there.
 2. Regenerate the fixtures once and take one world bump (v99 to v100).

@@ -57,6 +57,8 @@ Round 2’s bullet was a smooth lofted skin and came out lumpy. Round 3 rebuilt 
 
 **Pictures first (30 November).** Shown B, he said: "Yeah, this nose looks pretty bad as well". A’s repair landed (`4f08f50a4`) and fixes the two things he named, but all three variants share one fault: they are smooth lofted blobs designed in 3D with no agreed target, beside a diesel built from crisp chamfered planes with bold framed details. So the bullet’s look is now chosen from concept pictures before any more modelling ([previz before modelling](../agents/owner-calls.md#previz)): six designs drawn in the diesel’s style (needle, crease, wedge, facet, stubby toy, streamliner; drafts in the gitignored `.look/concepts/bullet/`, prompts in `dev/concepts/bullet.json`), each with flush slim lamps, a framed windscreen and nothing standing out of the nose tip. The one he picks gets front, side and back reference views, and the model is built to match them.
 
+**His picks (30 November).** Shown the six concepts with the orchestrator’s read, and asked for his word on the diesel, the electric and the cargo engine: "sounds good I like the designs. i'll take your latest picks/opiniions. Let's keep our own engine for now." So, by the orchestrator’s stated picks: the **bullet is concept 2, the crease** (a long nose shaped by two crisp crease lines, a wraparound framed windscreen, slim flush lamps, a stripe that follows the nose), rebuilt as `engine-bullet`; the **electric is concept 3, the wedge** (a compact wedge nose, one big wraparound windscreen running into a dark window band, slim light bars), rebuilt as `engine-electric` with a pantograph in place of the concept’s roof vent; the **diesel and the cargo engine stand as built**. Variants A, B and C and round 3’s bullet are retired when the new bullet lands. Both rebuilds are made the way the diesel was, from crisp chamfered planes, to front, side and back views drawn from the picked concept.
+
 ## How round 1 runs
 
 One job an engine, four side by side, each following the [asset-author skill](../../.claude/skills/asset-author/SKILL.md): a previz from a real game still and a front, side and back sheet first ([previz before modelling](../agents/owner-calls.md#previz)), then one parametric Blender recipe (`assets/src/<id>.py` with its JSON), the built GLB, the inspection sheet, and the model staged with Buddy in the cab and beside engine A at game distance. Each gets its entry in the asset viewer ([owner call](../agents/owner-calls.md#asset-viewer)). At most two repairs, then it stops with one question for him.
@@ -78,6 +80,8 @@ Not started, and each is its own step: wiring an era’s body to its speed step 
 | 5 | The body stays Boogle red in every era | Overruled the same day: engines can have different colours; each is built to be repainted and shown in four liveries |
 | 6 | The diesel is a proper modern diesel, not a mid-century one | Decided (owner, 30 November) |
 | 7 | Wiring an era is a rules job with a world bump, after he picks | Default; follows from 4 |
+| 8 | The bullet is concept 2 (the crease); the electric is concept 3 (the wedge); the diesel and cargo engine stand | Decided (owner, 30 November: he took the orchestrator’s picks) |
+| 9 | A look is picked from concept pictures before it is modelled | Default (the orchestrator’s, after three bullet variants failed); follows [previz before modelling](../agents/owner-calls.md#previz) |
 
 ## Open questions
 
