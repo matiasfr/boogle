@@ -164,6 +164,8 @@ export function checkRoute(w: World) {
     if (row.heldLogs !== lifts[k]!.logs || row.heldRails !== lifts[k]!.rails) bad('leg held');
     const reached = legOpen(w, k) ? leg.sections.slice(0, row.laid + 1) : [];
     if (
+      !railInt(row.spareRackLogs, row.rackLogs) ||
+      !railInt(row.spareRackRails, row.rackRails) ||
       !railInt(row.rackLogs, Math.max(0, ...reached.map((s) => s.logs))) ||
       !railInt(row.rackRails, Math.max(0, ...reached.map((s) => s.rails)))
     )
@@ -204,6 +206,16 @@ export function checkRoute(w: World) {
     if (t.giftBill) {
       const leg = RAIL_LEGS[(t.giftBill - 1) % RAIL_LEGS.length]!;
       if (Math.floor((t.giftBill - 1) / RAIL_LEGS.length) >= leg.sections.length) bad('gift section');
+    }
+    if (!railInt(t.spareBill) || Boolean(t.spareBill) !== Boolean(RAIL_TRAINS[t.slot]!.cargo && t.legKit))
+      bad('spare bill');
+    if (t.spareBill) {
+      const k = (t.spareBill - 1) % RAIL_LEGS.length;
+      if (
+        !SERVED_LEGS[LINE2]!.includes(k) ||
+        Math.floor((t.spareBill - 1) / RAIL_LEGS.length) >= RAIL_LEGS[k]!.sections.length
+      )
+        bad('spare destination');
     }
     if (!t.legKit) return;
     const served = SERVED_LEGS[RAIL_TRAINS[t.slot]!.line]!;

@@ -5,6 +5,7 @@
 import { defineSystem, type World } from '../ecs/index.ts';
 import { LINE2_KIT, LINE2_STATIONS } from './railway-line2-layout.ts';
 import { CART_PHASE } from './railway-cart.ts';
+import { cargoLoad, cargoArrive, cargoGap, spareDraw, spareDrop } from './railway-cargo.ts';
 import {
   TRAIN,
   TRAIN_PHASE,
@@ -193,6 +194,11 @@ function footingsArrive(w: World, row: Row<typeof Train>, tick: number) {
 function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick: number, joined: boolean): ServiceStop {
   // Slice 5 R2b: a yard's full-load stop, on any line from its TRADE.yards row (freightStop); the greybox route's kit
   // at its rack, on any line with an open leg (legKitService).
+  if (slot === CARGO_SLOT) {
+    return (k, dir) =>
+      (r.spareBill > 0 && k === spareDrop(w, r.spareBill)) ||
+      ((freightStop(w, slot, r, k, dir, joined) || !!spareDraw(w, k, dir)) && cargoGap(w, stopsOf(w, LINE2), tick));
+  }
   const route = legKitService(w, slot, r);
   const yard: TradeYard | undefined = TRADE.yards[r.freightOrigin - 1];
   const home = yard && yardLive(yard, joined).home;
@@ -201,7 +207,7 @@ function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick:
     route(k, dir) ||
     (k === home && (yard?.dir !== 1 || outwardAvailable(w, slot, yard)));
   // Build and gift errands stay with their original consists.
-  if (slot === CARGO_SLOT || RAIL_TRAINS[slot]!.line !== LINE2) return freight;
+  if (RAIL_TRAINS[slot]!.line !== LINE2) return freight;
   return (k, dir) =>
     freight(k, dir) ||
     (k === 1 && dir > 0 && quarryCarrier(r) && quarryQueued(w) > 0) ||
@@ -264,7 +270,7 @@ function trainIO(
       )
         w.mut(Route, routeId(w))!.reached = tick;
       freightArrives(w, slot, joined);
-      if (slot === CARGO_SLOT) return;
+      if (slot === CARGO_SLOT) return cargoArrive(w);
       ridersArrive(w, slot, pct, tick);
       // The greybox route: a leg's kit off at its rack (none while a Q job's kit is owed: one open leg comes after Q7).
       legKitArrive(w, slot, tick);
@@ -336,6 +342,7 @@ function trainIO(
       freightLoads(w, slot, joined);
       // R3: riders waiting here to ride its way board, whatever it stopped for.
       if (slot === CARGO_SLOT) {
+        cargoLoad(w);
         if (row(slot).at === 0) boilerAdopt(w, trainId(w, slot), LINE2);
         return 'on';
       }

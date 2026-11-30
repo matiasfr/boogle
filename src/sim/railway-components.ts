@@ -55,6 +55,7 @@ export const Rail = defineComponent(
     depot: 'int',
     // Logs loaded from Home's rack, less those returned as surplus or poured directly into a frame.
     giftOut: 'int',
+    spareOut: 'int',
     convertedRails: 'int',
     returnedLogs: 'int',
     depotGiftDelivered: 'int',
@@ -161,6 +162,7 @@ export const Train = defineComponent(
     workStone: 'int',
     workGivers: 'str',
     legKit: 'bool',
+    spareBill: 'int',
   },
   { key: 'slot' },
 );
@@ -406,6 +408,8 @@ export const Leg = defineComponent(
     loadedLogs: 'int',
     loadedRails: 'int',
     rackLogs: 'int',
+    spareRackLogs: 'int',
+    spareRackRails: 'int',
     rackRails: 'int',
     heldLogs: 'int',
     heldRails: 'int',

@@ -28,7 +28,7 @@ import {
   type TradeRoute,
   type TradeYard,
 } from './railway-trade-layout.ts';
-import { LINE2, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
+import { CARGO_SLOT, LINE2, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
 import { WORKS } from './railway-works-layout.ts';
 import { TRAIN_PHASE, type RailTrain } from './railway-train.ts';
 import { Plot, Steel, Town, Train, Works, Yard } from './railway-components.ts';
@@ -94,6 +94,12 @@ export const yardAtStop = (slot: number, stop: number, dir: number, joined: bool
     (p, i) => p.stop === stop && p.dir === dir && yardServes(TRADE.yards[i]!, slot, joined),
   );
 
+export function pickupCarrier(w: World, slot: number, yard: TradeYard) {
+  const homeStone = yard.line === LINE2 && yard.goods === 'stone' && yard.home === 0;
+  if (slot === CARGO_SLOT) return homeStone;
+  return !homeStone || w.get(Train, w.lookup(Train, CARGO_SLOT)!)!.phase === TRAIN_PHASE.SHED;
+}
+
 const emptyOutwardCar = (r: Readonly<Row<typeof Train>>) =>
   !r.wagon && !r.legKit && !r.foot && !r.logs && !r.rails && !r.steel && !r.workStop;
 
@@ -106,7 +112,7 @@ function outwardBlocksBuild(w: World) {
     const car = w.get(Train, w.lookup(Train, slot)!)!;
     if (car.phase === TRAIN_PHASE.SHED) return false;
     if (car.foot || car.steel || car.workStop) return true;
-    if (!car.logs && !car.rails) return kitOwed(w, car, line);
+    if (!car.logs && !car.rails) return slot !== CARGO_SLOT && kitOwed(w, car, line);
     if (!legKitWaiting(w, line, car)) return true;
     const surplus = legKitSurplus(w, slot);
     return surplus.logs + surplus.rails > 0;
@@ -214,7 +220,14 @@ export function freightStop(
   if (yard.dir === 1 && !outwardAvailable(w, slot, yard)) return false;
   // Ring is already the outward stone train's delivery stop. Pick up the next load
   // on that stand (or a requested stand), keeping build feeders on their timetable.
-  if (yard.pickupStop === 'existing-stand' || !yardOpen(w, yard)) return false;
+  if (!pickupCarrier(w, slot, yard) || yard.pickupStop === 'existing-stand' || !yardOpen(w, yard)) return false;
+  if (slot === CARGO_SLOT)
+    return (
+      !r.logs &&
+      !r.rails &&
+      w.get(Yard, yardId(w, y))!.stock >= TRADE.loadStop &&
+      TRADE.freightCap - w.get(Train, w.lookup(Train, slot)!)!.freight >= TRADE.loadStop
+    );
   // Ruling D (greybox route, 12 November; amends call 4's kit exemption): no stop while a kit is owed or aboard and able
   // to unload at a halt open now; a leg kit waiting for its railhead (legKitWaiting) is no errand.
   if (r.wagon || (r.logs + r.rails > 0 && !legKitWaiting(w, line, r)) || kitOwed(w, r, line)) return false;

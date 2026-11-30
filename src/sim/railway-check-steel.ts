@@ -12,7 +12,7 @@ import type { World } from '../ecs/index.ts';
 import { workAboard } from './railway-queries-gift.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
 import { STEEL } from './railway-ring-layout.ts';
-import { LINE2, RAIL_TRAINS } from './railway-lines.ts';
+import { CARGO_SLOT, LINE2, RAIL_TRAINS } from './railway-lines.ts';
 import { BOILER_MAX } from './railway-train.ts';
 import { TRADE_LINES, isTradeLine } from './railway-route.ts';
 import { Leg } from './railway-components.ts';
@@ -72,6 +72,8 @@ export function checkSteel(w: World, tick: number) {
   if (
     r0.depot + rackLogs + c.logs - c.giftGivers.length / 2 + aboard(w, 'logs') + s.yardLogs >
     r0.depotProduced +
+      r0.spareOut +
+      ts[CARGO_SLOT]!.logs +
       r0.giftOut +
       r0.depotGiftDelivered +
       workAboard(w, 4) -
@@ -82,7 +84,10 @@ export function checkSteel(w: World, tick: number) {
       s.outLogs
   )
     bad('steel sent logs');
-  if (r0.depotRails + rackRails + c.rails + aboard(w, 'rails') + s.yardRails > r0.shelfOut + s.outRails + legRails)
+  if (
+    r0.depotRails + rackRails + c.rails + aboard(w, 'rails') + s.yardRails >
+    r0.shelfOut + s.outRails + legRails + ts[CARGO_SLOT]!.rails
+  )
     bad('steel sent rails');
   if (s.lit >= 0 !== (s.logs === STEEL.logs && s.rails === STEEL.rails)) bad('steel lit');
   if (s.lit >= 0 && lastCast < s.lit) bad('steel cast clock');

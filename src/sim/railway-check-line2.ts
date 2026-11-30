@@ -10,7 +10,8 @@ import { railPos } from './railway-route.ts';
 import { LINE2_FORGE as FORGE, LINE2_STATIONS, Q6 } from './railway-line2-layout.ts';
 import { CART, CART_PHASE, CART_PHASES, CART_ROAD, cartAlong } from './railway-cart.ts';
 import { DEPOT_OUT, Leg } from './railway-components.ts';
-import { accounts, beam, boiler, cart, forge, forgeClock, rail, steel } from './railway-rows.ts';
+import { accounts, beam, boiler, cart, forge, forgeClock, rail, steel, trains } from './railway-rows.ts';
+import { CARGO_SLOT } from './railway-lines.ts';
 import { line2Jobs, scheduleOf } from './railway-queries.ts';
 import {
   line2Aboard,
@@ -104,17 +105,19 @@ export function checkLine2(w: World) {
   const far = workAboard(w, 2),
     pier = workAboard(w, 3);
   const depotGift = r0.depotGiftDelivered + far + pier;
+  const spare = trains(w)[CARGO_SLOT]!;
   if (
     far > r0.out5 ||
     pier > r0.out6 ||
-    !railInt(r0.giftOut, legLogs) ||
+    !railInt(r0.giftOut + r0.spareOut, legLogs) ||
+    !railInt(r0.spareOut) ||
     !railInt(r0.depotGiftDelivered, r0.out5 + r0.out6 - far - pier) ||
     depotOut.some(
       (n, k) =>
         !railInt(n, LINE2_STATIONS[k]!.bill[0] * (LINE2_STATIONS[k]!.kitStop ? 2 : 1)) ||
         (n > 0 && !LINE2_STATIONS[k]!.depot),
     ) ||
-    depotOut.reduce((a, b) => a + b, 0) + legLogs !== r0.depotProduced + r0.giftOut + depotGift
+    depotOut.reduce((a, b) => a + b, 0) + legLogs !== r0.depotProduced + r0.giftOut + r0.spareOut + depotGift
   )
     bad('depot output');
   const c = cart(w);
@@ -122,6 +125,8 @@ export function checkLine2(w: World) {
   if (
     r0.depot + rackLogs + c.logs - c.giftGivers.length / 2 + line2Aboard(w, 'logs') >
     r0.depotProduced +
+      r0.spareOut +
+      spare.logs +
       r0.giftOut +
       depotGift +
       workAboard(w, 1) +
@@ -153,7 +158,8 @@ export function checkLine2(w: World) {
   if (
     !railInt(r0.depotRails, 64) ||
     !railInt(r0.shelfOut, 64) ||
-    r0.depotRails + rackRails + c.rails + line2Aboard(w, 'rails') > r0.shelfOut + steel(w).outRails + legRails
+    r0.depotRails + rackRails + c.rails + line2Aboard(w, 'rails') >
+      r0.shelfOut + steel(w).outRails + legRails + spare.rails
   )
     bad('shelf bounds');
   if (r0.shelfOut) {
