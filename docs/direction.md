@@ -2,13 +2,15 @@
 
 **This is Boogle's one roadmap** (owner, 8 November). Other docs that list what's next link here instead of keeping their own list. It is a derived view, not decision authority: decisions live in [decisions.md](decisions.md#decided), standing calls in [owner-calls](agents/owner-calls.md), principles in [DESIGN.md](../DESIGN.md), tasks in each plan, evidence in [playtests.md](playtests.md). Live job status is in [orchestrator-state](agents/orchestrator-state.md). Consult with the [game-direction skill](../.claude/skills/game-direction/SKILL.md). Background: [research](research/game-direction.md). The owner's view of this is the [Line Map](https://claude.ai/artifact/2znk2jAgbsyu7so8vA3v5C).
 
-Phase and Now reviewed 28 November 2026 at `d20ccd0cc` (world v82), against [backlog.md](backlog.md) and the [course change](decisions-core-loop.md#d-2026-11-27-course-change). Next and Later were reviewed on 27 November. The sections from "Target-quality pass" down are as reviewed on 17 November.
+The 30 November paragraph under Phase was written at `6f3f99ef8` (world v98) with the [alpha wrap-up](plans/alpha-wrap-up.md). The rest of Phase and Now were reviewed 28 November 2026 at `d20ccd0cc` (world v82), against [backlog.md](backlog.md) and the [course change](decisions-core-loop.md#d-2026-11-27-course-change). Next and Later were reviewed on 27 November. The sections from "Target-quality pass" down are as reviewed on 17 November.
 
 ## How we got here
 
 The Place prototype proved the loop over playtest rounds 1–4, with its state owned by a browser tab. From 4 November, production core rebuilt the same design on server authority; the railway moved onto the ECS, players, seats and The Boogler became server-owned (v44), and `src/proto/place` is gone. On that base the route grew from the first stretch to Ring Island and High Gorge. The first prototype order is kept under [History](#history).
 
 ## Phase
+
+**30 November: wrap up to a polished alpha, then wind down** (owner, [decision](decisions-process.md#d-2026-11-30-alpha-wrap-up); [plan](plans/alpha-wrap-up.md)). The route plays from the first fall to the thanks card in about two hours, so the work changes from adding to closing: nothing new enters the game, what a player meets on the route is finished, hidden or left, the run is proven end to end on the live site, and development winds down. This is the checkpoint, ahead of everything below: the table’s Now target (a guest helps in two minutes) stays inside the plan as a point a guest adjusts, and its Next and Later rows (the town catalogue to depth, areas to depth, the target-quality pass) are postponed by it. Alpha here is the [campaign outline](plans/campaign-outline.md#1-what-alpha-means-for-boogle)’s, narrowed as the plan’s design review says: the world version is frozen in place of a save path.
 
 **1. Production core: the whole route exists rough, and a guest cannot yet read it.** The greybox route reaches the ending. The 27 November loop report covers all nine areas in 110 to 121 minutes for one to three players ([route-minutes](reports/route-minutes.md)). The Wall and High Gorge join and through service are on main (#2665). Lap seeds and later proofs remain open. The town loop (freight, fares, plots, the first house) and the garage are live.
 
