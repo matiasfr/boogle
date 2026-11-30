@@ -67,6 +67,7 @@
     "ship-branch": "bash dev/codex/ship-branch.sh",
     "rule-rebase": "node dev/rule-rebase.ts",
     "ship-queue": "bash dev/ship-queue.sh",
+    "land": "bash dev/land.sh",
     "review-stamp": "node dev/review-stamp.ts",
     "heartbeat": "bash dev/heartbeat.sh",
     "prepare": "git config core.hooksPath .githooks || true",

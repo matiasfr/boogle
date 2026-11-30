@@ -6,7 +6,7 @@ posts there. Since 17 November they are bound to different threads: the heartbea
 with a fresh session each run, the daily tidy to "Set Up Scheduled Boogle Tasks", where it keeps its context.
 
 Running since 17 November 2026 (first heartbeat 07:24 UTC) on the Windows machine `hotbox`, clone
-`C:\Users\matia\Claude work\boogle`, Pacific time. Paused on 19 November 2026 while Claude and Codex were at usage limits, and re-enabled on 24 November on the owner's "Let's resume development" ([log](orchestrator-log.md#24-november-resumed-state-file-cleaned)). The prompts below are the ones configured there.
+`C:\Users\matia\Claude work\boogle`, Pacific time. Paused on 19 November 2026 while Claude and Codex were at usage limits, and re-enabled on 24 November on the owner's "Let's resume development" ([log](orchestrator-log.md#24-november-resumed-state-file-cleaned)). The prompts below are the ones configured there. Both were disabled on 30 November 2026 at 21:51 UTC for [the sprint](../plans/sprint.md) (owner: "hold on the heartbeat and maybe even pause it as long as we continue making progress on the sprint"; the tidy is the orchestrator’s reading, since it ships to GitHub and clears worktrees by GitHub’s main). Turn them back on with `schedule_task` and `enabled: true` on his word, once the sprint has shipped.
 
 The MacBook's copies (`/Users/matiasfranco/Developer/boogle`) were paused on 17 November at 06:05 UTC and kept, so
 they can be turned back on there with `enabled: true` (and the Windows ones paused).

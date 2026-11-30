@@ -9,6 +9,9 @@ while read -r _local_ref local_sha remote_ref _remote_sha; do
     echo "pre-push: main only takes PRs. Use 'npm run ship' (rebases, checks, pushes a ship/ branch that merges itself)." >&2
     exit 1
   fi
+  # backup/ branches are copies of unshipped local work (the sprint's local main): no CI runs on them and
+  # nothing merges from them, so they skip the local check.
+  case "$remote_ref" in refs/heads/backup/*) continue ;; esac
   [ "$local_sha" = 0000000000000000000000000000000000000000 ] || tips+=("$local_sha")
 done
 
