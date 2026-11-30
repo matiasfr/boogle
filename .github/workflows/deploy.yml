@@ -82,6 +82,39 @@ jobs:
         with:
           path: dist
 
+  build_alert:
+    needs: build
+    if: always() && needs.build.result == 'failure' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Open or update the Pages build issue
+        shell: bash
+        run: |
+          # As in recover, let a newer run for the current main take over.
+          main=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [ "$main" != "$GITHUB_SHA" ]; then
+            newer=$(gh api --paginate "repos/$GH_REPO/actions/workflows/deploy.yml/runs?branch=main&per_page=100" \
+              --jq ".workflow_runs[] | select(.id > $GITHUB_RUN_ID and .head_sha == \"$main\" and (.status != \"completed\" or .conclusion == \"success\")) | .id")
+            if [ -n "$newer" ]; then exit 0; fi
+          fi
+          gh label create deploy --color d93f0b --description 'Pages deployment recovery failed' 2>/dev/null || true
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          body="Pages build failed for $GITHUB_SHA ($run). Deploy and Smoke were skipped. Inspect the build logs."
+          num=$(gh issue list --label deploy --state open --limit 1 --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body"
+          else
+            gh issue create --title 'Pages build is failing' --label deploy --body "$body"
+          fi
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
