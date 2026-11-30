@@ -39,7 +39,14 @@ def fairing(z,a):
     drop=t*t*t*(10+t*(-15+6*t))
     exponent=4.8-2.8*drop
     radius=(abs(ca)**exponent+abs(sa)**exponent)**(-1/exponent)
-    taper=math.sqrt(max(.001,1-.905*u**3))
+    radius_squared = 1-.905*u**3
+    if z > s["noseEnd"]:
+        # Match radius squared and its derivative where the dome begins. The
+        # last rings converge on a single tangent plane at the very tip.
+        f = (z-s["noseEnd"])/.12
+        slope = -.905*3*.12/(s["noseEnd"]-s["noseStart"])
+        radius_squared = .095 + slope*f - (.095+slope)*f*f
+    taper=math.sqrt(max(0,radius_squared))
     x=ca*radius*s["halfWidth"]*taper
     y=1.64-.31*u*u+sa*radius*(1.36-.56*drop*max(0,sa)**2)*taper
     return Vector((x,y,z))
@@ -55,9 +62,22 @@ bays=[(-5.71+1.15*i,-4.86+1.15*i) for i in range(4)]
 stations=sorted({rear,d0,d0+.09,d1-.09,d1,s["noseStart"],*(z for bay in bays for z in bay),
                  *(round(.6+.1075*i,5) for i in range(1,41))})
 angles=[i*math.tau/64 for i in range(64)]
+cap_start=s["noseEnd"]
+tip=cap_start+.12
+cap_tone="e4e3d9"
+stations.extend(cap_start+.12*math.sin(i*math.pi/32) for i in range(1,16))
+# A narrow band of paint follows a shell ring; the seam has zero relief.
+seam=cap_start+.062
+stations.extend((seam,seam+.005))
+stations.sort()
+# Each lens replaces an entire rectangular patch of hull facets.
+lamp_back, lamp_front = 4.255, 4.685
+lamp_lo, lamp_hi = 2, 10
 for za,zb in zip(stations,stations[1:]):
     mid=(za+zb)/2
     for i,a in enumerate(angles):
+        if lamp_back <= za < lamp_front and (lamp_lo <= i < lamp_hi or 32-lamp_hi <= i < 32-lamp_lo):
+            continue
         b=a+math.tau/64
         # Fold to positive side for mirrored windows. Angle is elevation from horizontal.
         elev=math.degrees(math.asin(math.sin((a+b)/2)))
@@ -72,12 +92,18 @@ for za,zb in zip(stations,stations[1:]):
             part="canopy"
             c=glass
         if door and (mid<d0+.09 or mid>d1-.09 or elev < -39 or elev>42): c="687782"
+        if za >= cap_start:
+            c=body if za < seam else "acb2aa" if za < seam+.005 else cap_tone
         uv=[(za,a),(za,b),(zb,b),(zb,a)]
         face(part,[fairing(z,ang) for z,ang in uv],c,[shell_normal(z,ang) for z,ang in uv])
 # Explicit rear bulkhead triangles survive position quantization along the nearly flat walls.
 for i,a in enumerate(angles):
     face("shell",[(0,1.64,rear),fairing(rear,angles[(i+1)%len(angles)]),fairing(rear,a)],body)
-face("shell",[fairing(s["noseEnd"],a) for a in angles],body)
+for i,a in enumerate(angles):
+    b=angles[(i+1)%len(angles)]
+    z=stations[-1]
+    face("shell",[fairing(z,a),fairing(z,b),fairing(tip,a)],cap_tone,
+         [shell_normal(z,a),shell_normal(z,b),Vector((0,0,1))])
 
 def button(part,centre,axis,radii,colors):
     # Turned bezel and lens on a common axis, with a flat terminal disc.
@@ -87,13 +113,42 @@ def button(part,centre,axis,radii,colors):
     rows=[[Vector(centre)+axis*d+r*(e*math.cos(a)+f*math.sin(a)) for a in angles[::2]] for d,r in radii]
     rings(part,rows,colors)
 
-button("shell",(0,1.33,4.84),(0,0,1),[(0,.39),(.06,.40),(.10,.39),(.16,.36),(.18,.31)],
-       [iron,pewter,"e7e9dd","eeeede"])
-for sign in (-1,1):
-    pt=fairing(4.48,.43)
-    pt.x*=sign
-    button("shell",pt,(sign*.59,.18,.79),[(-.16,.253),(.022,.259),(.062,.229),(.086,.202),(.10,.182)],
-           [iron,pewter,"eecb84","fff5c2"])
+def inset_lamp(first, last):
+    # Keep all perimeter vertices shared with the regular shell grid. The inner
+    # loops follow the actual curved skin; the warm lens sits 2 mm inside it.
+    zs=[z for z in stations if lamp_back <= z <= lamp_front]
+    aa=angles[first:last+1]
+    border=([(zs[0],a) for a in aa] + [(z,aa[-1]) for z in zs[1:]]
+            + [(zs[-1],a) for a in reversed(aa[:-1])] + [(z,aa[0]) for z in reversed(zs[1:-1])])
+    zm=(lamp_back+lamp_front)/2
+    am=(aa[0]+aa[-1])/2
+    oval=[]
+    for z,a in border:
+        n=math.hypot((z-zm)/((lamp_front-lamp_back)/2),(a-am)/((aa[-1]-aa[0])/2))
+        oval.append(((z-zm)/n,(a-am)/n))
+    def loop(scale,depth):
+        ring=[]
+        for dz,da in oval:
+            z,a=zm+scale*dz,am+scale*da
+            normal=shell_normal(z,a)
+            ring.append((fairing(z,a)+depth*normal,normal))
+        return ring
+    outer=[(fairing(z,a),shell_normal(z,a)) for z,a in border]
+    for scale,depth,c in [(.88,0,body),(.80,.0015,pewter),(.73,-.002,"9a855e"),(.45,-.002,"ffe7a7")]:
+        inner=loop(scale,depth)
+        for i in range(len(border)):
+            j=(i+1)%len(border)
+            pts,ns=zip(outer[i],outer[j],inner[j],inner[i])
+            face("shell",pts,c,ns)
+        outer=inner
+    norm=shell_normal(zm,am)
+    centre=(fairing(zm,am)-.002*norm,norm)
+    for i in range(len(border)):
+        pts,ns=zip(outer[i],outer[(i+1)%len(border)],centre)
+        face("shell",pts,"ffe7a7",ns)
+
+inset_lamp(lamp_lo,lamp_hi)
+inset_lamp(32-lamp_hi,32-lamp_lo)
 box("interior",0,s["floor"]-.05,-1.63,1.94,.1,7.60,iron)
 # Closed cab bulkhead behind the doorway, with a recessed crew passage suggested in paint.
 box("interior",0,1.65,-1.32,2.14,2.24,.11,iron)
@@ -109,7 +164,11 @@ box("interior",x,y-.07,z,.58,.14,.55,"ae7954")
 box("interior",x,y+.19,z-.24,.55,.42,.10,"b58964")
 box("interior",0,1.45,2.36,1.55,.23,.32,iron)
 x,y,z=s["rearCoupling"]
-box("interior",x,y,(z+rear+.06)/2,.27,.17,rear+.06-z,iron)
+box("interior",x,y,rear-.07,.17,.13,.26,iron)
+# Chamfered drawhead with an open jaw at the rear coupling datum.
+jaw=[(-.19,.13),(-.15,.02),(-.055,0),(-.045,.095),(.045,.095),
+     (.085,.018),(.165,.04),(.19,.15),(.105,.195),(-.11,.195)]
+rings("interior",[[(x+dx,y+h,z+dz) for dx,dz in jaw] for h in (-.079,.079)],["8a979a"])
 for side in (-1,1):
     box("door_right" if side==1 else "door_left",side*1.255,1.56,d1-.21,.054,.08,.17,pewter)
 for i,pivot in enumerate(s["bogies"]):
