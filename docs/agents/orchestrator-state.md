@@ -11,7 +11,6 @@ The one record of who is running what, and what the eight-job limit is counted f
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
 | Sprint end, steps 2 and 4: one world bump (v99 to v100), fixtures once, then the full check, the server suite, `test:net` and the scenarios; fixes upkeep failures, reports rule faults by effort | The sprint | codex/sprint-end-suites | the orchestrator session, Codex Astra high | 2026-11-30 23:07 | running; the first full test run of the sprint |
-| Sprint end, fix: the cargo review’s three findings are on the local main (`70e426981`, `8def6ac63`); one more stale board number the builder found: a passenger train carrying only gift rails for Stack section 1 shows "2" | Cargo trains | codex/sprint-fix-cargo-2 | the orchestrator session, the cargo trains builder’s thread, Codex Astra | 2026-11-30 23:32 | fixing |
 
 ## Where the work stands
 
