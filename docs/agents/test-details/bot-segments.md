@@ -62,7 +62,9 @@ load average, or busy logical CPUs on Windows, which has none (`dev/look/machine
 After `BOOGLE_BOT_LOAD_WAIT_MS` (default 20 minutes) at the front of the queue the run goes ahead and is marked under
 load. Stills, scenarios, net suites and untimed bot segments take an eligible slot at any load and still record the
 load at acquisition. The gate applies at acquisition, before the browser budget and co-op clock samples start.
-Enqueue the run and end your turn, naming the queued run.
+A T3 delegate or Codex job waits for each run’s verdict inside its own turn: nothing wakes it when a queued run
+finishes. Only a Claude subagent started with the Agent tool, which is woken when the run reports, enqueues the run,
+names it and ends its turn.
 
 Every playthrough, look and scenario writes a verdict (`.look/playthrough/<name>/verdict.json`,
 `<out>/<label>-verdict.json` for look, `.look/scenarios/verdict.json`) through `dev/look/verdict.ts`. It reads
