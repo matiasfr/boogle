@@ -2,7 +2,9 @@
 // should rest for the pawl and the counterweight, and how it gets there. Raised on the pawl; once braced each hung
 // footing dips it a quarter; the last one (or the pawl knocked out with all four hung) swings it down, 2.5 s, ease-in.
 
+import { PLAYER_R } from '../../constants.ts';
 import { WORKS } from '../../sim/railway-works-layout.ts';
+import { RING_FORMATION } from '../../sim/railway-ring-layout.ts';
 
 /** The Aperture row's `brace` encoding (src/sim/railway-components.ts; test/railway-r4c-leaf.test.ts pins it to the sim's). */
 export const BRACE = { DOWN: 0, RAISED: 1, BRACED: 2 } as const;
@@ -104,13 +106,14 @@ export function createLeafMotion(start = LEAF_UP) {
  * is moved; the others draw them from presence, about 0.4 s late at 200 ms one way, so the shove starts early enough
  * that the drawn avatar is clear too (60, not 35: 35 left it inside the plate for 160 ms on the other pages;
  * test/railway-r4c-leaf-coop.test.ts). Returns the speed (m/s) toward lower u, 0 when the spot is clear. `u` is the
- * player's metres along the line, `above` their feet over the toe's deck. */
+ * player's metres along the line, `above` their feet over the toe's deck, and `lat` their metres east of the down track. */
 export const TOE_U = 260;
 export const TOE_MARGIN = 1.4;
 export const TOE_CLEAR_DEG = 60;
 export const TOE_SPEED = 6;
-export function toeShove(u: number, above: number, deg: number, falling: boolean): number {
+export function toeShove(u: number, above: number, deg: number, falling: boolean, lat: number): number {
   if (!falling || deg > TOE_CLEAR_DEG) return 0;
+  if (lat < RING_FORMATION.left / 100 - PLAYER_R || lat > RING_FORMATION.right / 100 + PLAYER_R) return 0;
   if (u <= TOE_U - TOE_MARGIN || u >= TOE_U + 1 || above < -0.5 || above > 3) return 0;
   return TOE_SPEED;
 }

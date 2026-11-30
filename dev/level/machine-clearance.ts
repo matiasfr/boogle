@@ -27,6 +27,7 @@ import {
 import { openingBuildings, openingStops, forgePlan, WOOD2 } from '../../src/place/opening-plans.ts';
 import { frameBesideLine, stationColliders, stationStockCollider, OUT } from '../../src/place/spatial-station.ts';
 import { chunkOf } from '../../src/entities/railway/track-chunks.ts';
+import { MACHINE_GAP } from '../../src/entities/railway/machine-layout.ts';
 import { RAILWAY_T1 } from '../../src/sim/railway-layout.ts';
 import { LINE1_STATIONS, LINE1_JUMP_DEVICE } from '../../src/sim/railway-line-layout.ts';
 import { LINE2_BOILER } from '../../src/sim/railway-line2-layout.ts';
@@ -56,7 +57,7 @@ export async function checkMachineClearance() {
   );
   const model = sourceModule<typeof import('../../src/entities/railway/machine-model.ts')>(
     fs.readFileSync('src/entities/railway/machine-model.ts', 'utf8'),
-    { THREE, material, panelMechanism: panels.panelMechanism },
+    { THREE, material, panelMechanism: panels.panelMechanism, MACHINE_GAP },
   );
   await MeshoptDecoder.ready;
 
@@ -483,7 +484,7 @@ export async function checkMachineClearance() {
     upDir = new THREE.Vector3();
   function at(s: number) {
     poseCar(deck!, s);
-    poseCar(power!, s + model.MACHINE_GAP);
+    poseCar(power!, s + MACHINE_GAP);
     assembly.update(0);
     root.updateWorldMatrix(true, true);
   }

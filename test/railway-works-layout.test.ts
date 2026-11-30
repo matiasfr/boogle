@@ -41,8 +41,7 @@ import {
 import { TRAIN_STOPS, trainStopsOf } from '../src/sim/railway-train.ts';
 import { LOCO, TRAILER, TRAIN_CARS, TRAIN_OFFSETS, consistOf } from '../src/entities/railway/cars.ts';
 import { ENGINE, ENGINE_LONG_AHEAD } from '../src/entities/railway/engine.ts';
-/** src/entities/railway/machine-model.ts MACHINE_GAP (that module loads three.js, so it is pinned here). */
-const MACHINE_GAP = 3.7;
+import { MACHINE_GAP } from '../src/entities/railway/machine-layout.ts';
 import {
   WORKS,
   WORKS_SEAMS,

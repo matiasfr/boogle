@@ -76,7 +76,7 @@ Read today, the recommendation becomes three things:
 | **Junction turntable** | (−82, 12), r 4.8 | (91800, 1200), y 1830 | Place's `TURNTABLE`, already drawn by `src/proto/place/lines.ts`. Both lines start here, but trains stand at s ≥ 14, so none crosses it. This is the Roundhouse table |
 | **Stall** and **stall slab** (strike 0) | stall centre (−90.5, 20.5), a stall road heading south-west; slab at its door (−87.6, 17.6) | (90950, 2050) / (91240, 1760), y 1800 | Between the shelf (−90.5, 8.5) and the hall (−88, 31); J1's clearance test pins it |
 | **Wagon waits at** | line 2 s = 9.6 (−75.2, 18.8) | `WAGON_S = 960` cm | Behind the line-2 train's tail at its village stop (17 − 3.7 − 1.6 = 11.7 m) and off the table (r 4.8) |
-| **Pier stop** (new line-2 stop 3) | s = 730 (402.6, −358.5) | (140260, −35850), y 2430 | Line 2 is 743 m long; a standing train's nose reaches 733.7 m |
+| **Pier stop** (new line-2 stop 3) | s = 726.5 (402.75, −354.96) | (140275, −35496), y 2430 | The stop is 3.5 m short of the halt's middle to clear the parked track layer |
 | **Pier rack** and **pier frame** | (402.4, −362) / pier end (402.1, −371) | (140240, −36200) / (140210, −37100) | On the new Pier halt deck and at the pier head |
 | **Crossing bents** | `ringx` at 20, 40, … 120 m: (402.5, −392) … (405.3, −492), sea floor −6 m | J1 pins in cm | Two footings per bent, ±2.5 m across: 12 footings |
 
@@ -134,7 +134,7 @@ need no `bindBigDrop` slot. There are no new action ids, pad slots, keys, touch 
   initial: 8 }]`.
 - `SHED_STALL = { x: 90950, z: 2050, y: 1800, reach: 500 }` (stall sockets and cradle bay),
   `SHED_TABLE = { x: 91800, z: 1200, y: 1830, reach: 600 }`, `SHED_ROAD = { stall: 0, line2: 1 }`, `WAGON_S = 960`.
-- `PIER_STOP_CM = 73000`, `PIER_RACK = { x: 140240, z: -36200, y: 2430, reach: 400 }`,
+- `PIER_STOP_CM = 72650`, `PIER_RACK = { x: 140240, z: -36200, y: 2430, reach: 400 }`,
   `PIER_FRAME = { x: 140210, z: -37100, y: 2430, reach: 500 }`.
 - `CROSSING_BENTS`: six `{ x, z }` in cm along `ringx` at 20 m spacing from 20 m, with `CROSSING_FOOT_OFF = 250`.
 - `RAIL_ROCKS = [...LINE1_ROCKS, ...WORKS_ROCKS]`.
@@ -349,7 +349,7 @@ later: E (ankle rings + balcony), after the B5–B8 verdict and owner question 4
     - ≥ 3.5 m from line 1 and line 2 rail centres, except `WAGON_S` and `PIER_STOP_CM`, which are on the line.
   - `'the rack serves the halt'`: `WORKS_RACK` within 25 m of `lineAt(east, 166.6)` (the wagon at the quarry stop).
   - `'the wagon waits between the table and the train'`: the car span at `WAGON_S` (±1.6 m) lies in (4.8, 11.7) m.
-  - `'the pier stop fits'`: `lineAt(east, 730)` within 5 cm of the stop; the line is ≥ 735.3 m long.
+  - `'the pier stop fits'`: `lineAt(east, PIER_STOP_CM / 100)` within 5 cm of the stop; the line is ≥ 735.3 m long.
   - `'bents follow the first sea crossing'`: each `CROSSING_BENTS` row within 0.5 m of `ringx` at 20 k m.
   - `'one footing for every use'`: `WORKS.total === stall + cradle + pier` and `pier === 2 * CROSSING_BENTS.length`;
     `WORKS_BREAKER` equals `LINE2_BOILER`'s position.
