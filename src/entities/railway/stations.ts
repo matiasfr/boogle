@@ -3,6 +3,7 @@
 // in it piece by piece; when the frame has what it needs, those same logs roll into the machine's cradle
 // (.look/previz/visible-materials/board.md, shots 1-3). Local.
 import * as THREE from 'three/webgpu';
+import { campFrameKnees } from './camp-stack-view.ts';
 import { paintCampBillWear } from './camp-bill-wear.ts';
 import { mountCampPennants } from './camp-pennants.ts';
 import { fitInstanceBounds } from '../../render/instance-bounds.ts';
@@ -240,6 +241,7 @@ export function buildStation(spec0: Station, place: FrameAt, owner: OwnedView) {
     g.add(hinge);
     return { hinge, open: side * away * (Math.PI / 2) };
   });
+  if (spec0.id === 'T1') g.add(campFrameKnees(FRAME_D, FRAME_W));
   owner.add(g);
   // The empty frame is low rails and four posts, not a head-high solid block. In particular, T3 must not
   // trap the player or collapse the camera just as the first path opens. Stock gets its own body below.

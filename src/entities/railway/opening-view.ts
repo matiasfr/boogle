@@ -1,5 +1,6 @@
 // The authored opening scenery and local cast, with no legacy run, job or save owner.
 import * as THREE from 'three/webgpu';
+import { mountCampStack } from './camp-stack-view.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { townPopulation, townRead } from '../../sim/town-facts.ts';
 import { createTownGreeter, type GreeterRead } from './greeter.ts';
@@ -64,7 +65,8 @@ export async function createRailwayOpening(owner: OwnedView, env: OpeningEnv) {
   const town = pieces.dropSet(townBoxes, () => {}, owner);
   look.paintSite(town.mesh, townBoxes);
   townBoxes.forEach((_, k) => town.snap(k, true));
-  for (const { plan } of buildings) {
+  for (const { plan, campStack } of buildings) {
+    if (campStack) mountCampStack(owner, plan);
     sites.hullBodies(plan, plan.hulls, owner);
     foot(plan.x, plan.z, plan.yaw, plan.hw, plan.hd);
   }
