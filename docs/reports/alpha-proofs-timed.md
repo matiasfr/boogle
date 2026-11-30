@@ -44,10 +44,17 @@ Pending the empty bot queue.
 
 [Rollout still](alpha-proofs-timed/home-rollout.png) shows the player beside the clear turntable and the red engine and cars on the track under the crane.
 
-## 7. Home moving line 1 train reload
+## 7. Home moving Line 1 train reload — defect
 
-Pending.
+`node .look/timed-single.ts reload --real` and `node .look/timed-single.ts reload reload-2 --real`. The `gorge-reached` fixture provided a previous grounded save. The harness staged the player above the Line 1 passenger flatbed, then verified the player stayed standing and the moving deck carried them more than 3 m before reload. The saved ride named `line1:0` (Village) on both attempts, though Camp was nearer at departure.
+
+Both returns landed standing at **(929.85, 19.47, 3.75)** on the Village platform. The player kept the earlier 0.51 rad yaw. The yaw was 1.67 rad from the works board bearing and 0.16 rad from the track bearing. The repeat measured the board anchor just 4 mm horizontally from the player's centre. The still shows the player's model overlapping the board. Placement settled at 9.136 s and 8.477 s after reload, before the loading cover lifted at 12.963 s and 11.564 s, respectively. The first uncovered positions already matched the final position, with zero movement during 85 and 103 uncovered samples. The separate late fade path did not appear.
+
+| Attempt | Load start → end | Shared | Clock check |
+| --- | ---: | --- | --- |
+| 1 | 2.52 → 3.92 | true | Probe exited on facing before collecting a clock pair |
+| 2 | 2.72 → 2.76 | true | 0.005 s deficit at 1× after reload (ticks 17300 → 17401), no graphics errors |
+
+[Return still](alpha-proofs-timed/home-return.png) shows the pink player partly behind the works board on the red-roof platform, with the train on the far track.
 
 Not tested on a device.
-
-
