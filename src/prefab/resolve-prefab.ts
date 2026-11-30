@@ -2,6 +2,17 @@
 import type { Attach, ColliderDef, JsonObject, PrefabDef } from './types.ts';
 import { lighthouseColliders, lighthouseDims } from './lighthouse.ts';
 import { cellarRackCollider, cellarRackDims } from './cellar.ts';
+function roofSolids(w: number, d: number, high: number, rise: number): ColliderDef[] {
+  const eave = d / 2 + 0.5;
+  const pitch = Math.atan2(rise, eave);
+  const slopes = [-1, 1].map((side): ColliderDef => ({
+    shape: 'box',
+    at: [0, high + 0.36 + rise / 2 + 0.08 * Math.cos(pitch), side * (eave / 2 + 0.08 * Math.sin(pitch))],
+    half: [(w + 0.8) / 2, 0.08, Math.hypot(eave, rise) / 2],
+    rot: [0, side * pitch, 0],
+  }));
+  return [...slopes, { shape: 'box', at: [0, high + rise + 0.43, 0], half: [(w + 1) / 2, 0.13, 0.22] }];
+}
 function object(value: unknown): JsonObject {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('prefabs: expected authored seat attachment object');
@@ -62,6 +73,16 @@ export function resolvePrefab(record: PrefabDef, records: Readonly<Record<string
     delete resolved.layout;
     return resolved;
   }
+  if (layout?.kind === 'closed-house-roof') {
+    const spec = records['town.plot-house']?.visual;
+    if (!spec || !('builder' in spec)) throw new Error('prefabs: missing plot house');
+    const { w, d, high, rise } = object(spec.params.spec);
+    if (typeof w !== 'number' || typeof d !== 'number' || typeof high !== 'number' || typeof rise !== 'number')
+      throw new Error('prefabs: invalid plot house dimensions');
+    const resolved = { ...record, colliders: [...record.colliders, ...roofSolids(w, d, high, rise)] };
+    delete resolved.layout;
+    return resolved;
+  }
   if (layout?.source !== undefined) {
     const source =
       typeof layout.source === 'string' && Object.hasOwn(records, layout.source) ? records[layout.source] : undefined;
@@ -113,7 +134,7 @@ export function resolvePrefab(record: PrefabDef, records: Readonly<Record<string
       [-(door + side) / 2, high / 2, d / 2, side / 2, high / 2, t],
       [(door + side) / 2, high / 2, d / 2, side / 2, high / 2, t],
       [0, (top + high) / 2, d / 2, door / 2, (high - top) / 2, t],
-      [0, high + 0.2 + rise * 0.3, 0, w / 2 + 0.2, 0.2 + rise * 0.3, d / 2 + 0.2],
+      [0, high + 0.08, 0, w / 2 + 0.2, 0.08, d / 2 + 0.2],
       [0, floor / 2, 0, w / 2 + 0.8, floor / 2, d / 2 + 0.8],
     ];
     const poleTop = high + rise + 0.8;
@@ -132,6 +153,9 @@ export function resolvePrefab(record: PrefabDef, records: Readonly<Record<string
           half: [h[3]!, h[4]!, h[5]!],
           ...(phase === 'hulls' && index < 7 ? { group: 'room' as const } : {}),
         },
+        ...(phase === 'hulls' && index === 6
+          ? roofSolids(w, d, high, rise).map((c) => ({ ...c, group: 'room' as const }))
+          : []),
       ],
     };
     delete resolved.layout;

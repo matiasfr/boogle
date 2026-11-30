@@ -6,6 +6,7 @@ import { townReadyCue } from './town-ready-cue.ts';
 import { growingLines, paintBoard } from './plot-board.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { definitions } from '../../prefab/catalogue.ts';
+import { standWhenClear } from '../railway/frame-occupied.ts';
 import { loadLevelArtifact } from '../../prefab/validate.ts';
 import level from '../../../content/built/levels/town-plot-stakes.json' with { type: 'json' };
 import { slotPoint, TOWN_CENTRE, TOWN_PLOTS, TOWN_SLOTS, townBuilding, townLocal } from '../../place/town-plan.ts';
@@ -160,6 +161,9 @@ export function createTownPlots(owner: OwnedView, opened: ReadonlyMap<number, Si
       hull.setEnabled(false);
       return addSite(`plot.${k}`, shell[0]!.construction[0]!.plan, (TRADE.buildTicks / 10 - 0.3) / 9.1, {
         hulls: [hull],
+        ...(!loader && {
+          canStand: (phase: 'scaffold' | 'shell') => phase === 'scaffold' || standWhenClear(hull.solids, () => {}),
+        }),
         poles: [],
       });
     }

@@ -129,7 +129,7 @@ export function housePlan(s: HouseSpec, ground: number): Plan {
     for (const side of [-1, 1])
       pieces.push(part(-w / 2, floor, s.westDoor.z + side * (s.westDoor.w / 2 + 0.2), 0.42, high - floor, 0.42, post));
   for (const sz of [-1, 1]) pieces.push(part(0, high, (sz * d) / 2, w + 0.5, 0.36, 0.42, post));
-  for (const sx of [-1, 1]) pieces.push(part((sx * w) / 2, high, 0, 0.42, 0.36, d + 0.4, post));
+  for (const sx of [-1, 1]) pieces.push(part((sx * w) / 2, high, 0, 0.42, 0.36, d - 0.42, post));
   const FRAME = pieces.length;
   // Walls, a row at a time, going round.
   const rowH = s.rowH ?? 0.82,
@@ -142,9 +142,9 @@ export function housePlan(s: HouseSpec, ground: number): Plan {
     const off = s.floor === undefined ? (row % 2) * 0.3 : 0; // courses overlap, so it reads as built; a room has to be shut
     for (let k = 0; k < boardsW; k++) {
       const bw = w / boardsW;
-      pieces.push(
-        wallPart(-w / 2 + (k + 0.5) * bw + (k === 0 || k === boardsW - 1 ? 0 : off), yy, -d / 2, bw, h, 0.18, wall),
-      );
+      const left = -w / 2 + k * bw + (k === 0 ? 0 : off);
+      const right = -w / 2 + (k + 1) * bw + (k + 1 === boardsW ? 0 : off);
+      pieces.push(wallPart((left + right) / 2, yy, -d / 2, right - left, h, 0.18, wall));
     }
     for (let k = 0; k < boardsD; k++) {
       const bd = d / boardsD;
@@ -199,7 +199,7 @@ export function housePlan(s: HouseSpec, ground: number): Plan {
   // Keep three pieces per end and the existing roof-phase indices for construction/cutaways.
   // Cover the .42-deep eave beams, not just the wall centre lines; otherwise an
   // oblique view can see past the gable's vertical edge into the building.
-  const gableDepth = d + 0.42,
+  const gableDepth = d + 0.43,
     gableRise = (rise * gableDepth) / (2 * eave),
     shoulder = high + 0.36 + rise - gableRise + 0.01;
   for (const sx of [-1, 1]) {
@@ -227,7 +227,7 @@ export function housePlan(s: HouseSpec, ground: number): Plan {
           dx,
           high + 0.36 + rise / 2,
           (sz * eave) / 2,
-          (w + 0.8) / boards + 0.02,
+          (w + 0.8) / boards,
           0.16,
           slope,
           roof,

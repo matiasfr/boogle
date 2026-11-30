@@ -41,7 +41,7 @@ Candidate A's Blender-built art keeps the blockout's 2.90 × 1.60 × 2.05 m enve
 red upper framing, four honey panels with contrasting bevelled frames and four honey-surrounded unglazed windows
 per side, cream waist lining and solid ends with small inspection windows. Red lower outlines and brass handles
 mark the outer door bays, with four separate folding steps. Only the actual platform-facing pair lowers while
-standing (.25 s); it folds up over the same .25 s as movement starts. Steps have no collider. Players can stand on the unchanged flat roof collider but cannot enter; the
+standing (.25 s); it folds up over the same .25 s as movement starts. Steps have no collider. The pitched roof and ridge support players above the closed house; the
 visual roof falls .12 m below that plane at its eaves. Eight exported seat landmarks preserve the blockout's
 seating positions and alternating-side count order. Seating follows the coach's rendered pose; count changes happen
 while the train stands at the route's Home or current far-end platform. A visible gain sends little guys from

@@ -1,5 +1,5 @@
 import { definePrefab } from '../../prefab/types.ts';
-// The closed housePlan hulls (7.4 x 7.4, wall 3.7, rise 2.5); three solid boxes, no interior.
+// Closed plot house. Its shell dimensions also set the pitched roof solids.
 export const prefabs = [
   definePrefab({
     key: 'town.plot-house',
@@ -26,11 +26,11 @@ export const prefabs = [
   }),
   definePrefab({
     key: 'town.plot-house-hull',
+    layout: { kind: 'closed-house-roof' },
     scope: 'owner',
     visual: { none: true },
     colliders: [
       { shape: 'box', at: [0, 1.85, 0], half: [3.8, 1.85, 3.8] },
-      { shape: 'box', at: [0, 4.45, 0], half: [3.7, 0.75, 2.59] },
       { shape: 'box', at: [0, 0.25, 0], half: [4.5, 0.25, 4.5] },
     ],
   }),
