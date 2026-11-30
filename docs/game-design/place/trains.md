@@ -1,5 +1,7 @@
 # Place ? Boiler, trains and the pier
 
+A commissioned work engine runs at the line’s fitted speed. Its two open cars carry freight and build supplies. Players can stand on the loaded deck. Passenger trains answer the levers and carry seated riders.
+
 [Place overview](../place.md)
 
 ### Production boiler, trains and the pier (8 November 2026)

@@ -57,6 +57,7 @@ import {
   railCallPlatform,
 } from '../../sim/railway-queries-trains.ts';
 import { COACH_SEATS } from './coach-kit.ts';
+import { spareFlights } from './halt-yard-flights.ts';
 import { gorgeRiderPlatform } from './rider-platform.ts';
 import { coachStepAmount, poseCoachSteps } from './coach-motion.ts';
 import { gorgeStop, runLine } from '../../sim/railway-lap.ts';
@@ -164,8 +165,8 @@ export async function createRailwayTrains(
   owner.cleanup(() => RAIL_TRAINS.forEach((_, slot) => folk.folk.setRiders(slot, 0, null)));
   const wagonRock = new THREE.Group();
   // One train a RAIL_TRAINS slot (v26: line 1's, then line 2's two), each posed on its line from its own row.
-  const trains = RAIL_TRAINS.map(({ line }, slot) => {
-    const consist = consistOf({ line, wagon: false, steel: false });
+  const trains = RAIL_TRAINS.map(({ line, cargo: workTrain }, slot) => {
+    const consist = consistOf({ line, wagon: false, steel: false, workTrain });
     const model = look.LOOK.kit
       ? kit.trainLook(consist, () => false, owner, engineKit, line === LINE2 ? 'answer' : 'train')
       : wagon.wagonLook(consist, false, owner);
@@ -229,7 +230,13 @@ export async function createRailwayTrains(
     fittings.position.y = carByRole('kit').hy - carByRole('kit').rock.position.y;
     owner.add(fittings);
     carByRole('kit').rock.add(fittings);
-    {
+    if (workTrain) {
+      const front = carByRole('player');
+      const boards = wagon.cargoFittings(owner);
+      boards.position.y = front.hy - front.rock.position.y;
+      owner.add(boards);
+      front.rock.add(boards);
+    } else {
       const car = carByRole('player');
       // The knifeboard (docs/plans/passenger-car-previz.md, Four): one back-to-back bench down the middle, two seats a
       // side, riders facing out over the halt decks. The fittings are the kit's (car-kit.ts); the bench has no solid,
@@ -295,7 +302,7 @@ export async function createRailwayTrains(
     owner.cleanup(() => longParts.forEach((part) => part.removeFromParent()));
     // The stop lamp (docs/plans/works-late-game.md, step 1): amber on the cab's roof at its front, lit while the train
     // runs to a stop someone asked for, so the platform sees it is coming in. Out when it stops.
-    const lampMaterial = new THREE.MeshBasicNodeMaterial({ color: LAMP.off });
+    const lampMaterial = new THREE.MeshBasicNodeMaterial({ color: workTrain ? '#ffb633' : LAMP.off });
     const stopLamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.12), lampMaterial);
     stopLamp.position.set(0, shape.ENGINE_CAB.roofTop + 0.08, shape.ENGINE_CAB.zFront);
     owner.add(stopLamp);
@@ -348,7 +355,7 @@ export async function createRailwayTrains(
     // coupled while the row wears Strong. `steel` names the tail car either way.
     const steelRock = new THREE.Group();
     const steel =
-      line === LINE2 || isTradeLine(line) || line === ROW_LINE.cave
+      !workTrain && (line === LINE2 || isTradeLine(line) || line === ROW_LINE.cave)
         ? rail.makeCar(line === LINE2 ? STEEL_CAR : KIT_FLATBED, steelRock, () => {}, {}, owner)
         : null;
     if (steel) {
@@ -495,6 +502,7 @@ export async function createRailwayTrains(
           if (steel && !tr.steel) return null;
           const consist = consistOf({
             line: tr.line, // Car roles belong to the original consist.
+            workTrain: RAIL_TRAINS[tr.slot]!.cargo,
             wagon,
             steel: steel && tr.line === LINE2,
             strong: steel && tr.line !== LINE2,
@@ -1002,10 +1010,10 @@ export async function createRailwayTrains(
     trains.forEach((tr) => {
       const last = { ...trainRow(w, tr.slot) };
       tr.last = last;
-      tr.railBundle.visible = (last.giftRails ?? 0) > 0;
+      tr.railBundle.visible = (last.giftRails ?? 0) > 0 || !!(last.spareBill && last.rails);
       tr.stones.visible = last.workStone > 0;
       tr.timber.visible = !last.workStone;
-      tr.bundle.visible = last.gift + last.workLogs + last.workStone > 0;
+      tr.bundle.visible = last.gift + last.workLogs + last.workStone > 0 || !!(last.spareBill && last.logs);
       tr.count = -1;
       folk.folk.resetRiderShuffle(tr.slot, last.riders, tr.riderCar);
       // A restore or a late join shows the rows only: no beat, and the next frame's fit is not an edge.
@@ -1473,8 +1481,12 @@ export async function createRailwayTrains(
         tr.boiler.visible = worn && !long;
         tr.long.boiler.visible = tr.long.lashing.visible = worn && long;
         if (worn !== tr.fitted()) tr.fit(worn);
-        if (tr.last && on && row.phase === TRAIN_PHASE.RUN && tr.last.phase !== TRAIN_PHASE.RUN)
-          whistle(tr.carByRole('engine').x, tr.carByRole('engine').z);
+        if (tr.last && on && row.phase === TRAIN_PHASE.RUN && tr.last.phase !== TRAIN_PHASE.RUN) {
+          const engine = tr.carByRole('engine');
+          const work = RAIL_TRAINS[tr.slot]!.cargo;
+          if (work) thump(engine.x, engine.z);
+          whistle(engine.x, engine.z, undefined, work);
+        }
         // A train-fed job's kit unloads at its own halt: Q6's at Far Head, Q7's at the Pier, onto that job's rack.
         const kit = tr.line === LINE2 ? LINE2_STATIONS[line2Active(w)] : undefined;
         if (
@@ -1507,10 +1519,10 @@ export async function createRailwayTrains(
             });
           }
         }
-        tr.railBundle.visible = row.giftRails > 0;
+        tr.railBundle.visible = row.giftRails > 0 || !!(row.spareBill && row.rails);
         tr.stones.visible = row.workStone > 0;
         tr.timber.visible = !row.workStone;
-        tr.bundle.visible = row.gift + row.workLogs + row.workStone > 0;
+        tr.bundle.visible = row.gift + row.workLogs + row.workStone > 0 || !!(row.spareBill && row.logs);
         if (
           !skipGiftFlights &&
           tr.last &&
@@ -1531,6 +1543,15 @@ export async function createRailwayTrains(
             depotPlace,
           );
         }
+        if (
+          !skipGiftFlights &&
+          tr.last &&
+          !tr.last.spareBill &&
+          row.spareBill &&
+          standing &&
+          (row.at === 1 || row.at === 2)
+        )
+          spareFlights(owner, row.at, tr.bundle.getWorldPosition(new THREE.Vector3()), row.logs, row.rails);
         const delta = !skipGiftFlights && tr.last ? row.gift - (tr.last.gift ?? 0) : 0;
         giftTrip(owner, w, tr.line, row, delta, tr.bundle, homeBins[0]!, legKitFlight);
         const railDelta = !skipGiftFlights && tr.last ? row.giftRails - (tr.last.giftRails ?? 0) : 0;

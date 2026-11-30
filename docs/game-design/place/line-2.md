@@ -1,5 +1,7 @@
 # Place ? Second track and Ring Island
 
+After the work engine joins, it hauls ordinary Quarry stone to the Village. Outward Quarry stone, including gifts for Ring Island, stays on the passenger service. The work engine also collects unreserved logs and rails at Quarry and Far Head for an open build rack. Players carry the supplies from rack to frame.
+
 [Place overview](../place.md)
 
 ### The second track, drawn (10 November 2026, generic-lines step 2)

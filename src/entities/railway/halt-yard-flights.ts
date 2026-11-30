@@ -6,6 +6,21 @@ import { balanceOf, LOGS, railAccount } from '../../sim/railway-queries.ts';
 import { haltYardStock } from '../../sim/railway-queries-yard.ts';
 import { send } from '../../place/pieces.ts';
 import { knock } from '../../render/fanfare.ts';
+import { HALT_YARDS } from '../../sim/railway-yard-layout.ts';
+import { H } from '../../place/terrain.ts';
+
+export function spareFlights(owner: OwnedView, stop: number, deck: THREE.Vector3, logs: number, rails: number) {
+  const yard = HALT_YARDS[stop + 1]!;
+  const x = yard.x / 100,
+    z = yard.z / 100;
+  const from = new THREE.Vector3(x, H(x, z) + 0.6, z);
+  for (const [kind, n] of [
+    ['log', logs],
+    ['rail', rails],
+  ] as const) {
+    for (let i = 0; i < Math.ceil(n / 8); i++) send(kind, from, deck, { dur: 0.6, delay: i * 0.06, apex: 2 }, owner);
+  }
+}
 import type { yardStock } from './halt-yard-stock.ts';
 import type { createRailwaySources } from './sources.ts';
 
