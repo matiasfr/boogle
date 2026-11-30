@@ -20,7 +20,7 @@ export function townReadyCue(owner: OwnedView, at: Point, faceYaw: number) {
     },
     {
       owner,
-      texts: { ready: ['[Placeholder: Plot ready!]'] },
+      texts: { ready: ['Plot ready!'] },
       paintLabel: ({ g, cw, ch }, lines) => {
         g.fillStyle = '#369f91';
         g.fillRect(0, 0, cw, ch);

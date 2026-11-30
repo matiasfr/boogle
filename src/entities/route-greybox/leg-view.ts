@@ -122,7 +122,7 @@ const FEED = 'Feed the frame',
   // Greybox leg 2's (docs/plans/greybox-leg2.md, "Controls and copy", and step 4; placeholders, none The Boogler's).
   TAKE_SEEDS = 'Take the crystal seeds',
   SEEDS_NOT_YET = "The incline isn't laid yet",
-  CONNECTED = 'Connected (placeholder)',
+  CONNECTED = 'Connected',
   HOME_LINE = 'LINE TO HOME (WEST LANDING)',
   BUILT_FROM_HOME = 'BUILT FROM HOME',
   // Greybox leg 3's (docs/plans/greybox-leg3.md, "Controls and copy"; placeholders, none The Boogler's).
@@ -1619,25 +1619,25 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
       };
       // Missing-seeds wording is a placeholder for the owner.
       gate(CANOPY, 'railway-leg-canopy', CANOPY_SITE, r.grants & (1 << SEEDS) ? NO_LINE : 'Needs the crystal seeds');
-      if (plugSite) gate(PLUG, 'railway-leg-plug', plugSite, r.pick ? 'After the bay line (placeholder)' : NEEDS_PICK);
+      if (plugSite) gate(PLUG, 'railway-leg-plug', plugSite, r.pick ? 'After the bay line' : NEEDS_PICK);
       if (done(r, 'cave') && !done(r, 'bell-canopy') && within(p, wall.frames[0]!, legFrame(wall.leg, 0).reach))
         out.push({
           id: 'railway-leg-feed',
           verb: FEED,
           at: v3(wall.frames[0]!, wall.frames[0]!.y + 1.5),
-          blocked: 'After the line to Canopy (placeholder)',
+          blocked: 'After the line to Canopy',
         });
       gate(
         NOTCH,
         'railway-leg-notch',
         notch.frames[0]!,
-        r.grants & (1 << CLOTH) ? 'After the White Wall (placeholder)' : 'Needs the glider cloth',
+        r.grants & (1 << CLOTH) ? 'After the White Wall' : 'Needs the glider cloth',
       );
       gate(
         CAUSEWAY,
         'railway-leg-causeway',
         causeway.frames[0]!,
-        r.grants & (1 << LANTERN) ? 'After the line to Lantern Notch (placeholder)' : 'Needs the lantern',
+        r.grants & (1 << LANTERN) ? 'After the line to Lantern Notch' : 'Needs the lantern',
       );
       grant(
         LANTERN,

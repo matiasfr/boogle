@@ -145,7 +145,7 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
     font: '',
     measureText(line: string) {
       // Advance of the shipped heading in Figtree Latin 900, in units of font size.
-      const em = line === '[Placeholder: Stone 8 / 16]' ? 12.424 : line.length * 0.5;
+      const em = line === 'Stone 8 / 16' ? 12.424 : line.length * 0.5;
       return { width: em * Number(this.font.match(/([\d.]+)px/)?.[1]) };
     },
     fillText(line: string, _x: number, _y: number, maxWidth = Infinity) {
@@ -186,7 +186,7 @@ test('the half-staked Ring progress board fits the stone count on its face', () 
     countPainted = false;
     create({}, ground, () => new THREE.Vector3(), 0, hub).update({}, true);
     assert.ok(countPainted);
-    assert.ok(boardLines.includes(`[Placeholder: ${['Stone', 'Steel', 'Copper'][hub - 1]} 8 / 16]`));
+    assert.ok(boardLines.includes(`${['Stone', 'Steel', 'Copper'][hub - 1]} 8 / 16`));
     assert.match(boardLines.at(-1)!, [/Quarry trains/, /Ringworks trains/, /High Gorge trains bring copper/][hub - 1]!);
   }
 });
@@ -211,8 +211,8 @@ test('every Ring stone count and three long donor names fit inside the rim', () 
     arc: () => assert.fail('stone boards have no log glyph'),
   };
   for (let n = 0; n <= 16; n++) {
-    const heading = `[Placeholder: Stone ${n} / 16]`;
-    for (const thanks of ['', '[Placeholder: Thanks WWWWWWWWWWWWWWWW, MMMMMMMMMMMMMMMM, WWWWWWWWWWWWWWWW]']) {
+    const heading = `Stone ${n} / 16`;
+    for (const thanks of ['', 'Thanks WWWWWWWWWWWWWWWW, MMMMMMMMMMMMMMMM, WWWWWWWWWWWWWWWW']) {
       rows.length = 0;
       paintBoard({ cw, ch, g: ink as unknown as CanvasRenderingContext2D }, [heading, thanks], 'stone');
       assert.equal(rows[0], heading);

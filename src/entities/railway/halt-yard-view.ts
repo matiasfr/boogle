@@ -375,7 +375,7 @@ export async function createHaltYards(adapter: RailwayAdapter, owner: OwnedView,
             (bay.k === 0 && (kind === RAILS ? railGiftRides(w) : giftRides(w, kind === STONE)));
           target = { id, at, ...binPut(adapter, bay.k, kind, mine!, gift) };
           if (bay.k === QUARRY_YARD && kind === STONE && quarryStoneOffer(w) > 0)
-            target.verb = '[Placeholder: Give stone to Ring Island]';
+            target.verb = 'Send stone to Ring Island';
         } else if (stock > 0) target = { id, at, note, verb: 'Pick up', blocked: KIND_FULL[kind]! };
         else continue;
         (out ??= []).push(target);

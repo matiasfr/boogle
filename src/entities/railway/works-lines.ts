@@ -34,14 +34,14 @@ export const WORKS_LINES = {
   pick: { name: 'The powered pick', objective: 'High Gorge is open. Ride line 2 to its end and climb the stair.' }, // draft:
   seeds: { name: 'The crystal seeds', objective: 'Take the crystal seeds' }, // draft:
   cloth: { name: 'The glider cloth', objective: 'Take the glider cloth' }, // draft:
-  lantern: { name: 'The lantern', objective: 'Take the lantern at Lantern Notch (placeholder)' }, // draft:
-  arrive: { name: 'The Original Island', objective: 'Ride to the Original Island (placeholder)' }, // draft:
+  lantern: { name: 'The lantern', objective: 'Take the lantern at Lantern Notch' }, // draft:
+  arrive: { name: 'The Original Island', objective: 'Ride to the Original Island' }, // draft:
   'incline-gate': { name: 'Incline barrier', objective: "Open the incline's barrier" }, // draft:
   'canopy-gate': { name: 'Canopy barrier', objective: 'Open the barrier to Canopy' }, // draft:
   'plug-gate': { name: 'Plug at the West landing', objective: 'Open the sea-cave plug at the West landing' }, // draft:
-  'deep-gate': { name: 'Deep barrier', objective: "Open the deep span's barrier (placeholder)" }, // draft:
-  'notch-gate': { name: 'Notch barrier', objective: 'Open the Notch barrier at Canopy Town (placeholder)' }, // draft:
-  'causeway-gate': { name: 'Causeway barrier', objective: "Open the causeway's barrier at Bell Rock (placeholder)" }, // draft:
+  'deep-gate': { name: 'Deep barrier', objective: "Open the deep span's barrier" }, // draft:
+  'notch-gate': { name: 'Notch barrier', objective: 'Open the Notch barrier at Canopy Town' }, // draft:
+  'causeway-gate': { name: 'Causeway barrier', objective: "Open the causeway's barrier at Bell Rock" }, // draft:
   'stack-1': {
     name: 'High Gorge, section 1',
     objective: "Build the line to High Gorge: section 1 of 4. The frame is on Ring Island's west platform.",
@@ -70,32 +70,32 @@ export const WORKS_LINES = {
   'cave-3': { name: 'Port Quay, section 3', objective: 'Build the cave line to Port Quay' }, // draft:
   'wall-1': {
     name: 'White Wall, section 1',
-    objective: 'Build the line along the White Wall to High Gorge (placeholder)',
+    objective: 'Build the line along the White Wall to High Gorge',
   }, // draft:
   'wall-2': {
     name: 'White Wall, section 2',
-    objective: 'Build the line along the White Wall to High Gorge (placeholder)',
+    objective: 'Build the line along the White Wall to High Gorge',
   }, // draft:
   'wall-3': {
     name: 'White Wall, section 3',
-    objective: 'Build the line along the White Wall to High Gorge (placeholder)',
+    objective: 'Build the line along the White Wall to High Gorge',
   }, // draft:
   'wall-4': {
     name: 'White Wall, section 4',
-    objective: 'Build the line along the White Wall to High Gorge (placeholder)',
+    objective: 'Build the line along the White Wall to High Gorge',
   }, // draft:
   'wall-5': {
     name: 'White Wall, section 5',
-    objective: 'Build the line along the White Wall to High Gorge (placeholder)',
+    objective: 'Build the line along the White Wall to High Gorge',
   }, // draft:
   'wall-6': {
     name: 'White Wall, section 6',
-    objective: 'Build the line along the White Wall to High Gorge (placeholder)',
+    objective: 'Build the line along the White Wall to High Gorge',
   }, // draft:
-  'notch-1': { name: 'Lantern Notch, section 1', objective: 'Build the line to Lantern Notch (placeholder)' }, // draft:
+  'notch-1': { name: 'Lantern Notch, section 1', objective: 'Build the line to Lantern Notch' }, // draft:
   'causeway-1': {
     name: 'Original Island, section 1',
-    objective: 'Build the causeway to the Original Island (placeholder)',
+    objective: 'Build the causeway to the Original Island',
   }, // draft:
   T1: { name: 'Station 1', objective: 'Help at Station 1.' }, // draft:
   T2: { name: 'Station 2', objective: 'Help at Station 2.' }, // draft:
@@ -113,8 +113,8 @@ export const WORKS_COMPLETE = 'All lines connected! Ride wherever you like.'; //
 export const WORKS_VARIANTS = {
   feeding: "Light the steel works: carry the kit from Ring Island's yard into the shed.", // draft:
   casting: 'The steel works is casting. Line 2 carries its steel Home to the Roundhouse.', // draft:
-  fork: 'Build the line to Canopy Town or the cave line to Port Quay (placeholder)', // draft:
-  caveFirst: 'Ride to Bell Rock and build the line to Canopy Town (placeholder)', // draft:
+  fork: 'Build the line to Canopy Town or the cave line to Port Quay', // draft:
+  caveFirst: 'Ride to Bell Rock and build the line to Canopy Town', // draft:
 };
 
 export const WORKS_LABELS = {
@@ -142,7 +142,7 @@ export const WORKS_ACTIONS = {
   wake: 'Wake the track layer', // draft:
   bill: 'Wait for the track layer', // draft:
   beam: 'Bring the great beam', // draft:
-  part: 'Carry the breaker', // draft:
+  part: 'Take the breaker', // draft:
   boiler: 'Carry the boiler', // draft:
   strike: 'Strike with the breaker', // draft:
   kiln: 'Feed the kiln', // draft:

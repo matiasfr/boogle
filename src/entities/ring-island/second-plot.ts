@@ -69,7 +69,7 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
   const pick: Interactable = {
     id: 'ring.toss.pick',
     at: ring.position,
-    verb: '[Placeholder: Pick up ring]',
+    verb: 'Pick up ring',
     run() {
       if (body.m === 1) return;
       placeHeldRing();
@@ -81,7 +81,7 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
   const toss: Interactable = {
     id: 'ring.toss.throw',
     at: ring.position,
-    verb: '[Placeholder: Toss ring]',
+    verb: 'Toss ring',
     run() {
       pressed = performance.now();
     },
@@ -96,7 +96,7 @@ export function ringToss(owner: OwnedView, ground: IslandGround, point: Point) {
       sync.claim(2);
     },
   };
-  const recall: Interactable = { id: 'ring.toss.recall', at: peg, verb: '[Placeholder: Recall rings]', run: reset };
+  const recall: Interactable = { id: 'ring.toss.recall', at: peg, verb: 'Recall ring', run: reset };
   return {
     hide() {
       group.visible = false;

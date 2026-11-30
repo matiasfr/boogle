@@ -2,37 +2,35 @@ import type { ReadWorld } from '../../sim/railway-rows.ts';
 import { WORKS_STEPS, type WorksSite } from '../../sim/railway-queries-room.ts';
 import type { GuideLines } from './stages.ts';
 
-const line = (brief: string): GuideLines => ({ talk: [`[placeholder — owner's line: ${brief}]`] });
+// Drafted lines for the owner's edit (docs/brainstorms/alpha-words.md); none is The Boogler's.
+const line = (text: string): GuideLines => ({ talk: [text] });
 export const ROUTE_LINES = {
-  pick: line('climb the stair to the north rim for the powered pick'),
-  inclineGate: line('use the powered pick at the incline barrier on the south platform'),
-  incline: line('bring kit from the rack to the incline railhead and lay the line to Bell Rock'),
-  seeds: line('collect the crystal seeds on Bell Rock’s lower deck'),
-  bay: line('build the bay cut to Bell Rock from the rack and frame at Home’s West landing'),
-  bayRailhead: line(
-    'take kit from the rack at the bay railhead and feed the frame there to extend the cut to Bell Rock',
-  ),
-  canopyGate: line('open the Canopy barrier here with crystal seeds, or take the cave line from West landing first'),
-  canopyOnly: line('the cave line is laid; use the seeds to open the Canopy barrier here'),
-  canopy: line('carry kit to the bay line’s railhead and extend it to Canopy Town'),
-  plug: line(
-    'break the sea-cave plug at West landing with the powered pick; the Canopy branch can be built independently',
-  ),
-  cave: line('feed the sea-cave railhead from its rack and lay the line to Port Quay'),
-  cloth: line('collect glider cloth beside the Canopy platform'),
-  waitWall: line('the Notch frame opens once the White Wall line from Port Quay reaches High Gorge'),
-  notchGate: line('use the cloth to open the Notch barrier at the Canopy buffers'),
-  notch: line('feed the frame here and build the tunnel to Lantern Notch'),
-  lantern: line('collect the lantern at Lantern Notch and bring its light back to Bell Rock'),
-  causewayGate: line('use the lantern at Bell Rock’s causeway barrier'),
-  causeway: line('lay the causeway from Bell Rock’s frame'),
-  otherBranch: line(
-    'the cave trains have reached the quay; finish the Canopy branch from Bell Rock to start White Wall',
-  ),
-  wall: line('feed the White Wall line from Port Quay and follow its railheads back toward High Gorge'),
-  deep: line('use the crystal seeds at the deep span barrier on the final White Wall railhead'),
-  lastSpan: line('feed the final White Wall frame to close the ring at High Gorge'),
-  closed: { ...line('relaxed quay-hand remark that White Wall now closes the ring to High Gorge'), idle: true },
+  pick: line('Climb the stair to the north rim — the powered pick is waiting up there.'),
+  inclineGate: line('Take that powered pick to the south platform and open the incline barrier.'),
+  incline: line('Grab kit from the rack and feed the incline railhead to lay the line to Bell Rock.'),
+  seeds: line('Head down to Bell Rock’s lower deck and grab the crystal seeds.'),
+  bay: line('Build the bay cut to Bell Rock from the rack and frame at Home’s West landing.'),
+  bayRailhead: line('Take kit from the bay railhead’s rack and feed the frame to reach Bell Rock.'),
+  canopyGate: line('Use the crystal seeds on the Canopy barrier here — or build the cave line from West landing first.'),
+  canopyOnly: line('Cave line’s through! Use the crystal seeds to open the Canopy barrier right here.'),
+  canopy: line('Carry kit to the bay line’s railhead and extend it out to Canopy Town.'),
+  plug: line('Use the powered pick on the sea-cave plug at West landing to open the line to Port Quay.'),
+  cave: line('Feed the sea-cave railhead from its rack to lay the line through to Port Quay.'),
+  cloth: line('Grab the glider cloth beside the Canopy platform — you’ll want it soon.'),
+  waitWall: line('The Notch frame opens once Port Quay’s White Wall line reaches High Gorge.'),
+  notchGate: line('Take that glider cloth to the Canopy buffers and open the Notch barrier.'),
+  notch: line('Feed the frame right here to drive the tunnel through to Lantern Notch.'),
+  lantern: line('Pick up the lantern at Lantern Notch and bring its light back here to Bell Rock.'),
+  causewayGate: line('Bring that lantern up to Bell Rock’s causeway barrier and open the way.'),
+  causeway: line('Feed Bell Rock’s causeway frame to lay the last stretch out.'),
+  otherBranch: line('Cave trains made the quay! Finish the Canopy branch from Bell Rock to open White Wall.'),
+  wall: line('Feed the White Wall line from Port Quay and follow the railheads back toward High Gorge.'),
+  deep: line('Use the crystal seeds on the deep span barrier out at the last White Wall railhead.'),
+  lastSpan: line('Feed the final White Wall frame to close the ring back at High Gorge!'),
+  closed: {
+    ...line('White Wall’s through and the ring’s closed to High Gorge! Best harbour view on the whole line.'),
+    idle: true,
+  },
 };
 export type RouteArea = 'gorge' | 'bell' | 'west' | 'canopy' | 'quay';
 export type RouteStage = keyof typeof ROUTE_LINES | 'idle';

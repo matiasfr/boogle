@@ -1,16 +1,16 @@
 // Shared leg-2 coordinates and authored placeholder copy. No meshes or colliders are constructed here.
 export type XZ = { x: number; z: number };
 const PLACEHOLDER = 'Not connected yet';
-const stall = (place: string) => [`Stall: ${place} (placeholder)`, PLACEHOLDER] as const;
+const stall = (place: string) => [`${place} stall`, PLACEHOLDER] as const;
 export const LEG2_TEXT: Readonly<Record<string, readonly string[]>> = {
   'bell.pad-gorge': stall('High Gorge'),
   'bell.pad-ring': stall('Ring Island'),
   'bell.pad-home': stall('Home'),
   'bell.pad-canopy': stall('Canopy Town'),
   'bell.pad-quay': stall('Port Quay'),
-  'bell.market': ['Market board (placeholder)'],
+  'bell.market': ['Market board'],
   'west.board': ['LINE TO BELL ROCK', 'UNDER CONSTRUCTION'],
-  'west.hood': ['Sea cave (placeholder)'],
+  'west.hood': ['Sea cave'],
   'quay.wall': ['LINE TO HIGH GORGE', 'LATER'],
   // Greybox leg 3 (docs/plans/greybox-leg3.md, "Controls and copy"): beside the Notch barrier at Canopy Town's buffers.
   'canopy.notch': ['LINE TO LANTERN NOTCH', 'LATER'],

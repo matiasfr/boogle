@@ -498,8 +498,8 @@ export function rowsFor(cat: CatId, chosen: PartId, boiler = 0): Row[] {
 }
 
 /** A trade line's rows (garage step 4, "Readouts", revised): its top speed and the cars it pulls, then what its trains
- * carry, "Kit a trip" in sections while a leg they carry kit for has two sections still to lay, else "Nothing to
- * build" (placeholders). `row` is the line's boiler now; the chosen boiler's row is the preview, and a chosen row the
+ * carry, "Kit a trip" in sections while a leg they carry kit for has two sections still to lay, else "No
+ * multi-section haul" (drafts). `row` is the line's boiler now; the chosen boiler's row is the preview, and a chosen row the
  * line already wears changes nothing. Not a rate a minute: Strong's two sections save seconds, not half the time. */
 export function tradeRowsFor(cat: CatId, chosen: PartId, row: number, line: number, kitTrip: boolean): Row[] {
   const then = chosen === 'quick' || chosen === 'strong' ? TRADE_ROW[chosen] : row;
@@ -513,7 +513,7 @@ export function tradeRowsFor(cat: CatId, chosen: PartId, row: number, line: numb
         unit: ' sections',
         one: ' section',
       }
-    : { id: 'kitTrip', label: 'Kit a trip', kind: 'text', now: 0, then: 0, text: 'Nothing to build' };
+    : { id: 'kitTrip', label: 'Kit a trip', kind: 'text', now: 0, then: 0, text: 'No multi-section haul' };
   if (cat === 'engine')
     return [
       {

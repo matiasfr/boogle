@@ -2732,7 +2732,7 @@
         "wood": "#5d6063"
       },
       "lines": [
-        "Stall: High Gorge (placeholder)",
+        "High Gorge stall",
         "Not connected yet"
       ]
     },
@@ -2764,7 +2764,7 @@
         "wood": "#5d6063"
       },
       "lines": [
-        "Stall: Ring Island (placeholder)",
+        "Ring Island stall",
         "Not connected yet"
       ]
     },
@@ -2796,7 +2796,7 @@
         "wood": "#5d6063"
       },
       "lines": [
-        "Stall: Home (placeholder)",
+        "Home stall",
         "Not connected yet"
       ]
     },
@@ -2828,7 +2828,7 @@
         "wood": "#5d6063"
       },
       "lines": [
-        "Stall: Canopy Town (placeholder)",
+        "Canopy Town stall",
         "Not connected yet"
       ]
     },
@@ -2860,7 +2860,7 @@
         "wood": "#5d6063"
       },
       "lines": [
-        "Stall: Port Quay (placeholder)",
+        "Port Quay stall",
         "Not connected yet"
       ]
     },
@@ -2892,7 +2892,7 @@
         "wood": "#5d6063"
       },
       "lines": [
-        "Market board (placeholder)"
+        "Market board"
       ]
     }
   ]
