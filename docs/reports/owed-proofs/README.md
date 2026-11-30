@@ -331,3 +331,7 @@ Not tested on a device.
 [Home's Round and Grant C8 on HOTBOX](2026-11-29-home-round-and-grant-c8.md)
 
 - [Crossing ray from the west deck edge, reduced motion and reconnect · HOTBOX · 2026-11-30](2026-11-30-crossing-ray.md)
+
+| HOTBOX proof report | Outcome |
+| --- | --- |
+| [Friend glider, Canopy walks and real-speed reloads · 2026-11-30](2026-11-30-friend-glider-and-canopy-proofs.md) | Both card layouts, four ramps and a station-to-station route passed. Gorge, swim and train landings were safe. Both train returns failed the facing check. |
