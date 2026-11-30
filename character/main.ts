@@ -497,8 +497,8 @@ async function choose(reframe = true) {
     const code =
       entry.sourceKind === 'code'
         ? await (await import('./code-preview.ts')).codePreview(entry.codeId, kitPart, stagedBuddy)
-        : ['engine-bullet-a', 'engine-bullet-b'].includes(state.asset) && !state.node
-          ? await (await import('./bullet-previz.ts')).bulletPreviz(kitPart, stagedBuddy, state.asset)
+        : state.asset === 'engine-bullet' && !state.node
+          ? await (await import('./bullet-previz.ts')).bulletPreviz(kitPart, stagedBuddy)
           : state.asset === 'engine-diesel' && !state.node
             ? await (await import('./diesel-stage.ts')).dieselStage(q.get('dieselView'), kitPart, stagedBuddy)
             : state.asset === 'engine-cargo' && !state.node
@@ -620,6 +620,8 @@ function updateLink() {
   const url = new URL(location.href);
   url.search = '';
   const p = url.searchParams;
+  if (state.asset === 'engine-bullet' || state.asset === 'code:bullet-power-car')
+    for (const key of ['engineView', 'livery']) if (q.has(key)) p.set(key, q.get(key)!);
   if (state.asset === 'engine-diesel' || state.asset === 'engine-electric') {
     const viewKey = state.asset === 'engine-diesel' ? 'dieselView' : 'electricView';
     for (const key of [viewKey, 'livery']) if (q.has(key)) p.set(key, q.get(key)!);

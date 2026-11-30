@@ -108,68 +108,11 @@
   },
   "engine-bullet": {
     "source": "engine-bullet.py",
-    "sourceHash": "d6f0b9ee296f6772",
-    "outHash": "9e3fb8cbbedb9ab8",
-    "rawBytes": 140708,
-    "bytes": 29692,
-    "triangles": 2584,
-    "nodes": [
-      "bogie_0",
-      "bogie_1",
-      "canopy",
-      "door_left",
-      "door_right",
-      "interior",
-      "shell"
-    ],
-    "animations": [],
-    "textures": []
-  },
-  "engine-bullet-a": {
-    "source": "engine-bullet-a.py",
-    "sourceHash": "deb38ee4a276155f",
-    "outHash": "15ef1fdf6df6982c",
-    "rawBytes": 317104,
-    "bytes": 59124,
-    "triangles": 10612,
-    "nodes": [
-      "bogie_0",
-      "bogie_1",
-      "canopy",
-      "door_left",
-      "door_right",
-      "interior",
-      "shell"
-    ],
-    "animations": [],
-    "textures": []
-  },
-  "engine-bullet-b": {
-    "source": "engine-bullet-b.py",
-    "sourceHash": "6b9e26ae3a3b7c57",
-    "outHash": "8ec663bd5005e75b",
-    "rawBytes": 237228,
-    "bytes": 49292,
-    "triangles": 7520,
-    "nodes": [
-      "bogie_0",
-      "bogie_1",
-      "canopy",
-      "door_left",
-      "door_right",
-      "interior",
-      "shell"
-    ],
-    "animations": [],
-    "textures": []
-  },
-  "engine-bullet-c": {
-    "source": "engine-bullet-c.py",
-    "sourceHash": "313b9d13bbfecd35",
-    "outHash": "73e6b9809297e798",
-    "rawBytes": 574608,
-    "bytes": 65484,
-    "triangles": 8220,
+    "sourceHash": "799c1bf73c0c2e68",
+    "outHash": "0aafbc600863de74",
+    "rawBytes": 187932,
+    "bytes": 39388,
+    "triangles": 3344,
     "nodes": [
       "bogie_0",
       "bogie_1",

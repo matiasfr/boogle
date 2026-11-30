@@ -79,27 +79,8 @@ export const descriptors: Record<string, AssetDescriptor> = {
     rootNote: 'Rigid shells; game pivots and cargo positions unchanged. Train wheels/rods remain game-owned.',
     motion: { kind: 'none', source: 'assets/src/boiler-cart.py; rigid assembly motion belongs to Place' },
   },
-  'engine-bullet-c': {
-    label: 'European express C',
-    category: 'kit',
-    rootNote: 'Continuous smoke-blue windscreen, sliding crew doors and a low shovel nose.',
-    motion: { kind: 'none', source: 'assets/src/engine-bullet-c.py' },
-  },
-  'engine-bullet-a': {
-    label: 'Classic round-nose bullet',
-    category: 'kit',
-    rootNote: 'Twin headlamps, split windscreen and an ivory body with a blue window band.',
-    motion: { kind: 'none', source: 'assets/src/engine-bullet-a.py' },
-  },
-  'engine-bullet-b': {
-    label: 'Bullet B - Long duck-bill',
-    category: 'kit',
-    rootNote:
-      'Forward cockpit, flared cheeks and a deep skirt. engineView=turn, standing, seated, compare or coastliner. Liveries: tide, boogle or iris.',
-    motion: { kind: 'none', source: 'assets/src/engine-bullet-b.py' },
-  },
   'engine-bullet': {
-    label: 'Bullet power car',
+    label: 'Crease bullet train',
     category: 'kit',
     rootNote: 'High-speed power car. Twin skirted bogies, sliding doors, forward cockpit and two repaintable regions.',
     motion: { kind: 'none', source: 'assets/src/engine-bullet.py' },

@@ -49,13 +49,6 @@ export const codeDescriptors = [
     motion: 'windmill',
   },
   {
-    id: 'european-express',
-    label: 'European express C: turntable',
-    category: 'previz',
-    source: 'character/bullet-previz.ts',
-    motion: 'none',
-  },
-  {
     id: 'bullet-power-car',
     label: 'Bullet power car: turntable',
     category: 'previz',

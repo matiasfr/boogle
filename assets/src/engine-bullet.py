@@ -7,7 +7,7 @@ from pathlib import Path
 
 base = Path(__file__)
 spec = json.loads(base.with_suffix('.json').read_text(encoding='utf-8-sig'))
-body, stripe = spec['paintRegions'].values()
+body, stripe = spec['paintRegions']['body'], spec['paintRegions']['stripe']
 iron, glass, lamp = '282e39', '243547', 'fff1c6'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 parts = []
@@ -42,7 +42,7 @@ def solid(rings, colors, cap=None):
 def box(x0,x1,y0,y1,z0,z1,c):
     solid([[(x0,y,z0),(x0,y,z1),(x1,y,z1),(x1,y,z0)] for y in (y0,y1)], [c])
 
-def node(name):
+def finish_node(name):
     bpy.ops.object.select_all(action='DESELECT')
     for obj in parts:
         obj.select_set(True)
@@ -57,88 +57,128 @@ def node(name):
     parts.clear()
 
 
-# Each nose break is a change in the direction of a broad panel. Straight
-# sidewalls, horizontal ridge lines and two clipped shoulders meet at hard edges.
+# The side elevation supplies the height of each major break. Across the crown a wide
+# centre panel meets two inclined cheeks at 63% of half width. This hard edge is
+# continuous from the tip to the brow. The two quarter panes follow that same line.
 patches = {}
 rear = spec['carriageRear']
-door0,door1 = spec['door']
-bay_edges = {z for bay in spec['windowBays'] for z in bay}
-stations = [(z,1.22,2.96,.20) for z in sorted({rear,*bay_edges,door0,door1})]
-stations += spec['noseSections']
+door0,door1=spec['door']
+copper='bc7649'
+skirt='34414d'
+glass='40627b'
+frame='222f3c'
+def row(z, band=1.32):
+    return [z,1.25,2.98,.17,.74,band]
+
+window_edges=[rear+.12+i*(door0-rear-.16)/7 for i in range(8)]
+stations=[row(rear,1.55)]
+stations.extend(row(z,1.55 if z<=window_edges[1] else 1.32) for z in window_edges)
+stations.extend([row(door0),row(door1),*spec['nosePanels']])
+
 def section(st,side):
-    z,w,h,base = st
-    height = h-base
-    # The side wall stays in a single vertical plane; the stripe follows its chine.
-    # A constant bevel angle makes the end edges of each shoulder panel
-    # parallel even as the nose narrows. Every four-corner panel is planar.
-    levels = [(0,0),(w-.065*height*.92,0),(w,.065),(w,.214),(w,.328),
-              (w,.402),(w,.532),(w,.826),(w,.901),(w-.099*height*.84,1),(0,1)]
-    return [(side*x,base+y*height,z) for x,y in levels]
+    z,w,h,base,sk,band=st
+    # At the front the copper stripe and band both taper to practically zero.
+    edge=min(.075,(h-band)*.15,(band-sk)*.30)
+    lower=band+edge
+    room=h-lower
+    hood=max(0,min(1,(z-1.48)/1.8))
+    window_base=1.72 if z<=spec['nosePanels'][0][0] else lower+room*.20
+    window_head=2.53 if z<=spec['nosePanels'][0][0] else lower+room*(.75-.37*hood)
+    profile=[(0,base),(.78*w,base),(.94*w,base+(sk-base)*.23),(w,sk),
+        (w,band),(w,lower),(w,window_base),(.984*w,window_head),
+        ((.93+.035*hood)*w,lower+room*(.87-.33*hood)),((.70-.14*hood)*w,h-.012*room),(0,h)]
+    # A swept wrap: front glass's side corners terminate behind the centre sill.
+    sweep=.69 if z==3.54 else .22 if z==spec['nosePanels'][1][0] else 0
+    return [(side*x,y,z-sweep*(x/w)**2) for x,y in profile]
 
 def face(name,points,color):
     patches.setdefault(name,[]).append((points,color))
 
-def inset(points, u0,u1,v0,v1, frame, surround, centre, color):
-    """Cut a pane out of one plane. Four strips of actual frame enclose it."""
-    def at(u,v):
-        return tuple((1-v)*((1-u)*a+u*b)+v*((1-u)*d+u*c)
-                     for a,b,c,d in zip(*points))
-    inside=[at(u0,v0),at(u1,v0),at(u1,v1),at(u0,v1)]
+def mapped(quad,u,v):
+    a,b,c,d=quad
+    return tuple((1-v)*((1-u)*i+u*j)+v*((1-u)*l+u*k) for i,j,k,l in zip(a,b,c,d))
+
+def surround(node,outer,inner,color):
     for i in range(4):
-        n=(i+1)%4
-        face(frame,[points[i],points[n],inside[n],inside[i]],surround)
-    face(centre,inside,color)
+        j=(i+1)%4
+        if outer[i]!=inner[i] or outer[j]!=inner[j]:
+            poly=list(dict.fromkeys([outer[i],outer[j],inner[j],inner[i]]))
+            if len(poly)>=3:
+                from mathutils import Vector
+                if any((Vector(poly[j])-Vector(poly[0])).cross(Vector(poly[j+1])-Vector(poly[0])).length>1e-8
+                       for j in range(1,len(poly)-1)):
+                    face(node,poly,color)
 
+def inset(quad,node,uv,outer_color,border,fill_node,fill_color):
+    ring=[mapped(quad,u,v) for u,v in uv]
+    surround(node,quad,ring,outer_color)
+    center=[mapped(ring,u,v) for u,v in border]
+    surround(node,ring,center,frame)
+    face(fill_node,center,fill_color)
+
+rect=lambda x,y:[(x,y),(1-x,y),(1-x,1-y),(x,1-y)]
 for a,b in zip(stations,stations[1:]):
-    middle=(a[0]+b[0])/2
-    door=door0 < middle < door1
-    windshield=a[0] == spec['noseSections'][0][0]
-    crew_window=any(left < middle < right for left,right in spec['windowBays'])
+    door=a[0]==door0
+    bay=a[0] in window_edges[:-1]
     for side in (-1,1):
-        back,front=section(a,side),section(b,side)
-        for k in range(len(back)-1):
-            points=[back[k],front[k],front[k+1],back[k+1]]
-            frame='shell'
-            if door and 3<=k<=7: frame='door_right' if side==1 else 'door_left'
-            paint=iron if k<3 else stripe if k==4 else body
-            if door and frame!='shell':
-                # Paint slim full-height jambs on the moving panel. They travel
-                # with the door and stay legible across each body colour.
-                trim=.026
-                def along(p,q,t):
-                    return tuple(v+(w-v)*t for v,w in zip(p,q))
-                p0,p1,p2,p3=points
-                q0,q1=along(p0,p1,trim),along(p0,p1,1-trim)
-                q3,q2=along(p3,p2,trim),along(p3,p2,1-trim)
-                face(frame,[p0,q0,q3,p3],iron)
-                face(frame,[q1,p1,p2,q2],iron)
-                points=[q0,q1,q2,q3]
-            if door and k==5:
-                inset(points,.82,.90,.12,.86,frame,body,frame,iron)
-            elif (crew_window or door or door1 < middle < .64) and k==6:
-                inset(points,.09,.91,.035,.965,frame,body,frame if door else 'canopy',glass)
-            elif windshield and k in (6,9):
-                # Broad front brow and sill, centre pillar at the seam of the
-                # two roof faces, and an unbroken body-coloured corner post.
-                inset(points,.095,.925,.055,.95,frame,body,'canopy',glass)
-            elif a[0]==3.23 and k==9:
-                # Black lamp housing in the flat hood, with warm enamel inside.
-                inset(points,.23,.79,.10,.50,frame,body,'headlamp_bezels',iron)
-            else: face(frame,points,paint)
-# All quads are defined longitudinally first. Wind outward by inspecting
-# their half of the shell; each face lies entirely on one side of the centre.
-for polygons in patches.values():
-    for pts,_ in polygons:
-        if sum(p[0] for p in pts)>0: pts.reverse()
-for pts,_ in patches.pop('headlamp_bezels'):
-    inset(pts,.12,.88,.18,.82,'shell',iron,'shell',lamp)
+        p,q=section(a,side),section(b,side)
+        for k in range(10):
+            quad=[p[k],q[k],q[k+1],p[k+1]]
+            node='shell'
+            color=skirt if k<3 else stripe if k==3 else copper if k==4 else body
+            if k==8 and a[0]>=spec['nosePanels'][0][0]: color=spec['paintRegions']['bodyFacet']
+            if door and 3<=k<=7:
+                node='door_right' if side==1 else 'door_left'
+                # The inset door is white down to its sill, as in the owner's concept.
+                x=.042
+                inner=[mapped(quad,u,v) for u,v in [(x,0),(1-x,0),(1-x,1),(x,1)]]
+                surround(node,quad,inner,frame)
+                quad=inner
+                color=body
+            if (door or bay) and k==6:
+                inset(quad,node,rect(.095,.055),body,rect(.065,.066),node if door else 'shell',glass)
+            elif door and k in (3,7):
+                t=.07 if k==3 else .62
+                v=t if k==3 else 1-t
+                bottom=[quad[0],quad[1],mapped(quad,1,v),mapped(quad,0,v)]
+                top=[bottom[3],bottom[2],quad[2],quad[3]]
+                face(node,bottom,frame if k==3 else body)
+                face(node,top,body if k==3 else frame)
+            elif a[0]==spec['nosePanels'][1][0] and k>=7:
+                # One uninterrupted front pane, small glazed returns outside its dark corner pillars.
+                # The glass curves back around its sill: the corner pane ends behind
+                # the wide centre pane, lifting its lower edge along the cheek.
+                lead={7:(.54,.70),8:(.70,.92),9:(.92,.966)}
+                u0,u1=lead[k]
+                bottom=.12 if k==7 else 0
+                inside=[mapped(quad,u,v) for u,v in [(.05,bottom),(u0,bottom),(u1,1),(.05,1)]]
+                surround('shell',quad,inside,frame)
+                if k in (8,9):
+                    trim=.14 if k==8 else .025
+                    low=1-trim if k==8 else trim
+                    mid=[mapped(inside,1,low),mapped(inside,0,low)]
+                    face('canopy' if k==8 else 'shell',[inside[0],inside[1],*mid],glass if k==8 else frame)
+                    face('shell' if k==8 else 'canopy',[mid[1],mid[0],inside[2],inside[3]],frame if k==8 else glass)
+                else: face('canopy',inside,glass)
+            elif a[0]==4.0 and k==8:
+                # Slim skewed lenses in the inclined cheek, entirely within the panel.
+                inset(quad,node,[(.055,.12),(.58,.27),(.88,.92),(.30,.64)],color,rect(.08,.16),node,'fff1c9')
+            else: face(node,quad,color)
 
-for station,reverse in [(stations[0],True),(stations[-1],False)]:
-    pts=section(station,1)+list(reversed(section(station,-1)[1:-1]))
-    if reverse: pts.reverse()
-    centre=(0,(station[2]+station[3])/2,station[0])
-    for i,pt in enumerate(pts):
-        face('shell',[pt,pts[(i+1)%len(pts)],centre],body)
+# Right and left strips run in opposite order around the body.
+for polys in patches.values():
+    for pts,_ in polys:
+        if sum(p[0] for p in pts)>0: pts.reverse()
+for j,station in enumerate([stations[0],stations[-1]]):
+    left,right=section(station,-1),section(station,1)
+    for k in range(1,10):
+        for side_pts in (left,right):
+            mid0=(0,side_pts[k][1],station[0])
+            mid1=(0,side_pts[k+1][1],station[0])
+            pts=list(dict.fromkeys([mid0,side_pts[k],side_pts[k+1],mid1]))
+            if len(pts)<3: continue
+            if (not j)==(side_pts is right): pts.reverse()
+            face('shell',pts,skirt if k<3 else stripe if k==3 else copper if k==4 else body)
 
 def skin(name, polygons):
     vertices,indices,faces=[],{},[]
@@ -181,22 +221,35 @@ def skin(name, polygons):
     return obj
 
 for name,polys in patches.items(): skin(name,polys)
+for side in (-1,1):
+    x=side*1.25
+    box(min(x,x+side*.027),max(x,x+side*.027),1.44,1.68,door1-.22,door1-.16,'b5bec8')
+    handle=parts.pop()
+    door=bpy.data.objects['door_right' if side==1 else 'door_left']
+    bpy.ops.object.select_all(action='DESELECT')
+    handle.select_set(True)
+    door.select_set(True)
+    bpy.context.view_layer.objects.active=door
+    bpy.ops.object.join()
 
 # Floor, driver's seat and rear crew bench inside the actual shell.
 floor=spec['floor']
-box(-1.08,1.08,floor-.09,floor,rear+.08,1.82,iron)
-for x,y,z in [spec['seat'],(.44,1.27,-5.95)]:
+box(-1.07,1.07,floor-.07,floor,rear+.12,3.05,iron)
+for x,y,z in [spec['seat'],(-.44,1.25,-4.90)]:
     box(x-.22,x+.22,floor,y-.1,z-.17,z+.17,iron)
-    box(x-.28,x+.28,y-.1,y,z-.28,z+.28,'687785')
-    box(x-.28,x+.28,y-.005,y+.48,z-.29,z-.20,'435769')
-box(-.8,.8,1.32,1.52,1.39,1.66,iron)
+    box(x-.28,x+.28,y-.1,y,z-.28,z+.28,'866254')
+    box(x-.28,x+.28,y-.005,y+.48,z-.29,z-.20,'714b43')
+box(-.79,.79,1.36,1.57,2.78,3.04,iron)
+for side in [-1,1]:
+    for y in (.33,.54):
+        box(*sorted([side*1.12,side*1.27]),y,y+.055,door0+.10,door1-.10,'9eacb7')
 _,y,z=spec['rearCoupling']
 # Raised gangway surround and inset vestibule at the coupled end.
-box(-.60,.60,.67,2.60,rear-.13,rear-.004,iron)
-box(-.49,.49,.77,2.49,rear-.18,rear-.125,'424a54')
-box(-.38,.38,.81,2.34,rear-.20,rear-.175,'232a33')
+box(-.82,.82,1.66,2.43,rear-.035,rear+.005,frame)
+box(-.76,.76,1.72,2.37,rear-.044,rear-.031,glass)
+
 box(-.15,.15,y-.10,y+.10,z,rear+.05,iron)
-node('interior')
+finish_node('interior')
 # Bogie frames own their four axle wheels. Origins sit on their kingpins.
 for index, pivot in enumerate(spec['bogies']):
     box(-.43,.43,.34,.55,pivot-.68,pivot+.68,iron)
@@ -206,7 +259,7 @@ for index, pivot in enumerate(spec['bogies']):
             rings=[[(side*.5+dx,r+r*math.cos(i*math.tau/20),
                      pivot+dz+r*math.sin(i*math.tau/20)) for i in range(20)] for dx in (-.072,.072)]
             solid(rings,[iron])
-    node('bogie_'+str(index))
+    finish_node('bogie_'+str(index))
     bpy.context.scene.cursor.location=(0,-pivot,r)
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1],export_format='GLB',export_yup=True,
