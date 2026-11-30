@@ -232,6 +232,7 @@ export function createGarageView(
         return { c: [0, TRAILER.top + 0.6, 0], s: [2.3, 1.2, 3.3] };
       case 'roof':
         return { c: [0, (TRAILER.top + 2.8) / 2, 0], s: [2.6, 2.8 - TRAILER.top, 3.4] };
+      case 'worktrain':
       case 'kitcar':
         return car(displayOffset('kit'), TRAILER.top, true);
       case 'wagon':
@@ -358,7 +359,9 @@ export function createGarageView(
   const wearsLong = () => cars.wearsLong(facts.tableLine, lineFacts(facts, facts.tableLine)?.row ?? 0);
   /** The rate a moment's wheels start from: the boiler its part replaces (a trade fit's: the line's row before it). */
   const fromRate = () =>
-    isTrade(momentPart) ? tradeFromSpeed(facts.tableLine, fromRow) : speedMs(BOILERS[MOMENT_FROM[momentPart]].speed);
+    isTrade(momentPart) || momentPart === 'worktrain'
+      ? tradeFromSpeed(facts.tableLine, fromRow)
+      : speedMs(BOILERS[MOMENT_FROM[momentPart]].speed);
   // `facts` is a fresh object each frame, so the part list is built once per frame, not once per question.
   let partsFacts: RoomFacts | null = null,
     partsList: Part[] = [];
@@ -1222,6 +1225,10 @@ export function createGarageView(
      * runs on. Anyone else's (and this tab's own, should it land after its hang gave up) just shows in the rows for
      * now: everyone else's moment is the plan's G4. Never called from a restore, a rejoin or a late join. */
     accepted(own: boolean, part: InstallPart, payingSite: number) {
+      if (part === 7) {
+        if (own && site === payingSite && waiting) finish();
+        return;
+      }
       // This tab's hold, still hanging: it drops. Anyone else's install, or this tab's own landing after its hang
       // gave up (the brief version): watched.
       if (site === payingSite && own && mine && real && waiting) waiting = false;

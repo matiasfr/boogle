@@ -6,7 +6,8 @@
 // Nothing here is sent or saved, and the simulation reads none of it.
 import { leg, line, shed, steel, trains, type ReadWorld } from '../../sim/railway-rows.ts';
 import { line2Trains } from '../../sim/railway-queries-line2.ts';
-import { LINE2, RAIL_LINES, legBuilt } from '../../sim/railway-lines.ts';
+import { CARGO_SLOT, LINE2, RAIL_LINES, legBuilt } from '../../sim/railway-lines.ts';
+import { TRAIN_PHASE } from '../../sim/railway-train.ts';
 import { tableFree, tableOpen, upgradePool } from '../../sim/railway-queries-works.ts';
 import { RAIL_LEGS, TRADE_LINES } from '../../sim/railway-route.ts';
 import { SERVED_LEGS, tradeOpen, tradeSwapRefusal } from '../../sim/railway-queries-route.ts';
@@ -56,6 +57,8 @@ export function roomFacts(w: ReadWorld, tick = Infinity, site: 0 | 1 = 0): RoomF
     boilerFitted,
     upgradeReady: site === 0 && sh.fitted >= 0 && sh.table === 1,
     wagonCoupled,
+    cargoState:
+      line(w, LINE2).cargo < 0 ? undefined : trains(w)[CARGO_SLOT]!.phase === TRAIN_PHASE.SHED ? 'rolling' : 'running',
     // The roll-out owns the table from the commission until the wagon has coupled.
     tableBusy: site === 0 && sh.ready >= 0 && !wagonCoupled,
     steelHome: sh.steel >= 1,
