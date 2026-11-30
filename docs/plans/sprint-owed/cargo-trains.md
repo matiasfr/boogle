@@ -21,3 +21,11 @@ The implementation went in as the catalog and movement rules, material ownership
 - Recheck pre-commission routes, material witnesses, pressure on the return block and the first fitted departure. Inspect simple and full routes with one player and with two clients around rollout and siding re-entry. Verify multiplayer crate support and the actual sound on desktop and phone. Typecheck and changed-file lint are the only completed checks. All runtime, replay, level, performance and device observations remain open.
 
 A loading train first yields to through traffic. After two standard dwells (100 ticks from arrival), a waiting train gets the next safe merge. New homeward approaches can be held at 297.4 m while passenger legs already committed through the points finish. Check this signal with consecutive passengers, an occupied Village and a late join during the wait.
+
+## Sprint-end review fixes
+
+- At the Stack rack, check the cargo board before and after its saved section is laid. It shows the reserved section while the rack can take some of its load and goes blank when the spares must return Home. Returning spares also leave the passenger boards’ allocation alone.
+- Restore now rejects a checkpoint whose total spare logs on leg racks exceeds the room’s recorded cargo log deliveries.
+- An accepted part 7 purchase records `cargo train commissioned` in the playtest report. The loop records it as activity. The steel bot and the longer-boiler acceptance checkpoint still follow the boiler fit.
+- The reviewer measured full-fleet merge waits in simulation ticks. Cargo waited a median of 541 and a maximum of 755. Passengers waited a median of 0 and a maximum of 108. No train starved in that run.
+- Separate board finding for follow-up: in a constructed passenger state, a train carrying only gift rails for Stack section 1 displayed “2”. Its saved `giftBill` prevented unloading at section 2. The board counts those rails as ordinary kit when allocating numbers.

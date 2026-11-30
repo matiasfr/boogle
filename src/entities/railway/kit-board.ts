@@ -9,11 +9,12 @@ import type * as THREE from 'three/webgpu';
 import type { OwnedView } from '../../render/owned-view.ts';
 import { signBoard, type SignBoard } from '../../render/sign-board.ts';
 import { RAIL_LINES } from '../../sim/railway-lines.ts';
+import { spareDrop } from '../../sim/railway-cargo.ts';
 import { LINE_SLOTS } from '../../sim/railway-trains.ts';
 import { TRAIN_PHASE, trainAlong } from '../../sim/railway-train.ts';
 import { RAIL_LEGS } from '../../sim/railway-route.ts';
 import { trainStops } from '../../sim/railway-queries-trains.ts';
-import { legKitDrop, legRow, legsServed, legYard } from '../../sim/railway-queries-route.ts';
+import { legKitDrop, legKitRoom, legRow, legsServed, legYard } from '../../sim/railway-queries-route.ts';
 import { aperture, train, type ReadWorld } from '../../sim/railway-rows.ts';
 
 export const PLATE_LOOK = { ground: '#fff3d6', ink: '#2a1c10' };
@@ -80,9 +81,27 @@ function lineMarks(w: ReadWorld, tick: number, line: number, out: Map<number, st
   const k = legsServed(w, line)[0] ?? -1,
     carriers: { slot: number; logs: number; rails: number; eta: number }[] = [];
   const rackS = k < 0 ? 0 : (trainStops(w, line)[legKitDrop(w, line, k)] ?? 0);
+  let reservedLogs = 0;
+  let reservedRails = 0;
   for (const slot of LINE_SLOTS[line]!) {
     const t = train(w, slot);
     if (t.phase === TRAIN_PHASE.SHED || t.logs + t.rails <= 0) continue;
+    if (t.spareBill) {
+      if (spareDrop(w, t.spareBill) < 0) continue;
+      const dest = (t.spareBill - 1) % RAIL_LEGS.length;
+      const { rack } = legKitRoom(w, line, dest);
+      const logs = Math.min(t.logs, rack.logs);
+      const rails = Math.min(t.rails, rack.rails);
+      if (logs || rails) {
+        out.set(slot, String(legRow(w, dest).laid + 1));
+        // Only this bill can take the spares. Returning stock cannot displace a passenger's kit board.
+        if (dest === k) {
+          reservedLogs = logs;
+          reservedRails = rails;
+        }
+      }
+      continue;
+    }
     if (!t.legKit) {
       out.set(slot, STEEL_MARK);
       continue;
@@ -102,8 +121,8 @@ function lineMarks(w: ReadWorld, tick: number, line: number, out: Map<number, st
       n -= d;
     }
   };
-  fill('logs', row.logs + row.rackLogs + row.heldLogs, row.laid);
-  fill('rails', row.rails + row.rackRails + row.heldRails, row.laid);
+  fill('logs', row.logs + row.rackLogs + row.heldLogs + reservedLogs, row.laid);
+  fill('rails', row.rails + row.rackRails + row.heldRails + reservedRails, row.laid);
   // A yard leg's kit this line brings (line 2's to High Gorge) is behind its yard and its own line's trains.
   if (leg.line !== line) {
     const yard = legYard(w, k);

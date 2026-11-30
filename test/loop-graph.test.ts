@@ -25,6 +25,7 @@ import { beatsOf } from '../dev/playtest/beats.ts';
 import { RAIL_STOPS, railSegmentOptions } from '../dev/look/segments.ts';
 import { RAIL_GATES, RAIL_GRANTS, RAIL_LEGS, legFrame } from '../src/sim/railway-route.ts';
 import { LINE_SLOTS } from '../src/sim/railway-trains.ts';
+import { LINE2 } from '../src/sim/railway-lines.ts';
 
 const generic = new Set<string>(GENERIC_OPS);
 const owned = new Set(NODES.flatMap((n) => n.ops));
@@ -273,8 +274,9 @@ function markNames() {
   const names = new Set<string>();
   for (const op of RAIL_ACTIONS)
     for (const [name] of railwayActionMarks({ op } as unknown as RailwayIntent, 1, true)) names.add(name);
-  for (const [name] of railwayActionMarks({ op: 'rail.install', site: 0, line: 1, part: 1, revision: 0 }, 1, true))
-    names.add(name);
+  for (const part of [1, 2, 7] as const)
+    for (const [name] of railwayActionMarks({ op: 'rail.install', site: 0, line: LINE2, part, revision: 0 }, 1, true))
+      names.add(name);
   // A world with every line-one and line-two job funded and laid, the forge lit and the trains unlocked, or none of it
   // (ECS M11), and Ring Island's steel works lit with steel home (build 2). The Works and the gap stay at their defaults.
   // The marks read its rows (M12).

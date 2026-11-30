@@ -86,8 +86,8 @@ export function checkRoute(w: World) {
     if (!legReached(w, k) && (r.laid || r.logs || r.rails || r.heldLogs || r.heldRails)) bad('leg before it opens');
     if ((r.loadedLogs || r.loadedRails) && !legKitMayLoad(w, k)) bad('leg kit before its leg');
   });
-  const giftOut = w.get(Rail, w.single(Rail))!.giftOut;
-  if (giftOut !== giftInTransit(w)) bad('gift output');
+  const rail = w.get(Rail, w.single(Rail))!;
+  if (rail.giftOut !== giftInTransit(w)) bad('gift output');
   const thanksMax = thanksStep(w) + 1;
   const lifts = RAIL_LEGS.map(() => ({ logs: 0, rails: 0 }));
   let queued = 0,
@@ -131,7 +131,7 @@ export function checkRoute(w: World) {
       lifts[a.liftLeg]!.rails += a.legRails;
     }
   });
-  if (queued > rideableLogs(w) || stone > w.get(Rail, w.single(Rail))!.stoneRack) bad('queued gift attribution');
+  if (queued > rideableLogs(w) || stone > rail.stoneRack) bad('queued gift attribution');
   if (rails > MAX_RESERVED_RAILS || rails > haltYardStock(w, VILLAGE_YARD, 2)) bad('Village rail attribution');
   if (quarry > haltYardStock(w, QUARRY_YARD, 0) || quarryStone > haltYardStock(w, QUARRY_YARD, 1))
     bad('Quarry gift attribution');
@@ -159,8 +159,10 @@ export function checkRoute(w: World) {
     giverList(c.giftGivers).some((i) => i >= accounts)
   )
     bad('Camp cart manifest');
+  let spareRackLogs = 0;
   RAIL_LEGS.forEach((leg, k) => {
     const row = legRow(w, k);
+    spareRackLogs += row.spareRackLogs;
     if (row.heldLogs !== lifts[k]!.logs || row.heldRails !== lifts[k]!.rails) bad('leg held');
     const reached = legOpen(w, k) ? leg.sections.slice(0, row.laid + 1) : [];
     if (
@@ -171,6 +173,7 @@ export function checkRoute(w: World) {
     )
       bad('leg rack');
   });
+  if (spareRackLogs > rail.spareOut) bad('leg rack spare log attribution');
   // A train's `legKit` mark stands exactly while it carries a leg's kit: on a line serving a leg reached, or one whose
   // kit rides ahead (its leg before reached), with cargo aboard (steel first, call 64: the mark is what keeps the
   // works' kit and a leg's apart).

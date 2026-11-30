@@ -5,6 +5,8 @@ import { kitMarks } from '../src/entities/railway/kit-board.ts';
 import { spareDrop } from '../src/sim/railway-cargo.ts';
 import { Leg, Train } from '../src/sim/railway-components.ts';
 import { CARGO_SLOT, LINE2 } from '../src/sim/railway-lines.ts';
+import { giftBillId } from '../src/sim/railway-queries-route.ts';
+import type { ReadWorld } from '../src/sim/railway-rows.ts';
 import { LINE_SLOTS } from '../src/sim/railway-trains.ts';
 import { TRAIN_PHASE } from '../src/sim/railway-train.ts';
 import { buildSeedWorld, rail, restore, stopsOf } from './helpers/rail.ts';
@@ -32,7 +34,10 @@ test('a spare manifest returning Home advertises no build section', () => {
     depart: t,
   });
   assert.equal(spareDrop(w, car.spareBill), -1);
-  assert.equal(kitMarks(w, t).get(CARGO_SLOT), undefined);
+  const view = w as ReadWorld;
+  assert.equal(kitMarks(view, t).get(CARGO_SLOT), undefined);
+  car.spareBill = giftBillId(w, 0);
+  assert.equal(kitMarks(view, t).get(CARGO_SLOT), '3');
 });
 
 test('restore refuses rack spare logs in excess of the room delivery witness', () => {
@@ -46,5 +51,5 @@ test('restore refuses rack spare logs in excess of the room delivery witness', (
 
 test('a cargo purchase does not record a longer boiler installation', () => {
   const marks = railwayActionMarks({ op: 'rail.install', site: 0, line: LINE2, part: 7, revision: 1 }, 1, true);
-  assert.ok(marks.every(([name]) => name !== 'boiler installed'));
+  assert.deepEqual(marks, [['cargo train commissioned', { by: 1, mine: true, authority: 'server' }]]);
 });

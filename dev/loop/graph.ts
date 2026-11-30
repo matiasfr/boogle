@@ -245,6 +245,7 @@ export const ACTIVITY_MARKS: readonly RegExp[] = [
   /^footing shouldered$/,
   /^steel kit taken$/,
   /^works fed$/,
+  /^cargo train commissioned$/,
   // The halt yards: putting spares in a bay and taking them out again.
   /^yard (left|taken)$/,
   // The greybox route's frame feed (rail.legStock): each section's carries, as `deposit` is a station's.
