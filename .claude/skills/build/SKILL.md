@@ -81,10 +81,14 @@ that writes the plan carries it out, so it can change the plan when a step turns
     step rebased again and reran its bot run and ship check for two unrelated merges).
 11. **A test must be able to fail.** See a regression or proof test fail once on the code without your change (or with
    its subject broken) before you trust its pass. Assert exact values and compare with the source of truth (the server,
-   the sim), not "more than zero" or "same as before", and run the real step in between. In a fix round, make the least
-   change that turns the reviewer's tests green; when the defect is one writer of a value several paths write, check
-   every writer in that pass (24 November: a reconnect proof passed with the inventory stuck at zero, and one rider snap
-   took three review rounds, a narrower case each time; rule 70 in docs/agents/orchestrator-state.md).
+   the sim), not "more than zero" or "same as before", and run the real step in between. In golden and lifecycle tests,
+   assert intermediate transition states (e.g. hidden/unmounted state before remount, frame-separated state changes) and
+   exact identities rather than counts or final state alone; whenever a new unit test uses `sourceModule`/`sourceFunction`,
+   register its reach in `dev/ci/unit-select.ts` (`UNFOLLOWED`) before running `ship-check` (29 November: two golden
+   branches took review fix rounds on count/final-state-only checks and a wake-card test missed `UNFOLLOWED`). In a fix
+   round, make the least change that turns the reviewer's tests green; when the defect is one writer of a value several
+   paths write, check every writer in that pass (24 November: a reconnect proof passed with the inventory stuck at zero,
+   and one rider snap took three review rounds, a narrower case each time; rule 70 in docs/agents/orchestrator-state.md).
 12. **Jump landings load first.** A jump-in `land` (`src/world/railway-jump.ts`) in a greybox area that mounts by
    distance (the AREAS list in `src/entities/route-greybox/index.ts`) keeps the spawn: arrival probes the surface before
    the area is resident. Leave such a stage unlanded, as `canopy-reached` is, unless your step makes arrival wait for
