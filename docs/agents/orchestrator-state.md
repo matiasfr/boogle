@@ -10,7 +10,6 @@ The one record of who is running what, and what the eight-job limit is counted f
 
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
-| Sprint end: take the Becsy package, runtime and probes out of the tree; keep the frozen predecessor fixtures and the three test fixes | The engine foundation | codex/sprint-ecs-out | the orchestrator session, the pilot’s own thread, Codex Astra high | 2026-11-30 23:07 | removing |
 | Sprint end, steps 2 and 4: one world bump (v99 to v100), fixtures once, then the full check, the server suite, `test:net` and the scenarios; fixes upkeep failures, reports rule faults by effort | The sprint | codex/sprint-end-suites | the orchestrator session, Codex Astra high | 2026-11-30 23:07 | running; the first full test run of the sprint |
 | Sprint end, step 3: independent review of the seat hold at Home (a failing test per suspected defect, kept on its branch, nothing landed) | Friends drop in | codex/sprint-review-seat-hold | the orchestrator session, a fresh Codex Astra high reviewer | 2026-11-30 23:07 | reviewing |
 | Sprint end, step 3: independent review of cargo trains | Cargo trains | codex/sprint-review-cargo | the orchestrator session, a fresh Codex Astra high reviewer | 2026-11-30 23:07 | reviewing |
