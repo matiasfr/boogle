@@ -28,7 +28,7 @@ export function townReadyCue(owner: OwnedView, at: Point, faceYaw: number) {
         g.fillStyle = '#fff';
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.fillText(lines[0]!, cw / 2, ch / 2, cw * 0.94);
+        g.fillText(lines[0]!, cw / 2, ch * 0.62, cw * 0.94);
       },
     },
   );

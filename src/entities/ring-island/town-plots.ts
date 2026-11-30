@@ -34,7 +34,8 @@ export function createRingPlot(owner: OwnedView, ground: IslandGround) {
   const entry = ringAt(46800, -1100);
   const x = entry.x / 100,
     z = entry.z / 100;
-  const cue = townReadyCue(owner, { x, y: ground.islandH(x, z), z }, yaw);
+  const foot = summitPathFoot();
+  const cue = townReadyCue(owner, { x, y: ground.islandH(x, z), z }, Math.atan2(foot.x - x, foot.z - z));
   const plots = [
     createPlot(owner, ground, 16, ringPlotTargets, cue),
     createPlot(owner, ground, 17, ringPlotTargets, cue),

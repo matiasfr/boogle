@@ -1156,7 +1156,7 @@ export async function createRailwayLine2(
       convertedShown = railRow(rd.world()).convertedRails;
       boiler.resync();
     },
-    update(dt: number, markIntake: (frame: StationRun) => void) {
+    update(dt: number, markIntake: (frame: StationRun, takesLogs: boolean) => void) {
       switchCamera.update(dt);
       // The frame's rows: the world is read once, here, and so is the tick; nothing below holds a row across a call
       // that can run a rule (depositLine2 is the last thing this does).
@@ -1450,7 +1450,7 @@ export async function createRailwayLine2(
         uiSound('tick');
       } else if (!arrived) nudged = false;
       if (pathOpen && fg.used < LINE2_FORGE.logs && carry > 0) {
-        markIntake(forgeFrame);
+        markIntake(forgeFrame, true);
         if (unload <= 0 && near(forgeFrame.x, forgeFrame.z)) {
           if (adapter.depositLine2('F', 1, 0)) unload = layout.TUNE.unloadS;
           return;
@@ -1465,7 +1465,7 @@ export async function createRailwayLine2(
       if (job.start >= 0 || owed) return;
       const wantsLogs = carry > 0 && job.stock < spec.bill[0];
       const wantsRails = railsCarry > 0 && job.railStock < spec.bill[1];
-      if (wantsLogs || wantsRails) markIntake(frame);
+      if (wantsLogs || wantsRails) markIntake(frame, wantsLogs);
       if (unload > 0 || !near(frame.x, frame.z)) return;
       if (wantsLogs && adapter.depositLine2(spec.id, 1, 0)) unload = layout.TUNE.unloadS;
       else if (wantsRails && adapter.depositLine2(spec.id, 1, 2)) unload = layout.TUNE.unloadS;

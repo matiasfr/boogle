@@ -27,7 +27,7 @@ const ui = {
 };
 
 const chip = (t: Interactable) =>
-  `<span class="prompt-chip${t.blocked ? ' blocked' : ''}">${glyph('interact')}<span>${t.verb}</span></span>` +
+  `<span class="prompt-chip${t.blocked ? ' blocked' : ''}">${glyph('interact')}<span>${t.verb}</span>${t.directionTo ? '<span class="prompt-direction" aria-hidden="true">&#x279c;</span>' : ''}</span>` +
   (t.blocked ? `<span class="prompt-why">${t.blocked}</span>` : '') +
   // A second control (hands.ts, `also`), small, over the chip; on touch its button carries the word (prompt.css).
   (t.also ? `<span class="prompt-chip prompt-also">${glyph(t.also.action)}<span>${t.also.verb}</span></span>` : '') +
@@ -83,6 +83,19 @@ spawn({
     const visible = !behind && x > 0 && x < view.w && y > 0 && y < view.h;
     root.hidden = !visible;
     if (!visible) return;
+    if (t.directionTo) {
+      const inView = (point: typeof onScreen) =>
+        !point.behind && point.x >= 0 && point.x <= view.w && point.y >= 0 && point.y <= view.h;
+      const rackVisible = inView(toScreen(t.directionTo.rack, onScreen));
+      const tip = toScreen(t.directionTo.pennant, onScreen);
+      const arrow = inner.querySelector<HTMLElement>('.prompt-direction')!;
+      arrow.hidden = rackVisible || inView(tip);
+      if (!arrow.hidden) {
+        const sign = tip.behind ? -1 : 1;
+        const angle = Math.atan2(sign * (tip.y - view.h / 2), sign * (tip.x - view.w / 2));
+        arrow.style.transform = `rotate(${angle.toFixed(3)}rad)`;
+      }
+    }
     const growing = 'growingPlot' in t && t.growingPlot === true;
     root.classList.toggle('growing-plot-prompt', growing);
     const anchorX = growing ? growingPromptX(x, inner.offsetWidth, view.w) : x;

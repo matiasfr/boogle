@@ -89,6 +89,18 @@ Sources named **leftovers**, **owner questions**, **round 4**, **backlog** and *
 
 **Counts (P1/P2/P3).** Fall / Camp 0/7/3 · Home 0/9/7 · Quarry / Far Head 1/5/5 · Crossing / Ring Island 1/4/4 · Stack / High Gorge 0/2/2 · Bell Rock 0/1/2 · West landing 0/3/0 · Canopy Town 0/2/2 · Port Quay 0/3/1 · White Wall 0/1/1 · Lantern Notch / Causeway 0/1/0 · Original Island / thanks card 0/2/1. Total 2/40/28.
 
+## Where the P1 and main-path P2 rows stand
+
+As of 30 November 2026, 12:06 UTC. The orchestrator keeps this table: a row moves when its job lands, in that turn’s bookkeeping ship, so no run has to work it out again from the merges. “Landed” means the fix or the observation is on main. Nothing here was tested on a device and nothing was listened to.
+
+| Stands | Rows |
+| --- | --- |
+| Landed | **Camp:** the landing board at 390 px (#3138). **Home:** the arrival board (#3138); the 10 templates and the garage’s “Nothing to build” (#3133); the room through an empty spell, a deploy and a restart, host half (#3135). **Quarry:** the works instructions and the kiln’s prompt before the throat seam (#3142, with the breaker-to-kiln walk in #3140). **Ring Island, High Gorge, Bell Rock, West landing, Canopy, Port Quay:** every bracketed template (#3133). **High Gorge:** the barrier plate (#3139). **West landing:** the reload beside a friend (#3137); the rail bed (#3139). **Sound** at the Camp, Home, the Quarry’s second jump, Ring Island and the card: audited (#3130), six P2 and four P3 gaps filled (#3134, #3143); the listening is his ([sheet](alpha-listening-sheet.md)). |
+| A job is running or in CI | **Both P1s** (`codex/alpha-bot-run`): the Quarry jump is closed by a segment through Q4; the joined run to the thanks card is open. **Town boards at phone size** (`codex/alpha-town-boards-390`): Home’s plot board, Ring Island’s ramp plaque, Canopy’s copper line, Port Quay’s salt count. **Camp:** the “Logs full” pointer (`codex/alpha-logs-full-cue`); the 568 × 320 controls (`codex/alpha-landscape-hud-stop-hold`, with Home’s held stop request). **Quarry:** the gate and forge cuts (`codex/alpha-portrait-cuts`). **The late route’s single-page proofs** (`codex/alpha-proofs-late`): Lantern Notch and the Causeway, the thanks card on one page, Ring Island’s map table and signal, Station 5’s cart status, the Wall’s step side and board. |
+| Open, needs a second player | **Crossing:** the leaf strike, the wagon’s last four and the rivet. **Quarry:** the reward cards on both clients. **Port Quay:** a second player through a Roundhouse buy, bring and install. **White Wall:** the lap with a late friend. **Thanks card:** Close on two pages. **Home:** a friend leaving with cargo and returning (step 8). |
+| Open, needs a quiet machine | **Camp:** touchdown to the first log at 1×; the arrival stutter. **Home:** the Roundhouse’s timing; the reload while standing on a moving train. **Quarry:** the 24-rail cart’s time. Step 7’s HOTBOX readings. |
+| Open, needs a device or his session | **Camp:** the iPad checks; the iPhone Air freeze. **Home:** Nearby on iPhone; real touch Install. A guest followed from the forge cue to the breaker. |
+
 ## Already fixed or superseded
 
 - The full-back cue, touchdown title/tree cues and first-deposit crop landed (#2872, #2880, #2889). The Camp rack heading and painted 8/24 fit in their tested views (#2897, #3009). The landing-camera crop is a different shot.

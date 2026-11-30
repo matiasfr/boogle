@@ -48,7 +48,9 @@ export function outerTownBoards(
   // Placeholder building names, board text and interactions for the owner.
   const boards = names.map((name, i) => {
     const kind = kinds?.[i] ?? first + i,
-      p = point((kinds ? i < kinds.length - 1 : i === 0) ? -1.2 : 1.2, 4, 0);
+      side = (kinds ? i < kinds.length - 1 : i === 0) ? -1 : 1,
+      p = point(side * 1.2, 4, 0);
+    const labelSize = hub === 4 ? { w: 3.2, h: 3.3, faceX: side * 0.6 } : undefined;
     const begin = () => {
       release();
       held = kind;
@@ -67,12 +69,13 @@ export function outerTownBoards(
         prefab: 'town.choice-board',
         pos: [p.x, p.y, p.z],
         rot: [yaw, 0, 0],
-        params: { kind },
+        params: labelSize ? { kind, faceHeight: labelSize.h } : { kind },
         labels: { label: 'offer' },
       },
       {
         owner,
         texts: { offer: [name] },
+        labelSize,
         paintLabel: paintBoard,
         handlers: { 'town.plot-buy': () => [action] },
       },

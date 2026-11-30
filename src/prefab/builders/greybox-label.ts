@@ -30,8 +30,17 @@ export function makeGreyboxLabel(
   a: Extract<Attach, { kind: 'label' }>,
   lines: readonly string[],
   painter: typeof paint = paint,
+  face?: { w: number; h: number; faceX?: number },
 ) {
-  const s = signBoard(undefined, { w: a.w, h: a.h, px: 1024, foot: a.at[1], posts: a.posts ?? 'two', wood: '#5d6063' });
+  const s = signBoard(undefined, {
+    w: a.w,
+    h: a.h,
+    ...face,
+    px: 1024,
+    foot: a.at[1],
+    posts: a.posts ?? 'two',
+    wood: '#5d6063',
+  });
   painter(s, lines);
   s.painted();
   s.mesh.name = 'route-greybox:sign';
