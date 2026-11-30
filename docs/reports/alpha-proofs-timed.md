@@ -38,13 +38,16 @@ Median **16.325 s desktop** and **16.324 s portrait**. These are scripted walks 
 
 Pending the empty bot queue.
 
-## 6. Home Roundhouse Install
+## 6. Home Roundhouse Install — passes
 
-Pending.
+`node .look/timed-single.ts garage --real` used the existing garage rollout input sequence with timestamps, at 1200 × 750 on `cradle-fitted`. The Install hold began at tick 5028, the accepted upgrade appeared at 5041, the rollout began at 5091, the loaded turn completed at 5188, and the wagon was clear of the table on line 2 at 5230. The accepted ready tick was 5231. Hold to visible rollout finish took **20.21 s** on the page, or 202 rule ticks (20.2 s). The loaded turn carried the wagon without reversing. Load 2.03 → 2.90, shared true. Over the health-and-action sample, the world advanced 27.50 s against 27.54 s on the page, a 0.041 s deficit. WebGPU completed frames with no graphics errors.
+
+[Rollout still](alpha-proofs-timed/home-rollout.png) shows the player beside the clear turntable and the red engine and cars on the track under the crane.
 
 ## 7. Home moving line 1 train reload
 
 Pending.
 
 Not tested on a device.
+
 
