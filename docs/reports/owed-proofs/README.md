@@ -329,3 +329,5 @@ Not tested on a device.
 [Starting flow and guide framing on HOTBOX](2026-11-29-starting-flow-and-guides.md)
 
 [Home's Round and Grant C8 on HOTBOX](2026-11-29-home-round-and-grant-c8.md)
+
+- [Crossing ray from the west deck edge, reduced motion and reconnect · HOTBOX · 2026-11-30](2026-11-30-crossing-ray.md)
