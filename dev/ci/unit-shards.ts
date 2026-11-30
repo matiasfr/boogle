@@ -2,9 +2,10 @@
 // Whole-file seconds rounded up from CI (docs/research/ci-unit-shard-time.md).
 // Missing/new files cost 1s until measured, unless they are numbered splits of a measured suite.
 // Every discovered file is assigned, regardless of this table.
+import SECONDS from './unit-weights.json' with { type: 'json' };
+
 export const CI_UNIT_SHARDS = 14;
 export const CI_UNIT_CONCURRENCY = 3;
-import SECONDS from './unit-weights.json' with { type: 'json' };
 
 const SPLIT_SUFFIX = /-\d+$/;
 
@@ -40,12 +41,12 @@ export function defaultUnitWeight(
     if (direct !== undefined) return direct;
     const key = weightKey(file);
     const base = key.replace(SPLIT_SUFFIX, '');
-    if (base !== key) {
-      const family = families.get(base);
-      const baseSeconds = family && family.measured > 0 ? family.measured : measured(`test/${base}.test.ts`);
-      if (baseSeconds !== undefined) return Math.max(1, Math.ceil(baseSeconds / Math.max(2, family?.total ?? 2)));
-    }
-    return 1;
+    if (base === key) return 1;
+
+    const family = families.get(base);
+    const seconds = family && family.measured > 0 ? family.measured : measured(`test/${base}.test.ts`);
+    if (seconds === undefined) return 1;
+    return Math.max(1, Math.ceil(seconds / Math.max(2, family?.total ?? 2)));
   };
 }
 
