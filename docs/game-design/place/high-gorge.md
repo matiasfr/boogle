@@ -3,7 +3,7 @@
 [Place overview](../place.md)
 
 **The stack line to High Gorge, a greybox (12 November 2026; [greybox-route](../../plans/greybox-route.md), leg 1 step
-4).** Every label below is a placeholder, grey and readable, with no sound or effect. **On Ring Island** the tracks
+4).** **On Ring Island** the tracks
 divide two bills: the steel works east (its sign now headed "STEEL WORKS", the counts under it) and the line on west.
 At both platforms, four crossboards at each end sit on a dark timber sill over packed earth. The long boarding surface stays pale between the ends.
 On the west platform stand a rack with a "KIT 1" plate, an empty frame 7 m north of it and a bill sign: "LINE TO HIGH
@@ -38,15 +38,13 @@ across both tracks, beside the crossover lever. The east ramp stands even while 
 the first two passed heads keeps its platforms for one more section, then only a signal post between the tracks ("SIGNAL / TRAIN
 AHEAD", its arm red while a train is held there); the third stays as a request stop both ways. **High Gorge:** two
 40 m platforms in the split, buffers, a concourse behind them, a gangway to the north wall and a stair of four long
-flights with pale parapets up to the rim, 81 m above; on the rim a post, "POWERED PICK / NOT YET" until the fourth
-section is laid, then **Take the powered pick**. Behind the south platform a red barrier, "BARRIER: THE INCLINE",
-which reads "Needs the powered pick" and then "No line beyond yet" (the incline is leg 2). West of the gangway a pad
+flights with pale parapets up to the rim, 81 m above; on the rim a post reads "POWERED PICK" with "NOT YET" until the fourth section is laid, then "TAKE IT" until picked up and "TAKEN" afterwards. The pickup offers **Take the powered pick**. The red barrier stands on the incline's first frame. Its board reads "BARRIER: THE INCLINE" with "NEEDS THE POWERED PICK", "SHUT" or "OPEN". West of the gangway a pad
 with two grey boxes, three staked plots and a board is the stand-in town. A slipway climbs from the split's water to
 the gangway. The stacks themselves are the horizon's shapes, made solid while you are within 400 m. **The halt
 map** (step 4b, 12 November) shows the stack line from the rivet on, on every display: solid teal to the line's end,
 dashed on to a dim **High Gorge**, a small square (the building frame) before the name of the stop the frame stands
-at: Ring Island, then the head, a lit stop named **Stack railhead**. The head before it is a plain dot while trains
-still stop there. With High Gorge open its name lights and the third head reads **Stack halt** (placeholder names).
+at: Ring Island, then the head, a lit stop named **Stack head 1**, **Stack head 2** or **Stack head 3**. The head before it is a plain dot while trains
+still stop there. With High Gorge open its name lights and the third head reads **Stack head 3**.
 Trains on the stack line are drawn on its track. The leg is drawn short (30% of its run west, 22% of its run north
 from Ring Island) so the Home island's stops stay apart; names and marks are the size they were, and the Home
 island is drawn 16% to 36% smaller on five of the six displays. Each head's platform and High Gorge's north platform

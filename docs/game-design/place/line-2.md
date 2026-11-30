@@ -103,9 +103,7 @@ a bent with `head`) or crossover (Far Head's, Ring Island's), and a train Q7 tur
 track instead of jumping across (it once jumped 4 m for a tick). The levers of the **Railhead** (east: way home, live
 once Q7 is laid, sliding with the railhead and offering no prompt while it moves; west: chained until the rivet) and
 **Ring Island** (east: way home, live from the rivet; west: chained) are drawn on those platforms; a chained lever's
-plaque names the halt that opens next. Not yet: the laying machine does not travel out onto the deck (it stays parked
-at the pier head while the deck drops in, then leaves the scene once Q7 is laid: line 2 runs through where it stood), the halt displays' map keeps v26's six stops (the Railhead's and Ring
-Island's names do not fit the 320 x 256 faces beside the Pier's). Not tested on a device.
+plaque names the halt that opens next. The laying machine stays parked at the pier head while the deck drops in, then leaves the scene once Q7 is laid: line 2 runs through where it stood. The halt displays name the Railhead once Q7 is laid and light Ring Island once the rivet is struck. Not tested on a device.
 
 **The railhead and the gap (11 November 2026, R4b; step 4b; calls 14, 16, 49, 51).** Once Q7 is laid line 2 runs on
 from the pier head over **bents 7-13** (u 140-260 m, bowing down 4% to 14.7 m), and every metre a train can stand on has
@@ -177,8 +175,7 @@ counterweight's dip), and is never pinned.
 **The pennant (11 November, owner: "it should maybe be on it's own pole").** The cream pennant that makes the raised leaf
 readable from Home is not on the leaf: it flies from its own fixed pole on a footing in the sea beside the hinge pier
 (island side, out past the Way's left edge), never moves, and stays up after the Meet. Local presentation, no collider.
-**Not built yet:** the splash, the creak on the pawl, the lit bracket, the rivet's glint, and a tumble for the one walked
-clear. Not tested on a device.
+The rivet glints once the leaf lands. Not tested on a device.
 
 **The island halt's foot crossing (12 November 2026; [ring-island-crossing](../../plans/ring-island-crossing.md), steps 1
 and 2).** The two platforms at Ring Island are joined by a walked way over both tracks at their south end (the Way's
@@ -187,7 +184,7 @@ rail tops, and a band of timber planks 2.4 m wide runs between the landings acro
 for the wheels. The platforms proper now start 6.6 m further north; a standing train's tail stops short of the ramps,
 also with the fourth car. Nothing marks it but the timber (no sign, prompt or control), as at the Quarry's and Far
 Head's crossings. The kerb jump out of the bed still works and stays the short way; trains run over the planks at line
-speed and still shove whoever is on them (the fender is the next step, not built). Local scenery and static colliders:
+speed and still shove whoever is on them. Local scenery and static colliders:
 no state, no sync. Serves DESIGN.md 7 and 11. Not tested on a device.
 
 **The steel works, a greybox (12 November 2026; [ring-island-build2](../../plans/ring-island-build2.md), V1).** On the
@@ -198,7 +195,7 @@ the open deck between the tarp and the shed. Once the rivet is struck a bill sig
 stacks put them on your back ("Your back is full" when it is); **Feed the works** at the doorway puts your logs and
 rails into the bill, and with an empty or wrong back shows blocked with "Bring logs or rails". When the bill is full the
 server lights the works: the sign reads "lit  steel n/12" and orange steel blocks appear on the rack, up to six, for
-the next train's kit car. Every label here is a placeholder. No sound or effect yet. **The objective line (18
+the next train's kit car. The sign is headed "STEEL WORKS". **The objective line (18
 November 2026; owner: "Name the step").** From the rivet until line 2 wears the longer boiler, the play record's
 objective line (not drawn on screen, as everywhere) names the steel loop's step instead of the stack line's section:
 nothing in the yard or the bill yet, "Light Ring Island's steel works. Ride line 2 to the island; the train brings its

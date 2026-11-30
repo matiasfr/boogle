@@ -71,6 +71,7 @@ so spending cannot undo either. Bay 150° is open from stage 2 and holds the poo
 most of it from the post, so a low token pallet at the old apron position shows up to six blocks from that same
 pool. Both lose blocks when steel is spent; neither is a second stock. New solids clear an overlapping player first.
 Later route steel bills and footing demand are still offline stand-ins; this step adds no route or per-line trade.
+The owner suspended Garage G-f and step 4 of the shared pool on 30 November ([alpha wrap-up](../../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort)).
 Proof and remaining limits: [Garage choices, step 3 as built](../../plans/garage-choices.md#7-steps).
 
 **Quick or Strong, a line at a time (24 November, garage step 4).** Once a new line can be built on, the room fits it
@@ -85,11 +86,11 @@ its Engine tab. **The trade's tiles:** a trade line's Engine tab has Quick boile
 boiler (20 m/s, one more car) side by side. Before the line is paid both read "STEEL n/1" or Ready; the first fit costs
 1 steel from the pool. The pick holds through the last lay of every built leg the line carries kit for. On the bay
 line this is Bell–Canopy's third lay. On the north–south line the incline is already laid when the trade opens.
-During the build the other tile reads "Held while the line builds". Selecting it shows "Held until the line is laid"
-and withholds Install. After completion the tile reads "Swap (once)" and the room can re-pick for free. After the
-re-pick the other tile reads "Re-pick used" and Install is withheld. The
+During the build the other tile reads "Locked while building". Selecting it shows "Locked in until this line's laid."
+and withholds Install. After completion the tile reads "Free swap (once)" and the room can re-pick for free. After the
+re-pick the other tile reads "Swap used" and Install is withheld. The
 readouts are top speed, cars it pulls (2, or 3 with Strong) and "Kit a trip" (1 section, or 2 with Strong) while a leg
-the line's trains carry kit for has two or more sections to lay; otherwise that row reads "Nothing to build" (always on
+the line's trains carry kit for has two or more sections to lay; otherwise that row reads "No multi-section haul" (always on
 the north–south line today, and on the bay line from leg 3's second lay). Cars has the four seats; Cargo the kit car
 (Installed) and the "Kit flatbed" (Installed on Strong, Later otherwise). The install moment is line 2's large one: the
 Quick barrel or the standard barrel lifted from the stand, its wheels running up from the line's row before the fit.
@@ -107,7 +108,7 @@ car first, then the flatbed. So a train held at a railhead stands with an empty 
 Strong hold's cue. When a swap uncouples the flatbed with you on it, you are first set on the halt's platform. A restore, a late join
 and reduced motion get no beat. Strings and colours here are placeholders for the owner.
 
-**The Install (G3, 12 November; sole Home from X1):** the garage is the one way to install. With
+**The Install (G3, 12 November; sole Home from X1):** at Home, use the garage to install. The Port Quay garage also opens once the cave line is laid. Its table has its own selection, and fits apply to the same room-wide line. With
 steel home the garage opens on the Longer boiler and its button reads "Install". Holding it (the button, or Interact)
 for 1.2 s is the lift: the barrel rises off its stand on the jib's hook and swings over the engine, and letting go
 lowers it. While the Longer boiler is chosen and ready the table does not turn idly: the engine stays at the opening
@@ -129,9 +130,10 @@ Riders keep their seats. Not tested on a device.
 **The steel car, a greybox (13 November 2026; [fourth-car](../../plans/fourth-car.md), V1 and V2).** From v33 a line 2
 train that wears the longer boiler pulls one more car, last: a grey flatbed the kit car's size with an orange stripe
 down each side and four short black stakes, 7.4 m behind the passenger car, or 11.1 m behind on the train that has
-the footing wagon (so that train is four cars long and the others three; line 1 never has it). Its deck is flat and
-solid, with no seats: you can stand and ride on it, and "Request stop" works from it. Line 2 now stands 18.25 m
-along at the Village (it was 17.0 m), so the wagon train's steel car is off the table's deck, 0.18 m from the garage
+the footing wagon (line 1 never has it). Its deck is flat and
+solid, with no seats: you can stand and ride on it, and the "Request stop: <halt>" prompt works from it. Line 2 stands 21.65 m along at the Village,
+with the riders' coach behind the players' car. The coach move kept the freight positions, so the wagon train's steel
+car is off the table's deck, 0.18 m from the garage
 stand's nearer leg. **Coupling:** it comes on in the platform beat above: a second puff of white steam at the tail
 with the chimney's, the car there 0.4 s later, and a second clank from the tail 0.3 s after the engine's. A reload,
 a late join and reduced motion just show it. A train that joins from the shed grows it in with its other cars.

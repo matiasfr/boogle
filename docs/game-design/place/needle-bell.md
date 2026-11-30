@@ -12,7 +12,7 @@ The production bot now marks `hook taken` after the demo lands on t0, requires t
 
 Recent railway reloads now validate the remembered standing surface after its scenery mounts, including slabs.
 The hook implementation is unchanged. The placement is hidden behind the loading screen
-([first-run](../first-run.md), "Returning visit"); the hook's t2 downward-pull reload proof is not yet established.
+([first-run](../first-run.md), "Returning visit"); the hook reload fixture checks the return to t2 and the downward pull to t1.
 
 Only the finder gets a demonstration: 0.3 s after dismissing the hook card, standing on p2 with a clear body path automatically pulls them to t0. A friend online gets the hook card with no demo (or, if they were away, the shared-ability flourish) and chooses their own pulls. The demo never runs from a late join or a reconstructed unlock.
 

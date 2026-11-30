@@ -50,7 +50,7 @@ the 0.12 gain: confetti measured sRGB 93,13,3 (red), 3,81,33 (green), 2,61,94 (b
 now comes from `render/reward-particles.ts`, which applies the inverse gain itself (Place gifts, the railway
 boxes and the reveal's sparkle); the same burst reads 239,63,60, 56,213,109 and 35,131,240 against authored
 #ff4f4f, #4fdc7a and #2f8cff. Line two's hook device and winch drive now use `readableUnlit` / `readableGlow`
-like their Place originals: the hook gimbal went from 0,85,71 to 26,226,193, the jump device's value. Taking the hook device shows "You got the hook shot" through the
+like their Place originals: the hook gimbal went from 0,85,71 to 26,226,193, the jump device's value. Taking the hook device shows "The hook shot" / "Pull yourself to a ring." through the
 railway's one reveal queue, as the jump device does; before, it played only a sound. Box landing dust stays
 ordinary contact dust. Frozen stills only; not tested on a device.
 

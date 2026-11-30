@@ -4,8 +4,7 @@
 
 ### The wardrobe in the live game (9 November 2026, place-retirement T4)
 
-One personal wardrobe holds every wearable in the live game: the T1 conductor's hat and T2 scarf now, and later the
-shop's stock (T5), station boxes (C1) and secrets (F2). The catalog (names, lines, shapes, tiers, odds and fits) moved
+One personal wardrobe holds every wearable in the live game: the T1 conductor's hat, T2 scarf, shop stock (T5), station boxes (C1) and secrets (F2). The catalog (names, lines, shapes, tiers, odds and fits) moved
 verbatim to `src/render/cosmetic-parts.ts`; Place's `gifts.ts` reads the same one.
 
 - **What you own** is yours alone and saved in this browser for this world (`boogle.railway-wardrobe.v0:<rail
@@ -15,8 +14,7 @@ verbatim to `src/render/cosmetic-parts.ts`; Place's `gifts.ts` reads the same on
   on the head's centre, scarves at the neck, outfits on the chest. A partner who leaves takes their clothes with them.
 - **The T1 hat and T2 scarf** are worn as they arrive, when their reveal card is put away. A claim from an earlier
   visit is put on the first time the wardrobe hears of it; after that, what you wear is the wardrobe's.
-- **Try on, keep, wear, take off and swap** behave as in Place (`src/entities/wardrobe/state.ts`). Fine Prices (T5)
-  uses them; the curio shelf (C1) brings the rest.
+- **Try on, keep, wear, take off and swap** behave as in Place (`src/entities/wardrobe/state.ts`). Fine Prices (T5) uses them; the curio shelf displays finds.
 
 **Dressing from Pause (10 November).** Pause's You page (`src/entities/wardrobe/menu.ts`, [pause.md](../pause.md)) steps each slot with `cycleSlot(slot, dir)`: what you own in catalog order with Nothing at the left end, wrapping both ways, applied at once. The curio shelf's and the finders' bay's Swap prompts are gone; they are display only.
 
@@ -48,7 +46,7 @@ Station 1's board counts its 24 logs. When the last log goes in, the track layer
 - **The curio shelf** stands in the hall's front, facing the square: what you own of the boxes' gifts stands on
   it, the rest under dust sheets (and the two shapes that never come out of this run's boxes). A sheet comes off with a
   puff of cloth when a box's card is put away within 40 m. It is the display only: it has no prompts. You dress from Pause's
-  You page (owner, 10 November; its four "Swap" prompts went). The stowaway's slot came with C2 (below); the finders' bay comes with F2.
+  You page (owner, 10 November; its four "Swap" prompts went). The stowaway's slot came with C2 (below); the finders' bay displays F2's secret gifts.
   The shelf and bay furnishing now load prefab records; ownership, reveal effects, gift order, and crystal/find pegs stay the same (prefab step 9 follow-up).
 
 Sync: Personal Local in the wardrobe store (`opened`, `dry`, `got`); eligibility is the server's accepted completion.

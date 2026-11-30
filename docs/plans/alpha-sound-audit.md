@@ -1,6 +1,6 @@
 ﻿# Alpha sound audit
 
-Production route, traced from main `77b7c3f09`. The [wrap-up](alpha-wrap-up.md) asks for arrival and ending music. Neither state has a production caller. The act title already has a two-chord sting after the fall. Reward cards already have a separate fanfare on each eligible page, even when the second card waits behind the first.
+Production route, traced from main `77b7c3f09`. The [wrap-up](alpha-wrap-up.md) asks for arrival and ending music. Neither state had a production caller at that commit (both were added after this trace: the fall and the thanks card now start the route music; see [sound](../game-design/place/sound.md)). The act title already has a two-chord sting after the fall. Reward cards already have a separate fanfare on each eligible page, even when the second card waits behind the first.
 
 **Reading the tables.** L means only this player's page. S means a shared receipt, message or replicated transition reaches another eligible page. N means a nearby page can synthesize its own cue from a displayed pose, clock, contact or local alarm. N does not guarantee matching onsets. Work, Character and Social feed SFX. RTC denotes the separate live microphone playback path. Distance, voice limits, audio unlock and mute still apply. A verdict of `fires` traces a reachable generator, not a recorded output. A prompt thunk acknowledges the input before the server answers.
 

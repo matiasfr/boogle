@@ -5,14 +5,12 @@
 ### The shore: the west cove
 
 **The west cove is the shore (6 November).** The owner chose it over the plain grey-box coast ("I really like the cove. It
-looks a lot nicer."), so every Place entry has it: the default game, the production railway and the other Place variants
-share one terrain, one collision surface and one sea. The earlier `terrain=cove` flag, its `proto-place-cove` room, its
+looks a lot nicer."), so the current game has it, including when opened through the retired `?proto=place` address. The earlier `terrain=cove` flag, its `proto-place-cove` room, its
 prototype-card variant and the `coveView=shape|dry` art views are gone; there is no alternative coast. Its gameplay role is
 a vista and natural boundary beside the arrival climb, not a new reward destination or required route. From the first turn
 at world (813,10), the broad path leads toward (823,28) and town while the cove sits to the right. The low pocket remains
 physically accessible for an optional pause and return; no reward, directed side path or invisible barrier is added. The
-default playthrough bot walks the pocket beach dry and back up the climb as its first beat, which proves access, not
-newcomer motivation. [Round-six rationale](../../plans/terrain-pilot.md#round-6--gameplay-rationale-before-the-look)
+original cove proof walked the pocket beach dry and back up the climb. [Round-six rationale](../../plans/terrain-pilot.md#round-6--gameplay-rationale-before-the-look)
 records the source-backed choice before the look revision. Previz supplies reference, not a matching target.
 One headland at local z 34–74 rises out of the beach and wraps into the positive-z cove shoulder;
 the bounded inland blend stops before town and protects the complete landing fade, path shoulders and rail formation.

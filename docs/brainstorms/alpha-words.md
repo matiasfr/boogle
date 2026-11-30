@@ -106,6 +106,14 @@ No names, places, lore, rewards, or mechanics are invented. The Boogler's copy a
 - **C:** `1 section or none`
 - **Why:** True both when 1 section remains (so it agrees with `"Locked while building"`) and when 0 sections remain (line complete), without changing `kitTrip` logic.
 
+### 1.13 Rail yoke — pickup verb and reward card (`reward-data.ts`)
+- **Place:** `src/entities/railway/reward-data.ts:9-10`
+- **Who / when:** The prompt on the yoke's block beside the forge rail rack once Q1's bill is in, and the name on the "You got" card every player then sees. Both were still bracketed (`[Take]`, `[Rail yoke]`): the step 4 pass searched for the word "placeholder" and these two had none. Found by the chapter audit of 30 November.
+- **A (Pick):** `Take the yoke` / `A rail yoke`
+- **B:** `Take it` / `The rail yoke`
+- **C:** `Take yoke` / `A yoke for rails`
+- **Why:** Matches its neighbours (`Take the breaker`; `A proper axe`, `A pack frame`) and tells it apart from `Take rails` on the rack beside it. The card keeps no second line, as the pack frame's does.
+
 ---
 
 ## 2. Quarry / Far Head

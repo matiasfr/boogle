@@ -5,13 +5,12 @@
 ## Carried-resource display
 
 **Separate capacities (owner, 17 November 2026; on main in #2152, world v60).** Each kind has its own row on your
-back: **logs 8, 16 once the pack chest is open; stone 8, 16 once the breaker is taken; rails 8**, with no first-line
-step for rails (their own upgrade is designed later). Every step is the room's, so late joiners inherit it. A full kind
+back: **logs 8, 16 once the pack chest is open; stone 8, 16 once the breaker is taken; rails 8**, rising to 16 when the room takes the Rail yoke, made beside the forge rack when Q1's bill is in. Every step is the room's, so late joiners inherit it. A full kind
 refuses only that kind: with logs full a back still takes stone and rails, and a chop gives nothing and spends
 nothing ("Chop" stays offered, so the press still swings and rebounds). There is no heavy load: no overfill, no hold
 to take more, no slowdown, and jump, hook and glide work with any load. Big things (the great beam, the boiler, a
-footing) still need a back empty of every kind; shouldering one sets a back-load down beside you. Refused prompts
-name the kind: "Logs full", "Stone full", "Rails full", and "Hands full" for big things (draft UI copy, not The
+footing) still need a back empty of every kind; shouldering one sets ordinary cargo down beside you, or leaves it in the yard if you're within reach of an open one. Refused prompts
+name the kind: "Logs full", "Stone full", "Rails full", and "Empty your back first" for a blocked big pickup (draft UI copy, not The
 Boogler's). Server counts remain authoritative; presentation is Local.
 [Decision](../../decisions-core-loop.md#d-2026-11-17-separate-capacities),
 [the three answers](../../decisions-core-loop.md#d-2026-11-17-separate-capacities-answers),
@@ -39,8 +38,7 @@ are defaults, cheap to retune.
 
 **Drop and piles.** Drop (right click / R3 / touch **Drop**) puts one piece down, logs first, then stone, then rails;
 held, it puts the whole back down. It is how a back empties before shouldering a big thing and how friends hand cargo
-over. Drops only change the pile at their validated local point or create one there; they never recover distant stock
-or transfer anything to a rack. A pile holds 8 pieces (a footing 1) and there are at most 128 piles; at that ceiling a
+over. A tap drops into a pile at the validated local point. Setting down the whole back within reach of an open halt yard leaves it in the yard. A pile holds 8 pieces (a footing 1) and there are at most 128 piles; at that ceiling a
 new pile is refused without spending, while an exact-position top-up still lands. The heavy load's drop-slot
 reservations are gone: nobody can be over capacity, so there is nothing to reserve for. Ordinary timed abandonment
 remains separate and leaves aged rails in place if the forge's validated 4,096 limit would be exceeded. Q2's log rack
@@ -56,7 +54,7 @@ behind. With one or two logs the heap sits on the shelf, not lifted over the thi
 The same seating and independent steel count apply to the player and friends as they take and deposit;
 capacity, accepted inventory and deposit rules are unchanged. DESIGN.md **11. Show, don't tell**.
 
-**Approach feedback (5 November, solo design pass topic 10).** Tower secret chests stand 1 m higher on plinths, with the nook chest shifted toward the preceding platform and clear of its central landing. The shop highlights the selected hanger; both wardrobe interactions preview the next owned item's existing name or “Take it off”. Draft composite wording for owner review: `Swap [slot]: [existing item name / Take it off]`. No Boogler lines are changed. The earlier per-cell pulse was retired by the 15 November counts ruling; no avatar or collider scales, and no axe placement changes.
+**Approach feedback (5 November, solo design pass topic 10, prototype history).** Tower secret chests stand 1 m higher on plinths, with the nook chest shifted toward the preceding platform and clear of its central landing. The shop highlights the selected hanger; both wardrobe interactions preview the next owned item's existing name or “Take it off”. Draft composite wording for owner review: `Swap [slot]: [existing item name / Take it off]`. No Boogler lines are changed. The earlier per-cell pulse was retired by the 15 November counts ruling; no avatar or collider scales, and no axe placement changes.
 
 **The squares (owner, 17 November 2026: "i liked the little squares for inventory").** This replaces 15 November's
 counts on the carry tag ([counts everywhere](../../agents/owner-calls.md#counts-everywhere), partly superseded); piles,
@@ -75,7 +73,7 @@ motion. Beam, boiler and footing show their name only: "Great beam", "Boiler", "
 8 logs, 3 of 8 stone", or "Empty").
 
 Pickup, Drop, deposit, restored contents and capacity changes refresh the same tag for **2 seconds**, followed by a
-**200 ms opacity fade**; a refused swing refreshes it too. Quiet walking lets it fade.
+**200 ms opacity fade**; a refused swing refreshes it too. Quiet walking lets it fade. A full-screen moment hides the temporary tag while Pause's carrying rows stay current.
 
 Squares wait for the readout's landed materials: flying logs do not fill their squares until they land. Accepted logs
 already belong to the player during their cosmetic flight. Cancelled flights resolve through the existing readout.
