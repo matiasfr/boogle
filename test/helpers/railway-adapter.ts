@@ -1178,7 +1178,9 @@ export function railwayAdapterPrediction() {
     w.run(30);
     assert.equal(a.adapter.read.ready(), false, 'ready 30 frames after dispose');
   });
+}
 
+export function railwayAdapterGuidance() {
   test('West landing directs the cave crew to its plug while Bell Rock still holds the seeds', () => {
     const s = unaudited(railwayAtLegs('bell-reached'));
     const bay = RAIL_LEGS.findIndex((leg) => leg.id === 'bay-cut');
@@ -1284,6 +1286,14 @@ export function railwayAdapterCanopy() {
     assert.deepEqual(works.sites, ['wake', 'wake']);
   });
 
+  test('Bell Rock points to the current Canopy railhead when the cave crew opens its plug', () => {
+    const s = railwayAtLegs('canopy-mid');
+    assert.equal(act(s, 'b', 'rail.gate', { id: RAIL_GATES.findIndex((gate) => gate.id === 'plug') }), 1);
+    checkGuideAim(s.w as ReadWorld, 'bell', 'cave-1', 'canopy-2');
+  });
+}
+
+export function railwayAdapterCanopyContributors() {
   test('Canopy contributors remain on the board while their funded section lays', async () => {
     const s = unaudited(buildSeedWorld('canopy-mid'));
     const works = await observeWorks({ world: () => s.w, pending: () => 0, whole: () => true }, () => s.w);
@@ -1303,11 +1313,5 @@ export function railwayAdapterCanopy() {
       },
     );
     assert.ok(checked);
-  });
-
-  test('Bell Rock points to the current Canopy railhead when the cave crew opens its plug', () => {
-    const s = railwayAtLegs('canopy-mid');
-    assert.equal(act(s, 'b', 'rail.gate', { id: RAIL_GATES.findIndex((gate) => gate.id === 'plug') }), 1);
-    checkGuideAim(s.w as ReadWorld, 'bell', 'cave-1', 'canopy-2');
   });
 }

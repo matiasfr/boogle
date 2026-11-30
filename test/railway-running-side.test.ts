@@ -3,45 +3,9 @@
 import { railPlatformEnd } from '../src/sim/railway-queries-trains.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RAIL_HALTS, haltPlatform, type RailPlatform } from '../src/sim/railway-lines.ts';
-import { RING_HALT, RING_HEAD, RING_JOINT_UP } from '../src/sim/railway-ring-layout.ts';
-import { railValid, type Actor } from '../src/world/railway-server.ts';
-import { laySection } from '../src/sim/railway-seed-legs.ts';
-import { act, buildSeedWorld, railTick, restore, type Seed } from './helpers/rail.ts';
-
-// Build each played fixture once, outside individual validation tests (as in railway-install.test.ts). `leg-grown` is
-// `gorge-open` with its first section laid by accepted ops (the kit is already on the rack): Ring Island is a middle
-// halt from that lay, so it needs none of `gorge-mid`'s second section and kit run, most of this file's seed time. It
-// runs 1,000 ticks on so the departure retained from the island's end has cleared (railway-platform-transition.test.ts
-// holds that wait itself).
-const stages = ['trains-on', 'q6-done', 'deck-laid', 'leaf-raised', 'ring-joined'] as const;
-type Stage = (typeof stages)[number] | 'leg-grown';
-const grown = buildSeedWorld('gorge-open');
-laySection(grown);
-for (const end = grown.t + 1000; grown.t < end;) railTick(grown.w, ++grown.t);
-const seeds = new Map<Stage, Seed>([
-  ...stages.map((stage) => [stage, buildSeedWorld(stage)] as const),
-  ['leg-grown', grown],
-]);
-const at = (stage: Stage): Seed => {
-  const s = seeds.get(stage)!;
-  return { w: restore(s.w), t: s.t };
-};
-
-const idOf = (name: string) => {
-  const id = RAIL_HALTS.findIndex((h) => h.name === name);
-  assert.ok(id >= 0, name);
-  return id;
-};
-const actorAt = (p: RailPlatform): Actor => ({
-  reach: (x, z, r) => (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z) <= r * r,
-  height: (y, r) => Math.abs(p.y - y) <= r,
-  cadence: () => true,
-});
-const valid = (s: Seed, name: string, dir: -1 | 1, p: RailPlatform) =>
-  railValid(s.w, { op: 'rail.call', id: idOf(name), dir, epoch: 0, request: 0 }, actorAt(p), s.t);
-const ask = (s: Seed, name: string, dir: -1 | 1, p: RailPlatform) =>
-  valid(s, name, dir, p) && act(s, 'a', 'rail.call', { id: idOf(name), dir }) === 1;
+import { RAIL_HALTS, haltPlatform } from '../src/sim/railway-lines.ts';
+import { ask, at, idOf, valid } from './helpers/railway-running-side.ts';
+import { railTick } from './helpers/rail.ts';
 
 const quarrySouth = { x: 108132, z: 4114, y: 2502, reach: 1160 },
   quarryNorth = { x: 106912, z: 3135, y: 2502, reach: 1160 },
@@ -76,40 +40,6 @@ test('Far Head uses the east platform at the end, then east outbound and west ho
   // Reach circles overlap at the centres. Pin the selected platform too, without claiming side-exclusive bounds.
   assert.equal(haltPlatform(idOf('Far Head'), -1, 0, true), RAIL_HALTS[idOf('Far Head')]!.platforms[0]);
   assert.deepEqual(haltPlatform(idOf('Far Head'), -1), farWest);
-});
-
-test('the Railhead uses its moving east platform before the rivet and the west joint for homeward asks after it', () => {
-  for (const [stage, head] of [
-    ['deck-laid', 0],
-    ['leaf-raised', 7],
-  ] as const) {
-    const s = at(stage);
-    assert.equal(ask(s, 'Railhead', -1, RING_HEAD[head]!.platform), true, stage);
-    assert.equal(ask(s, 'Railhead', 1, RING_HEAD[head]!.platform), false, 'no onward departure before the rivet');
-    assert.equal(valid(s, 'Railhead', -1, RING_HEAD[head === 0 ? 7 : 0]!.platform), false, 'not at a stale head');
-    assert.equal(ask(s, 'Ring Island', -1, RING_HALT.down), false, 'island closed before the rivet');
-  }
-  const s = at('ring-joined');
-  assert.equal(ask(s, 'Railhead', 1, RING_HEAD[7]!.platform), true);
-  assert.equal(ask(s, 'Railhead', -1, RING_JOINT_UP), true);
-  // Like Far Head, these reach circles overlap; their outer reach edges distinguish the selected centres.
-  const east = { ...RING_HEAD[7]!.platform, x: RING_HEAD[7]!.platform.x + 1000 },
-    west = { ...RING_JOINT_UP, x: RING_JOINT_UP.x - 1000 };
-  assert.equal(valid(s, 'Railhead', 1, east), true);
-  assert.equal(valid(s, 'Railhead', -1, east), false);
-  assert.equal(valid(s, 'Railhead', -1, west), true);
-  assert.equal(valid(s, 'Railhead', 1, west), false);
-});
-
-test('Ring Island uses east as the end after the rivet, then east outbound and west homeward when the leg grows', () => {
-  const end = at('ring-joined');
-  assert.equal(ask(end, 'Ring Island', -1, RING_HALT.down), true);
-  assert.equal(ask(end, 'Ring Island', 1, RING_HALT.down), false);
-  const middle = at('leg-grown');
-  assert.equal(ask(middle, 'Ring Island', 1, RING_HALT.down), true);
-  assert.equal(ask(middle, 'Ring Island', -1, RING_HALT.up), true);
-  assert.equal(haltPlatform(idOf('Ring Island'), -1, 0, true), RING_HALT.down);
-  assert.equal(haltPlatform(idOf('Ring Island'), -1), RING_HALT.up);
 });
 
 test('the Pier keeps homeward service on its boarding side when Q7 opens the Railhead', () => {
