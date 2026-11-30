@@ -533,7 +533,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
     caveBill = sign(4.2, 1.8, 1.8, 'one', 768),
     cavePlate = sign(1.9, 0.8, 1.3, 'one', 384),
     pickPlate = sign(2.2, 0.9, 1.7, 'one', 384),
-    gatePlate = sign(3, 1, 2.3, 'none', 384),
+    gatePlate = sign(3.4, 1.35, 2.6, 'none', 384),
     townBoard = sign(3.2, 1.3, 1.2, 'two', 512),
     homeBoard = sign(5.2, 1.4, 0.9, 'two', 768),
     causewayBoard = sign(5.2, 1.4, 0.9, 'two', 768),
@@ -1411,9 +1411,11 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
     const f = incline?.sp.frames[0];
     if (f) {
       barrier(f, r.gate);
-      show(gatePlate, local(f, 0, -1.35), f.y, -f.tx, -f.tz, [
-        { t: 'BARRIER: THE INCLINE', size: 0.3 },
-        { t: r.gate ? 'OPEN' : r.pick ? 'SHUT' : 'NEEDS THE POWERED PICK', size: 0.24 },
+      // Seat the plate on the near barrier post, clear of the kit board from the concourse.
+      const mount = local(f, -1.85, -1.35);
+      show(gatePlate, mount, f.y, o.x - mount.x, o.z - mount.z, [
+        { t: 'BARRIER: THE INCLINE', size: 0.36 },
+        { t: r.gate ? 'OPEN' : r.pick ? 'SHUT' : 'NEEDS THE POWERED PICK', size: 0.32 },
       ]);
     }
     const t = gorgeAt(TOWN_PAD.a1 - 1.2, (TOWN_PAD.c0 + TOWN_PAD.c1) / 2);
