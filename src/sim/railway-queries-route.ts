@@ -334,14 +334,16 @@ export const legKitMayLoad = (w: World, k: number) =>
  * one kit car stays empty for build 2's steel, which only line 2 carries; on any other line every running train
  * (greybox-leg2.md, step 2). */
 export function legKitTrains(w: World, line: number) {
-  const running = LINE_SLOTS[line]!.filter((s) => w.get(Train, w.lookup(Train, s)!)!.phase !== TRAIN_PHASE.SHED).length;
+  const running = LINE_SLOTS[line]!.filter(
+    (s) => !RAIL_TRAINS[s]!.cargo && w.get(Train, w.lookup(Train, s)!)!.phase !== TRAIN_PHASE.SHED,
+  ).length;
   return line === LINE2 ? Math.max(0, running - 1) : running;
 }
 /** The trains of `line` carrying a leg's kit now (the steel works' kit rides the car `kitTrains` leaves empty). */
 export const legKitCarriers = (w: World, line: number) =>
   LINE_SLOTS[line]!.filter((s) => {
     const t = w.get(Train, w.lookup(Train, s)!)!;
-    return t.legKit && t.logs + t.rails > 0;
+    return !RAIL_TRAINS[s]!.cargo && t.legKit && t.logs + t.rails > 0;
   }).length;
 /** Row `r` on `line` carries a leg's kit that cannot unload at any halt open now: no open leg its line serves lacks
  * anything it carries at its drop (the next railhead is not open yet, or the kit rides ahead of its leg). Ruling D:

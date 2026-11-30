@@ -209,8 +209,18 @@ export const Steel = defineComponent(
  * 0 is unfitted, 1 is the first fit and 2 has used the re-pick. On line 2 it equals the boiler row. */
 export const Line = defineComponent(
   'line',
-  { slot: 'int', req: 'int', left0: 'int', left1: 'int', boiler: 'u8', fitted: 'int', rev: 'int' },
-  { key: 'slot', defaults: { left0: -1, left1: -1, fitted: -1 } },
+  {
+    slot: 'int',
+    req: 'int',
+    left0: 'int',
+    left1: 'int',
+    boiler: 'u8',
+    fitted: 'int',
+    rev: 'int',
+    cargo: 'int',
+    cargoSite: 'u8',
+  },
+  { key: 'slot', defaults: { left0: -1, left1: -1, fitted: -1, cargo: -1 } },
 );
 /** Split-rock Works (./railway-works.ts): the breaker, the seams, the kiln, its rack and the pier's footings. */
 export const WorksClock = defineComponent('worksClock', { lastCast: 'int' }, { replicate: false });

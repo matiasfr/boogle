@@ -717,14 +717,16 @@ export const lineRows = (l: RailLineDef) => Math.max(l.trains, ...(l.fleet ?? []
 /** One entry per train (its slot): its line, and the halt and track it stands at before it wakes. The first stage's
  * trains in line order, then (the greybox route, step 3) each line's fleet rows past its first stage, in line order,
  * standing in the shed (`shed`) at the line's first halt until they join. */
-export const RAIL_TRAINS: readonly { line: number; home: number; track: number; shed?: true }[] = [
+export const RAIL_TRAINS: readonly { line: number; home: number; track: number; shed?: true; cargo?: true }[] = [
   ...RAIL_LINES.flatMap((_l, line) =>
     trainPlaces(line, FIRST_STOPS[line]!).map((p) => ({ line, home: p.stop, track: p.track })),
   ),
   ...RAIL_LINES.flatMap((l, line) =>
     Array.from({ length: lineRows(l) - l.trains }, () => ({ line, home: 0, track: 0, shed: true as const })),
   ),
+  { line: LINE2, home: 0, track: 0, shed: true, cargo: true },
 ];
+export const CARGO_SLOT = RAIL_TRAINS.length - 1;
 /** Every halt, line by line in s order; its index is the halt id. */
 export const RAIL_HALTS: readonly (RailHalt & { line: number; stop: number })[] = RAIL_LINES.flatMap((l, line) =>
   l.halts.map((h, stop) => ({ ...h, line, stop })),

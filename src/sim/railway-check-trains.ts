@@ -9,7 +9,7 @@
 import type { World } from '../ecs/index.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS } from './railway-lines.ts';
-import { lineBlocksBroken, lineReqOk, servingSlots, trainRowBroken } from './railway-trains.ts';
+import { lineBlocksBroken, lineReqOk, trainRowBroken } from './railway-trains.ts';
 import { TRAIN_PHASE, fleetOf, kitBills, trainIdle } from './railway-train.ts';
 import { LEG_KIT_MOST, SERVED_LEGS, legsLaid } from './railway-queries-route.ts';
 import { lines, rail, trains } from './railway-rows.ts';
@@ -52,8 +52,8 @@ export function checkTrains(w: World) {
       bad('shed train');
   });
   RAIL_LINES.forEach((l, line) => {
-    const serving = servingSlots((k) => rows[k]!, line, stops(line)),
-      all = railTrainsOf(w, line);
+    const all = railTrainsOf(w, line).filter((r) => !RAIL_TRAINS[r.slot]!.cargo);
+    const serving = all.filter((r) => r.phase !== TRAIN_PHASE.SHED);
     if (
       serving.length > Math.max(l.trains, fleetOf(line, legs, stops(line))) ||
       serving.length < l.trains ||
@@ -63,7 +63,21 @@ export function checkTrains(w: World) {
   });
   rows.forEach((r, slot) => {
     if (r.phase === TRAIN_PHASE.SHED) return;
-    const { line, home, track } = RAIL_TRAINS[slot]!;
+    const { line, home, track, cargo } = RAIL_TRAINS[slot]!;
+    if (
+      cargo &&
+      (lines(w)[LINE2]!.cargo < 0 ||
+        r.riders ||
+        r.req ||
+        r.wagon ||
+        r.foot ||
+        r.workStop ||
+        r.steel ||
+        r.gift ||
+        r.giftRails ||
+        r.stoneGivers)
+    )
+      bad('cargo train');
     const asleep =
       !awake &&
       !!(r.phase || r.at !== home || r.to !== home || r.track !== track || r.depart || r.req || r.logs || r.rails);

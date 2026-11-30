@@ -22,6 +22,7 @@
 import {
   RAIL_LINES,
   RAIL_TRAINS,
+  CARGO_SLOT,
   LAP_S0,
   LINE2,
   BALANCE_MAX_TICKS,
@@ -258,7 +259,9 @@ export function trainServes(
       const r = rows(slot),
         b = retainedEndBlock(r, line, tick);
       if (b?.stop === stop && (b.dir > 0 ? b.to : b.from) === stops[stop])
-        return dir === -b.dir && ((r.phase === TRAIN_PHASE.STAND && r.at === stop) || (r.turn && r.to === stop))
+        return slot !== CARGO_SLOT &&
+          dir === -b.dir &&
+          ((r.phase === TRAIN_PHASE.STAND && r.at === stop) || (r.turn && r.to === stop))
           ? slot
           : -1;
     }
@@ -269,6 +272,7 @@ export function trainServes(
   let best = -1,
     near = c;
   for (const slot of servingSlots(rows, line, stops)) {
+    if (slot === CARGO_SLOT) continue;
     const r = rows(slot),
       p = trainPose(r, line, stops, tick),
       d = circuitAhead(p.c, at, c);
@@ -297,8 +301,15 @@ export function trainReasons(
 }
 
 /** The circuit gaps from train `slot` to the nearest serving train ahead and behind; null with no other train. */
-export function trainGaps(rows: Rows, line: LineRef, stops: readonly number[], slot: number, tick: number) {
-  const others = servingSlots(rows, line, stops).filter((k) => k !== slot);
+export function trainGaps(
+  rows: Rows,
+  line: LineRef,
+  stops: readonly number[],
+  slot: number,
+  tick: number,
+  fleet = servingSlots(rows, line, stops),
+) {
+  const others = fleet.filter((k) => k !== slot);
   if (!others.length) return null;
   const c = circuitLen(stops),
     me = trainPose(rows(slot), line, stops, tick).c;
@@ -380,6 +391,7 @@ export type TrainIO<L extends LineRef = number> = {
   /** The trains the line runs at its stage now (railway-train.ts, fleetOf; the greybox route, step 3). Absent (a test's
    * fixture IO): no train ever joins from the shed. */
   fleet?(line: L): number;
+  cargoReady?(): boolean;
   /** Slot ownership for the current stage. A stand-alone fixture uses its catalog's slots. */
   slots?(line: L): readonly number[];
 };
@@ -469,7 +481,7 @@ export function balancedHold<L extends LineRef>(
     r = io.row(slot);
   const middle = !atEnd(from, stops);
   const greybox = middle || greyboxSpacing(line, stops);
-  const fleet = servingSlots(io.row, line, stops);
+  const fleet = servingSlots(io.row, line, stops).filter((k) => k !== CARGO_SLOT);
   if (fleet.length < 2) return false;
   if (
     middle &&
@@ -496,7 +508,7 @@ export function balancedHold<L extends LineRef>(
     )
       return false;
   }
-  const gaps = trainGaps(io.row, line, stops, slot, tick);
+  const gaps = trainGaps(io.row, line, stops, slot, tick, fleet);
   return gaps !== null && gaps.ahead < gaps.behind;
 }
 /** The greybox route's fleet (step 3): while the line runs fewer trains than its stage's fleet, its first shed train
@@ -506,8 +518,11 @@ export function balancedHold<L extends LineRef>(
 export function fleetJoin<L extends LineRef>(io: TrainIO<L>, line: L, tick: number) {
   if (!io.fleet || tick < trainWakeAt(line, io.awake) + TRAIN.wakeTicks) return;
   const serving = servingSlots(io.row, line, io.stops(line), io.slots?.(line));
-  if (serving.length >= io.fleet(line)) return;
-  const slot = (io.slots?.(line) ?? lineSlots(line, io.stops(line))).find((k) => io.row(k).phase === TRAIN_PHASE.SHED);
+  const needPassenger = serving.filter((k) => k !== CARGO_SLOT).length < io.fleet(line);
+  const slot = (io.slots?.(line) ?? lineSlots(line, io.stops(line))).find(
+    (k) =>
+      io.row(k).phase === TRAIN_PHASE.SHED && (k === CARGO_SLOT ? !needPassenger && io.cargoReady?.() : needPassenger),
+  );
   const stops = io.stops(line);
   if (slot === undefined || stops.length < 2) return;
   const c = circuitLen(stops),
@@ -592,7 +607,7 @@ export function trainStepLine<L extends LineRef>(io: TrainIO<L>, line: L, tick: 
       // moved on from: stopMoved), which it leaves as from that end.
       const from = r.at >= 0 ? r.at : endStanding(line, stops, r),
         end = from >= 0 && atEnd(from, stops);
-      const head = headTicks(line, stops, io.headPct, r.boiler ?? 0, serving.length),
+      const head = headTicks(line, stops, io.headPct, r.boiler ?? 0, serving.filter((k) => k !== CARGO_SLOT).length),
         left = from === 0 ? io.line(line).left0 : io.line(line).left1;
       if (end && head > 0 && left >= 0 && tick < left + head && !io.headExempt(slot)) break;
       if (from >= 0 && balancedHold(io, line, stops, slot, from, tick)) break;
@@ -600,7 +615,7 @@ export function trainStepLine<L extends LineRef>(io: TrainIO<L>, line: L, tick: 
       const leg = planLeg(io.row, line, stops, slot, { s: r.from, v: 0, track: r.track }, tick, reasons);
       if (!leg) break; // held: the block ahead is not clear
       const dir = r.track ? -1 : 1;
-      if (from >= 0) {
+      if (from >= 0 && slot !== CARGO_SLOT) {
         // Leaving that way serves this halt's asks that way: its riders' and the lever's.
         io.setLine(line, { req: reqDrop(io.line(line).req, from, dir, n) });
         if (end) io.setLine(line, from === 0 ? { left0: tick } : { left1: tick });
@@ -638,7 +653,8 @@ export function endMoved<L extends LineRef>(io: TrainMoveIO<L>, line: L, last: n
     const r = io.row(slot) as Readonly<RailTrain> | undefined;
     if (!r || r.phase !== TRAIN_PHASE.RUN || r.track !== 0 || r.to !== last) continue;
     if (trainAlong(r, line, tick) + extent(r, line).aheadCm > edge) io.set(slot, { turn: true });
-    else if (halt.only === undefined) io.set(slot, { req: reqAdd(r.req, last, 1, stops.length) });
+    else if (halt.only === undefined && slot !== CARGO_SLOT)
+      io.set(slot, { req: reqAdd(r.req, last, 1, stops.length) });
   }
 }
 /** Halt `k`'s stop has moved on (the railhead's next bent: `io.stops` already has it). A train standing at the old

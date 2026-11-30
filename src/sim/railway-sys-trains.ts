@@ -15,7 +15,7 @@ import {
   trainPassesBy,
   type ServiceStop,
 } from './railway-train.ts';
-import { LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, lapJoined } from './railway-lines.ts';
+import { CARGO_SLOT, LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, lapJoined } from './railway-lines.ts';
 import { runningLine } from './railway-queries-trains.ts';
 import { lineSlots, atEnd, trainStepLine, type TrainIO, type TrainMoveIO } from './railway-trains.ts';
 import { WORKS } from './railway-works-layout.ts';
@@ -141,7 +141,7 @@ export const call = defineSystem(
     if (e.train !== undefined) {
       if (!railInt(e.train, RAIL_TRAINS.length - 1) || runningLine(w, e.train) !== halt.line) return 0;
       const r = w.get(Train, trainId(w, e.train))!;
-      if (r.phase === TRAIN_PHASE.SHED) return 0;
+      if (r.phase === TRAIN_PHASE.SHED || e.train === CARGO_SLOT) return 0;
       if (atEnd(halt.stop, stops) || trainDir(r) !== dir || reqHas(r.req, halt.stop, dir, n)) return 0;
       w.mut(Train, trainId(w, e.train))!.req = reqAdd(r.req, halt.stop, dir, n);
       wait(e.train);
@@ -151,7 +151,7 @@ export const call = defineSystem(
     // A request can predate the stand. Its first eligible platform call gets one boarding dwell even with the
     // digit pending. Further calls cannot move depart again; no per-request or per-player state is needed.
     let refreshed = false;
-    for (const slot of lineSlots(halt.line, stops)) if (wait(slot)) refreshed = true;
+    for (const slot of lineSlots(halt.line, stops)) if (slot !== CARGO_SLOT && wait(slot)) refreshed = true;
     if (reqHas(l.req, halt.stop, dir, n)) return refreshed ? 1 : 0;
     w.mut(Line, lineId(w, halt.line))!.req = reqAdd(l.req, halt.stop, dir, n);
     return 1;
@@ -201,7 +201,7 @@ function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick:
     route(k, dir) ||
     (k === home && (yard?.dir !== 1 || outwardAvailable(w, slot, yard)));
   // Build and gift errands stay with their original consists.
-  if (RAIL_TRAINS[slot]!.line !== LINE2) return freight;
+  if (slot === CARGO_SLOT || RAIL_TRAINS[slot]!.line !== LINE2) return freight;
   return (k, dir) =>
     freight(k, dir) ||
     (k === 1 && dir > 0 && quarryCarrier(r) && quarryQueued(w) > 0) ||
@@ -264,6 +264,7 @@ function trainIO(
       )
         w.mut(Route, routeId(w))!.reached = tick;
       freightArrives(w, slot, joined);
+      if (slot === CARGO_SLOT) return;
       ridersArrive(w, slot, pct, tick);
       // The greybox route: a leg's kit off at its rack (none while a Q job's kit is owed: one open leg comes after Q7).
       legKitArrive(w, slot, tick);
@@ -334,6 +335,10 @@ function trainIO(
       // in serviceOf is the one stop freight adds).
       freightLoads(w, slot, joined);
       // R3: riders waiting here to ride its way board, whatever it stopped for.
+      if (slot === CARGO_SLOT) {
+        if (row(slot).at === 0) boilerAdopt(w, trainId(w, slot), LINE2);
+        return 'on';
+      }
       ridersBoard(w, slot);
       const r = row(slot);
       // The footing wagon couples to the first line 2 train standing at the village once it has rolled out; a train
@@ -444,7 +449,11 @@ function trainIO(
     },
     // The footing wagon's train is never held for headway (nor by the balanced hold) while the pier or the ring still
     // owes footings (design review, 9; ring-island-build1, R3).
-    headExempt: (slot) => row(slot).wagon && footingsOwed(w, RAIL_TRAINS[slot]!.line),
+    cargoReady: () => {
+      const commissioned = w.get(Line, lineId(w, LINE2))!.cargo;
+      return commissioned >= 0 && tick >= commissioned + WORKS.upgradeTicks + WORKS.rollTicks;
+    },
+    headExempt: (slot) => slot === CARGO_SLOT || (row(slot).wagon && footingsOwed(w, RAIL_TRAINS[slot]!.line)),
     // The greybox route: the trains a line runs at its legs' stage (its fleet).
     slots: (line) => lapSlots(line, joined),
     fleet: (line) => fleetOf(line, laid, open[line]!),
