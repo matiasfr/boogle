@@ -22,7 +22,7 @@ import { FOG_HEX, FOG_NEAR, FOG_FAR } from '../../constants.ts';
 import { skyState } from '../../sim/sky-clock.ts';
 import { clouds } from '../props.ts';
 import { hemi, renderer, rendererReady, scene, sky, sun, gfx } from '../scene.ts';
-import { atmosphere, skyNow } from '../sky.ts';
+import { atmosphere, skyNow, skyU } from '../sky.ts';
 import { SUN_DIR } from '../sun-dir.ts';
 import { seaU } from './state.ts';
 import { createWaterSky } from './sky.ts';
@@ -150,16 +150,16 @@ export function createFrozenWaterSky() {
         },
       );
   }
-  // The haze is the baked sky's two colours (sky-art.ts), not a cube read: below the horizon it is the horizon colour.
-  const haze = mix(
-    flatSky,
-    mix(
-      skyGradient(max(normalize(positionWorld.sub(cameraPosition)).y, 0)),
-      vec3(CAVE.fog.r, CAVE.fog.g, CAVE.fog.b),
-      underground,
-    ),
-    skyReady,
-  );
+  const view = normalize(positionWorld.sub(cameraPosition));
+  const night = uniform(0);
+  const dayHaze = mix(flatSky, skyGradient(max(view.y, 0)), skyReady);
+  const nightHorizon = vec3(0.34, 0.49, 0.75);
+  const horizon = tuningEnabled ? mix(dayHaze, nightHorizon, night) : dayHaze;
+  // One broad sunward lobe on the existing range ramp. Routes keep control of landmark visibility.
+  const warmth = view.dot(environment.sunDirection).mul(0.5).add(0.5)
+    .mul(environment.sunDirection.y.clamp(0, 1).mul(0.32));
+  const outdoor = mix(horizon, horizon.mul(skyU.uGlow), warmth);
+  const haze = mix(outdoor, vec3(CAVE.fog.r, CAVE.fog.g, CAVE.fog.b), underground);
   const fogNode = fog(haze, rangeFogFactor(near, far));
   // Installed now, before anything compiles: a material built against three's fallback fog for scene.fog kept that
   // fog after the bake (seen 6 November: far greybox islets drew as pure haze). The placeholder colour holds until then.
@@ -171,11 +171,13 @@ export function createFrozenWaterSky() {
   // over 45-90 degrees, the zenith. The fog colour scaled up instead drew a slate-grey sky through the tone mapping.
   const FLAT = { horizon: new THREE.Color(4.69, 5.97, 7.17) };
   const flatBackground = mix(flatSky, vec3(0.47, 2.0, 5.27), smoothstep(0, 0.5, normalWorldGeometry.y));
+  const nightBackground = mix(nightHorizon, vec3(0.08, 0.15, 0.32), smoothstep(0, 0.5, normalWorldGeometry.y));
+  const background = tuningEnabled ? mix(environment.background, nightBackground, night) : environment.background;
   let readyMs = 0;
   function update(dt = 0) {
     if (!baked || disposed) return;
     if (dt) transition?.update(dt);
-    scene.backgroundNode = flat ? flatBackground : environment.background;
+    scene.backgroundNode = flat ? flatBackground : background;
     scene.environment = flat ? null : selectedEnvironment;
     scene.environmentIntensity = 1 - atmosphere.underground; // the outdoor cube cannot reflect through cave roofs
     scene.fogNode = fogNode;
@@ -276,10 +278,26 @@ export function createFrozenWaterSky() {
   async function bake() {
     if (disposed) return;
     bootMark('sky-start');
+    if (tuningEnabled && environment.params.elevation < -2) {
+      night.value = 1;
+      direction.setFromSphericalCoords(
+        1,
+        THREE.MathUtils.degToRad(90 - environment.params.elevation),
+        THREE.MathUtils.degToRad(environment.params.azimuth),
+      );
+      environment.sunDirection.value.copy(direction);
+      environment.sunColor.value.set(0, 0, 0);
+      updateFrozenDay();
+      update();
+      bootMark('sky-ready');
+      return;
+    }
+    const wasNight = night.value === 1;
+    night.value = 0;
     const started = performance.now();
     let fill: Awaited<ReturnType<typeof readFill>> | null = null;
     for (let attempt = 1; attempt <= 2 && !disposed; attempt++) {
-      const error = await bakeChecked(attempt > 1);
+      const error = await bakeChecked(wasNight || attempt > 1);
       if (tuningEnabled) direction.copy(environment.sunDirection.value);
       const read = await readFill(environment);
       mark(attempt, read, error, performance.now() - started);

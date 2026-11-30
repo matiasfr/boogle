@@ -15,6 +15,8 @@
 
 10. Expose worn timber at the lower corners of the first Camp bill. Compare the same approach before and after.
 
+11. Tint the existing distance fog toward the sun. Check Ring Island across the water, the Home ridge at phone width, the Dev night at the sea cave and the WebGL 2 fallback.
+
 These steps use local presentation. Shared rules, wire, saves, WORLD_NS and railway files are outside this work. Low Detail retains crowns and the existing tuft batch. The near blades now use one sine in place of two and reuse the same texture samples. Thin puff emission in step 3. With reduced motion keep foliage still and omit ambient puffs.
 
 ## Design review (2026-11-28)
@@ -137,3 +139,16 @@ From the approach the amber tip opens against the sky and folds back toward its 
 New. Pick worn timber on the Camp bill. Its lower corners are within reach on the first walk, and the exposed wood reads in daylight. Sunset and moonlit fog would require another time of day. Default. Keep the two patches asymmetric and follow the grain along the bottom edge, clear of both text rows. Use the existing painted canvas. Low Detail and reduced motion retain the static wear at the same cost as the clean bill.
 
 From the Camp approach, the clean black border breaks into two bare timber corners with lengthwise streaks. The log count remains legible. The two paths are baked into the existing sign face when its contents change. Zero added draws, triangles, texture reads, per-pixel shader work or frame updates. [Matched before and after](living-world/camp-bill-wear.jpg).
+
+## Step 11 design review
+
+| Question | Decision |
+| --- | --- |
+| How much air can a long crossing carry? | Keep the existing route-specific near and far distances. Tint the sky gradient with the shared warm glow colour, weighted by view direction and solar elevation. |
+| Where does outdoor air end? | Blend the outdoor colour into the existing cave colour using the cave owner's underground fraction, including on a flat sky. |
+| How should the Dev night read? | Below the sun bake's cutoff, use a cool horizon and darker blue zenith with the existing hemisphere fill. The default visit stays at summer late morning. |
+| What does Detail pay for? | The material fog mix adds arithmetic on both backends, with zero added draws, triangles, texture samples or passes. It has no motion. The 0.08 ms allowance is a target. |
+
+The arch and the separate peaks of Ring Island remain visible from Home and from the longer crossing. [Home ridge](living-world/day-tinted-fog-ridge.jpg) | [390 px](living-world/day-tinted-fog-phone.jpg) | [Long crossing](living-world/day-tinted-fog-crossing.jpg) | [Forced WebGL 2](living-world/day-tinted-fog-gl2.jpg).
+
+Setting Dev sky time to 0.75 stopped WebGPU frames on the baseline. With the night gradient bound before compilation, the same control and camera show a dark blue sky above the readable West cave entrance, cliff and path. [Night control before and after](living-world/day-tinted-fog-cave.jpg). GPU timing and physical-device testing remain open.
