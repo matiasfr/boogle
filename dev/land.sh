@@ -8,11 +8,14 @@
 #      (no checkout holds `main`; jobs work on their own branch or a detached HEAD).
 #   2. Rebases the worktree's commits onto local `main`. A conflict lands nothing: resolve it in the
 #      worktree (keep both sides) and land again.
-#   3. When code changed, runs typecheck and lints the changed files. No tests, looks or suites:
-#      those run once, at the sprint's end. `--no-check` skips this for docs and bookkeeping.
+#   3. When code changed, runs typecheck, the compiled prefab check and lints the changed files. No tests,
+#      looks or suites: those run once, at the sprint's end. `--no-check` skips this for docs and bookkeeping.
+#      The prefab check is here because the sprint's first browser run did not boot: a new prefab control
+#      had landed without its compiled artifact, which typecheck and lint cannot see.
 #   4. Advances `main` to the rebased tip only if `main` has not moved meanwhile, and tries again if it has.
 #
-# Exit: 0 landed or nothing to land, 2 dirty or misused, 3 conflict, 4 typecheck or lint failed, 5 main kept moving.
+# Exit: 0 landed or nothing to land, 2 dirty or misused, 3 conflict, 4 typecheck, prefab check or lint failed,
+# 5 main kept moving.
 set -uo pipefail
 
 wt=""
@@ -59,6 +62,10 @@ for _try in 1 2 3 4 5; do
     if [ -n "$changed" ]; then
       if ! (cd "$wt" && npm run -s typecheck); then
         echo "land: typecheck failed. Nothing landed."
+        exit 4
+      fi
+      if ! (cd "$wt" && npm run -s prefabs -- --check >/dev/null); then
+        echo "land: compiled prefabs are out of date (npm run prefabs -- --check). Nothing landed."
         exit 4
       fi
       lintable=$(printf '%s\n' "$changed" | grep -E '\.(ts|tsx|js|mjs|cjs)$' || true)
