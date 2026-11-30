@@ -2,9 +2,14 @@
 
 HOTBOX, Node 26.13.0, local Chromium WebGPU and the production railway. The sampled game tree is from `c8bd4b934fc93e0fe47a2c0308337a3553cce886`. Every run uses queue rank 3. Load columns are busy logical CPUs at slot acquisition and at the verdict. A shared reading overlapped another bot job.
 
-## 1. Port Quay Roundhouse
+## 1. Port Quay Roundhouse — passes
 
-Pending the empty bot queue.
+`node --import ./test/helpers/rail-no-audit.ts .look/alpha-two-matrix-v3.ts quay --players 2 --warp-speed 2`, from `quay-garage`. Player 2's hold bought plot 64 for 150 Boogles at tick 30345. Both pages showed the plot's floor and posts. Player 2 brought the North–south line onto the table and both pages showed it selected by tick 30414. Player 2 held Install for Quick; both pages showed **Quick boiler Installed** and the same pool change from **12 to 11 steel** by tick 30554. Both showed the engine prompt again after closing the view.
+
+The queue was empty before launch. Load 9.40 → 0.66, shared false. Both pages achieved 2.00×. Peak page deficits were 0.171 and 0.347 game s. They ended at −0.002 and +0.002 game s with both state mirrors at tick 30584. Peak world-tick gap was one tick. Both WebGPU pages completed frames with empty health error lists.
+
+- [Purchase on both pages](alpha-proofs-timed/quay-purchase.jpg) shows the two blue players and the new floor and upright posts from opposite sides of the lot.
+- [Install on both pages](alpha-proofs-timed/quay-installed.jpg) shows the red engine on the table, North–south selected and the green Installed label for Quick.
 
 ## 2. White Wall with a late friend
 
