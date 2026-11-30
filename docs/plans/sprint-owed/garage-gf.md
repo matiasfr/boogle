@@ -1,5 +1,10 @@
 # Garage G-f sprint verification
 
+- End review, checkpoint restore. Reject a boiler fit dated beyond the checkpoint tick, so a malformed save cannot hold both garage tables.
+- End review, Home bay. Park the cave engine and enable its flatbed collider only after the sixth shell stands. The copy still follows the table selection at each site.
+
+The matched cave haul delivered 40 logs and 40 rails in 1,438 rule ticks in both runs. The first engine adopted the fit 564 ticks after cave lay one. Peak load per train remained 20 logs and 20 rails. In a separate headless run that fitted the boiler after finishing the cave first, slot 13 loaded 40 logs and 40 rails at West landing before the first White Wall lay. That exercises the extra flatbed's two-section capacity. Wall journey time was not measured.
+
 **Look at both posts.** At Home after five shells, cross cave lay one with no spendable steel. Capture the 130° rise once, then reconnect and check it stands immediately. The 250° road remains reserved. At Port Quay capture all five shells and the cave copy at 275°. Bring a different copy at each site and inspect the cave plate, doors, boiler and extra flatbed. Stand in the door and on the flatbed while another player brings or fits. Compare matched desktop and 390 px views, fourth-chip access, price, hold, camera clearance, draw calls, triangles and frame timings. The two rotunda level JSON files are compiled runtime content.
 
 **Presentation calls and draft copy.** The cave plates are violet at both sites. Quay shows the unfitted copy with a Home fitting instruction. On narrow screens the line chips scroll horizontally above the part panel. Open leaves are provided for every Quay copy bay using the existing door prefab. Retained the existing “No multi-section haul” readout, which also covers a single section still to lay. Owner copy pass covers “Cave line”, “Cave boiler”, “Fit at Home”, “Fit at the Home Roundhouse.”, “The cave boiler adds a second section's kit.”, “Service” and “Cave engines on the lap”. The Boogler's copy was untouched.

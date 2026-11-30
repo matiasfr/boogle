@@ -1001,9 +1001,11 @@ test('Home waits for the sixth shell before standing the cave copy', async () =>
   const { ROW_LINE } = await import('../src/sim/railway-route.ts');
   await withRotunda(({ view, enabled }) => {
     view.show(1, 6);
-    view.copies([{ line: ROW_LINE.cave, long: false, flatbed: false }]);
+    view.copies([{ line: ROW_LINE.cave, long: false, flatbed: true }]);
     assert.equal(enabled.get('rotunda-home.copy--3'), false);
+    assert.equal(enabled.get('rotunda-home.flatbed--3'), false);
     view.show(3, 6);
     assert.equal(enabled.get('rotunda-home.copy--3'), true);
+    assert.equal(enabled.get('rotunda-home.flatbed--3'), true);
   });
 });

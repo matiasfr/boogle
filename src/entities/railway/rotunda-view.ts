@@ -148,8 +148,10 @@ export function createRotundaView(
     if (site.grows && stage >= 2 && piece.turn === -2 && piece.part === 'open') return true;
     if (site.grows && stage >= 2 && piece.turn === -2 && piece.part === 'door') return false;
     if (piece.part === 'waiting') return occupied.has(piece.turn);
-    if (piece.part === 'copy') return copies.has(piece.turn);
-    if (piece.part === 'flatbed') return !!copies.get(piece.turn)?.flatbed;
+    if (piece.part === 'copy' || piece.part === 'flatbed') {
+      const copy = copies.get(piece.turn);
+      return !!copy && (piece.part === 'copy' || copy.flatbed) && rotundaBays(site, stage).includes(piece.turn);
+    }
     const filled = occupied.has(piece.turn) || copies.has(piece.turn);
     if (piece.part === 'open') return filled && rotundaBays(site, stage).includes(piece.turn);
     if (piece.part === 'door' && filled) return false;

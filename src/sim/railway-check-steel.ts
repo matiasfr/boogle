@@ -102,7 +102,7 @@ export function checkSteel(w: World, tick: number) {
     if (isTradeLine(line)) return row === 0 || row === 4 || row === 5;
     return railInt(row, line === LINE2 ? 3 : line === 0 ? 1 : 0);
   };
-  if (ls.some((l) => !railInt(l.boiler, BOILER_MAX) || !railInt(l.fitted, RAILWAY_MAX_INT, -1) || !railInt(l.rev)))
+  if (ls.some((l) => !railInt(l.boiler, BOILER_MAX) || !railInt(l.fitted, tick, -1) || !railInt(l.rev)))
     bad('boiler bounds');
   // Every bought fit accounts for its steel once: line 2's big boiler, and each trade line's first fit.
   const fittedSteel =

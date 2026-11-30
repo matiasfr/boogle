@@ -821,11 +821,20 @@ export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
     for (const fitted of [false, true]) {
       const s = copy(base);
       const received = { logs: 0, rails: 0 };
+      let peakLogs = 0;
+      let peakRails = 0;
+      let adoptedAt = -1;
       const step = (seed: Seed, ticks: number) => {
         for (let tick = 0; tick < ticks; tick++) {
           const before = { ...legRow(seed.w, k) };
           advance(seed, 1);
           const after = legRow(seed.w, k);
+          for (const slot of LINE_SLOTS[cave]!) {
+            const r = train(seed.w, slot);
+            peakLogs = Math.max(peakLogs, r.logs);
+            peakRails = Math.max(peakRails, r.rails);
+            if (r.boiler === 5 && adoptedAt < 0) adoptedAt = seed.t - base.t;
+          }
           received.logs += Math.max(0, after.rackLogs - before.rackLogs);
           received.rails += Math.max(0, after.rackRails - before.rackRails);
         }
@@ -839,6 +848,7 @@ export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
         assert.equal(received[kind], bills.reduce((n, bill) => n + bill[kind], 0));
       assert.equal(invariant(s.w), null);
       t.diagnostic(`${fitted ? 'Fitted' : 'Standard'}: ${received.logs} logs, ${received.rails} rails, ${s.t - base.t} rule ticks from cave lay one to Port Quay`);
+      t.diagnostic(`Peak per cave train: ${peakLogs} logs, ${peakRails} rails; first fitted train at tick offset ${adoptedAt}`);
     }
   });
 
