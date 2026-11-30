@@ -227,6 +227,12 @@ export const install = defineSystem(
       h = w.get(Shed, shedId(w))!;
     if (e.revision !== l.rev || l.rev >= RAILWAY_MAX_INT || (e.site === 1 ? h.quayLine : h.tableLine) !== e.line)
       return 0;
+    if (e.part === 7) {
+      if (h.steel < 1 || l.cargo >= 0 || tableBusy(w, tick, e.site) || upgradePool(w) < INSTALL_STEEL[7]) return 0;
+      spendUpgrade(w, INSTALL_STEEL[7]);
+      Object.assign(w.mut(Line, id)!, { cargo: tick, cargoSite: e.site });
+      return 1;
+    }
     if (e.part >= 5) return fitTrade(w, id, e.part as keyof typeof TRADE_ROW, tick, e.site);
     if (tableBusy(w, tick, e.site) || l.boiler !== e.part - 1) return 0;
     if (upgradePool(w) < INSTALL_STEEL[e.part]) return 0;

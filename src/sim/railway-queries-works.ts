@@ -70,6 +70,7 @@ export function tableFree(w: World, site: number) {
   let free = brought >= 0 ? brought + BRING_TICKS : 0;
   w.each([Line], (_id, l) => {
     if (l.fitted >= 0) free = Math.max(free, l.fitted + WORKS.upgradeTicks);
+    if (l.cargo >= 0 && l.cargoSite === site) free = Math.max(free, l.cargo + WORKS.upgradeTicks);
   });
   return free;
 }

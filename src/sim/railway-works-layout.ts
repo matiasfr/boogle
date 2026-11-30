@@ -5,15 +5,16 @@ import { RING_RIVET } from './railway-ring-layout.ts';
 import { ROW_LINE, isTradeLine } from './railway-route.ts';
 
 /** Steel price per part. The trade's first fit costs one steel and its re-pick is free. */
-export const INSTALL_STEEL = { 1: 0, 2: 0, 3: 6, 5: 1, 6: 1 } as const;
+export const INSTALL_STEEL = { 1: 0, 2: 0, 3: 6, 5: 1, 6: 1, 7: 2 } as const;
 export type InstallPart = keyof typeof INSTALL_STEEL;
 export const installPart = (part: unknown): part is InstallPart =>
-  part === 1 || part === 2 || part === 3 || part === 5 || part === 6;
+  part === 1 || part === 2 || part === 3 || part === 5 || part === 6 || part === 7;
 /** The boiler row a trade part fits: Quick (part 5) row 4, Strong (part 6) row 5. */
 export const TRADE_ROW = { 5: 4, 6: 5 } as const;
 /** `part` is one `line` can take: line 2's parts 1 to 3, a trade line's 5 and 6 (the server's admission and the rule). */
 export const installAdmits = (line: unknown, part: unknown): part is InstallPart =>
-  installPart(part) && (line === ROW_LINE.ring ? part <= 3 : isTradeLine(line) && part >= 5);
+  installPart(part) &&
+  (line === ROW_LINE.ring ? part <= 3 || part === 7 : isTradeLine(line) && (part === 5 || part === 6));
 /** The garage table's hold after an accepted rail.bring: the copies' swap (6 s). An install's is WORKS.upgradeTicks. */
 export const BRING_TICKS = 60;
 /** Landed is monotone progression; stock and every steel bill use this one pool. */

@@ -104,6 +104,7 @@ export function checkSteel(w: World, tick: number) {
     bad('boiler bounds');
   // Every bought fit accounts for its steel once: line 2's big boiler, and each trade line's first fit.
   const fittedSteel =
+    (ls[LINE2]!.cargo >= 0 ? INSTALL_STEEL[7] : 0) +
     (ls[LINE2]!.boiler === 3 ? INSTALL_STEEL[3] : 0) +
     TRADE_LINES.reduce((n, line) => n + (ls[line]!.boiler > 0 ? INSTALL_STEEL[5] : 0), 0);
   if (spent + s.spent !== fittedSteel) bad('steel spent');
@@ -112,6 +113,9 @@ export function checkSteel(w: World, tick: number) {
       (l, line) =>
         l.boiler > 0 !== l.fitted >= 0 ||
         !allowed(line, l.boiler) ||
+        !railInt(l.cargo, tick, -1) ||
+        !railInt(l.cargoSite, 1) ||
+        (l.cargo < 0 ? l.cargoSite !== 0 : line !== LINE2 || bay < 1) ||
         (line <= LINE2 && (l.boiler >= 1 !== shed(w).ready >= 0 || (l.boiler >= 1 && shed(w).table !== 1))) ||
         (line === LINE2 && l.boiler >= 2 && bay < 1) ||
         (l.boiler === 3 && !legDone(w, 0)),
