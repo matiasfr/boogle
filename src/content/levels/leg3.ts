@@ -280,7 +280,8 @@ function canopy() {
       ),
     ]),
     // Down to the isle: each platform's home end, and one off the deck's side.
-    ramp('platform-out-ramp', -33, -36.5, BED, PLAT),
+    // Keep the diagonal toward White Wall above the bank and the ramp's outer edge clear of the chalk.
+    ramp('platform-out-ramp', -33, -40, BED, 7),
     ramp('platform-home-ramp', -33, -36.5, -13.8, -BED),
     ramp('deck-side-ramp', -13.8, -17.3, 10, 16, ce),
   ];

@@ -280,6 +280,19 @@ function canopyEntries(map: ReturnType<typeof layout>) {
   };
   const halt = grid(A.origin, 78, 0.5);
   const platformWalk = flood(halt.g, MOVER, [halt.node(M.platformOut)]);
+  // Follow the diagonal off the platform through the reported snag, across the raised rail bank.
+  const snag = { x: -1057.24, z: -343.77 };
+  let previous = heightAt(triangles, { x: snag.x - 4, z: snag.z + 0.4 }) ?? SEA;
+  let largestRise = 0;
+  for (let i = -39; i <= 40; i++) {
+    const top = heightAt(triangles, { x: snag.x + i / 10, z: snag.z - i / 100 }) ?? SEA;
+    largestRise = Math.max(largestRise, top - previous);
+    previous = top;
+  }
+  check(
+    `Straight off the bay outward ramp onto the bank (largest rise per 0.1 m: ${largestRise.toFixed(2)} m)`,
+    largestRise <= MOVER.walkSlope * Math.hypot(0.1, 0.01),
+  );
   // Bounds in Offer 1's porch frame. The log's ends sweep vertically, and the
   // spare hoop course faces back across the meadow with four metres between rings.
   const footprints = [
