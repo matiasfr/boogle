@@ -2,6 +2,8 @@
 
 [Place overview](../place.md)
 
+**Cave boiler.** Once the first cave section is laid, Home's post offers one permanent upgrade for one steel from the shared pool. It adds a kit flatbed at West landing. A fitted cave engine runs at 20 m/s and can carry up to two section bills, subject to available kit. On the joined lap the cave engines keep the flatbed and their West landing fitting stop. Home's five-bay hall gains its sixth shell at 130°. Port Quay's five-bay hall displays its cave copy at 275°. Bringing a copy onto either table closes that site's bay.
+
 **The garage at Home's table (garage-install-moment G1/G2, moved by X1):**
 once the footing wagon has coupled and the shunter is back in its stall, a works copy of the engine and its first car
 stands on the table along the bridge, solid, wearing the room's boiler (the longer one with its four bolts once it is

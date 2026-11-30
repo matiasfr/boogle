@@ -872,7 +872,7 @@ export function createGarageView(
       tableShown = room.tableLine;
       if (open && phase === 'idle') {
         cat = 'engine';
-        sel = offered() ?? (trade() ? 'quick' : 'boiler');
+        sel = offered() ?? parts().find((p) => p.cat === 'engine')!.id;
         ghostT = 0;
       }
     }
@@ -1129,7 +1129,9 @@ export function createGarageView(
       settled = false;
       spinRate = today();
       // It opens on the part you came to install when there is one.
-      sel = offered() ?? (trade() ? 'quick' : facts.boilerRev === 1 ? 'blast' : 'boiler');
+      sel =
+        offered() ??
+        (trade() ? parts().find((p) => p.cat === 'engine')!.id : facts.boilerRev === 1 ? 'blast' : 'boiler');
       cat = 'engine';
       if (sel === 'long') ghostT = 0;
       inputState.held = ownsHold = true;

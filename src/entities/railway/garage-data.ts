@@ -3,6 +3,7 @@
 // railway's own leg maths (src/sim/railway-train.ts) so a number on the screen is the number the timetable gives.
 import { BOILER, boilerCars, boilerSpeed, kitBills, trainLegTicks, TRAIN } from '../../sim/railway-train.ts';
 import { LINE2, RAIL_LINES } from '../../sim/railway-lines.ts';
+import { ROW_LINE } from '../../sim/railway-route.ts';
 import { WORKS, INSTALL_STEEL, TRADE_ROW as SIM_TRADE_ROW, type InstallPart } from '../../sim/railway-works-layout.ts';
 import { TRADE } from '../../sim/railway-trade-layout.ts';
 import type { TradeRefusal } from '../../sim/railway.ts';
@@ -67,6 +68,7 @@ export type LineFacts = {
   row: number;
   rev: number;
   kitTrip: boolean;
+  joinedCave?: boolean;
   swapRefusal?: TradeRefusal;
 };
 
@@ -213,8 +215,24 @@ function tradeParts(room: RoomFacts, line: number): Part[] {
   };
   const strong = row === TRADE_ROW.strong;
   return [
-    boiler('quick', 'Quick boiler', `${speedMs(BOILER[TRADE_ROW.quick].speed)} m/s. The same cars.`),
-    boiler('strong', 'Strong boiler', `${speedMs(BOILER[TRADE_ROW.strong].speed)} m/s. One more car, for kit.`),
+    ...(line === ROW_LINE.cave
+      ? []
+      : [boiler('quick', 'Quick boiler', `${speedMs(BOILER[TRADE_ROW.quick].speed)} m/s. The same cars.`)]),
+    line === ROW_LINE.cave && room.site === 1 && !strong
+      ? {
+          id: 'strong',
+          cat: 'engine',
+          name: 'Cave boiler',
+          desc: 'Fit at the Home Roundhouse.',
+          size: 'large',
+          standing: 'later',
+          pill: 'Fit at Home',
+        }
+      : boiler(
+          'strong',
+          line === ROW_LINE.cave ? 'Cave boiler' : 'Strong boiler',
+          `${speedMs(BOILER[TRADE_ROW.strong].speed)} m/s. One more car, for kit.`,
+        ),
     {
       id: 'four',
       cat: 'cars',
@@ -237,7 +255,12 @@ function tradeParts(room: RoomFacts, line: number): Part[] {
       id: 'flatbed',
       cat: 'cargo',
       name: 'Kit flatbed',
-      desc: strong ? "Came with the Strong boiler. A second section's kit." : 'Comes with the Strong boiler.',
+      desc:
+        line === ROW_LINE.cave
+          ? "The cave boiler adds a second section's kit."
+          : strong
+            ? "Came with the Strong boiler. A second section's kit."
+            : 'Comes with the Strong boiler.',
       standing: strong ? 'free' : 'later',
       pill: strong ? 'Installed' : 'Later',
       size: 'medium',

@@ -6,11 +6,11 @@
 // Nothing here is sent or saved, and the simulation reads none of it.
 import { leg, line, shed, steel, trains, type ReadWorld } from '../../sim/railway-rows.ts';
 import { line2Trains } from '../../sim/railway-queries-line2.ts';
-import { CARGO_SLOT, LINE2, RAIL_LINES, legBuilt } from '../../sim/railway-lines.ts';
+import { CARGO_SLOT, LINE2, RAIL_LINES, WALL_LEG, legBuilt } from '../../sim/railway-lines.ts';
 import { TRAIN_PHASE } from '../../sim/railway-train.ts';
 import { tableFree, tableOpen, upgradePool } from '../../sim/railway-queries-works.ts';
-import { RAIL_LEGS, TRADE_LINES } from '../../sim/railway-route.ts';
-import { SERVED_LEGS, tradeOpen, tradeSwapRefusal } from '../../sim/railway-queries-route.ts';
+import { RAIL_LEGS, ROW_LINE, TRADE_LINES, isTradeLine } from '../../sim/railway-route.ts';
+import { SERVED_LEGS, legDone, legReached, garageLineOpen, tradeSwapRefusal } from '../../sim/railway-queries-route.ts';
 import type { CatId, LineFacts, Phase, PartId, RoomFacts } from './garage-data.ts';
 import type { createGarageView } from './garage-view.ts';
 
@@ -18,17 +18,22 @@ import type { createGarageView } from './garage-view.ts';
  * two sections or more still to lay, so a Strong train there loads two sections' kit and holds at the railhead. */
 function kitTrip(w: ReadWorld, l: number) {
   return SERVED_LEGS[l]!.some(
-    (k) => RAIL_LEGS[k]!.line === l && legBuilt(k) && RAIL_LEGS[k]!.sections.length - leg(w, k).laid >= 2,
+    (k) =>
+      RAIL_LEGS[k]!.line === l &&
+      legBuilt(k) &&
+      (l !== ROW_LINE.cave || legReached(w, k)) &&
+      RAIL_LEGS[k]!.sections.length - leg(w, k).laid >= 2,
   );
 }
 /** The chips: line 2, then each trade line once its trade is open (the server refuses a bring before). */
 function linesOf(w: ReadWorld): LineFacts[] {
-  return [LINE2, ...TRADE_LINES.filter((l) => tradeOpen(w, l))].map((l) => ({
+  return [LINE2, ...[...TRADE_LINES, ROW_LINE.cave].filter((l) => garageLineOpen(w, l))].map((l) => ({
     line: l,
-    name: RAIL_LINES[l]!.name,
+    name: l === ROW_LINE.cave ? 'Cave line' : RAIL_LINES[l]!.name,
+    joinedCave: l === ROW_LINE.cave && legDone(w, WALL_LEG),
     row: line(w, l).boiler,
     rev: line(w, l).rev,
-    swapRefusal: l === LINE2 ? undefined : tradeSwapRefusal(w, l, line(w, l).rev),
+    swapRefusal: isTradeLine(l) ? tradeSwapRefusal(w, l, line(w, l).rev) : undefined,
     kitTrip: l !== LINE2 && kitTrip(w, l),
   }));
 }

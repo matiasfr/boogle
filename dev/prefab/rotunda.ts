@@ -4,7 +4,14 @@
 // (src/place/rotunda.ts `rotundaPose`) and shows it by stage (`rotundaShows`), so no derived number is stored.
 import { ROTUNDA_HOME } from '../../src/place/home-station.ts';
 import { ROTUNDA_PORT_QUAY } from '../../src/place/port-quay.ts';
-import { bayOccupants, copyBays, rotundaPieces, type RotundaPart, type RotundaSite } from '../../src/place/rotunda.ts';
+import {
+  bayOccupants,
+  copyBays,
+  openDoorBays,
+  rotundaPieces,
+  type RotundaPart,
+  type RotundaSite,
+} from '../../src/place/rotunda.ts';
 import type { LevelDef, Placement, PrefabKey } from '../../src/prefab/types.ts';
 
 const SITES: readonly RotundaSite[] = [ROTUNDA_HOME, ROTUNDA_PORT_QUAY];
@@ -49,18 +56,17 @@ export function rotundaContent(): { levels: LevelDef[] } {
         pos: [0, 0, 0],
         params: { turn: 0 },
       });
-      for (const bay of bayOccupants(site, { serving: 1 }).waiting) {
-        for (const [part, prefab] of [
-          ['waiting', 'roundhouse.waiting-engine'],
-          ['open', 'roundhouse.bay-open-doors'],
-        ] as const)
+      for (const [part, prefab, bays] of [
+        ['waiting', 'roundhouse.waiting-engine', bayOccupants(site, { serving: 1 }).waiting],
+        ['open', 'roundhouse.bay-open-doors', openDoorBays(site)],
+      ] as const)
+        for (const bay of bays)
           placements.push({
             id: `rotunda-${site.id}.${part}-${bay}`,
             prefab,
             pos: [0, 0, 0],
             params: { turn: bay },
           });
-      }
       // Garage step 4: each line's works copy in its bay (the engine is the view's, wearing the line's row): the plate
       // in the line's colour and the engine's solid, and the Strong flatbed behind it.
       for (const { bay, colour } of copyBays(site)) {

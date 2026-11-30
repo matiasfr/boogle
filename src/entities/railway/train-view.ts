@@ -86,7 +86,7 @@ import { createKitBoard, kitMarks, legKitFlight } from './kit-board.ts';
 import { legYardFlight, legYardSpot } from './leg-yard.ts';
 import { RAIL_LEGS, legRack } from '../../sim/railway-route.ts';
 import { LEG_KIT_MOST, legKitDrop, legRow, legsServed } from '../../sim/railway-queries-route.ts';
-import { isTradeLine } from '../../sim/railway-route.ts';
+import { ROW_LINE, isTradeLine } from '../../sim/railway-route.ts';
 
 const BRASS = '#c79a3e';
 /** Steel, the island's orange (ring-island/view.ts, ring-steel/view.ts). */
@@ -348,7 +348,7 @@ export async function createRailwayTrains(
     // coupled while the row wears Strong. `steel` names the tail car either way.
     const steelRock = new THREE.Group();
     const steel =
-      line === LINE2 || isTradeLine(line)
+      line === LINE2 || isTradeLine(line) || line === ROW_LINE.cave
         ? rail.makeCar(line === LINE2 ? STEEL_CAR : KIT_FLATBED, steelRock, () => {}, {}, owner)
         : null;
     if (steel) {

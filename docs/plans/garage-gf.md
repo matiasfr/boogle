@@ -12,9 +12,9 @@
 
 ## Step 2 — the two Roundhouses
 
-- [ ] At Home, once the five-shell stage is earned and the cave offer is open, raise the sixth shell at 130° (offset −3). Keep the seventh road at 250° reserved for the future High Port engine. A live unlock rises once and late joiners see the earned stage.
-- [ ] At Port Quay keep five shells and put the cave copy at 275° (offset −2). Each post independently selects the copy on its table. Park the other copies in their own bays, with open leaves, guarded solids and a consistent line colour. Keep the steel store at Home.
-- [ ] Show the cave engine as one upgrade with its price, speed, counted cars, kit capacity and fitted state. The Home post accepts the fit. Quay can bring and inspect the copy. Mark joined cave service and use the train’s adopted row for its actual consist.
+- [x] At Home, once the five-shell stage is earned and the cave offer is open, raise the sixth shell at 130° (offset −3). Keep the seventh road at 250° reserved for the future High Port engine. A live unlock rises once and late joiners see the earned stage.
+- [x] At Port Quay keep five shells and put the cave copy at 275° (offset −2). Each post independently selects the copy on its table. Park the other copies in their own bays, with open leaves, guarded solids and a consistent line colour. Keep the steel store at Home.
+- [x] Show the cave engine as one upgrade with its price, speed, counted cars, kit capacity and fitted state. The Home post accepts the fit. Quay can bring and inspect the copy. Mark joined cave service and use the train’s adopted row for its actual consist.
 
 ## Step 3 — two-client proof at sprint end
 

@@ -176,7 +176,7 @@ export const ROTUNDA_HOME: RotundaSite = {
   approach: TABLE.spur,
   mid: 190,
   order: [0, -1, 1, -2, 2, -3, 3],
-  stages: [0, 3, 5, 7],
+  stages: [0, 3, 5, 6, 7],
   grows: true,
 };
 /** Legacy three-stall API retained for the yard and level tools; the kit owns its dimensions. */
