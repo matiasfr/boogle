@@ -1,4 +1,4 @@
-// Wall rules and cave relay.
+// Wall rules.
 import { leg5RulesShard } from './helpers/railway-leg5-rules.ts';
 
 leg5RulesShard(0);

@@ -18,7 +18,11 @@ import { legRailheadHold } from '../../src/sim/railway-sys-route-kit.ts';
 import { account, act, advance, apply, buildSeedWorld, invariant, unaudited } from './rail.ts';
 import { routeRulesShard } from './railway-route-rules.ts';
 
-export function leg5RulesShard(shard: 0 | 1 | 2) {
+export function leg5RulesShard(shard: 0 | 1 | 2 | 3) {
+  if (shard === 3) {
+    caveRelayTest();
+    return;
+  }
   if (shard === 1) {
     routeRulesShard(4);
     return;
@@ -120,6 +124,65 @@ export function leg5RulesShard(shard: 0 | 1 | 2) {
     assert.deepEqual([rack.rackLogs, rack.rackRails], [20, 20]);
   });
 
+  test('a Kit 6 rider keeps their accepted homeward stop when Wall 5 finishes', () => {
+    const wall = 5,
+      line = RAIL_LEGS[wall]!.line,
+      s = unaudited(buildSeedWorld('wall-mid'));
+    while (legRow(s.w, wall).laid < 4) laySection(s, wall);
+    const stops = stopsOf(s.w, line);
+    for (let i = 0; legRow(s.w, wall).rackLogs === 0; i++) {
+      assert.ok(i < 8000, 'Wall 5 kit reaches the rack');
+      advance(s, 1);
+    }
+    assert.ok(act(s, 'a', 'rail.depotTake', { leg: wall }) > 0);
+    assert.ok(act(s, 'a', 'rail.legStock', { leg: wall }) > 0);
+    for (let i = 0; i < 8000; i++) {
+      const slot = LINE_SLOTS[line]!.find((j) => {
+        const r = train(s.w, j);
+        return r.phase === TRAIN_PHASE.STAND && r.at === stops.length - 1 && r.legKit && r.track === 1;
+      });
+      if (slot !== undefined) {
+        const resumed = unaudited(s);
+        const row = () => train(resumed.w, slot);
+        const boarded = row().arrived;
+        const ask = trainRequestable(row(), line, stops, resumed.t);
+        assert.ok(ask && !ask.requested && ask.dir === -1);
+        const id = RAIL_HALTS.findIndex((h) => h.line === line && h.stop === ask.stop);
+        assert.equal(act(resumed, 'a', 'rail.call', { id, dir: ask.dir, train: slot }), 1);
+        assert.equal(legRailheadHold(resumed.w, slot, resumed.t), 'on', 'release the freight hold for the rider');
+        laySection(resumed, wall);
+        if (row().arrived === boarded && row().at === stops.length - 1) {
+          assert.ok(
+            reqHas(row().req, ask.stop, ask.dir, stopsOf(resumed.w, line).length),
+            'the fifth lay erased the accepted request while the rider was still at the fourth head',
+          );
+        }
+        // The normal dwell can outlast the freight hold. Ask again in a separate run, one tick before the stub moves.
+        for (const take of ['rail.depotTake', 'rail.depotRailTake'] as const) {
+          while (act(s, 'a', take, { leg: wall }) > 0) assert.ok(act(s, 'a', 'rail.legStock', { leg: wall }) > 0);
+        }
+        const start = legRow(s.w, wall).start;
+        assert.ok(start >= 0);
+        advance(s, start + LEG_TUNE.layTicks - 1 - s.t);
+        assert.equal(train(s.w, slot).at, stops.length - 1);
+        assert.equal(act(s, 'a', 'rail.call', { id, dir: ask.dir, train: slot }), 1);
+        advance(s, 1);
+        assert.equal(legRow(s.w, wall).laid, 5);
+        for (let i = 0; train(s.w, slot).phase !== TRAIN_PHASE.STAND || train(s.w, slot).at !== ask.stop; i++) {
+          assert.ok(i < 8000, 'the same train serves the requested homeward halt');
+          assert.ok(reqHas(train(s.w, slot).req, ask.stop, ask.dir, stopsOf(s.w, line).length));
+          advance(s, 1);
+        }
+        assert.equal(train(s.w, slot).track, 1);
+        return;
+      }
+      advance(s, 1);
+    }
+    assert.fail('Kit 6 never stood at the fourth head');
+  });
+}
+
+function caveRelayTest() {
   test('cave trains relay six Wall kits through the prefix of open halts', (t) => {
     const k = 5,
       wall = RAIL_LEGS[k]!,
@@ -284,62 +347,5 @@ export function leg5RulesShard(shard: 0 | 1 | 2) {
       laySection(port, k);
     }
     assert.ok(routeRow(port.w).gates & (1 << id));
-  });
-
-  test('a Kit 6 rider keeps their accepted homeward stop when Wall 5 finishes', () => {
-    const wall = 5,
-      line = RAIL_LEGS[wall]!.line,
-      s = unaudited(buildSeedWorld('wall-mid'));
-    while (legRow(s.w, wall).laid < 4) laySection(s, wall);
-    const stops = stopsOf(s.w, line);
-    for (let i = 0; legRow(s.w, wall).rackLogs === 0; i++) {
-      assert.ok(i < 8000, 'Wall 5 kit reaches the rack');
-      advance(s, 1);
-    }
-    assert.ok(act(s, 'a', 'rail.depotTake', { leg: wall }) > 0);
-    assert.ok(act(s, 'a', 'rail.legStock', { leg: wall }) > 0);
-    for (let i = 0; i < 8000; i++) {
-      const slot = LINE_SLOTS[line]!.find((j) => {
-        const r = train(s.w, j);
-        return r.phase === TRAIN_PHASE.STAND && r.at === stops.length - 1 && r.legKit && r.track === 1;
-      });
-      if (slot !== undefined) {
-        const resumed = unaudited(s);
-        const row = () => train(resumed.w, slot);
-        const boarded = row().arrived;
-        const ask = trainRequestable(row(), line, stops, resumed.t);
-        assert.ok(ask && !ask.requested && ask.dir === -1);
-        const id = RAIL_HALTS.findIndex((h) => h.line === line && h.stop === ask.stop);
-        assert.equal(act(resumed, 'a', 'rail.call', { id, dir: ask.dir, train: slot }), 1);
-        assert.equal(legRailheadHold(resumed.w, slot, resumed.t), 'on', 'release the freight hold for the rider');
-        laySection(resumed, wall);
-        if (row().arrived === boarded && row().at === stops.length - 1) {
-          assert.ok(
-            reqHas(row().req, ask.stop, ask.dir, stopsOf(resumed.w, line).length),
-            'the fifth lay erased the accepted request while the rider was still at the fourth head',
-          );
-        }
-        // The normal dwell can outlast the freight hold. Ask again in a separate run, one tick before the stub moves.
-        for (const take of ['rail.depotTake', 'rail.depotRailTake'] as const) {
-          while (act(s, 'a', take, { leg: wall }) > 0) assert.ok(act(s, 'a', 'rail.legStock', { leg: wall }) > 0);
-        }
-        const start = legRow(s.w, wall).start;
-        assert.ok(start >= 0);
-        advance(s, start + LEG_TUNE.layTicks - 1 - s.t);
-        assert.equal(train(s.w, slot).at, stops.length - 1);
-        assert.equal(act(s, 'a', 'rail.call', { id, dir: ask.dir, train: slot }), 1);
-        advance(s, 1);
-        assert.equal(legRow(s.w, wall).laid, 5);
-        for (let i = 0; train(s.w, slot).phase !== TRAIN_PHASE.STAND || train(s.w, slot).at !== ask.stop; i++) {
-          assert.ok(i < 8000, 'the same train serves the requested homeward halt');
-          assert.ok(reqHas(train(s.w, slot).req, ask.stop, ask.dir, stopsOf(s.w, line).length));
-          advance(s, 1);
-        }
-        assert.equal(train(s.w, slot).track, 1);
-        return;
-      }
-      advance(s, 1);
-    }
-    assert.fail('Kit 6 never stood at the fourth head');
   });
 }
