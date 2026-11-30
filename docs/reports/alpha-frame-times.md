@@ -69,6 +69,18 @@ The reload also had 18 intervals over 50 ms before the return settled. The large
 - **Fix the synchronous coast bake on lookup.** [sampleAt](../../src/render/water/coast.ts#L444) calls [sync](../../src/render/water/coast.ts#L403), which rebuilds region data on a shore revision. This sample showed a rebuild on first use during reload. A fix-sized first pass could schedule the initial bake before publishing the returned pose, with a review of its caller in [syncAvatar](../../src/entities/player/view.ts#L20) and the water lookup. The measured removable main-thread slice was about 760 ms. Precomputing simply moves that wait, and off-thread or incremental work would need a separate design and a physics check.
 - **Leave the small residuals pending further evidence.** GC accounted for about 31 ms inside the coast gap. The profile does not establish a separate recurring save, decode or runtime regression there.
 
+### After the fix
+
+Both fixes are on main (30 November, `src/render/precompile.ts` and `src/render/water-render.ts`; the builder’s profiles on HOTBOX’s desktop GPU, one run each, read by the orchestrator, not repeated). The warm-up builds a few objects a frame, sized by how long the last batch took, and the coast is baked in the lobby’s warm-up draw.
+
+| Window | Worst gap before | Worst gap after | Gaps over 50 ms after |
+| --- | ---: | ---: | ---: |
+| Fresh fall | 435.4 ms | 20.1 ms | 0 |
+| The ten seconds after a reload settles | 451.8 ms | 36.8 ms | 0 |
+| Reload, before it settles (behind the loading screen) | 851.7 ms | 1,344.3 ms | 17 |
+
+Touchdown on a fresh fall came 1.69 s sooner (22.96 s to 21.27 s from navigation); a reload settled within 5 ms of before. The coast bake still takes about 0.73 s; it now ends before the warm-up completes instead of 0.3 s before the player appears. The 12 frames of the fall show nothing missing or black; they were taken before a last lint-driven change to how each batch is scheduled, which was profiled again and not looked at again. A slow phone, where the warm-up shrinks to one object a frame, and the WebGL fallback were not run.
+
 ### Readings still owed
 
 No capture commands remain from this batch. The possible fixes and their savings are unverified. The original unprofiled gaps cannot be matched to exact historical stacks.
