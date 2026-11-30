@@ -280,6 +280,11 @@ export async function rideToIsland(bot: Bot, { rideFrom, hopTo, view, until }: R
           15000,
           0.5,
         );
+        await until(
+          () => me.coyote > 0 && Math.hypot(me.body!.velocity.x, me.body!.velocity.z) < 0.3,
+          'settled on the outbound platform',
+          5000,
+        );
         waitAt = { x: me.body!.position.x, z: me.body!.position.z };
       },
       // Stay at the rivet if the train is already standing. After calling it, wait on the platform the bot hopped onto.
