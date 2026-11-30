@@ -152,6 +152,7 @@ export const HALL = (() => {
 })();
 
 export const HALL_BOARD = axisPoint(HALL.a + HALL.d / 2 - 1, HALL.c - HALL.w / 2 + 2);
+export const SOUTH_POST = axisPoint(HALL.a + HALL.d / 2 - 1, HALL.c + HALL.w / 2 - 2.9);
 
 // ---------------------------------------------------------------- the engine spur, the table and the stalls
 /** The ticket till in the north end wall's back bay, clear of the goods door (town-economy-visible A3). */

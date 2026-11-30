@@ -433,9 +433,9 @@ export function install(
     },
     { server: true },
   );
-  sync.onTick((tick) => {
+  const advance = (target: World, tick: number) => {
     railTick(
-      world,
+      target,
       tick,
       rules.railTune.get('railTrainHeadPct'),
       {
@@ -445,6 +445,9 @@ export function install(
       },
       timing,
     );
+  };
+  sync.onTick((tick) => {
+    advance(world, tick);
     commit();
   }, 'railway');
   const touchAll = () => {
@@ -586,5 +589,6 @@ export function install(
     felled: (slot: number) => world.get(Tree, world.lookup(Tree, slot)!)!.left === 0,
     /** The world itself, for tests and tools (state only through the systems). */
     world: () => world,
+    advance,
   };
 }

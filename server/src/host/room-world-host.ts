@@ -10,6 +10,7 @@ export type RoomWorldHost = Pick<
   'sync' | 'onSend' | 'deliver' | 'step' | 'status' | 'close' | 'wake' | 'pause' | 'depart'
 > & {
   hasSignalHouse?: Railway['hasSignalHouse'];
+  cancelSeatHold?: Railway['cancelSeatHold'];
   roomStatus: () => ReturnType<Ordinary['roomStatus']> & Partial<ReturnType<Railway['roomStatus']>>;
 };
 

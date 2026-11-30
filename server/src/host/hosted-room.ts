@@ -317,6 +317,7 @@ export function createHostedRoom({
 
   function leave(c: Client) {
     if (clients.get(c.id) !== c) return; // replaced by a newer socket
+    world.cancelSeatHold?.(c.pid);
     clients.delete(c.id);
     poseAt.delete(c.id);
     lastSignal.delete(c.id);

@@ -22,7 +22,7 @@ import { createRailwayWorld, Rail, RAIL_COMPONENTS, RAIL_REPLICATED } from '../s
 import { clockWorld, cloneWorld } from '../sim/railway-queries.ts';
 
 import { CLASSIC_SCHEMAS, createClassicMirror, createRosterMirror } from './classic-replicate.ts';
-import { SEAT, createSeatMirror } from './seat-replicate.ts';
+import { SEAT, HOLD, VISIT, createSeatMirror } from './seat-replicate.ts';
 import { BOOGLER_LEG, createBooglerMirror } from './boogler-replicate.ts';
 
 export const RAIL_SCHEMAS = RAIL_REPLICATED;
@@ -32,7 +32,7 @@ const TRACKED = RAIL_COMPONENTS.filter((c) => c.track);
 /** Client: the mirror, the ingest world its packets write, and the confirmed world it publishes. Until a whole state
  * has arrived the confirmed world is a fresh railway (actions wait for it anyway). */
 export function createRailwayMirror() {
-  const mirror = createMirror([...RAIL_SCHEMAS, ...CLASSIC_SCHEMAS, SEAT, BOOGLER_LEG]);
+  const mirror = createMirror([...RAIL_SCHEMAS, ...CLASSIC_SCHEMAS, SEAT, HOLD, VISIT, BOOGLER_LEG]);
   const tune = createClassicMirror(mirror);
   const roster = createRosterMirror(mirror);
   const seats = createSeatMirror(mirror);
@@ -83,7 +83,7 @@ export function createRailwayMirror() {
     hash() {
       if (hashAt === mirror.stats.applied) return hashed;
       let h = 2166136261;
-      for (const schema of [...RAIL_SCHEMAS, ...CLASSIC_SCHEMAS, SEAT, BOOGLER_LEG]) {
+      for (const schema of [...RAIL_SCHEMAS, ...CLASSIC_SCHEMAS, SEAT, HOLD, VISIT, BOOGLER_LEG]) {
         const rows = [...mirror.entries(schema.kind)].sort(([a], [b]) => (String(a) < String(b) ? -1 : 1));
         const text = JSON.stringify(rows.map(([id, f]) => [id, schema.names.map((n) => f[n])]));
         for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
