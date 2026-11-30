@@ -28,7 +28,7 @@ import { railwayAtRing } from '../src/sim/railway-seed-ring.ts';
 import { aperture } from '../src/sim/railway-rows.ts';
 import { line2Trains } from '../src/sim/railway-queries-line2.ts';
 import { BRACE as SIM_BRACE } from '../src/sim/railway-sys-ring.ts';
-import { RING_BRACE, RING_GAP, ringDeckY } from '../src/sim/railway-ring-layout.ts';
+import { RING_BRACE, RING_FORMATION, RING_GAP, ringDeckY } from '../src/sim/railway-ring-layout.ts';
 import { INTERP_MS, PLAYER_R, SEND_MS } from '../src/constants.ts';
 import { RING_S, line2World, line2Y } from '../src/entities/railway/line2-path.ts';
 import * as shape from '../src/entities/railway/leaf-shape.ts';
@@ -51,6 +51,16 @@ const {
 } = shape;
 
 const DT = 1 / 60;
+test('the landing toe only shoves across the leaf deck', () => {
+  for (const [edge, outward] of [
+    [RING_FORMATION.left / 100, -1],
+    [RING_FORMATION.right / 100, 1],
+  ] as const) {
+    assert.equal(toeShove(259.5, 0, 20, true, edge), TOE_SPEED);
+    assert.equal(toeShove(259.5, 0, 20, true, edge + outward * 0.01), 0);
+  }
+});
+
 /** Runs `s` seconds toward `rest`; returns the degrees seen each frame and the frames that reported a landing. */
 function run(m: ReturnType<typeof createLeafMotion>, rest: number, s: number) {
   const degs: number[] = [];
@@ -144,27 +154,27 @@ test('at each ring seed the windows are the plan names', () => {
 
 test('the toe shove: only under the landing, only while the leaf is coming down, walking back and never up', () => {
   const deg = 20;
-  assert.equal(toeShove(259.5, 0, deg, true), TOE_SPEED, 'under the toe');
-  assert.equal(toeShove(258.7, 0, deg, true), TOE_SPEED, 'inside the margin');
-  assert.equal(toeShove(258.5, 0, deg, true), 0, 'clear of it');
-  assert.equal(toeShove(255, 0, deg, true), 0, 'the deck end is not touched');
-  assert.equal(toeShove(262, 0, deg, true), 0, 'on the plate stays put');
-  assert.equal(toeShove(259.5, 0, 70, true), 0, 'the leaf is still high');
-  assert.equal(toeShove(259.5, 0, 0, false), 0, 'settled: someone stepping onto the plate is left alone');
-  assert.equal(toeShove(259.5, 8, deg, true), 0, 'in the air above is not the deck');
+  assert.equal(toeShove(259.5, 0, deg, true, 0), TOE_SPEED, 'under the toe');
+  assert.equal(toeShove(258.7, 0, deg, true, 0), TOE_SPEED, 'inside the margin');
+  assert.equal(toeShove(258.5, 0, deg, true, 0), 0, 'clear of it');
+  assert.equal(toeShove(255, 0, deg, true, 0), 0, 'the deck end is not touched');
+  assert.equal(toeShove(262, 0, deg, true, 0), 0, 'on the plate stays put');
+  assert.equal(toeShove(259.5, 0, 70, true, 0), 0, 'the leaf is still high');
+  assert.equal(toeShove(259.5, 0, 0, false, 0), 0, 'settled: someone stepping onto the plate is left alone');
+  assert.equal(toeShove(259.5, 8, deg, true, 0), 0, 'in the air above is not the deck');
   // A counterweight's dip (39 to 19.5 degrees) moves the leaf but is not its landing: nobody under the toe is walked.
   const dip = createLeafMotion(39);
   dip.aim(19.5);
   dip.step(DIP_S / 2);
   assert.deepEqual([dip.moving, dip.falling], [true, false]);
-  assert.equal(toeShove(259.5, 0, dip.deg, dip.falling), 0, 'a dip is not the landing');
+  assert.equal(toeShove(259.5, 0, dip.deg, dip.falling, 0), 0, 'a dip is not the landing');
   // Walked at its speed through the swing, anyone from the toe's edge is clear before it lands.
   const m = createLeafMotion();
   m.aim(0);
   let u = 260.9;
   for (let t = 0; t < SWING_S + 0.2; t += DT) {
     m.step(DT);
-    u -= toeShove(u, 0, m.deg, m.falling) * DT;
+    u -= toeShove(u, 0, m.deg, m.falling, 0) * DT;
   }
   assert.ok(u <= TOE_U - 1, `cleared to ${u.toFixed(2)}`);
 });
