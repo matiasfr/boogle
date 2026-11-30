@@ -16,9 +16,23 @@ Pending the empty bot queue. In the earlier v4 log, both room mirrors reached ti
 
 [Delivery still](alpha-proofs-timed/cart-delivered.png) shows rails on the left and the 24-log plaque beyond the foreground Station 8 board, which obscures much of the unloading area. The visible rail plaque still shows 0 during the unload animation.
 
-## 4. Camp touchdown to first accepted log
+## 4. Camp touchdown to first accepted log — passes
 
-First desktop reading 16.19 s; remaining readings pending.
+`node .look/timed-single.ts <desktop|portrait> <case> --real`, fresh room and browser context each time. The production opening bot walked and chopped. The probe polled every 25 ms for the fall director's down state and the first accepted log with the pending count clear. All six runtimes were native 1× and shared with the long bot. The clock column compares elapsed page time to accepted world-tick progression over the measured interval. A negative difference means the end tick was sampled ahead by part of a tick. The first desktop probe retained only the acceptance tick.
+
+| View and run | Touchdown to log | Touchdown → accepted tick | Clock deficit | Load start → end |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop 1, 1200 × 750 | 16.186 s | — → 325 | — | 3.27 → 3.63 |
+| Desktop 2 | 16.325 s | 170 → 333 | +0.025 s | 3.82 → 3.97 |
+| Desktop 3 | 16.412 s | 169 → 333 | +0.012 s | 2.27 → 2.95 |
+| Portrait 1, 390 × 844 | 16.324 s | 168 → 331 | +0.024 s | 2.14 → 2.93 |
+| Portrait 2 | 16.257 s | 167 → 330 | −0.043 s | 2.11 → 2.98 |
+| Portrait 3 | 16.426 s | 169 → 333 | +0.026 s | 2.64 → 3.43 |
+
+Median **16.325 s desktop** and **16.324 s portrait**. These are scripted walks and inputs on HOTBOX.
+
+- [Desktop deposit](alpha-proofs-timed/camp-desktop.png) shows the player and two villagers at the red-pennant rack, with a log in flight and the Station 1 board at 2/24.
+- [Portrait deposit](alpha-proofs-timed/camp-portrait.png) shows the player and one villager beside the rack, with the smaller Station 1 board at 2/24 behind them.
 
 ## 5. Camp arrival frame times
 
@@ -33,3 +47,4 @@ Pending.
 Pending.
 
 Not tested on a device.
+
