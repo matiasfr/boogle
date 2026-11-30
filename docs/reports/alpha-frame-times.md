@@ -11,8 +11,8 @@ CPU is main-thread time per completed game frame, including submission. GPU is t
 | Fall / Camp | `npm.cmd run perf -- --hardware --seconds 5 --at 987,30.7,-163 --cam 987,32,-163 --look 995.835,31,-145.645 --json .look/frame-camp.json --verdict .look/frame-camp-verdict.json` | fresh room | 11.17 / 13.45 | 12.48 / 15.82 | 453 / 190 / 1,172,958 | 1.91 → 2.78 | Yes |
 | Home | `npm.cmd run perf -- --hardware --seconds 5 --view home-green --json .look/frame-home-green.json --verdict .look/frame-home-green-verdict.json` | fresh room | 10.18 / 12.01 | 9.94 / 13.82 | 323 / 161 / 1,040,670 | 4.70 → 4.85 | Yes |
 | Home | `npm.cmd run perf -- --hardware --seconds 5 --view roundhouse --json .look/frame-roundhouse.json --verdict .look/frame-roundhouse-verdict.json` | trade-fitted | 18.42 / 25.41 | 17.72 / 22.63 | 691 / 311 / 1,684,325 | 3.08 → 6.42 | Yes |
-| Quarry / Far Head | `npm.cmd run perf -- --hardware --seconds 5 --view far-head --rail-seed trains-on --at 1379.8,25,-180.4 --json .look/frame-far-head.json --verdict .look/frame-far-head-verdict.json` | trains-on | 53.12 / 61.69 | 28.46 / 32.92 | 192 / 140 / 629,466 | 9.49 → 20.00 (under load) | Yes |
-| Quarry / Far Head | `npm.cmd run perf -- --hardware --seconds 5 --view summit --rail-seed hook-earned --at 1081.32,25.7,41.14 --json .look/frame-summit.json --verdict .look/frame-summit-verdict.json` | hook-earned | 14.53 / 18.14 | 16.41 / 19.69 | 537 / 253 / 1,580,710 | 17.86 → 11.85 | Yes |
+| Quarry / Far Head | `npm.cmd run perf -- --hardware --seconds 5 --view far-head --rail-seed trains-on --at 1379.8,25,-180.4 --json .look/frame-far-head.json --verdict .look/frame-far-head-verdict.json` | trains-on | 10.48 / 12.20 | 9.23 / 10.58 | 192 / 140 / 629,466 | 2.45 → 2.95 | Yes |
+| Quarry / Far Head | `npm.cmd run perf -- --hardware --seconds 5 --view summit --rail-seed hook-earned --at 1081.32,25.7,41.14 --json .look/frame-summit.json --verdict .look/frame-summit-verdict.json` | hook-earned | 14.69 / 16.89 | 13.35 / 17.19 | 537 / 232 / 1,580,710 | 2.74 → 3.74 | Yes |
 | Crossing | `npm.cmd run perf -- --hardware --seconds 5 --view pier-head --rail-seed deck-laid --at 1405.49,25.7,-358.59 --json .look/frame-pier-head.json --verdict .look/frame-pier-head-verdict.json` | deck-laid | 13.16 / 16.28 | 11.23 / 15.12 | 261 / 159 / 656,188 | 4.83 → 3.71 | Yes |
 | Ring Island | `npm.cmd run perf -- --hardware --seconds 5 --rail-seed steel-lit --at 1418.07,9.55,-815.73 --cam 1418.07,10.6,-815.73 --look 1422.66,9.8,-829.99 --json .look/frame-ring-island.json --verdict .look/frame-ring-island-verdict.json` | steel-lit | 11.79 / 14.44 | 9.10 / 11.22 | 189 / 117 / 546,706 | 3.06 → 1.40 | Yes |
 | Stack / High Gorge | `npm.cmd run perf -- --hardware --seconds 5 --rail-seed gorge-reached --at -84.32,4.55,-1980.31 --cam -84.32,5.6,-1980.31 --look -80.58,6,-1999.96 --json .look/frame-high-gorge.json --verdict .look/frame-high-gorge-verdict.json` | gorge-reached | 12.41 / 15.13 | 8.70 / 10.27 | 187 / 109 / 459,328 | 2.81 → 1.80 | Yes |
@@ -25,9 +25,20 @@ CPU is main-thread time per completed game frame, including submission. GPU is t
 | Lantern Notch | `npm.cmd run perf -- --hardware --seconds 5 --view notch --json .look/frame-notch.json --verdict .look/frame-notch-verdict.json` | notch-reached | 12.73 / 14.76 | 8.12 / 9.57 | 152 / 77 / 540,367 | 2.60 → 1.10 | Yes |
 | Original Island | `npm.cmd run perf -- --hardware --seconds 5 --view ending --json .look/frame-ending.json --verdict .look/frame-ending-verdict.json` | island-reached | 16.77 / 20.33 | 14.61 / 16.68 | 397 / 170 / 763,368 | 2.00 → 2.58 | Yes |
 
-Home Roundhouse was heaviest among the samples the harness accepted for timing, at 18.42 ms CPU and 17.72 ms GPU per frame on average. Summit had a 73.08 ms callback interval and started near the load limit (17.86 of 20 busy CPUs). Far Head reached 20 busy CPUs and remains open for a quiet reading with its command above. No graphics errors were reported across the hardware samples.
+Home Roundhouse was heaviest at 18.42 ms CPU and 17.72 ms GPU per frame on average. The quiet Quarry repeats on `04f74025` had worst callback intervals of 19.22 ms (Far Head) and 19.35 ms (Summit), with no graphics errors. Earlier Far Head runs averaged CPU/GPU 53.12/28.46 ms and 46.00/26.14 ms and both ended at 20 busy CPUs. The earlier Summit sample started at 17.86 busy CPUs, averaged 14.53/16.41 ms CPU/GPU and peaked at a 73.08 ms callback interval.
 
-The 18:05 UTC Far Head reread also finished under load (14.49 → 20.00 busy CPUs, exclusive, 169 s queued). It recorded CPU 46.00 / 53.85 ms, GPU 26.14 / 28.10 ms, 192 draws, 140 shadow draws and 629,466 triangles. Its worst callback interval was 184.29 ms. The original Far Head figures and Summit's 73.08 ms callback interval remain in the record. The reread provides no quiet replacement for either Quarry row.
+### Far Head process snapshots
+
+Heartbeat reported no ship and 1.2 busy CPUs before launch. Percentages below are percentage points of one logical CPU, taken during the camera warm-up and immediately after the five-second window. The initial, pre-command leading process was `dotnet` at 100%.
+
+| Process | Identifying command line | Before, 20:13:55 UTC | After, 20:14:07 UTC |
+| --- | --- | ---: | ---: |
+| Chromium renderer | `chrome.exe --type=renderer --enable-unsafe-webgpu --remote-debugging-pipe` | 104% | 89% |
+| Unreal AutomationTool | `dotnet AutomationTool.dll -WaitForUATMutex BuildCookRun -platform=Wasm -clientconfig=Shipping` | 98% | 95% |
+| Chromium GPU process | `chrome.exe --type=gpu-process` | 82% | 39% |
+
+These snapshots omit other processes at 5% of a core or less. The view with trains running completed at 2.45 → 2.95 busy CPUs. It did not reproduce the earlier saturation.
+
 
 ## Camp arrival stutter
 
@@ -42,22 +53,32 @@ The reload also had 18 intervals over 50 ms before the return settled. The large
 
 ## What runs in the Camp stalls
 
-Attribution remains open. The original probe timestamped rAF callbacks and return settlement. It collected no main-thread stacks, long-task entries or per-gap game marks. Its three worst fresh gaps were 417.1 ms ending at −4.370 s, 201.1 ms at −7.031 s and 164.6 ms at −6.125 s relative to touchdown. The three worst gaps after reload settlement were 395.8 ms at +5.988 s, 163.9 ms at +3.512 s and 128.6 ms at +4.129 s. The 811.4 ms reload gap ended 0.258 s before settlement. These are whole callback intervals, so their durations alone do not establish the function, repeatability or savings from a change.
+`BOOGLE_BOT_RANK=3 node .look/camp-attribution.ts stutter attribution-1 --real` completed once at 1×, exclusive, load 3.51 → 3.61. The 1200 × 750 probe recorded Chromium's 2 ms main-thread CPU samples, buffered long tasks and game performance marks. CPU samples were aligned to rAF timestamps using CDP's navigation-start clock. The profiled run reproduced gaps in the same phases as the original 417.1 ms fall and 395.8 ms after-settlement gaps. The original gaps had no stacks, so the attribution below describes the reproduced stalls. The fresh window recorded 917 callback intervals, 21 over 50 ms, all before touchdown. The reload window recorded 413 intervals, 22 over 50 ms after settlement and another 18 before it. WebGPU reported no graphics errors.
 
-A local copy of the real-speed probe adds a Chromium main-thread CPU profile starting before each navigation, a buffered long-task observer, and game performance marks and measures. It passed a syntax check. The unseeded `alpha-fresh-ending-3` ticket was waiting and HOTBOX was saturated with check and test workers, so this batch did not launch Chromium for attribution. No fix, hide or leave decision can be supported for a specific cause yet.
+| Profiled window | Gap and end relative to touchdown or settlement | Main-thread evidence |
+| --- | --- | --- |
+| Fresh fall | 326.5 ms at −3.955 s | ~288 ms under `compileRest` / `compileSome` / Three `compileAsync`, including `updateMatrixWorld` and `needsRenderUpdate`. A 298 ms long task falls inside the gap. |
+| Fresh fall | 127.6 ms at −4.281 s | ~128 ms in the adjacent warm-up batch, including scene matrix traversal and render-node binding updates. |
+| Fresh fall | 127.4 ms at −6.444 s | ~103 ms in the same warm-up path, including matrix traversal and node updates. |
+| Reload settled | 488.0 ms at +7.037 s | ~468 ms in scene traversal and render preparation for `compileAsync`, including Three's `project`, `updateMatrixWorld` and node updates. A 480 ms long task falls inside the gap. |
+| Reload settled | 146.2 ms at +4.029 s | ~133 ms in `compileRest` / `compileAsync`, including bind-group creation and node updates. |
+| Reload settled | 145.4 ms at +4.773 s | ~135 ms in the same warm-up, including transforms and compile calls. |
+| Reload before settlement | 906.8 ms at −0.257 s | ~760 ms under coast `bake`, including `bakeRegion`, `boxBlur`, `distanceTo` and texture packing. `syncAvatar` → water-field query → `sampleAt` triggered the bake after the `boot:warmup-complete` mark. The long task measured 906 ms. |
+
+- **Fix the post-entry warm-up scheduling.** [compileRest](../../src/render/precompile.ts#L587) refreshes world transforms, ranks objects and sends batches into [compileSome](../../src/render/precompile.ts#L517). This is initial work repeated in several chunks on every page load. Budget the traversal and compilation batches against the frame and defer distant chunks during the fall or immediately after a return. A first pass is roughly one to three files. The largest attributed slices were about 288 ms fresh and 468 ms after reload, ceilings for work that could move out of those frames. Total compile work still has to run.
+- **Fix the synchronous coast bake on lookup.** [sampleAt](../../src/render/water/coast.ts#L444) calls [sync](../../src/render/water/coast.ts#L403), which rebuilds region data on a shore revision. This sample showed a rebuild on first use during reload. A fix-sized first pass could schedule the initial bake before publishing the returned pose, with a review of its caller in [syncAvatar](../../src/entities/player/view.ts#L20) and the water lookup. The measured removable main-thread slice was about 760 ms. Precomputing simply moves that wait, and off-thread or incremental work would need a separate design and a physics check.
+- **Leave the small residuals pending further evidence.** GC accounted for about 31 ms inside the coast gap. The profile does not establish a separate recurring save, decode or runtime regression there.
 
 ### Readings still owed
 
-Run each command at `BOOGLE_BOT_RANK=3` with the exclusive slot available.
+No capture commands remain from this batch. The possible fixes and their savings are unverified. The original unprofiled gaps cannot be matched to exact historical stacks.
 
-- Far Head quiet timing
-  `npm.cmd run perf -- --hardware --seconds 5 --view far-head --rail-seed trains-on --at 1379.8,25,-180.4 --json .look/frame-far-head.json --verdict .look/frame-far-head-verdict.json`
-- Summit quiet timing
-  `npm.cmd run perf -- --hardware --seconds 5 --view summit --rail-seed hook-earned --at 1081.32,25.7,41.14 --json .look/frame-summit.json --verdict .look/frame-summit-verdict.json`
-- Camp fresh and reload attribution
-  `node .look/camp-attribution.ts stutter attribution-1 --real`
 
 ## Command verdicts
+
+- `far-head-quiet` — verdict: pass on 04f74025, load 2.45 → 2.95, queued 1 s, 2026-11-30T20:13:24.503Z to 2026-11-30T20:14:07.874Z
+- `summit-quiet` — verdict: pass on 04f74025, load 2.74 → 3.74, queued 1 s, 2026-11-30T20:14:43.331Z to 2026-11-30T20:15:23.443Z
+- `attribution-1` — verdict: pass on 04f74025, load 3.51 → 3.61, queued 1 s, 2026-11-30T20:15:53.521Z to 2026-11-30T20:16:48.295Z
 
 - `far-head-reread` — verdict: pass on 1097a045, load 14.49 → 20 (UNDER LOAD), queued 169 s, 2026-11-30T18:00:47.123Z to 2026-11-30T18:05:07.843Z; passed under load: not evidence of timing or feel
 - `camp` — verdict: pass on b94b00a4, load 1.91 → 2.78, queued 1823 s, 2026-11-30T16:29:55.281Z to 2026-11-30T17:00:48.260Z
@@ -78,6 +99,6 @@ Run each command at `BOOGLE_BOT_RANK=3` with the exclusive slot available.
 - `ending` — verdict: pass on b94b00a4, load 2 → 2.58, queued 1 s, 2026-11-30T17:28:10.621Z to 2026-11-30T17:30:58.363Z
 - `timed-stutter` — verdict: pass on b94b00a4, load 1.64 → 2.29, queued 1 s, 2026-11-30T17:30:59.473Z to 2026-11-30T17:31:52.469Z
 
-No bot overlap or expired load gate called for a repeat. Far Head's ending-load flag excludes it from the timing comparison. The earlier waiting-only Camp attempt opened no browser and was replaced by the completed capture above.
+Both quiet Quarry rereads and the Camp attribution capture finished alone. The earlier waiting-only Camp attempt opened no browser.
 
 Not tested on a device. The iPad and phone readings stay with the owner.
