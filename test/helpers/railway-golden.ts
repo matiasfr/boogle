@@ -136,8 +136,8 @@ export const SHARDS: readonly (readonly SeedStage[])[] = [
     'house-built',
     'sack-waiting',
   ],
-  ['yard-ready', 'yard-built'],
-  ['yard-wagon', 'yard-deck'],
+  ['yard-ready'],
+  ['yard-wagon'],
   [
     // The rail yoke's Q1 look, one rail short.
     'q1-last',
@@ -181,23 +181,19 @@ export const SHARDS: readonly (readonly SeedStage[])[] = [
     'trade-fitted',
     'trade-held',
   ],
+  ['canopy-open', 'canopy-mid', 'canopy-reached', 'cave-open', 'cave-mid', 'port-reached', 'wall-mid', 'quay-garage'],
+  ['yard-built'],
+  ['yard-deck'],
   [
-    'canopy-open',
-    'canopy-mid',
-    'canopy-reached',
-    'cave-open',
-    'cave-mid',
-    'port-reached',
-    'wall-mid',
     'wall-deep',
     'wall-closed',
     'lap-ride',
     'notch-open',
+    // The Causeway kit timetable assertion compares these two stages.
     'notch-reached',
     'causeway-open',
     'island-reached',
     'arrived',
-    'quay-garage',
   ],
 ];
 type Row = { tick: number; stage: number; after: number };
