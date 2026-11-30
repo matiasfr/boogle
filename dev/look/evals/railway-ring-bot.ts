@@ -27,15 +27,22 @@ background(
   (async () => {
     if (!(await railReady(300000)) || !(await bot.until(() => me.body && me.coyote > 0, 300000, 'Ring seed arrived')))
       throw new Error('Ring seed did not arrive');
-    const route =
-      new URLSearchParams(location.search).get('railFrom') === 'ring-deck' ? ringDeckRoute : ringIslandRoute;
-    await route({
+    const query = new URLSearchParams(location.search);
+    const route = {
       bot,
       checkpoint: railCheckpoint(bot, 'Ring Island seeded', () => ({
         ring: { ...aperture(rw()), ...ringOpen(rw()) },
         seconds: Math.round((Date.now() - started) / 100) / 10,
       })),
-    });
+    };
+    if (query.get('railFrom') === 'ring-deck') await ringDeckRoute(route);
+    await ringIslandRoute(route);
+    if (query.get('railStop') === 'steel works lit') {
+      const { steelRoute } = (await import(
+        '/dev/look/bots/railway-steel.ts' as string
+      )) as typeof import('../bots/railway-steel.ts');
+      await steelRoute(route);
+    }
     bot.finish('Ring Island seeded to the island halt; no recovery');
   })().catch((error: unknown) => {
     bot.never(`Ring Island seeded: ${error instanceof Error ? error.message : String(error)}`);

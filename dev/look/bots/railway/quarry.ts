@@ -582,11 +582,29 @@ export async function playLineTwo(
   const totals = R.railCounts(R.rw());
   require(totals.rails && totals.rails.total === totals.rails.poured, 'rails conserve the forge pour');
   require(totals.total === LINE1_INITIAL[0] + totals.produced, 'logs conserve through line two');
+  if (!coop && botTo !== 'crossing') {
+    const { ringDeckRoute, ringIslandRoute } = await import('../railway-ring.ts');
+    const { steelRoute } = await import('../railway-steel.ts');
+    const { legRoute } = await import('../railway-legs.ts');
+    const next = { bot, checkpoint };
+    await ringDeckRoute(next);
+    await ringIslandRoute(next);
+    await steelRoute(next);
+    let lastBeat = '';
+    await legRoute({
+      bot,
+      checkpoint: async (beat) => {
+        lastBeat = beat;
+        await checkpoint(beat);
+      },
+    });
+    require(lastBeat === 'ending card closed', 'reached and closed the ending card');
+  }
   document.documentElement.dataset.railwayProof = 'done';
   if (coop) {
     await bot.wait(3000);
     logHashes();
   }
   require(!stopAt, `botTo ${botTo} was reached`);
-  bot.finish('line one, forge, Q1-Q6, Needle Bell, boiler, train rides, the pier and the crossing footed');
+  bot.finish(coop || botTo === 'crossing' ? 'crossing footed' : 'ending card closed');
 }

@@ -368,7 +368,8 @@ export function makeBot(opts: BotOptions = {}) {
               break;
             }
           if (dist(target.x, target.z) < 0.4 && k >= path.length - 1) break; // the end of this way
-          if (target.y - me0.y > STEP_UP * 0.6 && dist(target.x, target.z) < 2.5) me.jumpQueued = 0.2;
+          if (me.coyote > 0 && target.y - me0.y > STEP_UP * 0.6 && dist(target.x, target.z) < 2.5)
+            me.jumpQueued = 0.2;
         }
         faceTo(target.x, target.z);
         waypoint = target;
@@ -377,8 +378,10 @@ export function makeBot(opts: BotOptions = {}) {
           if (Math.hypot(body().position.x - was.x, body().position.z - was.z) < 0.6) {
             // Something the plan didn't know, a machine or a train. Hop; then rule that spot out and think again.
             holdups++;
-            me.jumpQueued = 0.2;
-            await wait(250);
+            if (me.coyote > 0) {
+              me.jumpQueued = 0.2;
+              await wait(250);
+            }
             blocked.set(`${Math.round(target.x / CELL)},${Math.round(target.z / CELL)}`, performance.now() + 15000);
             if (holdups > 8) {
               ok = false;

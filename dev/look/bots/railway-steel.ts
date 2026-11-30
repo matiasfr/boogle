@@ -7,13 +7,15 @@
 // reads the rows first, so the bot also resumes from `steel-kit`, `steel-lit` and `steel-home` seeds. Inspection
 // observes; it never seeds a world or moves a player. A fall into the sea is a finding (no recovery).
 import type { Bot } from '../bot.ts';
-import { account, aperture, line, railAt, railPid, railRead, rw, shed, steel } from '../rail-read.ts';
+import { account, aperture, line, railAt, railPid, railRead, rw, shed, steel, train } from '../rail-read.ts';
 import { me } from '../../../src/player/player.ts';
 import { input } from '../../../src/player/input.ts';
 import { interactTarget } from '../../../src/player/hands.ts';
 import { triggerAction } from '../../../src/player/controls.ts';
 import { RING_HALT, STEEL, ringAt } from '../../../src/sim/railway-ring-layout.ts';
 import { LINE2 } from '../../../src/sim/railway-lines.ts';
+import { LINE_SLOTS } from '../../../src/sim/railway-trains.ts';
+import { TRAIN_PHASE } from '../../../src/sim/railway-train.ts';
 import { garageRow, polarAt } from '../../../src/entities/railway/garage-geo.ts';
 import { garage } from '../../../src/entities/railway/garage-state.ts';
 import { HALT, line2Rides } from './railway-ride.ts';
@@ -96,9 +98,9 @@ export async function steelRoute({ bot, checkpoint }: SteelRoute) {
   }
 
   // 3. The first steel on its rack; home by the next train (or wait for it at the Village).
-  if (home() < 1) {
+  if (home() < 1 || nearIsland()) {
     if (nearIsland()) {
-      await untilTicks(() => st().rack >= 1, 'the first steel on the rack', 3000);
+      if (home() < 1) await untilTicks(() => st().rack >= 1, 'the first steel on the rack', 3000);
       // The island's homeward lever (halts-view.ts, u 457), as a rider asks for the train home.
       const levers = () =>
         (
@@ -154,4 +156,12 @@ export async function steelRoute({ bot, checkpoint }: SteelRoute) {
     garage.api!.close();
     await checkpoint('boiler installed');
   }
+  await untilTicks(
+    () => {
+      const serving = LINE_SLOTS[LINE2]!.map((slot) => train(rw(), slot)).filter((r) => r.phase !== TRAIN_PHASE.SHED);
+      return serving.length > 0 && serving.every((r) => r.boiler === 2);
+    },
+    'every serving line 2 train adopted the longer boiler at Home',
+    6000,
+  );
 }

@@ -134,8 +134,19 @@ export function line2Rides(bot: Bot) {
     // Its cars, the wagon's too while coupled (train-view.ts inspect).
     const aboard = () => train().cars.some((car) => car.riding);
     const end = performance.now() + 20000;
+    let since: number | undefined;
+    let held = false;
     try {
-      while (!aboard() && performance.now() < end) {
+      while (performance.now() < end || since !== undefined) {
+        if (aboard()) {
+          input.keys.delete('KeyW');
+          since ??= performance.now();
+          if ((held = performance.now() - since >= 800)) break;
+          await bot.wait(80);
+          continue;
+        }
+        since = undefined;
+        if (performance.now() >= end) break;
         const car = train().cars[1]!;
         face(car.x, car.z);
         input.keys.add('KeyW');
@@ -148,7 +159,7 @@ export function line2Rides(bot: Bot) {
       input.keys.delete('KeyW');
       releaseJump();
     }
-    check(aboard(), `boarded line 2 at ${halt.name} by a real jump`);
+    check(held, `boarded line 2 at ${halt.name} by a real jump, carried for 0.8 s`);
     const to = view().halts.find((h) => h.line === line && h.stop === destination);
     const stops = trainStops(rw(), line);
     const middle = destination > 0 && destination < stops.length - 1;

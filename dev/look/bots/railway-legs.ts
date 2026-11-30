@@ -18,7 +18,7 @@
 // Inspection observes; it never seeds a world or moves a player. A fall into the sea is a finding (no recovery).
 import type { Bot } from '../bot.ts';
 import { legDone, legRow, routeRow } from '../../../src/sim/railway-queries-route.ts';
-import { account, aperture, inspectRailway, railAt, railPid, railRead, rw, trains } from '../rail-read.ts';
+import { account, aperture, inspectRailway, line, railAt, railPid, railRead, rw, trains } from '../rail-read.ts';
 import { me } from '../../../src/player/player.ts';
 import { input } from '../../../src/player/input.ts';
 import { interactTarget } from '../../../src/player/hands.ts';
@@ -27,6 +27,7 @@ import { RING_HALT, ringAt } from '../../../src/sim/railway-ring-layout.ts';
 import { RING_CROSSING } from '../../../src/entities/ring-island/state.ts';
 import { LINE2, RAIL_HALTS, WALL_LEG } from '../../../src/sim/railway-lines.ts';
 import { LINE_SLOTS } from '../../../src/sim/railway-trains.ts';
+import { TRAIN_PHASE } from '../../../src/sim/railway-train.ts';
 import { ROW_PLATFORM, rowWorld } from '../../../src/entities/railway/row-path.ts';
 import bellLevel from '../../../content/built/levels/bell.json' with { type: 'json' };
 import type { Leg2Analysis } from '../../../src/content/levels/leg2.ts';
@@ -239,6 +240,18 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
     // 2. Feed the frame the section's bill from the rack; 3. the lay clock runs out and the section is laid.
     await feedSection(STACK, k, `section ${k + 1}`);
     await checkpoint(`section ${ORDINAL[k]} laid`);
+    if (k === 0 && line(rw(), LINE2).boiler === 2) {
+      await untilTicks(
+        () =>
+          LINE_SLOTS[LINE2]!.every((slot) => {
+            const r = trains(rw())[slot]!;
+            return r.phase !== TRAIN_PHASE.SHED && r.boiler === 2;
+          }),
+        'all six line 2 trains entered service with the longer boiler',
+        6000,
+      );
+      await checkpoint('six longer boilers in service');
+    }
 
     // 4. On to the new railhead (or the leg's last halt): the first stop is the leg's `railheadHalt` + laid - 1.
     const stop = L.railheadHalt + laid() - 1;
@@ -338,8 +351,13 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
       await rowRide(leg.line, leg.railheadHalt + k - 1, stop, name);
       // Off the car onto the platform: the next frame at a head, the outward platform at the lever's spot at the end
       // (the catalog halt's point is on the track, where the car stands).
-      const frameNext = legFrame(leg, at()),
-        dest = last ? rowLever(leg.line, stop) : { x: frameNext.x / 100, z: frameNext.z / 100 };
+      const dest = last ? rowLever(leg.line, stop) : cm(legFrame(leg, at()));
+      if (!last && leg.id === 'wall') {
+        // Land on the open deck between the rack and frame, clear of the frame's bill sign.
+        const rack = cm(legRack(leg, at()));
+        dest.x = (dest.x + rack.x) / 2;
+        dest.z = (dest.z + rack.z) / 2;
+      }
       await hopTo(dest.x, dest.z, last ? `stepped off onto ${name}'s end platform` : `stepped off at ${name} head`);
       await until(() => me.coyote > 0 && !me.swimming, `standing on ${name}'s new platform`, 10000);
     }
@@ -525,7 +543,7 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
   const openDeepSpan = async () => {
     check(
       await bot.until(
-        () => inspectRailway()?.worksView?.legView?.objective === "Open the deep span's barrier (placeholder)",
+        () => inspectRailway()?.worksView?.legView?.objective === "Open the deep span's barrier",
         10000,
         'Deep span objective',
       ),
@@ -572,7 +590,7 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
     );
     check(
       await bot.until(
-        () => inspectRailway()?.worksView?.legView?.objective === 'Open the Notch barrier at Canopy Town (placeholder)',
+        () => inspectRailway()?.worksView?.legView?.objective === 'Open the Notch barrier at Canopy Town',
         10000,
         'Notch barrier objective',
       ),
@@ -663,8 +681,8 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
     }
     await buildRowLeg(CAVE, 'cave');
     const nextObjective = legDone(rw(), CANOPY)
-      ? 'Build the line along the White Wall to High Gorge (placeholder)'
-      : 'Ride to Bell Rock and build the line to Canopy Town (placeholder)';
+      ? 'Build the line along the White Wall to High Gorge'
+      : 'Ride to Bell Rock and build the line to Canopy Town';
     check(
       await bot.until(() => inspectRailway()?.worksView?.legView?.objective === nextObjective, 10000),
       `Port Quay points to ${legDone(rw(), CANOPY) ? 'the White Wall' : 'Canopy Town'}`,
@@ -736,7 +754,7 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
   const caveDone = legDone(rw(), CAVE);
   const plugOpen = !!(route().gates & (1 << caveGate));
   const nextObjective = caveDone
-    ? 'Build the line along the White Wall to High Gorge (placeholder)'
+    ? 'Build the line along the White Wall to High Gorge'
     : plugOpen
       ? 'Build the cave line to Port Quay'
       : 'Open the sea-cave plug at the West landing';

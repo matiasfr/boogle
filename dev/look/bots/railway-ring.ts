@@ -44,7 +44,9 @@ export async function ringDeckRoute({ bot, checkpoint }: RingRoute) {
   const stock = () => rail(rw());
   const [logs, rails] = LINE2_STATIONS[Q7]!.bill;
   check(job().completion === 0 && job().start < 0, 'Q7 starts unbuilt and unfunded');
-  await ride(HALT.village2, view().halts[HALT.pier]!.stop);
+  const pier = view().halts[HALT.pier]!;
+  const village = view().halts[HALT.village2]!;
+  if (bot.dist(village.x, village.z) < bot.dist(pier.x, pier.z)) await ride(HALT.village2, pier.stop);
   await until(() => stock().depot === logs && stock().depotRails === rails, 'Q7 kit delivered to the Pier');
   await checkpoint('Q7 kit delivered');
   const frame = view().frames[Q7]!;
@@ -95,6 +97,10 @@ export async function ringIslandRoute({ bot, checkpoint }: RingRoute) {
   check(rail(rw()).glide, 'the room has taken the glider (the ring seeds carry it)');
 
   // 1. Line 2 from the Village to the Railhead, the end of the line; step off onto its platform.
+  const pier = view().halts[HALT.pier]!;
+  const village = view().halts[HALT.village2]!;
+  // Once Q7 is laid the Pier serves only homeward trains. Change at the Village for the Railhead.
+  if (bot.dist(pier.x, pier.z) < bot.dist(village.x, village.z)) await ride(HALT.pier, village.stop);
   const rode = await ride(HALT.village2, STOP.railhead);
   const platform = cm(head().platform);
   await hopTo(platform.x, platform.z, 'stepped off the train onto the railhead platform');
