@@ -11,6 +11,8 @@ The old PLAN version pin is historical, not a mismatch in current guidance. Curr
 
 This is a bounded recheck of the navigation audit's claims, not proof that every document matches the code.
 
+Rechecked 2026-11-30 against world v99: the helper bank and lead election are historical, the live room authenticates with a device-session message, and live Smoke now checks deployed assets, room identity and round-trip, and a headless boot.
+
 ---
 
 Part of the [game design document](../game-design.md) (as built). Update this file in the same commit as a change a player can see.

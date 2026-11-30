@@ -40,12 +40,9 @@
   callback's work; named spans can overlap and are never summed. These are CPU/API timings, not GPU duration or proof
   of display presentation. The opt-in startup timeline retains the same marks. Local.
   File: [src/boot/startup-frames.ts](../../src/boot/startup-frames.ts).
-- **Mixed builds.** Each tab checks `version.json` on start, every 5 min and when it comes back into view. A hidden tab
-  reloads onto a newer build at once; a visible one shows "Boogle was updated – reload for the latest version"
-  as a sticky notice in the notification lane ([hud.md](hud.md)) with a Reload button, and reloads the next time it is
-  hidden. Each player's build rides in presence `bv`. A build is named by the newest commit that changed the site's
+- **Mixed builds.** The release watcher checks Pages `version.json` and the room server's `/version` at startup, periodically and on visibility changes. When a new Pages build and its host agree, or the host no longer matches this tab, it stops input and shows "Updating Boogle…" or "A new island is starting…". It reloads once the site and host agree and the navigation HTML carries the matching build. Each player's build rides in presence `bv`. A build is named by the newest commit that changed the site's
   code (`dev/client-build.ts`), so a docs-only merge deploys without changing it and asks nobody to reload (27 November).
-  The notice wraps within phone safe areas and keeps a 44 px Reload button. Its borrowed D-pad glyph appears only while a gamepad is active; touch and keyboard show Reload alone, including after switching input modes.
+  The earlier notification-lane Reload button and borrowed D-pad glyph are historical.
   Files: [src/features/updates.ts](../../src/features/updates.ts), [src/netplay/builds.ts](../../src/netplay/builds.ts).
 - **Loading across a deploy.** During development, deploys publish only the current build and service-worker activation
   keeps only its cache. Unchanged immutable files can be reused during installation. Old tabs may lose lazy files,

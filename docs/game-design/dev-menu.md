@@ -44,7 +44,7 @@ it. Serves **How we work: playtest constantly** and **Clear authority**.
   players carry and their finds here are lost."), a closed disclosure "What a replacement loses" holding the four
   categories (the world; what is carried; what is personal to the room in each browser, wardrobe and finds included;
   what an operator restore does), so the fields and the button show without scrolling, a list of
-  the stages (the Jump in catalog's seed rows, in route order), a field to type the room's name, a Key field and the
+  the stages (the seed catalog in route order, excluding Start), a field to type the room's name, a Key field and the
   button "Replace this room with <label>". With others in the room it says "N others are here now" with a checkbox
   "Replace it under them"; alone, the typed name is the confirmation. On the shared island it adds "This is the shared
   island. Everyone who plays here gets this world." At the top of the Room tab, above health and replacement status,
