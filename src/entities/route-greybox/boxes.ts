@@ -101,7 +101,6 @@ export async function drawGreyBoxes(owner: OwnedView, placements: readonly Place
       still: true, // the area's root stays at the origin; it mounts and unmounts whole
       ...(slots(p) ? { batch: { target: batch, index } } : {}),
     });
-    if (p.id === 'west.bed' && batch.mesh.instanceColor) batch.mesh.setColorAt(index, new THREE.Color('#aa9784'));
     index += slots(p);
     clearance.add(instance);
     solids += instance.solids.length;
