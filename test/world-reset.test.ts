@@ -241,3 +241,16 @@ test('restoring the original birth resets only a browser that joined the replace
   assert.equal(visitor.getItem(wardrobe), null);
   assert.equal(absent.getItem(wardrobe), 'original');
 });
+
+test('closing the detecting tab before its reset reload still clears progress on the next visit', () => {
+  const room = 'rail-v19-a';
+  const wardrobe = 'boogle.railway-wardrobe.v0:' + room + ':p';
+  const browser = storage({ [wardrobe]: 'old wardrobe' });
+  roomReborn(browser, room, 'original');
+  assert.equal(roomReborn(browser, room, 'replacement'), true);
+
+  // The detecting tab closes during the host lookup. Its sessionStorage reset note dies with it.
+  // The next tab keeps the origin's localStorage and joins the replacement again.
+  if (roomReborn(browser, room, 'replacement')) resetForRoom(browser, room, 'a');
+  assert.equal(browser.getItem(wardrobe), null);
+});
