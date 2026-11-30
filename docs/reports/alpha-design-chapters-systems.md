@@ -139,5 +139,5 @@ Not verified: original local evidence files or timings. No readings were repeate
 - Other job, `docs/game-design/place/run.md:132`: the eighth freight crate is described as opening the forge. The production forge account describes the roof crew starting when the forge lights. Check against the live forge view before retaining the freight trigger.
 - Other job, `docs/game-design/place/town.md:88`: bracketed welcome-back text reads as literal copy. The produced string has no brackets. `src/features/welcome-back.ts:160`
 - Related report, `docs/plans/alpha-sound-audit.md:3`: the opener still says no arrival or ending music callers. Both now exist. `src/fall/index.ts:239`, `src/features/ending-card.ts:59`
-- Possible player-facing defect: the live Rail yoke reward and verb still contain brackets. `src/entities/railway/reward-data.ts:9`
+- Possible player-facing defect: the live Rail yoke reward and verb still contain brackets. `src/entities/railway/reward-data.ts:9` (Confirmed by the orchestrator and fixed in the ship that carries this report: “Take the yoke” and “A rail yoke”, drafts for the owner’s edit.)
 - No differing quoted line of The Boogler's was identified in the checked claims.
