@@ -1373,8 +1373,9 @@ from the table over the grass; when steel is home the arm swings round over the 
 clank), the longer boiler lies there under its hook and two crew figures wait by the mast. The pallet is north-east
 of the post. Interact at the post opens
 the garage ("Look at the engine") on a camera from bearing 15°, and the deck turns the copy a quarter turn for it, nose
-to the stand. In the garage the Longer boiler tile reads "Needs steel", then "Ready", then "Installed", and the old
-Boiler "Replaced". **No try-on (owner, 14 November 2026: "I don't think the try it on part makes sense. That should
+to the stand. HUD notifications appear above the open garage panel.
+In the garage the Longer boiler tile reads "Needs steel", then "Ready", then "Installed", and the old Boiler reads
+"Replaced". **No try-on (owner, 14 November 2026: "I don't think the try it on part makes sense. That should
 just be installed when I have the necessary resources."):** a part installs directly when the room has what it needs.
 Before steel the Longer boiler's panel shows its bill where the button would be ("STEEL 0/1": what it needs, how much
 is in) and no button; Interact and the hold do nothing there. Its pale ghost still marks its seat on the engine, and

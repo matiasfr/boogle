@@ -177,9 +177,6 @@
 .garage-ui .pill.trade-building {
   white-space: normal;
 }
-body.garage-open .notify {
-  z-index: 41;
-}
 .g-panel {
   position: absolute;
   top: max(12px, env(safe-area-inset-top, 0px));
