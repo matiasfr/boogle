@@ -401,7 +401,10 @@ export function createHostedRoom({
       rtc: { tokens: RTC_BURST, at: now },
       dropped: 0,
     };
-    if (old) drop(old, CLOSE.REPLACED);
+    if (old) {
+      world.cancelSeatHold?.(old.pid);
+      drop(old, CLOSE.REPLACED);
+    }
     clients.set(id, c);
     replication.addClient(id); // a fresh mirror: everything whole from change tick -1 (the proof slice subscribes all)
     ws.on('message', (data) => {

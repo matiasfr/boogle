@@ -13,3 +13,4 @@ The server projects both Home lines from a private world in slices of 32 rule ti
 Include the seat projection and command contract in the combined namespace bump. Check schema, host traces and replica fixtures at sprint end. Railway schedule rules and checkpoint schemas have no seat state. No fixture regenerated. Runtime tests, forecast comparison and cost, browser integration, restart, request-stop timing, accessibility and device checks are outstanding.
 Review fix 1. Early boarding requires action and presence heights within 1.8 m of the surveyed passenger deck at the sample tick. Added a host refusal case at Camp.
 Review fix 2. Only commands affecting service requests, works, fleet or freight revise the forecast. Gathering wood leaves an advertised booking available.
+Review fix 3. Replacing a live connection releases its reservation before the old socket is dropped.
