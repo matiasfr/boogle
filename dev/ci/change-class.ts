@@ -59,8 +59,15 @@ function filesUnder(dir: string, root = ROOT): string[] {
     .map((d) => path.posix.join(path.relative(root, d.parentPath).split(path.sep).join('/'), d.name));
 }
 
-// What every job also depends on and no import shows: packages, Node's version, the job definitions, this classifier.
-const SHARED_FALLBACK = ['package.json', 'package-lock.json', '.nvmrc', '.github/workflows/ci.yml', 'dev/ci/'];
+// Shared inputs outside the job import closures: packages, Node's version, the workflow and its change classification.
+const SHARED_FALLBACK = [
+  'package.json',
+  'package-lock.json',
+  '.nvmrc',
+  '.github/workflows/ci.yml',
+  'dev/ci/change-class.ts',
+  'dev/ci/docs-path.ts',
+];
 /** Per job: the directory whose files are its roots, and the paths a walk cannot see. A path ending in / is a prefix. */
 export const JOBS = {
   // server/ whole: its package files, fixtures read from disk, the Dockerfile; the preload its test script imports.
