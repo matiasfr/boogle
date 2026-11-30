@@ -10,7 +10,6 @@ The one record of who is running what, and what the eight-job limit is counted f
 
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
-| Sprint model: the cargo engine (`engine-cargo`, the cargo trains’ engine), round 1 of [engine eras](../plans/engine-eras.md): previz and sheets, a Blender recipe, the built GLB, its inspection sheet and a stage beside engine A; nothing wired | Engine eras | codex/sprint-engine-cargo | the orchestrator session, Codex Astra high | 2026-11-30 22:13 | modelling; stops after at most two repairs with one question for him |
 | Sprint build: cargo trains, Build 1 onward ([plan](../plans/cargo-trains.md)) | Cargo trains of their own | codex/sprint-cargo-trains | the orchestrator session, Codex Astra high | 2026-11-30 21:57 | building; lands its own steps on the local `main` with `npm run land`; owed file `docs/plans/sprint-owed/cargo-trains.md` |
 
 ## Where the work stands
