@@ -1,9 +1,12 @@
 // Transient seat ownership. No positions or rendering: the caller orders the chairs it can reach.
+import { CARGO_SLOT } from './railway-lines.ts';
 export const SEAT_ID = /^[A-Za-z0-9:/._-]{1,64}$/;
 export type SeatTrip = { slot: number; line: number; stop: number; visit: number };
 export type SeatHold = SeatTrip & { id: string; pid: string; epoch: number };
 export const playerCarId = (slot: number) => `railway:train${slot}-1`;
-export const benchPlaces = (slot: number) => [0, 1, 2, 3].map((k) => `${playerCarId(slot)}-seat${k}`);
+const benchIds = (slot: number) => [0, 1, 2, 3].map((k) => `${playerCarId(slot)}-seat${k}`);
+const cargoFlats = new Set(benchIds(CARGO_SLOT));
+export const benchPlaces = (slot: number) => (slot === CARGO_SLOT ? [] : benchIds(slot));
 export const createSeats = () => ({
   bySeat: new Map<string, string>(),
   byPid: new Map<string, string>(),
@@ -12,7 +15,8 @@ export const createSeats = () => ({
 export type Seats = ReturnType<typeof createSeats>;
 export type SeatRow = { id: string; pid: string };
 export type SeatSit = { id: string; alt?: string[] };
-export const validSeatId = (id: unknown): id is string => typeof id === 'string' && SEAT_ID.test(id);
+export const validSeatId = (id: unknown): id is string =>
+  typeof id === 'string' && SEAT_ID.test(id) && !cargoFlats.has(id);
 export const validSeatList = (ids: unknown): ids is string[] =>
   Array.isArray(ids) && ids.length > 0 && ids.length <= 8 && ids.every(validSeatId);
 export const seatOf = (s: Seats, pid: string) => s.byPid.get(pid) ?? null;

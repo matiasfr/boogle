@@ -29,7 +29,8 @@ import { cargoLoad, cargoArrive, spareDrop, spareDraw } from '../src/sim/railway
 
 import { checkTrade } from '../src/sim/railway-check-trade.ts';
 import { railServing } from '../src/sim/railway-queries-trains.ts';
-import { railwayAtLegs } from '../src/sim/railway-seed-legs.ts';
+import { railwayAtLegs, legStagesOn } from '../src/sim/railway-seed-legs.ts';
+import { benchPlaces, playerCarId, createSeats, sit } from '../src/sim/seats.ts';
 import { CARGO_SLOT, LINE2, RAIL_HALTS, QUARRY_SIDING, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
 import { LINE_SLOTS, cycleTicks, lineSpacing, trainStepLine, type TrainIO } from '../src/sim/railway-trains.ts';
 import { TRAIN_PHASE, trainIdle, trainStopsOf, trainAlong, type RailTrain } from '../src/sim/railway-train.ts';
@@ -66,6 +67,8 @@ for (const site of [0, 1])
     }
     assert.equal(train(s.w, CARGO_SLOT).boiler, line(s.w, LINE2).boiler);
     assert.equal(legKitTrains(s.w, LINE2), quota);
+    assert.deepEqual(benchPlaces(CARGO_SLOT), []);
+    assert.equal(sit(createSeats(), 'a', playerCarId(CARGO_SLOT) + '-seat0'), false);
     assert.equal(pickupCarrier(s.w, passenger, home), false);
     for (const yard of TRADE.yards) assert.equal(pickupCarrier(s.w, CARGO_SLOT, yard), yard === home);
     assert.equal(
@@ -385,3 +388,30 @@ for (const [stage, yardSlot, mark] of [
     assert.equal(train(s.w, CARGO_SLOT).logs, 0);
     assert.equal(invariant(s.w), null);
   });
+
+test('the cargo patrol leaves both the busy Wall build and the joined salt delivery in service', (t) => {
+  const source = unaudited(railwayAtGarage('quay-garage'));
+  for (const installed of [false, true]) {
+    const s = unaudited(source);
+    if (installed) commission(s);
+    const before = town(s.w, 4).salt;
+    legStagesOn(s, 'port-reached', 'wall-deep');
+    const buildTicks = s.t - source.t;
+    // With the last frame gated, the original cave fleet can still lift a salt load on its way to the Quay.
+    untilCargo(
+      s,
+      () => RAIL_TRAINS.some((_, k) => train(s.w, k).freightOrigin === 5),
+      8,
+      'Saltpan load before Wall join',
+    );
+    const saltAtJoin = town(s.w, 4).salt;
+    legStagesOn(s, 'wall-deep', 'wall-closed');
+    const salt = TRADE.yards[4]!;
+    untilCargo(s, () => town(s.w, 4).salt >= saltAtJoin + TRADE.freightCap, 8, 'through service delivers the salt');
+    assert.ok(town(s.w, 4).salt > before);
+    assert.equal(yard(s.w, 4).made, yard(s.w, 4).stock + freightAboard(s.w, 4) + town(s.w, salt.town).salt);
+    assert.notEqual(train(s.w, CARGO_SLOT).freightOrigin, 5);
+    assert.equal(invariant(s.w), null);
+    t.diagnostic(JSON.stringify({ installed, wallBuildTicks: buildTicks, salt: town(s.w, 4).salt }));
+  }
+});
