@@ -4,12 +4,15 @@ import { createServerOps, type ServerOpContext } from '../../src/world/server-op
 import { installSeats } from '../../src/world/rules/seats.ts';
 import { createReplicator } from '../../src/world/replicate-server.ts';
 import { benchPlaces } from '../../src/sim/seats.ts';
+import { projectSeats } from '../../src/world/seat-replicate.ts';
 
 test('holds own four distinct bench places; alternates and conversion respect them', () => {
   const ops = createServerOps();
   const trip = { line: 0, slot: 0, stop: 1, visit: 8 };
   let near = false;
-  const seats = installSeats(ops, createReplicator(), () => 1000, { offer: () => trip, reaches: () => near });
+  const replication = createReplicator();
+  const seats = installSeats(ops, replication, () => 1000, { offer: () => trip, reaches: () => near });
+  projectSeats(replication, seats);
   const run = (pid: string, op: string, fields = {}) =>
     ops.run(pid, { op, epoch: 1, ...fields }, { from: pid, tick: 0 } as ServerOpContext);
   for (const pid of ['a', 'b', 'c', 'd']) assert.equal(run(pid, 'seat.hold').status, 'accepted');

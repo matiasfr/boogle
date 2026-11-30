@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import nodeTest, { type TestFn } from 'node:test';
-import { LAP_S0, LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from '../../src/sim/railway-lines.ts';
+import { CARGO_SLOT, LAP_S0, LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from '../../src/sim/railway-lines.ts';
 import { lapRow, runLine, gorgeStop, lapRequests } from '../../src/sim/railway-lap.ts';
 import { LEG_TUNE, RAIL_GATES, ROW_LINE } from '../../src/sim/railway-route.ts';
 import { wallService } from '../../dev/look/bots/railway-wall-service.ts';
@@ -124,7 +124,8 @@ export function railwayLapRules(shard: 0 | 1 | 2) {
     assert.deepEqual(stops(cave, after), []);
     assert.equal(fleetOf(cave, after), 0);
     assert.equal(fleetOf(LINE2, after), 11);
-    assert.equal(RAIL_TRAINS.filter((_, k) => runLine(k, true) === LINE2).length, 11);
+    assert.equal(RAIL_TRAINS.filter((_, k) => k !== CARGO_SLOT && runLine(k, true) === LINE2).length, 11);
+    assert.equal(runLine(CARGO_SLOT, true), LINE2);
     assert.ok(RAIL_TRAINS.every((_, k) => runLine(k, true) !== cave));
   });
 

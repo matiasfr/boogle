@@ -18,7 +18,7 @@ import {
   haltYard,
   stopsOf,
   unaudited,
-  steelHome,
+  shed,
   buildSeedWorld,
 } from './helpers/rail.ts';
 import { commission, untilCargo, cargoApproach } from './helpers/railway-cargo.ts';
@@ -38,6 +38,7 @@ import { freightLoads } from '../src/sim/railway-sys-trade.ts';
 import { checkTrade } from '../src/sim/railway-check-trade.ts';
 import { railServing } from '../src/sim/railway-queries-trains.ts';
 import { railwayAtLegs, legStagesOn } from '../src/sim/railway-seed-legs.ts';
+import { steelLitOn } from '../src/sim/railway-seed-steel.ts';
 import { benchPlaces, playerCarId, createSeats, sit } from '../src/sim/seats.ts';
 import { CARGO_SLOT, LINE2, RAIL_HALTS, QUARRY_SIDING, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
 import {
@@ -265,7 +266,11 @@ for (const first of ['take', 'train'] as const)
 
 for (const joined of [false, true])
   test('service, waits and yard deliveries on the ' + (joined ? 'joined' : 'separate') + ' lines', (t) => {
-    const base = joined ? steelHome(railwayAtLegs('wall-closed')) : unaudited(railwayAtGarage('quay-garage'));
+    const base = unaudited(joined ? railwayAtLegs('wall-closed') : railwayAtGarage('quay-garage'));
+    if (joined) {
+      steelLitOn(base);
+      untilCargo(base, () => shed(base.w).steel > 0, 4, 'first steel home on the joined circuit');
+    }
     untilCargo(base, () => upgradePool(base.w) >= 2, 4, 'commission affordable');
     const cycle = cycleTicks(LINE2, stopsOf(base.w, LINE2), line(base.w, LINE2).boiler);
     const compare = (installed: boolean) => {
