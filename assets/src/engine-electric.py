@@ -10,7 +10,7 @@ from mathutils import Vector
 
 spec = json.loads(Path(__file__).with_suffix('.json').read_text())
 body, stripe = spec['liveries']['Silver']
-band, skirt, steel, pane = '27333e','34414e','677583','547d93'
+band, skirt, steel, pane = '27333e','45515e','677583','344b5b'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 groups = {}
 
@@ -76,6 +76,10 @@ def point(k,j,side):
     else:
         z=at
         if j>=8: z+=max(0,inset-.04)*.7
+    # Lift the skirt shoulder on the broadside, tapering out before the nose facets.
+    blend = 1 if j>=4 else 0
+    y += {2:.10,3:.15}.get(k,0)*blend
+    inset += {2:.095,3:.008,10:.065}.get(k,0)*blend
     return (side*x*(w-inset),y+kick*drop,z)
 
 
@@ -86,6 +90,22 @@ def interp(a,b,t):
 def inset_quad(pts,s0,s1,t0,t1):
     a,b,c,d=pts
     return [interp(interp(a,b,s),interp(d,c,s),t) for s,t in [(s0,t0),(s1,t0),(s1,t1),(s0,t1)]]
+
+
+def windscreen(pts,j,side,outward):
+    # No central mullion: neighbouring panels share both lip and inset glass edges.
+    edge=.29 if j==2 else 1
+    upper=.90
+    lower=.08
+    lip=inset_quad(pts,0,edge,lower,upper)
+    glass=[(x*.975,y,z-.050) for x,y,z in lip]
+    for a,b in [(0,1),(2,3)]+([(1,2)] if j==2 else []):
+        panel('equipment','53616a',[lip[a],lip[b],glass[b],glass[a]],outward)
+    for lo,hi in [(0,lower),(upper,1)]:
+        panel('equipment',band,inset_quad(pts,0,edge,lo,hi),outward)
+    if j==2:
+        panel('equipment',band,inset_quad(pts,edge,1,0,1),outward)
+    panel('glass',pane,glass,outward)
 
 
 for side in (-1,1):
@@ -102,8 +122,16 @@ for side in (-1,1):
                 color=body if j==0 else band
                 part='body' if j==0 else 'equipment'
             if finish=='window' and j<3:
-                color=pane if j<2 else '334c60'
-                part='glass'
+                windscreen(pts,j,side,outward)
+                continue
+            if k==7 and j in (5,6):
+                continue  # Apertured side belt and moving door window below.
+            if j>=4 and k==2:
+                part,color='equipment','75808b'
+            if j==5 and k==1:
+                pts=[(x-side*.145,y,z) for x,y,z in pts]
+            if is_door:
+                pts=[(x-side*.067,y,z) for x,y,z in pts]
             panel(part,color,pts,outward)
             if finish=='accent' and j==1:
                 lens=inset_quad(pts,.045,.955,.27,.73)
@@ -111,11 +139,15 @@ for side in (-1,1):
             if is_door:
                 # Inside lining moves with the door too.
                 panel(door,band,[(x-side*.04,y,z) for x,y,z in pts],(-side,0,0))
+            elif 3<=j<=5 and k>=2:
+                # Trim the cab to the actual roof rake and shoulders, including the narrow A-pillars.
+                lining=[(x-side*.030,y-.020,z) for x,y,z in pts]
+                panel('equipment','455360',lining,(-side,-.4,0))
 # One cap across the ordered outer boundary; the folded roof shoulders stay separate.
 cap=[point(-1,j,1) for j in range(len(stations))]+[point(-1,j,-1) for j in reversed(range(1,len(stations)-1))]
 panel('body',body,cap,(0,1,0))
 
-box('equipment',skirt,0,spec['floor']-.045,-.28,2.14,.09,8.12)
+box('equipment',skirt,0,spec['floor']-.045,-.30,2.14,.09,8.07)
 # Driver's low bucket behind the screen and the rear drawbar at rail +0.52.
 x,y,z=spec['seat']
 rod('equipment',steel,(x,.60,z),(x,y-.05,z),.085)
@@ -125,7 +157,7 @@ box('equipment',skirt,0,spec['couplingHeight'],-4.94,.23,.16,.30)
 for end in (-1,1):
     group='bogie_front' if end>0 else 'bogie_rear'
     cz=end*spec['bogieCentre']
-    box(group,band,0,.45,cz,1.23,.28,1.52)
+    box(group,band,0,.44,cz,1.23,.26,1.48)
     for axle in (-.56,.56):
         for side in (-1,1):
             x=side*spec['gauge']/2
@@ -146,33 +178,79 @@ def side_panel(group,color,side,outline,proud):
     panel(group,color,[side_pt(side,y,z,proud) for y,z in outline],(side,0,0))
 
 
+def round_rect(y0,y1,z0,z1,r):
+    points=[]
+    for cy,cz,angle in [(y0+r,z0+r,180),(y0+r,z1-r,270),(y1-r,z1-r,0),(y1-r,z0+r,90)]:
+        for step in range(4):
+            a=math.radians(angle+step*30)
+            points.append((cy+r*math.sin(a),cz+r*math.cos(a)))
+    return points
+
+
+def rim(group,side,outer,inner,outer_depth,inner_depth,color):
+    for i in range(len(outer)):
+        j=(i+1)%len(outer)
+        pts=[side_pt(side,*p,depth) for p,depth in [(outer[i],outer_depth),(outer[j],outer_depth),
+                                                     (inner[j],inner_depth),(inner[i],inner_depth)]]
+        panel(group,color,pts,(side,0,0))
+
+
+def window(group,side,z0,z1,depth,door=False):
+    # Mesh the surround up to the opening; the well and its angular reveal are actual geometry.
+    y0,y1=1.64,2.35
+    margin=.13 if door else .065
+    lip=clipped(y0+.066,y1-.065,z0+margin,z1-margin,.050)
+    outer=[(y0,z0),(y0,z1),(y0,z1),(y1,z1),(y1,z1),(y1,z0),(y1,z0),(y0,z0)]
+    for i in range(8):
+        j=(i+1)%8
+        outline=[outer[i]]+([outer[j]] if outer[i]!=outer[j] else [])+[lip[j],lip[i]]
+        side_panel(group,band,side,outline,depth)
+    inner=clipped(y0+.082,y1-.081,z0+margin+.018,z1-margin-.018,.044)
+    rim(group,side,lip,inner,depth,depth-.034,'4c5b66')
+    side_panel(group,'455e6e',side,inner,depth-.034)
+    if door:
+        panel(group,'465362',[side_pt(side,*p,depth-.044) for p in outer[::2]],(-side,0,0))
+
+
 for side in (-1,1):
     door='door_left' if side<0 else 'door_right'
-    # Wide side ribbon stays visible between each clipped-corner pane.
+    pitch=(d0+4.68)/8
     for i in range(8):
-        start=-4.63+i*.70
-        side_panel('equipment','46687f',side,clipped(1.69,2.30,start,start+.55,.045),.008)
-    side_panel(door,'46687f',side,clipped(1.71,2.30,d0+.16,d1-.16,.046),.011)
+        start=-4.68+i*pitch
+        window('equipment',side,start,start+pitch,0)
+    window(door,side,d0,d1,-.067,True)
     # Cab quarterlight is a trapezoid following the windscreen rake.
     side_panel('equipment','496e85',side,[(1.69,2.34),(1.70,3.27),(1.75,3.30),
                (2.29,2.75),(2.30,2.36),(2.26,2.32)],.015)
-    outside=clipped(.57,2.53,d0+.015,d1-.015,.083)
-    inside=clipped(.60,2.50,d0+.046,d1-.046,.063)
-    for i in range(8):
-        j=(i+1)%8
-        side_panel(door,'444c55',side,[outside[i],outside[j],inside[j],inside[i]],.018)
-    side_panel(door,'b9c1c9',side,clipped(1.38,1.61,d1-.18,d1-.12,.014),.026)
+    # Fixed structural jamb, rounded corners and recessed leaf. All door furniture travels with the leaf.
+    outer=round_rect(.54,2.54,d0-.036,d1+.036,.10)
+    lip=round_rect(.585,2.50,d0+.012,d1-.012,.080)
+    rim('equipment',side,outer,lip,.012,.020,'586572')
+    rim('equipment',side,lip,lip,.020,-.072,'26343f')
+    # The step treads tuck inside the clearance envelope.
+    for height,x in ((.29,1.058),(.48,1.11)):
+        box('equipment',steel,side*x,height,(d0+d1)/2,.17,.044,d1-d0-.13)
+    box(door,'c0c9cf',side*(w-.014),1.48,d1-.14,.080,.21,.048)
 # Rear viewport embedded within the graphite belt.
 panel('equipment','496b80',[(-.86,1.69,tail-.005),(.86,1.69,tail-.005),(.83,2.30,tail-.005),
                             (-.83,2.30,tail-.005)],(0,0,-1))
 # Light interior bulkhead behind the driver, lower dash and forward view through the glass.
-box('equipment','465362',0,1.54,1.10,2.07,1.92,.08)
+bulkhead=[(-1.155,.58),(1.155,.58),(1.155,2.32),(1.025,2.51),(-1.025,2.51),(-1.155,2.32)]
+panel('equipment','465362',[(x,y,1.16) for x,y in bulkhead],(0,0,1))
 # Interior surfaces keep the sky/grid from showing through the far wall and roof.
 for side in (-1,1):
-    panel('equipment','4b5663',[(side*1.125,.60,2.18),(side*1.125,.60,3.46),
-          (side*1.125,1.54,3.46),(side*1.125,2.37,2.51),(side*1.125,2.37,2.18)],(-side,0,0))
+    panel('equipment','4b5663',[(side*1.12,.60,2.17),(side*1.12,.60,3.46),
+          (side*1.12,1.54,3.46),(side*1.12,2.37,2.51),(side*1.12,2.47,2.17)],(-side,0,0))
+    # Interior returns follow the bezel to close the line of sight past the control desk.
+    panel('equipment','455360',[point(7,3,side),point(8,3,side),(side*1.12,2.47,2.17),
+                                (side*1.12,1.54,2.17)],(-side,0,0))
 box('equipment','586575',0,2.49,1.73,1.95,.035,1.14)
-box('equipment','384451',0,1.31,3.13,1.64,.14,.30)
+# Close off the space under the windscreen with a dark interior sill.
+cowl=[point(7,j,1) for j in range(4)]+[point(7,j,-1) for j in (3,2,1)]
+panel('equipment','435461',[(x*.975,y-.045,z-.055) for x,y,z in cowl],(0,1,0))
+box('equipment','485865',0,1.55,3.09,1.57,.12,.43)
+box('equipment','9e6952',-.36,1.62,3.07,.45,.044,.20)
+box('equipment','895d47',-.36,1.59,1.70,.45,.36,.085)
 # Raised asymmetric single-arm collector over a low plinth at the rear. One moving assembly.
 box('equipment','596472',0,2.80,-2.70,.89,.08,1.10)
 for side in (-1,1):

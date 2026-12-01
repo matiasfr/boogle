@@ -36,7 +36,7 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
   const finish = livery.map((hex) => new THREE.Color('#' + hex));
   const glass = painted.clone();
   glass.transparent = true;
-  glass.opacity = 0.96;
+  glass.opacity = 0.55;
   glass.depthWrite = false;
   const doors = ['left', 'right'].map((s) => 'door_' + s);
   for (const node of [

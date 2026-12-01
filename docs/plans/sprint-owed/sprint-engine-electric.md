@@ -1,6 +1,6 @@
 # Electric wedge
 
-The selected wedge replaces the twin-cab model in the asset viewer. The [match](../engine-eras/electric/match.png) puts the picked concept beside the WebGPU model. The same raked windscreen meets the long window band, and the stripe runs down the cheek into the lamps. The near lamp sits more horizontally, the drop in the stripe is steeper and the glazing is flatter and lighter. The model has the raised single-arm collector requested for the electric.
+The [match](../engine-eras/electric/match.png) pairs the selected concept with the revised WebGPU electric. The dark windscreen frame now joins the side window band. The dashboard reads through the glass, and the stepped doorway and lower skirt read in profile. The concept has a broader diagonal cab pillar and a more reflective windscreen. A fine light seam is still visible at the far cab corner in the head-on view.
 
 ## Size and clearance
 
@@ -24,9 +24,9 @@ The [concept](../engine-eras/electric/concept.png) and [three-view](../engine-er
 
 The [turn](../engine-eras/electric/turn.png) and [face](../engine-eras/electric/face.png) show the skirt over the wheels and both framed cheek lights. The [raking clay view](../engine-eras/electric/raking.png) shows the facets in the silver cheeks. The [comparison with A](../engine-eras/electric/side.png) and [Coastliner comparison](../engine-eras/electric/coastliner.png) show the electric's low roof and taller contact strip. [Seated Buddy](../engine-eras/electric/seated.png) clears the lintel and looks ahead, with the near crew door removed. [Four liveries](../engine-eras/electric/liveries.png) use the same body and accent regions. The viewer defaults to Silver and also accepts Boogle, Night Mail and Wisteria.
 
-The first repair lengthened the cheek lamp along its plane, sharpened the stripe kick, lined the cab and brought the seat into the doorway sightline. The next turn revealed floor and ceiling corners outside the tapered shell. The second repair trimmed those parts and opened up the comparison camera.
+The [previous stills](../engine-eras/electric/round-4/match.png) preserve the first wedge. This revision sets the windscreen behind its frame and each side pane in a 34 mm well. The 67 mm door recess has a fixed jamb and two treads. The window, leaf and handle move together. The first repair closed sightlines through the cab corners and lifted the colour of the skirt facet. The second tapered the cab bulkhead under the roof and added the return surfaces and interior windscreen sill.
 
-The [inspection](../engine-eras/electric/inspection.png) covers all 16 views. Blender 5.3.0 reimported 1,564 assembled triangles. The GLB stores 1,312 triangles, including one shared 252-triangle bogie mesh used twice. It is 33,132 bytes. Normals are valid and there are zero degenerate triangles. The inspector flags three internal front-bogie/equipment triangle pairs behind the skirt. Body, door, glass and paint boundaries are intentionally open panel skins. No gameplay fixture or rule changes. Not tested on a device.
+The [inspection](../engine-eras/electric/inspection.png) covers all 16 views. Blender 5.3.0 reimported 2,373 assembled triangles. The 42,144-byte GLB stores 2,121 triangles and instances one 252-triangle bogie mesh twice. The inspector reports zero potentially visible coplanar pairs, zero degenerate triangles and zero invalid normals. Trimming the concealed bogie frame and floor cleared the three previous overlap flags. Not tested on a device.
 
 ## Reference prompt
 
