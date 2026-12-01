@@ -42,6 +42,7 @@ export async function electricStage(kit: KitPart, figure: Figure, view: string |
   for (const node of [
     'equipment',
     'body',
+    'cab_roof',
     'accent',
     'glass',
     'lights',

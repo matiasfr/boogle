@@ -1,3 +1,4 @@
+import { MODERN_ENGINES, modernEra } from './engine.ts';
 import { fittedEngineEra } from '../../sim/railway-train.ts';
 import { advanceHold } from '../../components/hold/view.ts';
 // The train garage's world half (docs/brainstorms/engine-garage.md, first build; docs/plans/garage-install-moment.md,
@@ -444,7 +445,7 @@ export function createGarageView(
   let standingKey = '';
   function solid(atRest: boolean) {
     const long = shown && wearsLong() ? ENGINE_LONG_AHEAD : 0;
-    const modern = fittedEngineEra(facts.tableLine, tableRow()) === 'diesel';
+    const modern = modernEra(fittedEngineEra(facts.tableLine, tableRow()));
     const key = shown && atRest ? `${restPose.toFixed(4)} ${long} ${modern}` : '';
     if (key === standingKey) return shown;
     const old = copyRecords.get(standingKey);
@@ -461,7 +462,14 @@ export function createGarageView(
     let records = copyRecords.get(key);
     if (!records) {
       const want = modern
-        ? [{ z: 0, hx: 1.387, hz: 4.27, top: 3.49 }]
+        ? [
+            {
+              z: 0,
+              hx: MODERN_ENGINES[modern].hx,
+              hz: MODERN_ENGINES[modern].car.hz,
+              top: MODERN_ENGINES[modern].cab.roofTop,
+            },
+          ]
         : [
             {
               z: displayOffset('engine') - shift + long / 2,
@@ -551,7 +559,7 @@ export function createGarageView(
   /** Outside an install's moment the copy wears exactly the rows: the room's boiler, bolted when it is the longer one. */
   function wearRows() {
     wornRow = tableRow();
-    wearFit(wearsLong(), !trade() && facts.boilerRev === 1, fittedEngineEra(facts.tableLine, wornRow) === 'diesel');
+    wearFit(wearsLong(), !trade() && facts.boilerRev === 1, modernEra(fittedEngineEra(facts.tableLine, wornRow)));
   }
   /** The engine's cruise in the garage, by the room's fit. */
   const today = () =>

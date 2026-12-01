@@ -707,7 +707,7 @@ export function railwayTrainsRing() {
     assert.ok(f.rows[0]!.dest < 119340, 'homeward');
   });
 
-  test("a second up train holds at the island's signal (112200) until the first is out of its block", () => {
+  test("a second up train holds at the island's signal until the first is out of its block", () => {
     const stops = line2Stops(7, 7, true);
     const f = new FixtureLine(stops);
     f.rows = [standingAt(stops, ISLAND, 1, 0), standingAt(stops, HEAD, 0, 0), standingAt(stops, 0, 0)];
@@ -718,7 +718,7 @@ export function railwayTrainsRing() {
       assert.ok(t < 4000, 'B reaches the island');
       stepF(f, t);
       const b = f.rows[1]!;
-      if (b.to === -1 && b.dest === 112200) held = true;
+      if (b.to === -1 && b.dest === block.signal) held = true;
       const aIn = alongF(f, 0, t) + TRAIN_EXTENT.aheadCm > block.from;
       if (aIn)
         assert.ok(alongF(f, 1, t) + TRAIN_EXTENT.aheadCm <= block.from, `B is out of the block while A is in (${t})`);

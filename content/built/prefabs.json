@@ -28994,6 +28994,31 @@
         }
       }
     },
+    "roundhouse.copy-electric": {
+      "colliders": [
+        {
+          "at": [
+            0,
+            1.62,
+            19.82
+          ],
+          "half": [
+            1.246,
+            1.38,
+            4.965
+          ],
+          "shape": "box"
+        }
+      ],
+      "key": "roundhouse.copy-electric",
+      "scope": "owner",
+      "visual": {
+        "builder": "roundhouse.bay",
+        "params": {
+          "part": "copy-plate"
+        }
+      }
+    },
     "roundhouse.copy-flatbed": {
       "colliders": [
         {

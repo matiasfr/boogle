@@ -1,5 +1,9 @@
-import { DIESEL_ENGINE } from '../src/entities/railway/engine.ts';
-import { DIESEL_EXTENT } from '../src/sim/railway-lines.ts';
+import { INCLINE_BORE } from '../src/entities/route-greybox/massing.ts';
+import { ROW_LINE } from '../src/sim/railway-route.ts';
+import { rowY, ROW_TRACK } from '../src/entities/railway/row-path.ts';
+import { ROTUNDA_KIT } from '../src/place/rotunda.ts';
+import { DIESEL_ENGINE, ELECTRIC_ENGINE } from '../src/entities/railway/engine.ts';
+import { DIESEL_EXTENT, ELECTRIC_EXTENT } from '../src/sim/railway-lines.ts';
 // A train's vehicles as the view stands them (src/entities/railway/train-view.ts with car-spacing.ts): each posed on
 // the 2.2 m chord of its axles, spaced by metres along the track it is drawn on, the couplings stretched where a bend
 // would still put one deck in the next. Owner, 14 November: "on certain stops, especially with curves, the train car
@@ -289,34 +293,49 @@ test('the couplings batch holds every train of the fleet, and the seated rider a
   assert.equal(FLAT_RACK, 'flat_rack');
 });
 
-test('the fitted Coastliner and trailing cars clear their buffers on both Home routes and stay in the reserved span', () => {
-  const e = DIESEL_ENGINE;
-  for (const k of [0, 1])
-    for (const up of [false, true]) {
-      const at = trackOf(k, up),
-        vehicles = vehiclesOf(true, true, k);
-      vehicles[0] = {
-        d: 2.2 + e.coupler,
-        hx: e.car.hx,
-        back: e.car.hz,
-        front: e.car.hz,
-        pivots: e.pivots,
-        buffers: { hx: 0.18, front: 0.25, back: 0.25 },
-      };
-      for (let s = 20; s <= (k ? 526 : 209); s += 0.5) {
-        const marks = trainPlaces(at, s, vehicles, [], up);
-        const poses = marks.map((m, i) => deckAt(at, m, vehicles[i]!, blank()));
-        for (let i = 1; i < poses.length; i++)
+for (const [e, bounds] of [
+  [DIESEL_ENGINE, DIESEL_EXTENT],
+  [ELECTRIC_ENGINE, ELECTRIC_EXTENT],
+] as const)
+  test(e.asset + ' clears its couplings and stays in the reserved span', () => {
+    for (const k of [0, 1])
+      for (const up of [false, true]) {
+        const at = trackOf(k, up),
+          vehicles = vehiclesOf(true, true, k);
+        vehicles[0] = {
+          d: 2.2 + e.coupler,
+          hx: e.car.hx,
+          back: e.back,
+          front: e.front,
+          pivots: e.pivots,
+          buffers: e.buffers,
+        };
+        for (let s = 20; s <= (k ? 526 : 209); s += 0.5) {
+          const marks = trainPlaces(at, s, vehicles, [], up);
+          const poses = marks.map((m, i) => deckAt(at, m, vehicles[i]!, blank()));
+          for (let i = 1; i < poses.length; i++)
+            assert.ok(
+              couplingSlack(poses[i - 1]!, vehicles[i - 1]!, poses[i]!, vehicles[i]!) >= -0.001,
+              `road ${k}, ${s}, coupling ${i}`,
+            );
+          assert.ok((spacedAlong(at, marks[0]!, e.frontDrawbar) - s) * 100 <= bounds.aheadCm, `nose at ${s}`);
+          const end = vehicles.at(-1)!;
           assert.ok(
-            couplingSlack(poses[i - 1]!, vehicles[i - 1]!, poses[i]!, vehicles[i]!) >= -0.001,
-            `road ${k}, ${s}, coupling ${i}`,
+            (s - spacedAlong(at, marks.at(-1)!, -end.back - CAR_BUFFER.out)) * 100 <= bounds.behindCm,
+            `tail at ${s}`,
           );
-        assert.ok((spacedAlong(at, marks[0]!, e.coupler) - s) * 100 <= DIESEL_EXTENT.aheadCm, `nose at ${s}`);
-        const end = vehicles.at(-1)!;
-        assert.ok(
-          (s - spacedAlong(at, marks.at(-1)!, -end.back - CAR_BUFFER.out)) * 100 <= DIESEL_EXTENT.behindCm,
-          `tail at ${s}`,
-        );
+        }
       }
-    }
+  });
+
+// The line is centred in the bore; the tracks are two metres either side. The rising grade
+// makes the east mouth the tightest roof clearance. Include the raised collector.
+test('the electric clears the south-stack bore and both works door jambs at its full height', () => {
+  const e = ELECTRIC_ENGINE;
+  assert.ok(INCLINE_BORE.half - ROW_TRACK - e.hx >= 0.75);
+  for (let s = 67; s <= 232; s += 0.5) assert.ok(INCLINE_BORE.roof - rowY(ROW_LINE.ns, s) - 3.742 > 3.2);
+  assert.ok(ROTUNDA_KIT.door.high - 0.24 - 3.742 > 0.61);
+  assert.ok(ROTUNDA_KIT.door.clear / 2 - e.hx > 0.55);
+  assert.ok(e.cab.door.z[1] - e.cab.door.z[0] >= 0.99);
+  assert.ok(e.cab.door.top - e.cab.floor > 1.7);
 });

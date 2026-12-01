@@ -5,6 +5,8 @@
 // Client-side only: no src/sim, wire or save reads any of this.
 import spec from '../../../assets/src/engine.json' with { type: 'json' };
 import diesel from '../../../assets/src/engine-diesel.json' with { type: 'json' };
+import electric from '../../../assets/src/engine-electric.json' with { type: 'json' };
+import type { EngineEra } from '../../sim/railway-train.ts';
 import type { CarSpec } from './cars.ts';
 
 const S = spec.scale,
@@ -163,23 +165,77 @@ const dieselCab: typeof ENGINE_CAB = {
   door: { z: [diesel.cab.doorZ[0]!, diesel.cab.doorZ[1]!], top: 3.14 },
   step: 1.16,
 };
-const dieselRoom: Box = {
-  x: [-diesel.halfWidth, diesel.halfWidth],
-  y: [dieselCab.floor, 3.36],
-  z: [diesel.rear, dieselCab.zBack],
+const electricCab: typeof ENGINE_CAB = {
+  hx: electric.halfWidth,
+  wall: 0.055,
+  zBack: 1.11,
+  zFront: 3.49,
+  floor: electric.floor,
+  roofUnder: 2.47,
+  roofTop: 2.76,
+  roofHx: 0.94,
+  roofZ: [1.1, 2.3],
+  door: { z: [electric.door[0]!, electric.door[1]!], top: 2.48 },
+  step: 0.4,
 };
-export const DIESEL_ENGINE = {
+type BodyData = {
+  asset: string;
+  hx: number;
+  back: number;
+  front: number;
+  rearDrawbar: number;
+  frontDrawbar: number;
+  cab: typeof ENGINE_CAB;
+  driver: readonly number[];
+  pivots: readonly [number, number];
+  truckAxle: number;
+  roomTop: number;
+};
+function modernSpec(d: BodyData) {
+  const c = d.cab;
+  const room: Box = { x: [-c.hx, c.hx], y: [c.floor, d.roomTop], z: [-d.back, c.zBack] };
+  return {
+    ...d,
+    car: { hx: d.hx, hz: (d.back + d.front) / 2, top: c.floor },
+    driver: { x: d.driver[0]!, seat: d.driver[1]!, z: d.driver[2]!, footrest: c.floor },
+    axle: (d.pivots[1] - d.pivots[0]) / 2,
+    coupler: d.rearDrawbar,
+    buffers: { hx: 0.18, back: d.rearDrawbar - d.back, front: d.frontDrawbar - d.front },
+    solids: () => [...engineSolids(false, c), room],
+    deckAt: (x: number, z: number, feet: number) =>
+      z >= -d.back && z < c.zBack && Math.abs(x) <= c.hx && feet >= d.roomTop - 0.3
+        ? d.roomTop
+        : engineDeckAt(x, z, feet, false, 0.3, c),
+    cabContains: (x: number, feet: number, z: number, keep: boolean) => inEngineCab(x, feet, z, keep, c),
+  };
+}
+export const DIESEL_ENGINE = modernSpec({
   asset: 'engine-diesel',
-  car: { hx: 1.387, hz: 4.27, top: dieselCab.floor },
+  hx: 1.387,
+  back: 4.27,
+  front: 4.27,
+  rearDrawbar: 4.52,
+  frontDrawbar: 4.52,
   cab: dieselCab,
-  driver: { x: diesel.cab.seat[0]!, z: diesel.cab.seat[2]!, seat: diesel.cab.seat[1]!, footrest: dieselCab.floor },
-  axle: diesel.bogieZ,
-  pivots: [-diesel.bogieZ, diesel.bogieZ] as const,
-  coupler: 4.52,
-  solids: () => [...engineSolids(false, dieselCab), dieselRoom],
-  deckAt: (x: number, z: number, feet: number) =>
-    z >= diesel.rear && z < dieselCab.zBack && Math.abs(x) <= diesel.halfWidth && feet >= dieselRoom.y[1] - 0.3
-      ? dieselRoom.y[1]
-      : engineDeckAt(x, z, feet, false, 0.3, dieselCab),
-  cabContains: (x: number, feet: number, z: number, keep: boolean) => inEngineCab(x, feet, z, keep, dieselCab),
-} as const;
+  driver: diesel.cab.seat,
+  pivots: [-diesel.bogieZ, diesel.bogieZ],
+  truckAxle: 0.64,
+  roomTop: 3.36,
+});
+export const ELECTRIC_ENGINE = modernSpec({
+  asset: 'engine-electric',
+  hx: 1.246,
+  back: -electric.tail,
+  front: electric.nose,
+  rearDrawbar: 5.09,
+  frontDrawbar: electric.nose,
+  cab: electricCab,
+  driver: electric.seat,
+  pivots: [-electric.bogieCentre, electric.bogieCentre],
+  truckAxle: 0.56,
+  roomTop: 2.76,
+});
+export const MODERN_ENGINES = { diesel: DIESEL_ENGINE, electric: ELECTRIC_ENGINE } as const;
+export type ModernEra = keyof typeof MODERN_ENGINES;
+export const modernEra = (era: EngineEra): ModernEra | undefined =>
+  era === 'diesel' || era === 'electric' ? era : undefined;

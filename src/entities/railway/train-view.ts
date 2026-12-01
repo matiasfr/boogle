@@ -1,3 +1,4 @@
+import type { ModernEra } from './engine.ts';
 // Local train presentation. Server rows and the shared mover clock alone choose the decks' poses.
 import * as THREE from 'three/webgpu';
 import { seatMarker } from './seat-marker.ts';
@@ -177,7 +178,7 @@ export async function createRailwayTrains(
   const wagonRock = new THREE.Group();
   // One train a RAIL_TRAINS slot (v26: line 1's, then line 2's two), each posed on its line from its own row.
   const trains = RAIL_TRAINS.map(({ line, cargo: workTrain }, slot) => {
-    let bodySpec: typeof shape.STEAM_ENGINE | typeof shape.DIESEL_ENGINE = shape.STEAM_ENGINE;
+    let bodySpec: typeof shape.STEAM_ENGINE | (typeof shape.MODERN_ENGINES)[ModernEra] = shape.STEAM_ENGINE;
     const consist = consistOf({ line, wagon: false, steel: false, workTrain });
     const model = look.LOOK.kit
       ? kit.trainLook(consist, () => false, owner, engineKit, line === LINE2 ? 'answer' : 'train')
@@ -412,27 +413,35 @@ export async function createRailwayTrains(
         steelRock.removeFromParent();
       });
     }
-    let modernBody: ReturnType<typeof engineKit.coastliner> | undefined;
+    let modernBody: ReturnType<typeof engineKit.engineBody> | undefined;
     const locoRoot = meshByRole('engine');
     const steamParts = [...locoRoot.children].filter((o) => o !== stopLamp && o !== holdLamp);
-    function setBody(diesel: boolean) {
-      const next = diesel ? shape.DIESEL_ENGINE : shape.STEAM_ENGINE;
+    const models = new Map<ModernEra, ReturnType<typeof engineKit.engineBody>>();
+    function setBody(era: ModernEra | undefined) {
+      const next = era ? shape.MODERN_ENGINES[era] : shape.STEAM_ENGINE;
       if (next === bodySpec) return;
-      if (diesel && !modernBody) {
-        modernBody = engineKit.coastliner();
+      if (modernBody) modernBody.root.visible = false;
+      modernBody = era ? models.get(era) : undefined;
+      if (era && !modernBody) {
+        modernBody = engineKit.engineBody(era);
+        models.set(era, modernBody);
         owner.add(modernBody.root);
         locoRoot.add(modernBody.root);
       }
-      if (modernBody) modernBody.root.visible = diesel;
-      for (const part of steamParts) part.visible = !diesel;
-      locoRoot.userData.modernEngine = diesel;
+      if (modernBody) modernBody.root.visible = true;
+      for (const part of steamParts) part.visible = !era;
+      locoRoot.userData.modernEngine = !!era;
       const previousCab = bodySpec.cab;
       bodySpec = next;
       engine.spec = next.car;
       engine.platform.hx = deck.hx = next.car.hx;
       engine.platform.hz = deck.hz = next.car.hz;
       deck.hy = (next.car.top - BOTTOM) / 2;
-      deck.offset = { x: 0, y: next.car.top - deck.hy - centre, z: 0 };
+      deck.offset = {
+        x: 0,
+        y: next.car.top - deck.hy - centre,
+        z: era ? (shape.MODERN_ENGINES[era].front - shape.MODERN_ENGINES[era].back) / 2 : 0,
+      };
       fit(fitted);
       if (me.body && carry.on === engine.platform && !carry.seat) {
         const point = toPlatform(engine.platform, me.body.position, me.yaw, { x: 0, y: 0, z: 0, yaw: 0 });
@@ -473,8 +482,9 @@ export async function createRailwayTrains(
         const velocity = platform.body.velocity;
         me.body.velocity.set(velocity.x, velocity.y, velocity.z);
       }
-      stopLamp.position.set(0, next.cab.roofTop + 0.08, next.cab.zFront);
-      holdLamp.position.set(0.32, next.cab.roofTop + 0.08, next.cab.zFront);
+      const lampZ = era ? next.cab.roofZ[1] - 0.48 : next.cab.zFront;
+      stopLamp.position.set(0, next.cab.roofTop + 0.08, lampZ);
+      holdLamp.position.set(0.32, next.cab.roofTop + 0.08, lampZ);
     }
     return {
       slot,
@@ -778,10 +788,11 @@ export async function createRailwayTrains(
         out.x = a2.x - a2.uz * l;
         out.z = a2.z + a2.ux * l;
       };
-      const diesel = on && trainEngineEra(tr.slot, row.boiler) === 'diesel';
-      tr.setBody(diesel);
+      const era = on ? shape.modernEra(trainEngineEra(tr.slot, row.boiler)) : undefined;
+      const spec = era ? shape.MODERN_ENGINES[era] : undefined;
+      tr.setBody(era);
       const pose = (c: Car, at: number) => {
-        const axle = diesel && c === tr.carByRole('engine') ? shape.DIESEL_ENGINE.axle : 1.1;
+        const axle = spec && c === tr.carByRole('engine') ? spec.axle : 1.1;
         if (path) poseOnPath(c, path, at, lat, axle);
         else rail.poseCarOnLine(c, line!, at, 1, lat, axle);
       };
@@ -791,13 +802,14 @@ export async function createRailwayTrains(
       stock.length = 0;
       const put = (c: Car, d: number, buffers: Vehicle['buffers'] = CAR_BUFFERS) => {
         const v = (vehicles[made.length] ??= { d: 0, hx: 0, back: 0, front: 0 });
-        const modernEngine = diesel && c === tr.carByRole('engine');
-        v.d = modernEngine ? (1.6 + 0.6 + shape.DIESEL_ENGINE.coupler) * c.mesh.scale.x : d;
-        if (modernEngine) v.pivots = shape.DIESEL_ENGINE.pivots;
+        const modernEngine = spec && c === tr.carByRole('engine');
+        v.d = modernEngine ? (1.6 + 0.6 + spec.coupler) * c.mesh.scale.x : d;
+        if (modernEngine) v.pivots = spec.pivots;
         else delete v.pivots;
         v.hx = c.spec.hx;
-        v.back = v.front = c.spec.hz;
-        v.buffers = modernEngine ? { hx: 0.18, back: 0.25, front: 0.25 } : buffers;
+        v.back = modernEngine ? spec.back : c.spec.hz;
+        v.front = modernEngine ? spec.front : c.spec.hz;
+        v.buffers = modernEngine ? spec.buffers : buffers;
         made.push(v);
         stock.push(c);
       };
@@ -813,7 +825,7 @@ export async function createRailwayTrains(
       tr.cars.forEach((c, n) => {
         const mark = standAt[n]!;
         pose(c, mark);
-        if (diesel && tr.consist[n]!.role === 'engine' && tr.modernBody) {
+        if (spec && tr.consist[n]!.role === 'engine' && tr.modernBody) {
           vehicleDeck(trackAt, mark, made[n]!, engineFrame, axleMarks);
           c.x = engineFrame.x + (path?.ox ?? layout.ORIGIN.x);
           c.z = engineFrame.z + (path?.oz ?? layout.ORIGIN.z);
@@ -821,12 +833,12 @@ export async function createRailwayTrains(
           const height = (s: number) => (path ? path.y(s) : layout.railY(line!, s));
           const backY = height(axleMarks[0]),
             frontY = height(axleMarks[1]);
-          c.y = (backY + frontY) / 2 + BOTTOM + c.hy;
-          c.pitch = Math.atan2(frontY - backY, shape.DIESEL_ENGINE.axle * 2);
+          c.y = backY + (frontY - backY) * (-spec.pivots[0] / (2 * spec.axle)) + BOTTOM + c.hy;
+          c.pitch = Math.atan2(frontY - backY, spec.axle * 2);
           for (const [i, truck] of tr.modernBody.bogies.entries()) {
             const pivot = axleMarks[i === 0 ? 1 : 0];
-            trackAt(pivot - 0.64, truck.rear);
-            trackAt(pivot + 0.64, truck.front);
+            trackAt(pivot - spec.truckAxle, truck.rear);
+            trackAt(pivot + spec.truckAxle, truck.front);
             const yaw = Math.atan2(truck.front.x - truck.rear.x, truck.front.z - truck.rear.z);
             truck.mesh.quaternion.copy(truck.rest);
             truck.mesh.rotateOnWorldAxis(up, yaw - c.yaw);
@@ -1318,7 +1330,12 @@ export async function createRailwayTrains(
     for (const tr of trains) {
       const list = carsOf(tr);
       for (let n = 1; n < list.length; n++)
-        couplings.link(list[n - 1]!, list[n]!, list[n - 1] === tr.carByRole('engine'));
+        couplings.link(
+          list[n - 1]!,
+          list[n]!,
+          n === 1,
+          n === 1 && 'coupler' in tr.bodySpec ? tr.bodySpec.coupler : undefined,
+        );
     }
     couplings.end();
     swingDoors(dt);
@@ -1396,7 +1413,7 @@ export async function createRailwayTrains(
           const along = trainAlong(trainRow(adapter.read.world(), tr.slot), k, clock + sec * 10) / 100;
           const row = trainRow(adapter.read.world(), tr.slot);
           const { bounds } = layoutOf(tr, row.wagon, !!tr.steel && tr.carOn);
-          const hi = tr.modernBody ? 2.2 + 2 * shape.DIESEL_ENGINE.coupler : bounds.hi;
+          const hi = 'frontDrawbar' in tr.bodySpec ? 2.2 + tr.bodySpec.coupler + tr.bodySpec.frontDrawbar : bounds.hi;
           return {
             lo: along + (tr.line === k ? bounds.lo : -hi),
             hi: along + (tr.line === k ? hi : -bounds.lo),

@@ -143,9 +143,12 @@ for side in (-1,1):
                 # Trim the cab to the actual roof rake and shoulders, including the narrow A-pillars.
                 lining=[(x-side*.030,y-.020,z) for x,y,z in pts]
                 panel('equipment','455360',lining,(-side,-.4,0))
-# One cap across the ordered outer boundary; the folded roof shoulders stay separate.
-cap=[point(-1,j,1) for j in range(len(stations))]+[point(-1,j,-1) for j in reversed(range(1,len(stations)-1))]
-panel('body',body,cap,(0,1,0))
+# Split the roof on the cab bulkhead so the fitted engine can reveal its interior.
+seam = 6  # d0, at the rear of the crew door
+cab_cap = [point(-1,j,1) for j in range(seam+1)] + [point(-1,j,-1) for j in range(seam,0,-1)]
+aft_cap = [point(-1,j,1) for j in range(seam,len(stations))] + [point(-1,j,-1) for j in range(len(stations)-2,seam-1,-1)]
+panel('cab_roof',body,cab_cap,(0,1,0))
+panel('body',body,aft_cap,(0,1,0))
 
 box('equipment',skirt,0,spec['floor']-.045,-.30,2.14,.09,8.07)
 # Driver's low bucket behind the screen and the rear drawbar at rail +0.52.

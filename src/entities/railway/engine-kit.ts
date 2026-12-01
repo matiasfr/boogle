@@ -186,4 +186,4 @@ export function engineLashing(material: THREE.Material) {
   return m;
 }
 
-export { coastliner } from './coastliner.ts';
+export { engineBody } from './modern-engine-kit.ts';

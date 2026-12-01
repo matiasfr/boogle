@@ -3,8 +3,7 @@ import type { OwnedView } from '../../render/owned-view.ts';
 import { paint } from '../../place/look.ts';
 import { polarAt, STAND_LEGS, type GarageGeo } from './garage-geo.ts';
 import * as kit from './engine-kit.ts';
-import { coastliner } from './coastliner.ts';
-import { ENGINE_WHEELS, ENGINE_BOILER, ENGINE, ENGINE_LONG_AHEAD } from './engine.ts';
+import { MODERN_ENGINES, type ModernEra, ENGINE_WHEELS, ENGINE_BOILER, ENGINE, ENGINE_LONG_AHEAD } from './engine.ts';
 import { TRAILER, consistOf, offsetOf } from './cars.ts';
 import { passengerCar } from './car-kit.ts';
 
@@ -211,9 +210,8 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
     longSet.forEach((m) => (m.visible = on));
   };
   const steamParts = [...engine.children];
-  const diesel = coastliner().root;
-  diesel.visible = false;
-  engine.add(diesel);
+  const bodies = new Map<ModernEra, THREE.Group>();
+  let current: ModernEra | undefined;
   owner.add(root);
   return {
     displayOffset,
@@ -251,11 +249,24 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
     bolts,
     stand,
     setLong,
-    wearFit(long: boolean, blast: boolean, modern = false) {
-      const changed = diesel.visible !== modern;
-      diesel.visible = modern;
+    wearFit(long: boolean, blast: boolean, era?: ModernEra) {
+      const modern = !!era;
+      const changed = current !== era;
+      if (current) bodies.get(current)!.visible = false;
+      current = era;
+      if (era) {
+        let body = bodies.get(era);
+        if (!body) {
+          body = kit.engineBody(era).root;
+          engine.add(body);
+          bodies.set(era, body);
+        }
+        body.visible = true;
+      }
       if (changed) for (const part of steamParts) part.visible = !modern;
-      engine.position.z = modern ? shift : displayOffset('engine');
+      engine.position.z = era
+        ? shift + (MODERN_ENGINES[era].coupler - MODERN_ENGINES[era].frontDrawbar) / 2
+        : displayOffset('engine');
       flat.visible = !modern;
       setLong(long);
       pipe.visible = blast && !modern;

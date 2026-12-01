@@ -132,6 +132,7 @@ export const TURNOUT_CM = 2000;
 export const TRAIN_EXTENT = { aheadCm: 820, behindCm: 1610 } as const;
 /** Maximum nose for a Coastliner consist on a protected approach, measured from the players' car. */
 export const DIESEL_EXTENT = { aheadCm: 1500, behindCm: 2050 } as const;
+export const ELECTRIC_EXTENT = { aheadCm: 1600, behindCm: 2050 } as const;
 export const BUFFER_MARGIN_CM = 310;
 /** A line end at `mergeCm`, at its line's low end (`side` -1, the first halt) or high end (+1). Its block reaches the
  * merge plus a stub's turnout (`edgeCm`: past it the tracks are apart; a crossover's block starts at the crossover);
@@ -139,7 +140,7 @@ export const BUFFER_MARGIN_CM = 310;
  * block and of a train leaving it. */
 export const railEnd = (kind: RailEndKind, mergeCm: number, side: -1 | 1): RailEnd => {
   const edgeCm = mergeCm - side * (kind === 'stub' ? TURNOUT_CM : 0),
-    lead = side < 0 ? DIESEL_EXTENT.behindCm : DIESEL_EXTENT.aheadCm;
+    lead = side < 0 ? ELECTRIC_EXTENT.behindCm : ELECTRIC_EXTENT.aheadCm;
   return { kind, mergeCm, edgeCm, signalCm: edgeCm - side * lead };
 };
 // Step 2's up platforms (src/place/layout.ts OFFSET_HALTS, lat -6.95), at their deck: Quarry s 154-174.5, Far Head
