@@ -1,6 +1,6 @@
 // Car sizes and how trains are made up from them, with no three.js, so the layout tests read the same numbers the views
 // pose (test/railway-works-layout.test.ts keeps line 2's stops clear of the parked track layer with them).
-import { ENGINE } from './engine.ts';
+import { STEAM_ENGINE } from './engine.ts';
 import { lineRoute } from '../../sim/railway-trade-layout.ts';
 import { LINE2 } from '../../sim/railway-lines.ts';
 import { boilerCars } from '../../sim/railway-train.ts';
@@ -33,7 +33,7 @@ export const KIT_FLATBED_LOOK = { deck: '#8a6d4a', stake: '#4a3a2a' } as const;
 /** Local layout only; passenger routes include the coach outside the boiler's cargo allowance. */
 function makeConsist(rider: boolean, wagon: boolean, steel: boolean, strong: boolean): Consist {
   const cars: { role: CarRole; spec: CarSpec; offset: number }[] = [
-    { role: 'engine', spec: ENGINE, offset: TRAILER.hz + 0.6 + ENGINE.hz },
+    { role: 'engine', spec: STEAM_ENGINE.car, offset: TRAILER.hz + 0.6 + STEAM_ENGINE.car.hz },
     { role: 'player', spec: TRAILER, offset: 0 },
   ];
   for (const [role, spec] of [

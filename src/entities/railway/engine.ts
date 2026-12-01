@@ -139,3 +139,15 @@ export function engineDeckAt(x: number, z: number, feet: number, boiler: boolean
   if (Math.abs(x) > c.hx && z >= c.door.z[0] + 0.1 && z <= c.door.z[1] - 0.1 && feet < c.floor - 0.15) return c.step;
   return c.floor;
 }
+
+/** The service engine's walkable surfaces and cab in the local rail frame. */
+export const STEAM_ENGINE = {
+  asset: 'engine',
+  car: ENGINE,
+  cab: ENGINE_CAB,
+  driver: ENGINE_STOOL,
+  wheels: ENGINE_WHEELS,
+  solids: engineSolids,
+  deckAt: engineDeckAt,
+  cabContains: inEngineCab,
+} as const;

@@ -167,6 +167,7 @@ export async function createRailwayTrains(
   const wagonRock = new THREE.Group();
   // One train a RAIL_TRAINS slot (v26: line 1's, then line 2's two), each posed on its line from its own row.
   const trains = RAIL_TRAINS.map(({ line, cargo: workTrain }, slot) => {
+    const bodySpec = shape.STEAM_ENGINE;
     const consist = consistOf({ line, wagon: false, steel: false, workTrain });
     const model = look.LOOK.kit
       ? kit.trainLook(consist, () => false, owner, engineKit, line === LINE2 ? 'answer' : 'train')
@@ -207,7 +208,7 @@ export async function createRailwayTrains(
     // on it. Its decks are stacked: you ride the floor, the boiler's top or the roof, whichever your feet are on.
     const engine = carByRole('engine'),
       centre = -engine.rock.position.y; // the body's centre over the rail line
-    const solid = (b: ReturnType<typeof shape.engineSolids>[number]): Shape => ({
+    const solid = (b: ReturnType<typeof bodySpec.solids>[number]): Shape => ({
       kind: 'box',
       hx: (b.x[1] - b.x[0]) / 2,
       hy: (b.y[1] - b.y[0]) / 2,
@@ -217,12 +218,12 @@ export async function createRailwayTrains(
     const deck: Shape = { kind: 'box', hx: engine.spec.hx, hy: engine.hy, hz: engine.spec.hz };
     // The low rectangular water tank sits around the work engine's barrel, forward of the cab doors.
     const tankTop = shape.ENGINE_BOILER.y + 0.12;
-    const tankBack = shape.ENGINE_CAB.zFront + 0.12;
+    const tankBack = bodySpec.cab.zFront + 0.12;
     const tankFront = shape.ENGINE_BOILER.zFront - 0.16;
     const tankWidth = engine.spec.hx - 0.08;
     const tankSolids: Shape[] = [];
     if (workTrain) {
-      const h = tankTop - shape.ENGINE_CAB.floor;
+      const h = tankTop - bodySpec.cab.floor;
       const tank = new THREE.Mesh(new THREE.BoxGeometry(2 * tankWidth, h, tankFront - tankBack), flat('#695744', 0.55));
       tank.position.set(0, tankTop - h / 2, (tankFront + tankBack) / 2);
       owner.add(tank);
@@ -238,12 +239,12 @@ export async function createRailwayTrains(
     let fitted = true;
     const fit = (on: boolean) => {
       fitted = on;
-      setShapes(engine.body, [deck, ...shape.engineSolids(on).map(solid), ...tankSolids]);
+      setShapes(engine.body, [deck, ...bodySpec.solids(on).map(solid), ...tankSolids]);
     };
     fit(false);
     engine.platform.topAt = (x, z, feet) => {
       const y = feet === undefined ? -Infinity : feet + centre;
-      const top = shape.engineDeckAt(x, z, y, fitted);
+      const top = bodySpec.deckAt(x, z, y, fitted);
       return (
         (workTrain && Math.abs(x) <= tankWidth && z >= tankBack && z <= tankFront && y >= tankTop - 0.3
           ? Math.max(tankTop, top)
@@ -332,7 +333,7 @@ export async function createRailwayTrains(
     // runs to a stop someone asked for, so the platform sees it is coming in. Out when it stops.
     const lampMaterial = new THREE.MeshBasicNodeMaterial({ color: workTrain ? '#ffb633' : LAMP.off });
     const stopLamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.12), lampMaterial);
-    stopLamp.position.set(0, shape.ENGINE_CAB.roofTop + 0.08, shape.ENGINE_CAB.zFront);
+    stopLamp.position.set(0, bodySpec.cab.roofTop + 0.08, bodySpec.cab.zFront);
     owner.add(stopLamp);
     meshByRole('engine').add(stopLamp);
     const { bundle, timber, stones } = giftBundle(owner, lashMaterial);
@@ -359,7 +360,7 @@ export async function createRailwayTrains(
     meshByRole('engine').add(pennant);
     const holdMaterial = new THREE.MeshBasicNodeMaterial({ color: HOLD.off });
     const holdLamp = new THREE.Mesh(stopLamp.geometry, holdMaterial);
-    holdLamp.position.set(0.32, shape.ENGINE_CAB.roofTop + 0.08, shape.ENGINE_CAB.zFront);
+    holdLamp.position.set(0.32, bodySpec.cab.roofTop + 0.08, bodySpec.cab.zFront);
     owner.add(holdLamp);
     meshByRole('engine').add(holdLamp);
     owner.cleanup(() => {
@@ -442,6 +443,7 @@ export async function createRailwayTrains(
       lamp: { mesh: stopLamp, material: lampMaterial, on: false },
       hold: { mesh: holdLamp, material: holdMaterial, on: false },
       fit,
+      bodySpec,
       fitted: () => fitted,
       doors: ((model as { doors?: THREE.Object3D[] }).doors ?? []).map((mesh) => ({ mesh, angle: 0, held: 0 })),
       cab: (model as { cab?: ReturnType<typeof engineKit.engineBodyWithCab> }).cab ?? null,
@@ -1085,7 +1087,7 @@ export async function createRailwayTrains(
       const loco = tr.meshByRole('engine');
       if (!tr.doors.length || !tr.carByRole('engine').mesh.visible) continue;
       toCar.copy(loco.matrixWorld).invert();
-      const c = shape.ENGINE_CAB,
+      const c = tr.bodySpec.cab,
         mid = (c.door.z[0] + c.door.z[1]) / 2,
         half = (c.door.z[1] - c.door.z[0]) / 2;
       tr.doors.forEach((d, i) => {
@@ -1110,7 +1112,7 @@ export async function createRailwayTrains(
   /** You (`cabLocal`: your middle and feet in the car's frame) inside `tr`'s cab (engine.ts, `inEngineCab`); `keep`
    * widens it, so a step back in the doorway doesn't flicker it. */
   function inCab(tr: (typeof trains)[number], keep: boolean) {
-    return tr.carByRole('engine').mesh.visible && shape.inEngineCab(cabLocal.x, cabLocal.y, cabLocal.z, keep);
+    return tr.carByRole('engine').mesh.visible && tr.bodySpec.cabContains(cabLocal.x, cabLocal.y, cabLocal.z, keep);
   }
   function cutCab(dt: number) {
     const b = me.body;
@@ -1134,8 +1136,8 @@ export async function createRailwayTrains(
       }
     }
     cutTrain = found;
-    const c = shape.ENGINE_CAB;
     for (const tr of trains) {
+      const c = tr.bodySpec.cab;
       if (!tr.cab) continue;
       const on = tr === found;
       let any = false;
@@ -1154,20 +1156,20 @@ export async function createRailwayTrains(
           e = t * t * (3 - 2 * t);
         mesh.visible = f !== 'roof' || t < 1;
         if (f === 'roof') mesh.position.y = e * CUT.lift;
-        else sink(mesh, 1 - (1 - CUT.kerb) * e);
+        else sink(mesh, 1 - (1 - CUT.kerb) * e, c.floor);
       }
       // A door sinks with its wall.
       tr.doors.forEach((d, i) => {
         const t = tr.cut[i === 0 ? 'right' : 'left'];
-        sink(d.mesh, 1 - (1 - CUT.kerb) * t * t * (3 - 2 * t));
+        sink(d.mesh, 1 - (1 - CUT.kerb) * t * t * (3 - 2 * t), c.floor);
       });
       tr.cab.shadow.visible = any;
     }
   }
   /** Squash `mesh` (its geometry in the car's frame, its origin on the car's) down onto the cab floor. */
-  function sink(mesh: THREE.Object3D, s: number) {
+  function sink(mesh: THREE.Object3D, s: number, floor: number) {
     mesh.scale.y = s;
-    mesh.position.y = shape.ENGINE_CAB.floor * (1 - s);
+    mesh.position.y = floor * (1 - s);
   }
   owner.animate(({ now, dt }) => {
     trains.forEach((tr) => {
@@ -1235,7 +1237,7 @@ export async function createRailwayTrains(
     driverSeat(k: number, n: number) {
       const tr = trains.filter((t) => t.line === k)[n];
       if (!tr || !tr.boiler.visible || tr.carByRole('engine').y < -30) return null;
-      const st = shape.ENGINE_STOOL;
+      const st = tr.bodySpec.driver;
       return {
         mesh: tr.meshByRole('engine'),
         top: st.footrest,

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLAYER_R } from '../src/constants.ts';
-import { CAB_KEEP, ENGINE, ENGINE_CAB as c, inEngineCab } from '../src/entities/railway/engine.ts';
+import { STEAM_ENGINE, CAB_KEEP, ENGINE, ENGINE_CAB as c, inEngineCab } from '../src/entities/railway/engine.ts';
 import spec from '../assets/src/engine.json' with { type: 'json' };
 
 const haltDeck = spec.cab.haltDeck * spec.scale,
@@ -55,4 +55,14 @@ test('a step back into the doorway keeps it, a step off the train lets it go', (
   assert.equal(inEngineCab(x, c.step, doorMid, true), true);
   assert.equal(inEngineCab(x + 0.02, c.step, doorMid, true), false);
   assert.ok(c.hx - c.wall + CAB_KEEP < touching, 'the kept band ends short of a body standing outside the wall');
+});
+
+test('the fitted steam body keeps both boarding steps and a solid below each step', () => {
+  for (const side of [-1, 1]) {
+    const x = side * (c.hx + 0.05);
+    assert.equal(STEAM_ENGINE.deckAt(x, doorMid, c.step, true), c.step);
+    assert.ok(STEAM_ENGINE.solids(true).some((b) =>
+      b.y[1] === c.step && b.x[0] < x && b.x[1] > x && b.z[0] < doorMid && b.z[1] > doorMid,
+    ));
+  }
 });
