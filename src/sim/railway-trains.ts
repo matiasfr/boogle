@@ -30,6 +30,7 @@ import {
   TRAIN_EXTENT,
   DIESEL_EXTENT,
   ELECTRIC_EXTENT,
+  BULLET_EXTENT,
   BUFFER_MARGIN_CM,
   balanceOk,
   circuitAhead,
@@ -74,7 +75,7 @@ export type RailLineRow = { req: number; left0: number; left1: number };
 export const TRAIN_HEAD_PCT = 75;
 /** Train rows by slot. */
 export type Rows = (slot: number) => Readonly<RailTrain>;
-const sidingSeparation = ELECTRIC_EXTENT.aheadCm + ELECTRIC_EXTENT.behindCm + BUFFER_MARGIN_CM;
+const sidingSeparation = BULLET_EXTENT.aheadCm + BULLET_EXTENT.behindCm + BUFFER_MARGIN_CM;
 const sidingSignal = QUARRY_SIDING.entry + sidingSeparation;
 const rejoinDue = (r: Readonly<RailTrain> | undefined, tick: number) =>
   r?.phase === TRAIN_PHASE.STAND && r.from === QUARRY_SIDING.stand && tick - r.arrived >= 2 * TRAIN.dwellTicks;
@@ -139,11 +140,13 @@ export function trainExtent(row: Readonly<RailTrain>, line: LineRef, reserveFit 
   const origin = RAIL_TRAINS[slot]!;
   const era = trainEngineEra(slot, row.boiler);
   const bounds =
-    (!origin.cargo && reserveFit) || era === 'electric'
-      ? ELECTRIC_EXTENT
-      : era === 'diesel'
-        ? DIESEL_EXTENT
-        : TRAIN_EXTENT;
+    (!origin.cargo && reserveFit) || era === 'bullet'
+      ? BULLET_EXTENT
+      : era === 'electric'
+        ? ELECTRIC_EXTENT
+        : era === 'diesel'
+          ? DIESEL_EXTENT
+          : TRAIN_EXTENT;
   return lineIndex(line) === LINE2 && RAIL_LINES[origin.line]!.joins
     ? { aheadCm: bounds.behindCm, behindCm: bounds.aheadCm }
     : bounds;

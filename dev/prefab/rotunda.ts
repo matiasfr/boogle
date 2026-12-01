@@ -83,7 +83,7 @@ export function rotundaContent(): { levels: LevelDef[] } {
           pos: [0, 0, 0],
           params: { turn: bay, colour },
         });
-        for (const era of ['diesel', 'electric'])
+        for (const era of ['diesel', 'electric', 'bullet'])
           placements.push({
             id: `rotunda-${site.id}.${era}-${bay}`,
             prefab: `roundhouse.copy-${era}`,

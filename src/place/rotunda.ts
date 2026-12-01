@@ -82,7 +82,7 @@ export function openDoorBays(site: RotundaSite) {
   return [...new Set([...bayOccupants(site, { serving: 1 }).waiting, ...copyBays(site).map((c) => c.bay)])];
 }
 // A copy faces the pit. Its nearest buffer stays 25 cm behind the inner door face.
-export const COPY_AT = { engine: 17.9, diesel: 19.37, electric: 19.9, flatbed: 26.09 } as const;
+export const COPY_AT = { engine: 17.9, diesel: 19.37, electric: 19.9, bullet: 20.73, flatbed: 26.09 } as const;
 /** Straight pocket behind each copy bay; the original radial walls, neighbours and facade stay put. */
 export const COPY_POCKET = { back: 28.2, halfWidth: 1.95 } as const;
 /** What stands in the bays: the waiting engines, in departure order (signed bay offsets: 250°, 150°, then 170°, 210°,

@@ -731,7 +731,7 @@ function gorge() {
     // Built on call 118 (the stop moves to about t 36): if the owner reverses it, these two boxes move.
     pieces: [
       { ...tl.box('incline-n', 16, 56, BED, PLAT, GORGE_DECK, 0.5, 'light'), posts: true },
-      { ...tl.box('incline-s', 16, 56, -PLAT, -BED, GORGE_DECK, 0.5, 'light'), posts: true },
+      { ...tl.box('incline-s', 18, 56, -PLAT, -BED, GORGE_DECK, 0.5, 'light'), posts: true },
       ...bore(),
     ],
     pads: [],
@@ -740,7 +740,7 @@ function gorge() {
       // To 5 m short of the wall, where the row enters the rock.
       tl.reserve('ns row', 16, 62, -BED, BED, GORGE_RAIL - 0.1, GORGE_RAIL + LOADING),
       tl.reserve('incline-n lever end', 16, 19, BED, PLAT, GORGE_DECK, GORGE_DECK + CLEAR),
-      tl.reserve('incline-s lever end', 16, 19, -PLAT, -BED, GORGE_DECK, GORGE_DECK + CLEAR),
+      tl.reserve('incline-s lever end', 18, 21, -PLAT, -BED, GORGE_DECK, GORGE_DECK + CLEAR),
     ],
     marks: {},
   };

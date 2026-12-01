@@ -1,6 +1,7 @@
 ﻿import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import bulletUrl from '../../../assets/built/engine-bullet.glb?url';
 import dieselUrl from '../../../assets/built/engine-diesel.glb?url';
 import electricUrl from '../../../assets/built/engine-electric.glb?url';
 import { assetUrl, registerAsset } from '../../render/asset-manifest.ts';
@@ -10,7 +11,7 @@ import diesel from '../../../assets/src/engine-diesel.json' with { type: 'json' 
 import { CAB_FACES, splitCabGeometry, type CabFace } from './cab-geometry.ts';
 import { MODERN_ENGINES, type ModernEra } from './engine.ts';
 
-const urls = { diesel: dieselUrl, electric: electricUrl };
+const urls = { diesel: dieselUrl, electric: electricUrl, bullet: bulletUrl };
 const names = {
   diesel: {
     pane: 'cab_glazing',
@@ -19,6 +20,14 @@ const names = {
     fittings: 'diesel_fittings',
     door: 'cab_door_',
     trucks: ['bogie_front', 'bogie_rear'],
+  },
+  bullet: {
+    pane: 'canopy',
+    body: 'shell',
+    stripe: '',
+    fittings: 'interior',
+    door: 'door_',
+    trucks: ['bogie_1', 'bogie_0'],
   },
   electric: {
     pane: 'electric_glass',
@@ -51,7 +60,7 @@ async function loadEngine(era: ModernEra) {
   kit.scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     o.material =
-      o.name === n.body || o.name === 'electric_cab_roof'
+      (era !== 'bullet' && o.name === n.body) || o.name === 'electric_cab_roof'
         ? body
         : o.name === n.stripe
           ? stripe
@@ -76,8 +85,12 @@ async function loadEngine(era: ModernEra) {
 
   return kit.scene;
 }
-const [dieselScene, electricScene] = await Promise.all([loadEngine('diesel'), loadEngine('electric')]);
-const scenes = { diesel: dieselScene, electric: electricScene };
+const [dieselScene, electricScene, bulletScene] = await Promise.all([
+  loadEngine('diesel'),
+  loadEngine('electric'),
+  loadEngine('bullet'),
+]);
+const scenes = { diesel: dieselScene, electric: electricScene, bullet: bulletScene };
 export function engineBody(era: ModernEra) {
   const root = scenes[era].clone(),
     n = names[era];

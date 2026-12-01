@@ -87,6 +87,16 @@ export const prefabs = [
     scope: 'owner',
   }),
   definePrefab({
+    key: 'roundhouse.copy-bullet',
+    visual: { builder: 'roundhouse.bay', params: { part: 'copy-plate' } },
+    colliders: [
+      box(0, 1.73, 22.28, 1.275, 1.49, 4.13),
+      box(0, 1.09, 16.74, 1.05, 0.85, 1.43),
+      box(0, 0.72, 15.16, 0.65, 0.48, 0.3),
+    ],
+    scope: 'owner',
+  }),
+  definePrefab({
     key: 'roundhouse.copy-flatbed',
     visual: { builder: 'roundhouse.bay', params: { part: 'copy-flatbed' }, batch: 'rotunda-copy-flatbeds' },
     colliders: [box(0, 0.59, 26.09, 1.1, 0.35, 1.6)],

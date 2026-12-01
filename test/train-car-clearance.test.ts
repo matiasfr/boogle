@@ -1,9 +1,9 @@
 import { INCLINE_BORE } from '../src/entities/route-greybox/massing.ts';
 import { ROW_LINE } from '../src/sim/railway-route.ts';
 import { rowY, ROW_TRACK } from '../src/entities/railway/row-path.ts';
-import { ROTUNDA_KIT } from '../src/place/rotunda.ts';
-import { DIESEL_ENGINE, ELECTRIC_ENGINE } from '../src/entities/railway/engine.ts';
-import { DIESEL_EXTENT, ELECTRIC_EXTENT } from '../src/sim/railway-lines.ts';
+import { COPY_AT, COPY_POCKET, ROTUNDA_KIT } from '../src/place/rotunda.ts';
+import { BULLET_ENGINE, DIESEL_ENGINE, ELECTRIC_ENGINE } from '../src/entities/railway/engine.ts';
+import { BULLET_EXTENT, DIESEL_EXTENT, ELECTRIC_EXTENT } from '../src/sim/railway-lines.ts';
 // A train's vehicles as the view stands them (src/entities/railway/train-view.ts with car-spacing.ts): each posed on
 // the 2.2 m chord of its axles, spaced by metres along the track it is drawn on, the couplings stretched where a bend
 // would still put one deck in the next. Owner, 14 November: "on certain stops, especially with curves, the train car
@@ -296,6 +296,7 @@ test('the couplings batch holds every train of the fleet, and the seated rider a
 for (const [e, bounds] of [
   [DIESEL_ENGINE, DIESEL_EXTENT],
   [ELECTRIC_ENGINE, ELECTRIC_EXTENT],
+  [BULLET_ENGINE, BULLET_EXTENT],
 ] as const)
   test(e.asset + ' clears its couplings and stays in the reserved span', () => {
     for (const k of [0, 1])
@@ -338,4 +339,24 @@ test('the electric clears the south-stack bore and both works door jambs at its 
   assert.ok(ROTUNDA_KIT.door.clear / 2 - e.hx > 0.55);
   assert.ok(e.cab.door.z[1] - e.cab.door.z[0] >= 0.99);
   assert.ok(e.cab.door.top - e.cab.floor > 1.7);
+});
+
+test('the crease keeps both wheel pivots on the Quarry bend and clears the closed copy bay', () => {
+  const e = BULLET_ENGINE,
+    at = trackOf(1, true),
+    axles: [number, number] = [0, 0];
+  const v = { d: 0, hx: e.hx, back: e.back, front: e.front, pivots: e.pivots };
+  for (let s = 150; s < 210; s += 0.25) {
+    const frame = deckAt(at, s, v, blank(), axles);
+    for (const [i, local] of e.pivots.entries()) {
+      const p = { x: 0, z: 0 };
+      at(axles[i]!, p);
+      assert.ok(
+        Math.hypot(p.x - frame.x - Math.sin(frame.yaw) * local, p.z - frame.z - Math.cos(frame.yaw) * local) < 0.012,
+        'axle at ' + s,
+      );
+    }
+  }
+  assert.ok(COPY_AT.bullet - e.frontDrawbar >= 14.84);
+  assert.ok(COPY_AT.bullet + e.coupler < COPY_POCKET.back - 0.3);
 });

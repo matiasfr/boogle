@@ -5,6 +5,7 @@
 // Client-side only: no src/sim, wire or save reads any of this.
 import spec from '../../../assets/src/engine.json' with { type: 'json' };
 import diesel from '../../../assets/src/engine-diesel.json' with { type: 'json' };
+import bullet from '../../../assets/src/engine-bullet.json' with { type: 'json' };
 import electric from '../../../assets/src/engine-electric.json' with { type: 'json' };
 import type { EngineEra } from '../../sim/railway-train.ts';
 import type { CarSpec } from './cars.ts';
@@ -109,7 +110,7 @@ type Box = { x: [number, number]; y: [number, number]; z: [number, number] };
 /** The engine's solid parts beyond its deck box, in the car's frame (y from the rail line): the boiler (when fitted),
  * the cab's walls either side of each doorway, its front and back walls, the roof, the steps. The doors are not solid:
  * they swing open (train-view.ts), so a doorway never blocks the player's collider (0.9 m wide, 1.7 m tall). */
-export function engineSolids(boiler: boolean, c = ENGINE_CAB): Box[] {
+export function engineSolids(boiler: boolean, c = ENGINE_CAB, frontTop = c.roofUnder): Box[] {
   const b = ENGINE_BOILER,
     w = c.wall,
     list: Box[] = [];
@@ -123,7 +124,7 @@ export function engineSolids(boiler: boolean, c = ENGINE_CAB): Box[] {
     list.push({ x: sx, y: [c.step - 0.07, c.step], z: [c.door.z[0] + 0.1, c.door.z[1] - 0.1] });
   }
   const inner: [number, number] = [-(c.hx - 0.03), c.hx - 0.03];
-  list.push({ x: inner, y: [c.floor, c.roofUnder], z: [c.zFront - w, c.zFront - 0.01] });
+  list.push({ x: inner, y: [c.floor, frontTop], z: [c.zFront - w, c.zFront - 0.01] });
   list.push({ x: inner, y: [c.floor, c.roofUnder], z: [c.zBack + 0.01, c.zBack + w] });
   list.push({ x: [-c.roofHx, c.roofHx], y: [c.roofUnder - 0.01, c.roofTop], z: [...c.roofZ] });
   return list;
@@ -190,6 +191,7 @@ type BodyData = {
   pivots: readonly [number, number];
   truckAxle: number;
   roomTop: number;
+  nose?: readonly Box[];
 };
 function modernSpec(d: BodyData) {
   const c = d.cab;
@@ -201,7 +203,7 @@ function modernSpec(d: BodyData) {
     axle: (d.pivots[1] - d.pivots[0]) / 2,
     coupler: d.rearDrawbar,
     buffers: { hx: 0.18, back: d.rearDrawbar - d.back, front: d.frontDrawbar - d.front },
-    solids: () => [...engineSolids(false, c), room],
+    solids: () => [...engineSolids(false, c, d.nose ? 1.57 : c.roofUnder), room, ...(d.nose ?? [])],
     deckAt: (x: number, z: number, feet: number) =>
       z >= -d.back && z < c.zBack && Math.abs(x) <= c.hx && feet >= d.roomTop - 0.3
         ? d.roomTop
@@ -235,7 +237,40 @@ export const ELECTRIC_ENGINE = modernSpec({
   truckAxle: 0.56,
   roomTop: 2.76,
 });
-export const MODERN_ENGINES = { diesel: DIESEL_ENGINE, electric: ELECTRIC_ENGINE } as const;
+const bulletCab: typeof ENGINE_CAB = {
+  hx: 1.25,
+  wall: 0.07,
+  zBack: bullet.carriageRear + 0.1,
+  zFront: 2.78,
+  floor: bullet.floor,
+  roofUnder: 2.79,
+  roofTop: 2.98,
+  roofHx: 1.17,
+  roofZ: [bullet.carriageRear, 1.15],
+  door: { z: [bullet.door[0]!, bullet.door[1]!], top: 2.53 },
+  step: 0.54,
+};
+// Low, progressively narrower solids follow the hood ahead of the dash.
+const bulletNose: Box[] = bullet.nosePanels.slice(2, -1).map((panel, i) => {
+  const next = bullet.nosePanels[i + 3]!,
+    hx = next[1]!;
+  return { x: [-hx, hx], y: [bullet.floor, Math.max(bullet.floor + 0.01, next[2]!)], z: [panel[0]!, next[0]!] };
+});
+export const BULLET_ENGINE = modernSpec({
+  asset: 'engine-bullet',
+  hx: 1.275,
+  back: -bullet.carriageRear,
+  front: 5.88,
+  rearDrawbar: -bullet.rearCoupling[2]!,
+  frontDrawbar: 5.88,
+  cab: bulletCab,
+  driver: bullet.seat,
+  pivots: [bullet.bogies[0]!, bullet.bogies[1]!],
+  truckAxle: bullet.axleSpacing / 2,
+  roomTop: 2.98,
+  nose: bulletNose,
+});
+export const MODERN_ENGINES = { diesel: DIESEL_ENGINE, electric: ELECTRIC_ENGINE, bullet: BULLET_ENGINE } as const;
 export type ModernEra = keyof typeof MODERN_ENGINES;
 export const modernEra = (era: EngineEra): ModernEra | undefined =>
-  era === 'diesel' || era === 'electric' ? era : undefined;
+  era === 'diesel' || era === 'electric' || era === 'bullet' ? era : undefined;

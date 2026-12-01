@@ -49,7 +49,7 @@
         "kind": "stub",
         "mergeCm": 18200,
         "edgeCm": 16200,
-        "signalCm": 14600
+        "signalCm": 14400
       },
       "line": 0,
       "stop": 1
@@ -124,7 +124,7 @@
         "kind": "crossover",
         "mergeCm": 49000,
         "edgeCm": 49000,
-        "signalCm": 47400
+        "signalCm": 47200
       },
       "line": 1,
       "stop": 2
@@ -151,7 +151,7 @@
         "kind": "stub",
         "mergeCm": 55600,
         "edgeCm": 53600,
-        "signalCm": 52000
+        "signalCm": 51800
       },
       "only": -1,
       "line": 1,
@@ -179,7 +179,7 @@
         "kind": "stub",
         "mergeCm": 83200,
         "edgeCm": 81200,
-        "signalCm": 79600
+        "signalCm": 79400
       },
       "heads": [
         84600,
@@ -217,7 +217,7 @@
         "kind": "crossover",
         "mergeCm": 113700,
         "edgeCm": 113700,
-        "signalCm": 112100
+        "signalCm": 111900
       },
       "ring": true,
       "line": 1,
@@ -250,7 +250,7 @@
         "kind": "stub",
         "mergeCm": 166410,
         "edgeCm": 164410,
-        "signalCm": 162810
+        "signalCm": 162610
       },
       "closesAt": 9,
       "line": 1,
@@ -283,7 +283,7 @@
         "kind": "stub",
         "mergeCm": 217420,
         "edgeCm": 215420,
-        "signalCm": 213820
+        "signalCm": 213620
       },
       "closesAt": 10,
       "line": 1,
@@ -316,7 +316,7 @@
         "kind": "stub",
         "mergeCm": 268430,
         "edgeCm": 266430,
-        "signalCm": 264830
+        "signalCm": 264630
       },
       "line": 1,
       "stop": 8
@@ -348,7 +348,7 @@
         "kind": "crossover",
         "mergeCm": 319200,
         "edgeCm": 319200,
-        "signalCm": 317600
+        "signalCm": 317400
       },
       "line": 1,
       "stop": 9
@@ -484,7 +484,7 @@
         "kind": "crossover",
         "mergeCm": 855141,
         "edgeCm": 855141,
-        "signalCm": 853541
+        "signalCm": 853341
       },
       "line": 1,
       "stop": 14
@@ -547,7 +547,7 @@
         "kind": "stub",
         "mergeCm": 56600,
         "edgeCm": 54600,
-        "signalCm": 53000
+        "signalCm": 52800
       },
       "line": 2,
       "stop": 1
@@ -578,7 +578,7 @@
         "kind": "crossover",
         "mergeCm": 110600,
         "edgeCm": 110600,
-        "signalCm": 109000
+        "signalCm": 108800
       },
       "line": 2,
       "stop": 2
@@ -609,7 +609,7 @@
         "kind": "crossover",
         "mergeCm": 184903,
         "edgeCm": 184903,
-        "signalCm": 183303
+        "signalCm": 183103
       },
       "line": 2,
       "stop": 3
@@ -672,7 +672,7 @@
         "kind": "stub",
         "mergeCm": 58850,
         "edgeCm": 56850,
-        "signalCm": 55250
+        "signalCm": 55050
       },
       "line": 3,
       "stop": 1
@@ -704,7 +704,7 @@
         "kind": "crossover",
         "mergeCm": 119248,
         "edgeCm": 119248,
-        "signalCm": 117648
+        "signalCm": 117448
       },
       "line": 3,
       "stop": 2
@@ -736,7 +736,7 @@
         "kind": "stub",
         "mergeCm": 171323,
         "edgeCm": 169323,
-        "signalCm": 167723
+        "signalCm": 167523
       },
       "closesAt": 6,
       "line": 3,
@@ -769,7 +769,7 @@
         "kind": "stub",
         "mergeCm": 211613,
         "edgeCm": 209613,
-        "signalCm": 208013
+        "signalCm": 207813
       },
       "line": 3,
       "stop": 4
@@ -800,7 +800,7 @@
         "kind": "crossover",
         "mergeCm": 236000,
         "edgeCm": 236000,
-        "signalCm": 234400
+        "signalCm": 234200
       },
       "line": 3,
       "stop": 5
@@ -831,7 +831,7 @@
         "kind": "crossover",
         "mergeCm": 328020,
         "edgeCm": 328020,
-        "signalCm": 326420
+        "signalCm": 326220
       },
       "line": 3,
       "stop": 6
@@ -894,7 +894,7 @@
         "kind": "stub",
         "mergeCm": 34950,
         "edgeCm": 32950,
-        "signalCm": 31350
+        "signalCm": 31150
       },
       "closesAt": 4,
       "line": 4,
@@ -927,7 +927,7 @@
         "kind": "stub",
         "mergeCm": 71900,
         "edgeCm": 69900,
-        "signalCm": 68300
+        "signalCm": 68100
       },
       "line": 4,
       "stop": 2
@@ -958,7 +958,7 @@
         "kind": "crossover",
         "mergeCm": 119730,
         "edgeCm": 119730,
-        "signalCm": 118130
+        "signalCm": 117930
       },
       "line": 4,
       "stop": 3
@@ -990,7 +990,7 @@
         "kind": "stub",
         "mergeCm": 207553,
         "edgeCm": 205553,
-        "signalCm": 203953
+        "signalCm": 203753
       },
       "closesAt": 7,
       "line": 4,
@@ -1023,7 +1023,7 @@
         "kind": "stub",
         "mergeCm": 251177,
         "edgeCm": 249177,
-        "signalCm": 247577
+        "signalCm": 247377
       },
       "closesAt": 8,
       "line": 4,
@@ -1056,7 +1056,7 @@
         "kind": "stub",
         "mergeCm": 293300,
         "edgeCm": 291300,
-        "signalCm": 289700
+        "signalCm": 289500
       },
       "line": 4,
       "stop": 6
@@ -1088,7 +1088,7 @@
         "kind": "stub",
         "mergeCm": 388369,
         "edgeCm": 386369,
-        "signalCm": 384769
+        "signalCm": 384569
       },
       "closesAt": 10,
       "line": 4,
@@ -1121,7 +1121,7 @@
         "kind": "stub",
         "mergeCm": 456379,
         "edgeCm": 454379,
-        "signalCm": 452779
+        "signalCm": 452579
       },
       "line": 4,
       "stop": 8
@@ -1152,7 +1152,7 @@
         "kind": "crossover",
         "mergeCm": 529300,
         "edgeCm": 529300,
-        "signalCm": 527700
+        "signalCm": 527500
       },
       "line": 4,
       "stop": 9

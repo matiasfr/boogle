@@ -6,7 +6,7 @@ import {
   RAIL_HALTS,
   RAIL_LINES,
   TRAIN_EXTENT,
-  ELECTRIC_EXTENT,
+  BULLET_EXTENT,
   TURNOUT_CM,
   BALANCE_MAX_TICKS,
   balanceOk,
@@ -123,7 +123,7 @@ test("the sim's train reach and turnout are the drawn ones, and every signal sta
       // FORMATION's.
       if (!h.end || h.heads || h.ring) return;
       const side = k === 0 ? -1 : 1,
-        lead = side < 0 ? ELECTRIC_EXTENT.behindCm : ELECTRIC_EXTENT.aheadCm;
+        lead = side < 0 ? BULLET_EXTENT.behindCm : BULLET_EXTENT.aheadCm;
       // The greybox route's built rows (greybox-leg2.md, step 2) take their ends from the catalog, not FORMATION.
       if (h.leg) {
         if (k === 0) assert.equal(h.end.mergeCm, WORLD_LINES.find((r) => r.id === l.id)!.ends[0]!.sCm, h.name);
@@ -140,7 +140,7 @@ test("the sim's train reach and turnout are the drawn ones, and every signal sta
   );
   // The reviewer's numbers: the village's signal about 66.7 m (63 m before v33's steel car), the pier's about 530 m.
   assert.equal(RAIL_LINES[1]!.halts[0]!.end!.signalCm, 7450);
-  assert.equal(RAIL_LINES[1]!.halts[3]!.end!.signalCm, 52000);
+  assert.equal(RAIL_LINES[1]!.halts[3]!.end!.signalCm, 51800);
 });
 
 // ---------------------------------------------------------------- v27's line 2 (ring-island-build1, R3b)
@@ -177,13 +177,13 @@ test("line 2 keeps its halt order and pinned platforms after Home's move", () =>
   assert.equal(head.s, RING_HEAD[0]!.s);
   assert.deepEqual(head.platforms, [RING_HEAD[0]!.platform, RING_JOINT_UP]);
   assert.equal(head.brake, RING_END_BRAKE_CMS2 / 100);
-  assert.deepEqual(head.end, { kind: 'stub', mergeCm: 83200, edgeCm: 81200, signalCm: 79600 });
+  assert.deepEqual(head.end, { kind: 'stub', mergeCm: 83200, edgeCm: 81200, signalCm: 79400 });
   // Ring Island: the crossover on the Way, the buffers 15 m on.
   const island = halts[5]!;
   assert.equal(island.s, RING_END.s);
   assert.deepEqual(island.platforms, [RING_HALT.down, RING_HALT.up]);
   assert.equal(island.ring, true);
-  assert.deepEqual(island.end, { kind: 'crossover', mergeCm: 113700, edgeCm: 113700, signalCm: 112100 });
+  assert.deepEqual(island.end, { kind: 'crossover', mergeCm: 113700, edgeCm: 113700, signalCm: 111900 });
   // A heads halt's original side is the railhead's platform where it stands now, both ways at the open end.
   for (let k = 0; k < RING_HEAD.length; k++) {
     assert.equal(haltPlatform(head, 1, k), RING_HEAD[k]!.platform);

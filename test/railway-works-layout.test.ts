@@ -1,3 +1,4 @@
+import { BULLET_ENGINE, DIESEL_ENGINE, ELECTRIC_ENGINE } from '../src/entities/railway/engine.ts';
 // J1 departures: the existing table needs an on-rail exception; LINE2_BOILER is not merged yet.
 // Only horizontal relocations (local metres): pier rack (402.4,-362) -> (398.94,-361.77),
 // 3.467636 m; pier frame (402.1,-371) -> (405.54,-371.07), 3.440712 m.
@@ -450,4 +451,15 @@ test('kiln hand accounts for footings already delivered to the pier rack', () =>
   });
   const spec = KILN_HAND_LINES[kilnHandStage(w as unknown as ReadWorld)];
   assert.doesNotMatch(spec.talk.join(' '), /get the Roundhouse wagon rolling/i);
+});
+
+test('modern noses clear the parked layer at their accessible stands', () => {
+  const q6 = LINE2_STATIONS.find((s) => s.id === 'Q6')!;
+  for (const [end, stop, engines] of [
+    [q6.fromCm / 100, 524, [DIESEL_ENGINE]],
+    [q6.toCm / 100, PIER_STOP_CM / 100, [DIESEL_ENGINE, ELECTRIC_ENGINE, BULLET_ENGINE]],
+  ] as const) {
+    for (const engine of engines)
+      assert.ok(layerSpan(end)[0] - (stop + 2.2 + engine.coupler + engine.frontDrawbar) >= 1);
+  }
 });
