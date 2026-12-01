@@ -232,40 +232,15 @@ export async function createRailwayTrains(
       hy: engine.hy,
       hz: engine.spec.hz,
     };
-    // The low rectangular water tank sits around the work engine's barrel, forward of the cab doors.
-    const tankTop = shape.ENGINE_BOILER.y + 0.12;
-    const tankBack = bodySpec.cab.zFront + 0.12;
-    const tankFront = shape.ENGINE_BOILER.zFront - 0.16;
-    const tankWidth = engine.spec.hx - 0.08;
-    const tankSolids: Shape[] = [];
-    if (workTrain) {
-      const h = tankTop - bodySpec.cab.floor;
-      const tank = new THREE.Mesh(new THREE.BoxGeometry(2 * tankWidth, h, tankFront - tankBack), flat('#695744', 0.55));
-      tank.position.set(0, tankTop - h / 2, (tankFront + tankBack) / 2);
-      owner.add(tank);
-      meshByRole('engine').add(tank);
-      tankSolids.push({
-        kind: 'box',
-        hx: tankWidth,
-        hy: h / 2,
-        hz: (tankFront - tankBack) / 2,
-        offset: { x: 0, y: tank.position.y - centre, z: tank.position.z },
-      });
-    }
     let fitted = true;
     const fit = (on: boolean) => {
       fitted = on;
-      setShapes(engine.body, [deck, ...bodySpec.solids(on).map(solid), ...tankSolids]);
+      setShapes(engine.body, [deck, ...bodySpec.solids(on).map(solid)]);
     };
     fit(false);
     engine.platform.topAt = (x, z, feet) => {
       const y = feet === undefined ? -Infinity : feet + centre;
-      const top = bodySpec.deckAt(x, z, y, fitted);
-      return (
-        (workTrain && Math.abs(x) <= tankWidth && z >= tankBack && z <= tankFront && y >= tankTop - 0.3
-          ? Math.max(tankTop, top)
-          : top) - centre
-      );
+      return bodySpec.deckAt(x, z, y, fitted) - centre;
     };
     const crateDeck = crates.deck(meshByRole('kit'), () => {}, owner.root);
     // The kit car carries the cargo (the deck above): a freight car, loaded or empty, with stakes and boards and no seats
@@ -788,7 +763,8 @@ export async function createRailwayTrains(
         out.x = a2.x - a2.uz * l;
         out.z = a2.z + a2.ux * l;
       };
-      const era = on ? shape.modernEra(trainEngineEra(tr.slot, row.boiler)) : undefined;
+      const worn = trainEngineEra(tr.slot, row.boiler);
+      const era = on && worn !== 'steam' ? worn : undefined;
       const spec = era ? shape.MODERN_ENGINES[era] : undefined;
       tr.setBody(era);
       const pose = (c: Car, at: number) => {

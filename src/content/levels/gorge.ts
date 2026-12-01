@@ -45,7 +45,7 @@ function placements() {
     }
   // The concourse behind the buffers, joining both platforms; the gangway from it to the foot of the stair.
   // The removable terminal deck covers the crossing until the Wall joins (leg-view.ts).
-  out.push(span(gorgeAt(-2, 5.8, 3.35), gorgeAt(-2, 10.3, GORGE_DECK), 3.98, 0.3, GREY_LIGHT));
+  out.push(span(gorgeAt(-2, 5.8, 3), gorgeAt(-2, 10.3, GORGE_DECK), 3.98, 0.3, GREY_LIGHT));
   out.push(levelBox(-4, STAIR.a0, STAIR.inner, -9.3, GORGE_DECK - 0.5, GORGE_DECK, GREY));
   for (const c of [-9, 13, -25, -40])
     out.push(levelBox(-2.3, -1.7, c - 0.3, c + 0.3, -8, GORGE_DECK - 0.5, GREY_DARK, false));
@@ -183,8 +183,8 @@ function placements() {
   out.push(span(gorgeAt(-72, 7.8, -1.4), gorgeAt(-51, 7.8, GORGE_DECK), 3, 0.3, GREY_LIGHT));
   // Append the new crossing parts to preserve the placement ids of the clipped Gorge slabs.
   out.push(levelBox(-4, 0, -9.3, -6.3, GORGE_DECK - 0.5, GORGE_DECK, GREY));
-  out.push(span(gorgeAt(-2, -6.3, GORGE_DECK), gorgeAt(-2, -1.8, 3.35), 4, 0.3, GREY_LIGHT));
-  out.push(levelBox(-4, 0, -1.8, 5.8, 3.05, 3.35, GREY_LIGHT));
+  out.push(span(gorgeAt(-2, -6.3, GORGE_DECK), gorgeAt(-2, -1.8, 3), 4, 0.3, GREY_LIGHT));
+  out.push(levelBox(-4, 0, -1.8, 5.8, 2.7, 3, GREY_LIGHT));
   out.push(levelBox(-4, 0, 10.3, 13.3, GORGE_DECK - 0.49, add(GORGE_DECK, 0.01), GREY));
   // Corbel each turn back into the wall. Every course is covered by the one above it.
   // Append these seats so the existing platforms and clipped landings keep their ids.

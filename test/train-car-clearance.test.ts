@@ -2,7 +2,7 @@ import { INCLINE_BORE } from '../src/entities/route-greybox/massing.ts';
 import { ROW_LINE } from '../src/sim/railway-route.ts';
 import { rowY, ROW_TRACK } from '../src/entities/railway/row-path.ts';
 import { COPY_AT, COPY_POCKET, ROTUNDA_KIT } from '../src/place/rotunda.ts';
-import { BULLET_ENGINE, DIESEL_ENGINE, ELECTRIC_ENGINE } from '../src/entities/railway/engine.ts';
+import { CARGO_ENGINE, BULLET_ENGINE, DIESEL_ENGINE, ELECTRIC_ENGINE } from '../src/entities/railway/engine.ts';
 import { BULLET_EXTENT, DIESEL_EXTENT, ELECTRIC_EXTENT } from '../src/sim/railway-lines.ts';
 // A train's vehicles as the view stands them (src/entities/railway/train-view.ts with car-spacing.ts): each posed on
 // the 2.2 m chord of its axles, spaced by metres along the track it is drawn on, the couplings stretched where a bend
@@ -40,10 +40,10 @@ import {
   type Vehicle,
 } from '../src/entities/railway/car-spacing.ts';
 import { FLAT_RACK, ridesOn, consistOf } from '../src/entities/railway/cars.ts';
-import { RAIL_TRAINS } from '../src/sim/railway-lines.ts';
+import { CARGO_EXTENT, QUARRY_SIDING, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
 import fs from 'node:fs';
 import { ENGINE_LONG_AHEAD } from '../src/entities/railway/engine.ts';
-import { line2At } from '../src/entities/railway/line2-path.ts';
+import { line2At, line2World, sidingOffset } from '../src/entities/railway/line2-path.ts';
 
 /** Line `k`'s drawn track: today's (lat 0) or the up track, as train-view.ts's `trackAt`; `plain` is the up track
  * as it was drawn, a flat 4 m beside the line through the Quarry's bend too. */
@@ -359,4 +359,37 @@ test('the crease keeps both wheel pivots on the Quarry bend and clears the close
   }
   assert.ok(COPY_AT.bullet - e.frontDrawbar >= 14.84);
   assert.ok(COPY_AT.bullet + e.coupler < COPY_POCKET.back - 0.3);
+});
+
+test('the loaded work train parks between the turnout toes with room for its projecting drawbars', () => {
+  assert.ok(QUARRY_SIDING.clearHigh - QUARRY_SIDING.stand >= CARGO_EXTENT.aheadCm + 100);
+  assert.ok(QUARRY_SIDING.stand - QUARRY_SIDING.clearLow >= CARGO_EXTENT.behindCm);
+  const e = CARGO_ENGINE;
+  const siding = (s: number, out: TrackPoint) => line2World(s, -4 + sidingOffset(s), out);
+  const main = (s: number, out: TrackPoint) => line2World(s, -4, out);
+  const cars = consistOf({ line: 1, workTrain: true, steel: false, wagon: false }).map(
+    ({ spec, offset }, i): Vehicle =>
+      i === 0
+        ? { d: 2.2 + e.coupler, hx: e.hx, back: e.back, front: e.front, buffers: e.buffers, pivots: e.pivots }
+        : { d: offset, hx: spec.hx, back: spec.hz, front: spec.hz, buffers: CAR_BUFFERS },
+  );
+  const positions = trainPlaces(siding, QUARRY_SIDING.stand / 100, cars, [], true);
+  const parked = cars.map((v, i) => deckAt(siding, positions[i]!, v, blank()));
+  const bullet = {
+    d: 0,
+    hx: BULLET_ENGINE.hx,
+    back: BULLET_ENGINE.back,
+    front: BULLET_ENGINE.front,
+    pivots: BULLET_ENGINE.pivots,
+  };
+  for (let s = 220; s <= 264; s += 0.25) {
+    const passing = deckAt(main, s, bullet, blank());
+    for (const car of parked) assert.ok(deckGap(car, passing) > 0.5);
+  }
+  assert.ok(spacedAlong(siding, positions[0]!, e.frontDrawbar) < QUARRY_SIDING.clearHigh / 100);
+  assert.ok(spacedAlong(siding, positions.at(-1)!, -cars.at(-1)!.back - 0.2) > QUARRY_SIDING.clearLow / 100);
+  assert.equal(e.deckAt(1.1, -0.4, e.cab.floor), e.cab.floor);
+  assert.ok(e.solids().every((box) => !(box.x[0] < 1.1 && box.x[1] > 1.1 && box.z[0] < -0.4 && box.z[1] > -0.4)));
+  assert.ok(e.cab.door.z[1] - e.cab.door.z[0] > 1.0);
+  assert.equal(e.pivots[1] - e.pivots[0], 5.96);
 });

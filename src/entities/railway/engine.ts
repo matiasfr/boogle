@@ -5,6 +5,7 @@
 // Client-side only: no src/sim, wire or save reads any of this.
 import spec from '../../../assets/src/engine.json' with { type: 'json' };
 import diesel from '../../../assets/src/engine-diesel.json' with { type: 'json' };
+import cargo from '../../../assets/src/engine-cargo.json' with { type: 'json' };
 import bullet from '../../../assets/src/engine-bullet.json' with { type: 'json' };
 import electric from '../../../assets/src/engine-electric.json' with { type: 'json' };
 import type { EngineEra } from '../../sim/railway-train.ts';
@@ -270,7 +271,53 @@ export const BULLET_ENGINE = modernSpec({
   roomTop: 2.98,
   nose: bulletNose,
 });
-export const MODERN_ENGINES = { diesel: DIESEL_ENGINE, electric: ELECTRIC_ENGINE, bullet: BULLET_ENGINE } as const;
+const cargoCab: typeof ENGINE_CAB = {
+  hx: 1.2,
+  wall: 0.12,
+  zBack: 1.44,
+  zFront: 3.27,
+  floor: cargo.floor,
+  roofUnder: 3.48,
+  roofTop: 3.8,
+  roofHx: 1.32,
+  roofZ: [1.27, 3.28],
+  door: { z: [1.53, 2.59], top: 3.27 },
+  step: 0.98,
+};
+const cargoBase = modernSpec({
+  asset: 'engine-cargo',
+  hx: 1.375,
+  back: cargo.deckHalfLength,
+  front: cargo.deckHalfLength,
+  rearDrawbar: 4.97,
+  frontDrawbar: 4.97,
+  cab: cargoCab,
+  driver: [cargo.driver.x, cargo.driver.seat, cargo.driver.z],
+  pivots: [cargo.truckCentres[0]!, cargo.truckCentres[1]!],
+  truckAxle: cargo.axlePitch,
+  roomTop: 3.31,
+});
+// The narrow hood leaves the two continuous outside walkways free to the end ladders.
+const cargoHood: Box[] = [
+  { x: [-0.69, 0.69], y: [cargo.floor, 3.02], z: [-4.3, 1.44] },
+  { x: [-1.1, 1.1], y: [2.43, 3.31], z: [-4.38, -1.8] },
+  { x: [-1.18, 1.18], y: [cargo.floor, 2.67], z: [3.27, 4.42] },
+];
+export const CARGO_ENGINE = {
+  ...cargoBase,
+  solids: () => [...engineSolids(false, cargoCab), ...cargoHood],
+  deckAt(x: number, z: number, feet: number) {
+    let top = engineDeckAt(x, z, feet, false, 0.3, cargoCab);
+    for (const box of cargoHood) {
+      if (x >= box.x[0] && x <= box.x[1] && z >= box.z[0] && z <= box.z[1] && feet >= box.y[1] - 0.3)
+        top = Math.max(top, box.y[1]);
+    }
+    return top;
+  },
+};
+export const PASSENGER_ENGINES = { diesel: DIESEL_ENGINE, electric: ELECTRIC_ENGINE, bullet: BULLET_ENGINE } as const;
+export const MODERN_ENGINES = { ...PASSENGER_ENGINES, cargo: CARGO_ENGINE } as const;
 export type ModernEra = keyof typeof MODERN_ENGINES;
-export const modernEra = (era: EngineEra): ModernEra | undefined =>
+export type PassengerEra = keyof typeof PASSENGER_ENGINES;
+export const modernEra = (era: EngineEra): PassengerEra | undefined =>
   era === 'diesel' || era === 'electric' || era === 'bullet' ? era : undefined;

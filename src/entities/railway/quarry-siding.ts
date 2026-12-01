@@ -9,10 +9,10 @@ const point = (s: number, lat: number) => {
   return { ...p, y: line2Y(s) };
 };
 export function quarrySiding(owner: OwnedView, solid: typeof addStatic) {
-  const rails = createBoxBatch(owner, 108);
-  const blades = createBoxBatch(owner, 4);
   const start = QUARRY_SIDING.exit / 100,
     end = QUARRY_SIDING.entry / 100;
+  const rails = createBoxBatch(owner, 3 * Math.ceil((end - start) / 2) + 1);
+  const blades = createBoxBatch(owner, 4);
   for (let s = start; s < end; s += 2) {
     const lat = -4 + sidingOffset(s),
       next = -4 + sidingOffset(s + 2);

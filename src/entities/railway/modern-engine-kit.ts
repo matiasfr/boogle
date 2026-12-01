@@ -1,6 +1,7 @@
 ﻿import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import cargoUrl from '../../../assets/built/engine-cargo.glb?url';
 import bulletUrl from '../../../assets/built/engine-bullet.glb?url';
 import dieselUrl from '../../../assets/built/engine-diesel.glb?url';
 import electricUrl from '../../../assets/built/engine-electric.glb?url';
@@ -11,8 +12,16 @@ import diesel from '../../../assets/src/engine-diesel.json' with { type: 'json' 
 import { CAB_FACES, splitCabGeometry, type CabFace } from './cab-geometry.ts';
 import { MODERN_ENGINES, type ModernEra } from './engine.ts';
 
-const urls = { diesel: dieselUrl, electric: electricUrl, bullet: bulletUrl };
+const urls = { cargo: cargoUrl, diesel: dieselUrl, electric: electricUrl, bullet: bulletUrl };
 const names = {
+  cargo: {
+    pane: 'cab_glass',
+    body: 'paint_body',
+    stripe: 'paint_stripe',
+    fittings: 'chassis',
+    door: 'door_',
+    trucks: ['front_truck', 'rear_truck'],
+  },
   diesel: {
     pane: 'cab_glazing',
     body: 'paint_body',
@@ -56,13 +65,21 @@ async function loadEngine(era: ModernEra) {
   glass.opacity = 0.57;
   glass.depthWrite = false;
   kit.scene.updateMatrixWorld(true);
+  if (era === 'cargo') {
+    // The model stores each axle about its own pivot, as a sibling of the truck.
+    for (const name of n.trucks) {
+      const truck = kit.scene.getObjectByName(name)!;
+      for (let i = 1; i <= 3; i++) truck.attach(kit.scene.getObjectByName(name + '_axle_' + i)!);
+    }
+  }
+  const repaint = era === 'diesel' || era === 'electric';
   const panels: THREE.Mesh[] = [];
   kit.scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     o.material =
-      (era !== 'bullet' && o.name === n.body) || o.name === 'electric_cab_roof'
+      (repaint && o.name === n.body) || o.name === 'electric_cab_roof'
         ? body
-        : o.name === n.stripe
+        : repaint && o.name === n.stripe
           ? stripe
           : o.name === n.pane
             ? glass
@@ -85,12 +102,13 @@ async function loadEngine(era: ModernEra) {
 
   return kit.scene;
 }
-const [dieselScene, electricScene, bulletScene] = await Promise.all([
+const [dieselScene, electricScene, bulletScene, cargoScene] = await Promise.all([
   loadEngine('diesel'),
   loadEngine('electric'),
   loadEngine('bullet'),
+  loadEngine('cargo'),
 ]);
-const scenes = { diesel: dieselScene, electric: electricScene, bullet: bulletScene };
+const scenes = { cargo: cargoScene, diesel: dieselScene, electric: electricScene, bullet: bulletScene };
 export function engineBody(era: ModernEra) {
   const root = scenes[era].clone(),
     n = names[era];

@@ -239,7 +239,7 @@ export function checkLeg5() {
   const { node, reach } = colliderFlood(colliders, gorgeAt(-16, -5), 155);
   for (const c of [-1.5, 0, 2, 4, 5.5]) {
     const y = heightAt(faces, gorgeAt(-2, c));
-    check(`joined Gorge crossing c ${c} has a plank top at 3.35 m`, y !== null && Math.abs(y - 3.35) < 0.01);
+    check(`joined Gorge crossing c ${c} has a plank top at rail height (3 m)`, y !== null && Math.abs(y - 3) < 0.01);
   }
   const crossing = gorgeAt(-2, 2);
   const concourseWalk = reach(crossing);

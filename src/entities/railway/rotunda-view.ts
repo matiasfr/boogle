@@ -25,11 +25,11 @@ import { me } from '../../player/state.ts';
 import { remotes } from '../../netplay/net.ts';
 import { standWhenClear } from './frame-occupied.ts';
 import { fittedEngineEra } from '../../sim/railway-train.ts';
-import { ENGINE_WHEELS, modernEra, MODERN_ENGINES, type ModernEra } from './engine.ts';
+import { ENGINE_WHEELS, modernEra, PASSENGER_ENGINES, type PassengerEra } from './engine.ts';
 
 type EngineKit = typeof import('./engine-kit.ts');
 /** A copy in its bay (garage step 4): its line, and whether it wears the longer barrel and the Strong flatbed. */
-export type BayCopy = { line: number; long: boolean; era?: ModernEra; flatbed: boolean };
+export type BayCopy = { line: number; long: boolean; era?: PassengerEra; flatbed: boolean };
 /** m: feet within this of a copy's solid top are lifted onto it as it switches on (the flatbed's deck is a hop up);
  * anyone deeper in it keeps it off until they are clear. */
 const STEP_UP = 0.35;
@@ -71,7 +71,7 @@ export function createRotundaView(
     ...openDoorBays(site).map((turn) => ({ id: `open-${turn}`, part: 'open' as const, turn })),
     ...copyBays(site).flatMap(({ bay: turn }) => [
       { id: `copy-${turn}`, part: 'copy' as const, turn, era: undefined },
-      ...(Object.keys(MODERN_ENGINES) as ModernEra[]).map((era) => ({
+      ...(Object.keys(PASSENGER_ENGINES) as PassengerEra[]).map((era) => ({
         id: `${era}-${turn}`,
         part: 'copy' as const,
         turn,
@@ -108,7 +108,7 @@ export function createRotundaView(
     {
       root: THREE.Group;
       steam: THREE.Group;
-      bodies: Map<ModernEra, THREE.Group>;
+      bodies: Map<PassengerEra, THREE.Group>;
       short: THREE.Mesh[];
       long: THREE.Mesh[];
     }

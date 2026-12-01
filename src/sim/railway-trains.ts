@@ -31,6 +31,7 @@ import {
   DIESEL_EXTENT,
   ELECTRIC_EXTENT,
   BULLET_EXTENT,
+  CARGO_EXTENT,
   BUFFER_MARGIN_CM,
   balanceOk,
   circuitAhead,
@@ -146,7 +147,9 @@ export function trainExtent(row: Readonly<RailTrain>, line: LineRef, reserveFit 
         ? ELECTRIC_EXTENT
         : era === 'diesel'
           ? DIESEL_EXTENT
-          : TRAIN_EXTENT;
+          : era === 'cargo'
+            ? CARGO_EXTENT
+            : TRAIN_EXTENT;
   return lineIndex(line) === LINE2 && RAIL_LINES[origin.line]!.joins
     ? { aheadCm: bounds.behindCm, behindCm: bounds.aheadCm }
     : bounds;
@@ -407,7 +410,7 @@ export function planLeg(
     kin = lineDef(line),
     at = (j: number) => stopKin(line, j, track);
   const siding =
-    slot === CARGO_SLOT && track === 1 && s >= QUARRY_SIDING.entry + TRAIN_EXTENT.behindCm && reasons(1, dir);
+    slot === CARGO_SLOT && track === 1 && s >= QUARRY_SIDING.entry + CARGO_EXTENT.behindCm && reasons(1, dir);
   const goals = siding ? stops.map((cm, i) => (i === 1 ? QUARRY_SIDING.stand : cm)) : stops;
   const k = trainNextStop(
     goals,
@@ -795,7 +798,7 @@ export function trainRowBroken(
   asleep = false,
 ): string | null {
   const siding = r.slot === CARGO_SLOT && r.track === 1 && r.to === 1 && r.dest === QUARRY_SIDING.stand;
-  if (siding && r.phase === TRAIN_PHASE.RUN && r.from < QUARRY_SIDING.entry + TRAIN_EXTENT.behindCm)
+  if (siding && r.phase === TRAIN_PHASE.RUN && r.from < QUARRY_SIDING.entry + CARGO_EXTENT.behindCm)
     return 'railway: siding approach';
   const last = st.length - 1,
     dir = r.track ? -1 : 1;

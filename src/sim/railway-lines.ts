@@ -134,6 +134,8 @@ export const TRAIN_EXTENT = { aheadCm: 820, behindCm: 1610 } as const;
 export const DIESEL_EXTENT = { aheadCm: 1500, behindCm: 2050 } as const;
 export const ELECTRIC_EXTENT = { aheadCm: 1600, behindCm: 2050 } as const;
 export const BULLET_EXTENT = { aheadCm: 1800, behindCm: 2050 } as const;
+/** Work consist nose and tail measured about its first cargo flat, including the projecting drawbars. */
+export const CARGO_EXTENT = { aheadCm: 1600, behindCm: 1610 } as const;
 export const BUFFER_MARGIN_CM = 310;
 /** A line end at `mergeCm`, at its line's low end (`side` -1, the first halt) or high end (+1). Its block reaches the
  * merge plus a stub's turnout (`edgeCm`: past it the tracks are apart; a crossover's block starts at the crossover);
@@ -739,7 +741,7 @@ export const RAIL_TRAINS: readonly { line: number; home: number; track: number; 
 ];
 export const CARGO_SLOT = RAIL_TRAINS.length - 1;
 /** Quarry's homeward siding, measured along line 2 in cm. */
-export const QUARRY_SIDING = { entry: 27000, clearHigh: 25000, stand: 23700, clearLow: 22000, exit: 20000 } as const;
+export const QUARRY_SIDING = { entry: 27400, clearHigh: 25400, stand: 23700, clearLow: 22000, exit: 20000 } as const;
 /** Every halt, line by line in s order; its index is the halt id. */
 export const RAIL_HALTS: readonly (RailHalt & { line: number; stop: number })[] = RAIL_LINES.flatMap((l, line) =>
   l.halts.map((h, stop) => ({ ...h, line, stop })),
