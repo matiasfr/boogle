@@ -28,7 +28,7 @@ causeway and ring in at the Original Island after a train arrives to see the tha
 Friends share the track, works, trains, town progress, wallet and abilities. Secret finds and what you wear are
 personal ([multiplayer](game-design/multiplayer.md), [finds](game-design/place/finds.md)).
 [Towns](game-design/trade.md) receive freight by train and use the shared wallet to buy buildings.
-[The garage](game-design/place/garage.md) at Home's turntable is where you spend materials to fit train upgrades.
+[Town garages](game-design/place/garage.md) spend shared steel from Home's bay and Ring Island's cast stock on train upgrades and the Line 2 work train. Home fits the cave boiler.
 [Railway gifts](game-design/place/line-1.md) are materials you donate at stations for trains to take to the works.
 
 [The Original Island](game-design/island.md) sits at the world's origin and is the last stop of the railway. Its
@@ -39,7 +39,7 @@ live railway. The [long crossing](game-design/crossing.md) still has its own pro
 Browser [controls](game-design/controls.md) include keyboard and mouse, a touch stick and buttons, and a
 standard-mapped gamepad. At **https://boogle.club/**, `?room=<name>` picks a room. The WebSocket server hosts each
 room with a default cap of eight players. It runs the shared rules, accepts commands, publishes replicas and relays
-player poses. It saves checkpoints to disk per room under world version `v99`, and an empty railway pauses
+player poses. It saves checkpoints to disk per room under world version `v100`, and an empty railway pauses
 ([multiplayer and persistence](game-design/multiplayer.md)).
 
 ## 2. Pillars

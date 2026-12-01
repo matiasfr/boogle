@@ -1,7 +1,5 @@
 # Place ? Boiler, trains and the pier
 
-A commissioned work engine runs at the line’s fitted speed. Its two open cars carry freight and build supplies. Players can stand on the loaded deck. Passenger trains answer the levers and carry seated riders.
-
 [Place overview](../place.md)
 
 ### Production boiler, trains and the pier (8 November 2026)
@@ -242,13 +240,17 @@ pieces, the completed pier with rockets, and the northward Ring Island view (`gr
 [B8's record](../../plans/line2-part2-greybox.md#b5b8-proof-record-8-november) links the manifests and limitations.
 `WORLD_NS` v21; not tested on a device. The orchestrator owns the long final pass and owner playtest guide.
 
+## Line 2 work train
+
+Once commissioned at [either garage](garage.md), the work train rolls out from the Village when the road is clear. It runs at the line's fitted speed. Two open cars show the strapped supplies and crates aboard, and players can stand on the decks. Passenger trains answer the levers and carry seated riders.
+
+At the Quarry the work train picks up homeward stone on the siding, leaving the main track clear for passing trains. It gives through traffic priority at first. After 100 ticks (10 seconds) from arrival, it gets the next safe gap to rejoin, once trains already committed through the points have cleared.
+
 ## Home passenger bench
 
-A guest at the south welcome post can reserve one of four bench places on a direct outward passenger service. The gold platform ring identifies the Village road. The matching ring rides on the assigned seat. Walk aboard and sit with the ordinary control. Standing riders may stay aboard when an unused reservation expires at departure.
+A guest at the south welcome post can reserve one of four bench places on a direct outward passenger service. The gold platform ring identifies the Village road. The matching ring rides on the assigned seat. Walk aboard and use the ordinary Sit to claim the marked place. An unused hold ends when the train leaves. Standing riders can stay aboard. For a request stop, the reminder appears when the onboard lever offers the ticket's stop. Use the lever to request it.
 
 ## Production boiler and train authority (8 November 2026, job A)
-
-The owner suspended the Home seat hold and dedicated cargo trains, and postponed further turnout work and the railhead traveller, on 30 November ([alpha wrap-up](../../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort)).
 
 Playtest marks record server-accepted boiler takes/fits and train calls, live train unlocks and Q6 funding/laying,
 and Local train boarding and arrival within six metres of the completed pier end. Refilled shared state establishes

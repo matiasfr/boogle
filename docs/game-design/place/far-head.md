@@ -29,4 +29,4 @@ Opened frames show final rail pairs completing (184→188), 10 rockets over Far 
 and lamps sequencing to 54. The summit, rim and reverse Far Head stills show the switch/gate approach and a
 continuous trestle; daylight reduces the distant lamps' contrast. These are targeted seeded proofs, not a full
 campaign or real-time smoothness verdict. The long route and owner playtest remain with the orchestrator.
-These proofs were on `WORLD_NS` v20. The alpha is frozen at v99 ([alpha wrap-up](../../plans/alpha-wrap-up.md#open-questions)). Not tested on a device.
+These proofs were on `WORLD_NS` v20. The alpha was frozen at v99 ([alpha wrap-up](../../plans/alpha-wrap-up.md#open-questions)). Not tested on a device.

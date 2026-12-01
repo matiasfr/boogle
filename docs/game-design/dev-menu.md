@@ -69,7 +69,7 @@ it. Serves **How we work: playtest constantly** and **Clear authority**.
   and the card, lands the player at the stage's landing as a jump room does (the usual spawn for a stage with none),
   and shows one line: "The shared island was replaced with <label> for testing. The world changed for everyone, and
   what you carried and found here is gone." (a private room: "This room was replaced…"). A browser that was never in
-  the room gets the normal arrival and no line.
+  the room gets the normal arrival and no line. A browser that last visited the old world catches up when it returns. If it closes partway through the room reset, it finishes clearing that room's progress and claims on its next visit.
 - **Playtests.** A session in a replaced room records the stage and is summarised as "Started: a room replaced with
   "<label>"".
 

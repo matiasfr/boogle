@@ -4,7 +4,7 @@
 
 ## Departures from the brief
 
-The default URL and the retired `?proto=place` entry both open the production railway. A WebSocket room owns shared rules and saves, including carried goods. The browser mirrors the room and keeps personal cosmetics and finds locally. The alpha freezes `WORLD_NS` at `v99` ([alpha wrap-up](../../plans/alpha-wrap-up.md#open-questions)). The prototype architecture below records the earlier Place implementation.
+The default URL and the retired `?proto=place` entry both open the production railway. A WebSocket room owns shared rules and saves, including carried goods. The browser mirrors the room and keeps personal cosmetics and finds locally. The sprint brought `WORLD_NS` to `v100` ([sprint](../../plans/sprint.md)). The prototype architecture below records the earlier Place implementation.
 
 The machine doesn't come back by train: line 1 ends at the village, so it's already there, and a turntable hands it to line 2. The graybox turntable has a pale rim and paired dark rails within its existing disc footprint; collision and turning motion are unchanged.
 Far Head and the extended grid aren't in `npm run level-check`, which doesn't know this land: `node dev/economy/place-level.ts` floods it from spawn at the player's slope limit and lists what's reachable in each state of the job.

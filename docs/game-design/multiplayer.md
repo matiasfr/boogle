@@ -8,7 +8,7 @@ A deployed room admits pages built for its server revision and world. Friends ca
 
 Our server hosts every room ([src/net/ws-room.ts](../../src/net/ws-room.ts), [src/net/README.md](../../src/net/README.md),
 [server/README.md](../../server/README.md)). Each tab opens one WebSocket to it at `/room/<world room>`, where the
-world room is `rail-v99-<room>` for the live railway or `v99-<room>` for ordinary rooms (long room names are shortened and hashed) (the world namespace,
+world room is `rail-v100-<room>` for the live railway or `v100-<room>` for ordinary rooms (long room names are shortened and hashed) (the world namespace,
 [src/world/namespace.ts](../../src/world/namespace.ts); the `?room=` URL and the pause title show the plain name).
 The server owns the shared rules and clock, relays presence (latest
 wins per player, 20 ms apart) and messages, and saves the world to its own disk. Ids in messages are each tab's stable
@@ -89,7 +89,7 @@ The server advances the room clock at 60 steps per second and registered rules a
 
 Saved Server states register JSON serialization, strict load and deterministic hash handlers. Recovery verifies the envelope checksum, exact registered state keys, every load and the loaded state hash before readiness. A failed-load fallback or fatal rule/command result must never replace the last good checkpoint. Clients never persist room state. Checkpoints normally run every two seconds and on close; durable roster and tune commits wait for storage, while non-durable actions may roll back within that checkpoint window.
 
-The checkpoint envelope is capped at 128,000 UTF-8 bytes. Earlier shape, catalog and wire breaks reset WORLD_NS without migrations. The alpha freezes it at v99 ([alpha wrap-up](../plans/alpha-wrap-up.md#open-questions)). Seats and reaction events are transient; The Boogler saves only his position/facing. Effective prototypes retain Local seats and a per-tab Boogler. The room and rules READMEs own the exact current registration, clock and persistence contracts.
+The checkpoint envelope is capped at 128,000 UTF-8 bytes. Earlier shape, catalog and wire breaks reset WORLD_NS without migrations. The sprint brought the world to v100 ([sprint](../plans/sprint.md)). Seats and reaction events are transient; The Boogler saves only his position/facing. Effective prototypes retain Local seats and a per-tab Boogler. The room and rules READMEs own the exact current registration, clock and persistence contracts.
 
 ## 8.5 What persists and where
 
@@ -100,7 +100,7 @@ balances. Tokens outside the window and invalid sessions still require reconcili
 
 | What                                          | Where                                                                          | Key or route                                                  | Scope                       |
 | --------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- | --------------------------- |
-| World snapshot (every state in `RULES`, tick) | The server's disk, every 2 s if changed, every 30 s and on shutdown regardless | `DATA_DIR/rail-v99-<room>.json` (`GET /rooms/rail-v99-<room>/snapshot`) for the live railway | per room                    |
+| World snapshot (every state in `RULES`, tick) | The server's disk, every 2 s if changed, every 30 s and on shutdown regardless | `DATA_DIR/rail-v100-<room>.json` (`GET /rooms/rail-v100-<room>/snapshot`) for the live railway | per room                    |
 | Name, colour                                  | localStorage                                                                   | `boogle.name`, `boogle.color`                                 | global                      |
 | Player id and device session                  | localStorage or a tab-only sessionStorage fallback                            | `boogle.account`                                            | per device session          |
 | The Boogler's memory of you                   | localStorage                                                                   | `boogle.boogler`                                              | global, not per room        |
