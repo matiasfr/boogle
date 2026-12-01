@@ -67,6 +67,8 @@ The orchestrator puts the four beside engine A on one sheet and shows him. He sa
 
 ## After he picks
 
+**30 November, his word:** with the diesel, the cargo engine, the wedge electric (`e7f1a464b`) and the crease bullet (`dc1e5da90`) all on the local main and shown to him: "wire the new engines into the game". The wiring is planned in [engine-eras-wiring](engine-eras-wiring.md) and built as the first job after the sprint ships: the sprint’s verified tree ships first with the engines as models only, and the wiring takes its own world bump (v100 to v101) in the next ship. What follows is the list the wiring plan starts from.
+
 Not started, and each is its own step: wiring an era’s body to its speed step in the engine kit and the garage’s install moment; what the garage calls the upgrade once it is not a boiler (his words); the cargo trains taking the cargo engine; sounds for a diesel, an electric and a bullet; whether the passenger car and wagons get era looks too.
 
 ## Design review (30 November 2026)
