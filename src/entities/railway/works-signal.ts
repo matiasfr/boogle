@@ -95,9 +95,12 @@ export function createWorksSignal(owner: OwnedView, island: IslandGround) {
   let height = 0,
     oldHeight = 0;
   function draw(at: THREE.Vector3, scale: number, heightLimit: number, growth = 1) {
+    // This skyline marker gives way to the machine's own smoke at the work site.
+    const distance = Math.hypot(camera.position.x - at.x, camera.position.z - at.z);
+    scale *= THREE.MathUtils.smoothstep(distance, 45, 80);
+    if (scale === 0) return;
     let rise = heightLimit;
     if (heightLimit > HEIGHT_CAP) {
-      const distance = Math.hypot(camera.position.x - at.x, camera.position.z - at.z);
       const dockDistance = Math.hypot(eyes[0]!.x - at.x, eyes[0]!.z - at.z);
       rise = THREE.MathUtils.clamp(heightLimit * (distance / dockDistance), HEIGHT_CAP, heightLimit);
     }
