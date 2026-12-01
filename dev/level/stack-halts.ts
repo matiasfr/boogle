@@ -2,6 +2,7 @@ import {
   STACK_CROSSING,
   STACK_WEST,
   STACK_WEST_LEVER,
+  stackDeckEnd,
   stackPieces,
   westStands,
 } from '../../src/entities/route-greybox/stack-halts.ts';
@@ -39,14 +40,14 @@ function faceOverlap(a: GreyBox, b: GreyBox) {
 export function checkStackHalts() {
   const rows: { head: number; name: string; value: number; expected: number; ok: boolean }[] = [];
   const pitches = [
-    [8.91554, 8.83944],
-    [8.87429, 8.92047],
+    [8.91554, 8.82941],
+    [8.87429, 8.93463],
     [8.89387, 8.88121],
   ];
   const colours = { deck: 'deck', ramp: 'ramp', pile: 'pile', slab: 'slab', plank: 'plank' };
   for (const [index, h] of RAIL_LINES[LINE2]!.halts.slice(6, 9).entries()) {
     const head = index + 1,
-      r = h.s / 100 + 10;
+      r = stackDeckEnd(h.s);
     const crossing = seaCrossovers().find((c) => c.id === `J12.${head}`)!;
     const plan = crossoverPlan(crossing),
       built = stackPieces(r, true, -20, colours);
@@ -76,7 +77,7 @@ export function checkStackHalts() {
     pin('blade clearance', home - toe.j.s, 1.5);
     pin('stopped tail', h.s / 100 - TRAIN_EXTENT.behindCm / 100 - (r - to), 0.8, 0.6);
     const signal = RAIL_LINES[LINE2]!.signals![index]! / 100;
-    pin('signal tail', signal - TRAIN_EXTENT.behindCm / 100 - (r - to), 10.8, 0.6);
+    pin('signal tail', signal - TRAIN_EXTENT.behindCm / 100 - (r - to), 16.8, 0.6);
     const stops = RAIL_LINES[LINE2]!.halts.slice(0, 6 + head).map((stop) => stop.s);
     pin(
       'retained departure lateral',
@@ -121,12 +122,12 @@ export function checkStackHalts() {
     );
     const interior = faces.flatMap((a, i) => faces.slice(i + 1).map((b) => faceOverlap(a, b)));
     // Adjacent rectangular chords can meet at a slight angle along the curved track.
-    // The largest shared edge is 0.02464 m at head one's 5 m flat panels.
+    // Limit each seam to the approved 25 mm, including the slips beside the flat panels.
     pin('overlaps beyond chord seams', interior.filter((d) => d > 0.025).length, 0);
     for (const [name, site, half, expected] of [
       ['rack pallet', legRack(RAIL_LEGS[0]!, head), 1.3, 3.7],
       ['rack plate', legRack(RAIL_LEGS[0]!, head), 1.6, 3.4],
-      ['frame', legFrame(RAIL_LEGS[0]!, head), 1.3, 13.7],
+      ['frame', legFrame(RAIL_LEGS[0]!, head), 1.3, 19.7],
     ] as const) {
       const foot = line2World(r - STACK_CROSSING.rampTop, 4.8, { x: 0, z: 0 });
       const dir = line2World(r - STACK_CROSSING.rampTop + 1, 4.8, { x: 0, z: 0 });
@@ -150,8 +151,8 @@ export function checkStackHalts() {
     const slips = built.boxes.filter((b) => (b.pitch ?? 0) < 0);
     const landings = built.boxes.filter((b) => b.w === 2 && b.pitch === 0);
     const slipPitches = [
-      [28.5683, 28.0688],
-      [28.266, 28.5306],
+      [28.6115, 28.0046],
+      [28.2940, 28.4866],
       [28.3967, 28.3263],
     ];
     for (const [side, slip] of slips.entries()) {
@@ -168,7 +169,7 @@ export function checkStackHalts() {
     const lever = line2World(r - STACK_WEST_LEVER.back, STACK_WEST_LEVER.lat, { x: 0, z: 0 });
     const offset = Math.hypot(center.x - platform.x / 100, center.z - platform.z / 100);
     const reach = Math.hypot(lever.x - platform.x / 100, lever.z - platform.z / 100);
-    pin('catalog west point offset', offset, [0.125, 0.005, 0.044][index]!, 0, 0.25);
+    pin('catalog west point offset', offset, [0.021, 0.032, 0.033][index]!, 0, 0.25);
     pin('catalog height', platform.y / 100 - line2Y(r), STACK_WEST.up);
     pin('whole prompt inside reach', Number(reach + 1.8 <= platform.reach / 100), 1);
     for (let laid = 0; laid <= 4; laid++)

@@ -7,6 +7,8 @@ import type { GreyBox } from './boxes.ts';
 export const STACK_EAST = { len: 23, lat: 4.05, w: 4.5, up: 0.9 };
 export const STACK_WEST = { ...STACK_EAST, lat: -8.05 };
 export const STACK_CROSSING = { from: 28.5, to: 26.9, top: 0.29, rampTop: STACK_EAST.len };
+/** The usable deck extends ten metres beyond the passenger car at its stop. */
+export const stackDeckEnd = (stopCm: number) => stopCm / 100 + 10;
 export const STACK_WEST_LEVER = { back: 22, lat: -6.3 };
 
 const stack = RAIL_LEGS.find((leg) => leg.id === 'stack')!;
@@ -89,7 +91,8 @@ export function stackPieces(
     ramps.push(ramp);
     supported(r - rampTop, r - 20, up);
     for (let back = 20; back > 0; back -= 5) supported(r - back, r - back + 5, up);
-    const slip = lat + Math.sign(lat) * (w / 2 + 1),
+    // Leave 1 cm beside the slip landing for the two offset chords on the bend.
+    const slip = lat + Math.sign(lat) * (w / 2 + 1.01),
       drop = line2Y(r) + up + 1.3;
     boxes.push(
       stackSpan(r - rampTop, r - 20, slip, up, up, 2, 0.4, colours.ramp),

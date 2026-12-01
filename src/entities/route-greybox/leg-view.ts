@@ -101,7 +101,7 @@ import type { Clearing } from '../../place/clearance.ts';
 import { AREA_CENTRES, LEG2_TEXT } from './leg2-layout.ts';
 import { areaBoardVisibility, areaLabels, routeAreas } from './state.ts';
 import type { GreyBox } from './boxes.ts';
-import { STACK_CROSSING, STACK_EAST, stackPieces, westStands } from './stack-halts.ts';
+import { STACK_CROSSING, STACK_EAST, stackDeckEnd, stackPieces, westStands } from './stack-halts.ts';
 
 // Placeholder labels (the step 4 design review's answers b, e, i, k and l; none is The Boogler's).
 const FEED = 'Feed the frame',
@@ -811,12 +811,13 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
       for (let j = 1; j < n; j++) {
         // Saltpan Halt and the Wall's Canopy stop use the area's permanent platforms.
         if ((sp.leg.id === 'cave' && j === 2) || (sp.leg.id === 'wall' && j === 3)) continue;
-        const closes = RAIL_LINES[sp.leg.line]!.halts[sp.leg.railheadHalt + j - 1]!.closesAt;
+        const halt = RAIL_LINES[sp.leg.line]!.halts[sp.leg.railheadHalt + j - 1]!;
+        const closes = halt.closesAt;
         if (laid < j || (closes !== undefined && laid >= j + 2)) continue;
         const first = out.length;
         const r = R[j - 1]!;
         if (sp.crossing) {
-          const head = stackPieces(r, westStands(j, laid), SEA_BED, {
+          const head = stackPieces(stackDeckEnd(halt.s), westStands(j, laid), SEA_BED, {
             deck: LOG,
             ramp: '#ad987a',
             pile: TIMBER,
