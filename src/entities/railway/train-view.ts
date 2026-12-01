@@ -8,7 +8,7 @@ import type { RailwayAdapter } from '../../adapters/railway-session.ts';
 import type { RailwayAccepted } from '../../adapters/railway-effects.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
 import type { Platform } from '../../physics/platforms.ts';
-import { aboard, carry } from '../../physics/platforms.ts';
+import { aboard, carry, toPlatform, fromPlatform } from '../../physics/platforms.ts';
 import { instantiate } from '../../prefab/instantiate.ts';
 import { FIXED, PLAYER_R, reducedMotion, SCENERY_GROUP } from '../../constants.ts';
 import { camera } from '../../render/scene.ts';
@@ -79,7 +79,14 @@ import {
   wearsLong as rowLong,
   wearsTail as rowTail,
 } from './cars.ts';
-import { CAR_BUFFERS, ENGINE_BUFFERS, couplingCapacity, trainPlaces, type Vehicle } from './car-spacing.ts';
+import {
+  CAR_BUFFERS,
+  ENGINE_BUFFERS,
+  couplingCapacity,
+  deckAt as vehicleDeck,
+  trainPlaces,
+  type Vehicle,
+} from './car-spacing.ts';
 import { createCouplings } from './couplings.ts';
 import type { TrainAhead } from './path-refuge.ts';
 import type { Interactable } from '../../player/hands.ts';
@@ -164,10 +171,13 @@ export async function createRailwayTrains(
   // The footing wagon, a fourth car behind whichever of line 2's trains it couples to (the sim's `wagon`, per row);
   // it waits under the land until then.
   owner.cleanup(() => RAIL_TRAINS.forEach((_, slot) => folk.folk.setRiders(slot, 0, null)));
+  const up = new THREE.Vector3(0, 1, 0);
+  const axleMarks: [number, number] = [0, 0];
+  const engineFrame = { x: 0, z: 0, yaw: 0, hx: 0, front: 0, back: 0 };
   const wagonRock = new THREE.Group();
   // One train a RAIL_TRAINS slot (v26: line 1's, then line 2's two), each posed on its line from its own row.
   const trains = RAIL_TRAINS.map(({ line, cargo: workTrain }, slot) => {
-    const bodySpec = shape.STEAM_ENGINE;
+    let bodySpec: typeof shape.STEAM_ENGINE | typeof shape.DIESEL_ENGINE = shape.STEAM_ENGINE;
     const consist = consistOf({ line, wagon: false, steel: false, workTrain });
     const model = look.LOOK.kit
       ? kit.trainLook(consist, () => false, owner, engineKit, line === LINE2 ? 'answer' : 'train')
@@ -215,7 +225,12 @@ export async function createRailwayTrains(
       hz: (b.z[1] - b.z[0]) / 2,
       offset: { x: (b.x[0] + b.x[1]) / 2, y: (b.y[0] + b.y[1]) / 2 - centre, z: (b.z[0] + b.z[1]) / 2 },
     });
-    const deck: Shape = { kind: 'box', hx: engine.spec.hx, hy: engine.hy, hz: engine.spec.hz };
+    const deck: Extract<Shape, { kind: 'box' }> = {
+      kind: 'box',
+      hx: engine.spec.hx,
+      hy: engine.hy,
+      hz: engine.spec.hz,
+    };
     // The low rectangular water tank sits around the work engine's barrel, forward of the cab doors.
     const tankTop = shape.ENGINE_BOILER.y + 0.12;
     const tankBack = bodySpec.cab.zFront + 0.12;
@@ -397,10 +412,78 @@ export async function createRailwayTrains(
         steelRock.removeFromParent();
       });
     }
+    let modernBody: ReturnType<typeof engineKit.coastliner> | undefined;
+    const locoRoot = meshByRole('engine');
+    const steamParts = [...locoRoot.children].filter((o) => o !== stopLamp && o !== holdLamp);
+    function setBody(diesel: boolean) {
+      const next = diesel ? shape.DIESEL_ENGINE : shape.STEAM_ENGINE;
+      if (next === bodySpec) return;
+      if (diesel && !modernBody) {
+        modernBody = engineKit.coastliner();
+        owner.add(modernBody.root);
+        locoRoot.add(modernBody.root);
+      }
+      if (modernBody) modernBody.root.visible = diesel;
+      for (const part of steamParts) part.visible = !diesel;
+      locoRoot.userData.modernEngine = diesel;
+      const previousCab = bodySpec.cab;
+      bodySpec = next;
+      engine.spec = next.car;
+      engine.platform.hx = deck.hx = next.car.hx;
+      engine.platform.hz = deck.hz = next.car.hz;
+      deck.hy = (next.car.top - BOTTOM) / 2;
+      deck.offset = { x: 0, y: next.car.top - deck.hy - centre, z: 0 };
+      fit(fitted);
+      if (me.body && carry.on === engine.platform && !carry.seat) {
+        const point = toPlatform(engine.platform, me.body.position, me.yaw, { x: 0, y: 0, z: 0, yaw: 0 });
+        const feet = point.y + centre - PLAYER_R;
+        const onRoof =
+          feet >= previousCab.roofTop - 0.18 && point.z >= previousCab.roofZ[0] && point.z <= previousCab.roofZ[1];
+        const inCab = shape.inEngineCab(point.x, feet, point.z, true, previousCab);
+        let platform = engine.platform;
+        if (onRoof || inCab) {
+          const cab = next.cab;
+          const t = Math.max(0, Math.min(1, (point.z - previousCab.zBack) / (previousCab.zFront - previousCab.zBack)));
+          point.x = Math.max(-cab.hx + 0.55, Math.min(cab.hx - 0.55, point.x));
+          point.z = cab.zBack + 0.55 + t * (cab.zFront - cab.zBack - 1.1);
+          point.y = (onRoof ? cab.roofTop : cab.floor) - centre + PLAYER_R + 0.02;
+        } else {
+          const car = carByRole('player');
+          platform = car.platform;
+          point.y = car.hy + PLAYER_R + 0.02;
+          const world = { ...point };
+          let best = -1;
+          for (const x of [-0.6, 0.6])
+            for (const z of [1.15, -1.15]) {
+              fromPlatform(platform, { ...point, x, z }, false, world);
+              let gap = Infinity;
+              for (const r of remotes.values())
+                if (r.entered && r.avatar)
+                  gap = Math.min(gap, Math.hypot(world.x - r.avatar.position.x, world.z - r.avatar.position.z));
+              if (gap > best) {
+                best = gap;
+                point.x = x;
+                point.z = z;
+              }
+            }
+        }
+        const world = fromPlatform(platform, point, false, { ...point });
+        teleport(me.body, world.x, world.y, world.z);
+        carry.on = platform;
+        const velocity = platform.body.velocity;
+        me.body.velocity.set(velocity.x, velocity.y, velocity.z);
+      }
+      stopLamp.position.set(0, next.cab.roofTop + 0.08, next.cab.zFront);
+      holdLamp.position.set(0.32, next.cab.roofTop + 0.08, next.cab.zFront);
+    }
     return {
       slot,
       line,
       consist,
+      setBody,
+      get modernBody() {
+        return modernBody?.root.visible ? modernBody : undefined;
+      },
       carByRole,
       meshByRole,
       model,
@@ -443,7 +526,9 @@ export async function createRailwayTrains(
       lamp: { mesh: stopLamp, material: lampMaterial, on: false },
       hold: { mesh: holdLamp, material: holdMaterial, on: false },
       fit,
-      bodySpec,
+      get bodySpec() {
+        return bodySpec;
+      },
       fitted: () => fitted,
       doors: ((model as { doors?: THREE.Object3D[] }).doors ?? []).map((mesh) => ({ mesh, angle: 0, held: 0 })),
       cab: (model as { cab?: ReturnType<typeof engineKit.engineBodyWithCab> }).cab ?? null,
@@ -693,18 +778,26 @@ export async function createRailwayTrains(
         out.x = a2.x - a2.uz * l;
         out.z = a2.z + a2.ux * l;
       };
-      const pose = (c: Car, at: number) =>
-        path ? poseOnPath(c, path, at, lat) : rail.poseCarOnLine(c, line!, at, 1, lat);
+      const diesel = on && trainEngineEra(tr.slot, row.boiler) === 'diesel';
+      tr.setBody(diesel);
+      const pose = (c: Car, at: number) => {
+        const axle = diesel && c === tr.carByRole('engine') ? shape.DIESEL_ENGINE.axle : 1.1;
+        if (path) poseOnPath(c, path, at, lat, axle);
+        else rail.poseCarOnLine(c, line!, at, 1, lat, axle);
+      };
       // Joining, the cars grow from the train's middle (car 1's spot): each car's place along the track closes in
       // by its scale, so the couplings stay shut.
       made.length = 0;
       stock.length = 0;
       const put = (c: Car, d: number, buffers: Vehicle['buffers'] = CAR_BUFFERS) => {
         const v = (vehicles[made.length] ??= { d: 0, hx: 0, back: 0, front: 0 });
-        v.d = d;
+        const modernEngine = diesel && c === tr.carByRole('engine');
+        v.d = modernEngine ? (1.6 + 0.6 + shape.DIESEL_ENGINE.coupler) * c.mesh.scale.x : d;
+        if (modernEngine) v.pivots = shape.DIESEL_ENGINE.pivots;
+        else delete v.pivots;
         v.hx = c.spec.hx;
         v.back = v.front = c.spec.hz;
-        v.buffers = buffers;
+        v.buffers = modernEngine ? { hx: 0.18, back: 0.25, front: 0.25 } : buffers;
         made.push(v);
         stock.push(c);
       };
@@ -718,7 +811,27 @@ export async function createRailwayTrains(
       const spaced = mirror || lat(along + made[0]!.d) !== 0 || lat(along + made.at(-1)!.d) !== 0 || lat(along) !== 0;
       trainPlaces(trackAt, along, made, standAt, spaced);
       tr.cars.forEach((c, n) => {
-        pose(c, standAt[n]!);
+        const mark = standAt[n]!;
+        pose(c, mark);
+        if (diesel && tr.consist[n]!.role === 'engine' && tr.modernBody) {
+          vehicleDeck(trackAt, mark, made[n]!, engineFrame, axleMarks);
+          c.x = engineFrame.x + (path?.ox ?? layout.ORIGIN.x);
+          c.z = engineFrame.z + (path?.oz ?? layout.ORIGIN.z);
+          c.yaw = engineFrame.yaw;
+          const height = (s: number) => (path ? path.y(s) : layout.railY(line!, s));
+          const backY = height(axleMarks[0]),
+            frontY = height(axleMarks[1]);
+          c.y = (backY + frontY) / 2 + BOTTOM + c.hy;
+          c.pitch = Math.atan2(frontY - backY, shape.DIESEL_ENGINE.axle * 2);
+          for (const [i, truck] of tr.modernBody.bogies.entries()) {
+            const pivot = axleMarks[i === 0 ? 1 : 0];
+            trackAt(pivot - 0.64, truck.rear);
+            trackAt(pivot + 0.64, truck.front);
+            const yaw = Math.atan2(truck.front.x - truck.rear.x, truck.front.z - truck.rear.z);
+            truck.mesh.quaternion.copy(truck.rest);
+            truck.mesh.rotateOnWorldAxis(up, yaw - c.yaw);
+          }
+        }
         if (hidden) c.y = -60;
       });
       tr.out = !hidden;
@@ -1090,6 +1203,24 @@ export async function createRailwayTrains(
       const c = tr.bodySpec.cab,
         mid = (c.door.z[0] + c.door.z[1]) / 2,
         half = (c.door.z[1] - c.door.z[0]) / 2;
+      const modernDoors = tr.modernBody?.doors;
+      if (modernDoors) {
+        modernDoors.forEach((d, i) => {
+          const side = i === 0 ? 1 : -1;
+          const by = people.some((p) => {
+            near.copy(p).applyMatrix4(toCar);
+            return (
+              Math.hypot(near.x - side * c.hx, Math.max(0, Math.abs(near.z - mid) - half)) <= DOOR.near &&
+              Math.abs(near.y - c.floor) < 2.5
+            );
+          });
+          d.held = by ? DOOR.holdS : Math.max(0, d.held - dt);
+          d.open = Math.min(1, Math.max(0, d.open + (d.held ? dt : -dt) / DOOR.swingS));
+          d.mesh.position.z = d.z - 2 * half * d.open;
+          d.mesh.position.x = d.x + side * 0.16 * d.open;
+        });
+        continue;
+      }
       tr.doors.forEach((d, i) => {
         const side = i === 0 ? 1 : -1;
         const by = people.some((p) => {
@@ -1122,7 +1253,7 @@ export async function createRailwayTrains(
     if (b) {
       const p = b.interpolatedPosition;
       for (const tr of trains) {
-        if (!tr.cab) continue;
+        if (!tr.cab && !tr.modernBody) continue;
         const loco = tr.meshByRole('engine');
         // This frame's pose (drawCar just moved it), not the last render's: a moving train is a step further on.
         loco.updateWorldMatrix(true, false);
@@ -1138,7 +1269,7 @@ export async function createRailwayTrains(
     cutTrain = found;
     for (const tr of trains) {
       const c = tr.bodySpec.cab;
-      if (!tr.cab) continue;
+      if (!tr.cab && !tr.modernBody) continue;
       const on = tr === found;
       let any = false;
       for (const f of engineKit.CAB_FACES) {
@@ -1152,12 +1283,17 @@ export async function createRailwayTrains(
         }
         const t = (tr.cut[f] = hide ? Math.min(1, tr.cut[f] + step) : Math.max(0, tr.cut[f] - step));
         if (t > 0) any = true;
-        const mesh = tr.cab.faces[f],
+        if (tr.modernBody) {
+          for (const panel of tr.modernBody.faces[f]) panel.visible = t < 0.5;
+          continue;
+        }
+        const mesh = tr.cab!.faces[f],
           e = t * t * (3 - 2 * t);
         mesh.visible = f !== 'roof' || t < 1;
         if (f === 'roof') mesh.position.y = e * CUT.lift;
         else sink(mesh, 1 - (1 - CUT.kerb) * e, c.floor);
       }
+      if (!tr.cab || tr.modernBody) continue;
       // A door sinks with its wall.
       tr.doors.forEach((d, i) => {
         const t = tr.cut[i === 0 ? 'right' : 'left'];
@@ -1236,7 +1372,7 @@ export async function createRailwayTrains(
      * footrest, facing forward. Folk has a driver a train. */
     driverSeat(k: number, n: number) {
       const tr = trains.filter((t) => t.line === k)[n];
-      if (!tr || !tr.boiler.visible || tr.carByRole('engine').y < -30) return null;
+      if (!tr || (!tr.modernBody && !tr.boiler.visible) || tr.carByRole('engine').y < -30) return null;
       const st = tr.bodySpec.driver;
       return {
         mesh: tr.meshByRole('engine'),
@@ -1260,9 +1396,10 @@ export async function createRailwayTrains(
           const along = trainAlong(trainRow(adapter.read.world(), tr.slot), k, clock + sec * 10) / 100;
           const row = trainRow(adapter.read.world(), tr.slot);
           const { bounds } = layoutOf(tr, row.wagon, !!tr.steel && tr.carOn);
+          const hi = tr.modernBody ? 2.2 + 2 * shape.DIESEL_ENGINE.coupler : bounds.hi;
           return {
-            lo: along + (tr.line === k ? bounds.lo : -bounds.hi),
-            hi: along + (tr.line === k ? bounds.hi : -bounds.lo),
+            lo: along + (tr.line === k ? bounds.lo : -hi),
+            hi: along + (tr.line === k ? hi : -bounds.lo),
           };
         }),
     isTrain: (platform: Platform | null) =>
@@ -1510,13 +1647,14 @@ export async function createRailwayTrains(
         const long = wearsLong(tr, wears);
         if (wears !== tr.wears) {
           tr.wears = wears;
-          if (tr.cab) tr.cab.body.visible = !long;
+          if (tr.cab) tr.cab.body.visible = !long && !tr.modernBody;
           tr.long.body.visible = long;
           const c = long ? tr.long.chimney : shape.ENGINE_BOILER.chimney;
           tr.model.chimneyTop.position.set(0, c.y, c.z);
         }
-        tr.boiler.visible = worn && !long;
-        tr.long.boiler.visible = tr.long.lashing.visible = worn && long;
+        tr.boiler.visible = worn && !long && !tr.modernBody;
+        if (tr.modernBody) tr.long.body.visible = false;
+        tr.long.boiler.visible = tr.long.lashing.visible = worn && long && !tr.modernBody;
         if (worn !== tr.fitted()) tr.fit(worn);
         if (tr.last && on && row.phase === TRAIN_PHASE.RUN && tr.last.phase !== TRAIN_PHASE.RUN) {
           const engine = tr.carByRole('engine');

@@ -6,7 +6,7 @@ import { SEA } from '../constants.ts';
 import type { PrefabDef } from './types.ts';
 
 // One authored Pier row for the compiler and runtime; catalog values and order remain untouched.
-export const HALT_PIER = { s0: 719, s1: 741, lat: 2.9, island: false } as const;
+export const HALT_PIER = { s0: 711.5, s1: 741, lat: 2.9, island: false } as const;
 
 export function haltSource(row: number, up: boolean) {
   if (!Number.isInteger(row) || row < 0 || typeof up !== 'boolean')

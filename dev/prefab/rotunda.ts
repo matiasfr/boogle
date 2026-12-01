@@ -44,7 +44,14 @@ export function rotundaContent(): { levels: LevelDef[] } {
         const broken = piece.part === 'ruin' ? BROKEN[ruins++ % BROKEN.length]! : undefined;
         return {
           id: `rotunda-${site.id}.${piece.id}`,
-          prefab: piece.part === 'shell' && Math.abs(piece.turn) === 2 ? 'roundhouse.bay-steel' : RECORD[piece.part],
+          prefab:
+            piece.part === 'shell' && copyBays(site).some(({ bay }) => bay === piece.turn)
+              ? Math.abs(piece.turn) === 2
+                ? 'roundhouse.copy-bay-steel'
+                : 'roundhouse.copy-bay'
+              : piece.part === 'shell' && Math.abs(piece.turn) === 2
+                ? 'roundhouse.bay-steel'
+                : RECORD[piece.part],
           pos: [0, 0, 0],
           ...(piece.part === 'table' && scale !== 1 ? { scale: [scale, 1, scale] as const } : {}),
           params: { turn: piece.turn, ...(broken ? { left: broken[0], right: broken[1] } : {}) },
@@ -73,6 +80,12 @@ export function rotundaContent(): { levels: LevelDef[] } {
         placements.push({
           id: `rotunda-${site.id}.copy-${bay}`,
           prefab: 'roundhouse.copy-plate',
+          pos: [0, 0, 0],
+          params: { turn: bay, colour },
+        });
+        placements.push({
+          id: `rotunda-${site.id}.diesel-${bay}`,
+          prefab: 'roundhouse.copy-diesel',
           pos: [0, 0, 0],
           params: { turn: bay, colour },
         });

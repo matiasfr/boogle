@@ -3,6 +3,7 @@ import type { OwnedView } from '../../render/owned-view.ts';
 import { paint } from '../../place/look.ts';
 import { polarAt, STAND_LEGS, type GarageGeo } from './garage-geo.ts';
 import * as kit from './engine-kit.ts';
+import { coastliner } from './coastliner.ts';
 import { ENGINE_WHEELS, ENGINE_BOILER, ENGINE, ENGINE_LONG_AHEAD } from './engine.ts';
 import { TRAILER, consistOf, offsetOf } from './cars.ts';
 import { passengerCar } from './car-kit.ts';
@@ -209,6 +210,10 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
     shortSet.forEach((m) => (m.visible = !on));
     longSet.forEach((m) => (m.visible = on));
   };
+  const steamParts = [...engine.children];
+  const diesel = coastliner().root;
+  diesel.visible = false;
+  engine.add(diesel);
   owner.add(root);
   return {
     displayOffset,
@@ -246,9 +251,22 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
     bolts,
     stand,
     setLong,
-    wearFit(long: boolean, blast: boolean) {
+    wearFit(long: boolean, blast: boolean, modern = false) {
+      const changed = diesel.visible !== modern;
+      diesel.visible = modern;
+      if (changed) for (const part of steamParts) part.visible = !modern;
+      engine.position.z = modern ? shift : displayOffset('engine');
+      flat.visible = !modern;
       setLong(long);
-      pipe.visible = blast;
+      pipe.visible = blast && !modern;
+      if (modern) {
+        shortSet.forEach((part) => {
+          part.visible = false;
+        });
+        longSet.forEach((part) => {
+          part.visible = false;
+        });
+      }
       for (const bolt of bolts) {
         bolt.visible = long;
         bolt.scale.setScalar(1);

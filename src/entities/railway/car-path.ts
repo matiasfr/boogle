@@ -31,11 +31,11 @@ export type CarPose = { x: number; y: number; z: number; yaw: number; pitch: num
 const a2: LinePoint = { x: 0, z: 0, ux: 0, uz: 1 },
   b2: LinePoint = { x: 0, z: 0, ux: 0, uz: 1 };
 /** Poses a car on `path`, each axle end set across by `lat` (as car.ts poseCarOnLine does on a layout line). */
-export function poseOnPath(c: CarPose, path: CarPath, s: number, lat: (s: number) => number) {
-  path.at(s + 1.1, a2);
-  path.at(s - 1.1, b2);
-  const la = lat(s + 1.1),
-    lb = lat(s - 1.1);
+export function poseOnPath(c: CarPose, path: CarPath, s: number, lat: (s: number) => number, axle = 1.1) {
+  path.at(s + axle, a2);
+  path.at(s - axle, b2);
+  const la = lat(s + axle),
+    lb = lat(s - axle);
   a2.x -= a2.uz * la;
   a2.z += a2.ux * la;
   b2.x -= b2.uz * lb;
@@ -43,8 +43,8 @@ export function poseOnPath(c: CarPose, path: CarPath, s: number, lat: (s: number
   c.x = (a2.x + b2.x) / 2 + path.ox;
   c.z = (a2.z + b2.z) / 2 + path.oz;
   c.yaw = Math.atan2(a2.x - b2.x, a2.z - b2.z);
-  const ya = path.y(s + 1.1),
-    yb = path.y(s - 1.1);
+  const ya = path.y(s + axle),
+    yb = path.y(s - axle);
   c.y = (ya + yb) / 2 + BOTTOM + c.hy;
-  c.pitch = Math.atan2(ya - yb, 2.2);
+  c.pitch = Math.atan2(ya - yb, 2 * axle);
 }

@@ -261,7 +261,7 @@ export function routeRulesShard(shard: number, half: 1 | 2 = 1) {
     // One halt a head (call 88), 10 m short of each laid end but the last, each a stub end; the Gorge at the leg's end.
     assert.deepEqual(
       line2.halts.slice(HEAD, HEAD + N - 1).map((h) => [h.s, h.end?.kind, h.leg?.section]),
-      LEG.sections.slice(0, -1).map((sec, k) => [legS(LEG, sec.toCm) - 1000, 'stub', k]),
+      LEG.sections.slice(0, -1).map((sec, k) => [legS(LEG, sec.toCm) - 1600, 'stub', k]),
     );
     assert.equal(line2.halts[GORGE]!.s, legS(LEG, LEG.sections.at(-1)!.toCm));
     // Fourth car, design review finding 5 (call 25): a train standing at the Gorge has its tail (the steel car's, on the

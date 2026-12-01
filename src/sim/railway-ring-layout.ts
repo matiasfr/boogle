@@ -129,7 +129,7 @@ export const RING_HEAD: readonly {
   ramp: RingRamp;
 }[] = Array.from({ length: 8 }, (_, k) => {
   const u = 12000 + 2000 * k,
-    s = RING_S_HEAD + u - 1000;
+    s = RING_S_HEAD + u - 1600;
   const on = (du: number, lat: number, reach: number): RingSite => ({
     ...ringAt(u + du, lat),
     y: ringDeckY(u + du) + 90,
@@ -138,7 +138,7 @@ export const RING_HEAD: readonly {
   return {
     u,
     s,
-    mergeCm: s - 2000,
+    mergeCm: RING_S_HEAD + u - 3000,
     platform: on(-1250, 405, 1260),
     rack: on(-1800, 480, 400),
     jib: on(-300, 360, 500),

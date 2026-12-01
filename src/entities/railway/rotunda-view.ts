@@ -24,11 +24,12 @@ import { PLAYER_R } from '../../constants.ts';
 import { me } from '../../player/state.ts';
 import { remotes } from '../../netplay/net.ts';
 import { standWhenClear } from './frame-occupied.ts';
+import { fittedEngineEra } from '../../sim/railway-train.ts';
 import { ENGINE_WHEELS } from './engine.ts';
 
 type EngineKit = typeof import('./engine-kit.ts');
 /** A copy in its bay (garage step 4): its line, and whether it wears the longer barrel and the Strong flatbed. */
-export type BayCopy = { line: number; long: boolean; flatbed: boolean };
+export type BayCopy = { line: number; long: boolean; diesel?: boolean; flatbed: boolean };
 /** m: feet within this of a copy's solid top are lifted onto it as it switches on (the flatbed's deck is a hop up);
  * anyone deeper in it keeps it off until they are clear. */
 const STEP_UP = 0.35;
@@ -41,6 +42,7 @@ export const bayCopies = (f: RoomFacts, tableLine = f.tableLine) =>
     .map((l) => ({
       line: l.line,
       long: wearsLong(l.line, l.row),
+      diesel: fittedEngineEra(l.line, l.row) === 'diesel',
       flatbed: l.line !== LINE2 && wearsTail(l.line, l.row),
     }));
 
@@ -68,7 +70,8 @@ export function createRotundaView(
     })),
     ...openDoorBays(site).map((turn) => ({ id: `open-${turn}`, part: 'open' as const, turn })),
     ...copyBays(site).flatMap(({ bay: turn }) => [
-      { id: `copy-${turn}`, part: 'copy' as const, turn },
+      { id: `copy-${turn}`, part: 'copy' as const, turn, diesel: false },
+      { id: `diesel-${turn}`, part: 'copy' as const, turn, diesel: true },
       { id: `flatbed-${turn}`, part: 'flatbed' as const, turn },
     ]),
   ].map((piece) => {
@@ -95,7 +98,10 @@ export function createRotundaView(
     };
   });
   // Garage step 4: each copy's engine, the same parts the table's copy wears (garage-view.ts), facing the table.
-  const engines = new Map<number, { root: THREE.Group; short: THREE.Mesh[]; long: THREE.Mesh[] }>();
+  const engines = new Map<
+    number,
+    { root: THREE.Group; steam: THREE.Group; diesel: THREE.Group; short: THREE.Mesh[]; long: THREE.Mesh[] }
+  >();
   const wheel = new THREE.CylinderGeometry(ENGINE_WHEELS.r, ENGINE_WHEELS.r, 0.12, 16).rotateZ(Math.PI / 2);
   const iron = new THREE.MeshStandardNodeMaterial({ color: '#2c2e34', roughness: 0.55, metalness: 0.5 });
   owner.cleanup(() => {
@@ -109,7 +115,7 @@ export function createRotundaView(
       root.position.set(pose.x + ORIGIN.x, pose.y + 0.24, pose.z);
       root.rotation.y = pose.yaw;
       const engine = new THREE.Group();
-      engine.position.z = COPY_AT.engine;
+      engine.position.z = 17.9;
       engine.rotation.y = Math.PI;
       root.add(engine);
       const short = [
@@ -133,7 +139,11 @@ export function createRotundaView(
         }
       root.visible = false;
       owner.add(root);
-      engines.set(bay, { root, short, long });
+      const diesel = kit.coastliner().root;
+      diesel.position.z = COPY_AT.engine;
+      diesel.rotation.copy(engine.rotation);
+      root.add(diesel);
+      engines.set(bay, { root, steam: engine, diesel, short, long });
     }
   let copies = new Map<number, BayCopy>(),
     copiesKey = '',
@@ -150,7 +160,11 @@ export function createRotundaView(
     if (piece.part === 'waiting') return occupied.has(piece.turn);
     if (piece.part === 'copy' || piece.part === 'flatbed') {
       const copy = copies.get(piece.turn);
-      return !!copy && (piece.part === 'copy' || copy.flatbed) && rotundaBays(site, stage).includes(piece.turn);
+      return (
+        !!copy &&
+        (piece.part === 'copy' ? piece.diesel === !!copy.diesel : copy.flatbed) &&
+        rotundaBays(site, stage).includes(piece.turn)
+      );
     }
     const filled = occupied.has(piece.turn) || copies.has(piece.turn);
     if (piece.part === 'open') return filled && rotundaBays(site, stage).includes(piece.turn);
@@ -286,6 +300,8 @@ export function createRotundaView(
       for (const [bay, e] of engines) {
         const c = copies.get(bay);
         e.root.visible = !!c && pieces.some((p) => p.piece.turn === bay && p.piece.part === 'copy' && p.enabled);
+        e.diesel.visible = !!c?.diesel;
+        e.steam.visible = !c?.diesel;
         for (const m of e.short) m.visible = !c?.long;
         for (const m of e.long) m.visible = !!c?.long;
       }
@@ -294,7 +310,7 @@ export function createRotundaView(
     /** Garage step 4: the copies off the table, each wearing its line's row; a change re-stands the bays. A copy's
      * door opens with it and its solids wait for anyone standing in it (settle). */
     copies(list: readonly BayCopy[]) {
-      const key = `${serving}|${list.map((c) => `${c.line}${+c.long}${+c.flatbed}`).join()}`;
+      const key = `${serving}|${list.map((c) => `${c.line}${+c.long}${+c.flatbed}${Number(c.diesel ?? false)}`).join()}`;
       if (key === copiesKey) return settle();
       copiesKey = key;
       copies = new Map(

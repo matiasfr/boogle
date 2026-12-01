@@ -1,3 +1,4 @@
+import { fittedEngineEra } from '../../sim/railway-train.ts';
 import { advanceHold } from '../../components/hold/view.ts';
 // The train garage's world half (docs/brainstorms/engine-garage.md, first build; docs/plans/garage-install-moment.md,
 // G2; view only): the works copy of the engine standing on the Roundhouse table for the upgrade or after wagon coupling, when
@@ -443,7 +444,8 @@ export function createGarageView(
   let standingKey = '';
   function solid(atRest: boolean) {
     const long = shown && wearsLong() ? ENGINE_LONG_AHEAD : 0;
-    const key = shown && atRest ? `${restPose.toFixed(4)} ${long}` : '';
+    const modern = fittedEngineEra(facts.tableLine, tableRow()) === 'diesel';
+    const key = shown && atRest ? `${restPose.toFixed(4)} ${long} ${modern}` : '';
     if (key === standingKey) return shown;
     const old = copyRecords.get(standingKey);
     if (old) {
@@ -458,15 +460,17 @@ export function createGarageView(
     if (!key) return shown;
     let records = copyRecords.get(key);
     if (!records) {
-      const want = [
-        {
-          z: displayOffset('engine') - shift + long / 2,
-          hx: ENGINE.hx,
-          hz: ENGINE.hz + long / 2,
-          top: ENGINE_BOILER.top,
-        },
-        { z: -shift, hx: TRAILER.hx, hz: TRAILER.hz, top: TRAILER.top + 0.1 },
-      ];
+      const want = modern
+        ? [{ z: 0, hx: 1.387, hz: 4.27, top: 3.49 }]
+        : [
+            {
+              z: displayOffset('engine') - shift + long / 2,
+              hx: ENGINE.hx,
+              hz: ENGINE.hz + long / 2,
+              top: ENGINE_BOILER.top,
+            },
+            { z: -shift, hx: TRAILER.hx, hz: TRAILER.hz, top: TRAILER.top + 0.1 },
+          ];
       const sin = Math.sin(restPose),
         cos = Math.cos(restPose);
       records = want.map((w, i) =>
@@ -547,7 +551,7 @@ export function createGarageView(
   /** Outside an install's moment the copy wears exactly the rows: the room's boiler, bolted when it is the longer one. */
   function wearRows() {
     wornRow = tableRow();
-    wearFit(wearsLong(), !trade() && facts.boilerRev === 1);
+    wearFit(wearsLong(), !trade() && facts.boilerRev === 1, fittedEngineEra(facts.tableLine, wornRow) === 'diesel');
   }
   /** The engine's cruise in the garage, by the room's fit. */
   const today = () =>

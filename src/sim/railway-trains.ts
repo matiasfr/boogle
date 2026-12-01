@@ -28,6 +28,8 @@ import {
   LINE2,
   BALANCE_MAX_TICKS,
   TRAIN_EXTENT,
+  DIESEL_EXTENT,
+  BUFFER_MARGIN_CM,
   balanceOk,
   circuitAhead,
   circuitCm,
@@ -52,6 +54,7 @@ import {
   trainAlong,
   trainArrives,
   trainCanBrake,
+  trainEngineEra,
   trainLegTicks,
   trainNextStop,
   trainPassesBy,
@@ -70,7 +73,8 @@ export type RailLineRow = { req: number; left0: number; left1: number };
 export const TRAIN_HEAD_PCT = 75;
 /** Train rows by slot. */
 export type Rows = (slot: number) => Readonly<RailTrain>;
-const sidingSignal = QUARRY_SIDING.entry + TRAIN.sepCm;
+const sidingSeparation = DIESEL_EXTENT.aheadCm + DIESEL_EXTENT.behindCm + BUFFER_MARGIN_CM;
+const sidingSignal = QUARRY_SIDING.entry + sidingSeparation;
 const rejoinDue = (r: Readonly<RailTrain> | undefined, tick: number) =>
   r?.phase === TRAIN_PHASE.STAND && r.from === QUARRY_SIDING.stand && tick - r.arrived >= 2 * TRAIN.dwellTicks;
 /** Each line's train slots, in slot order. */
@@ -121,21 +125,37 @@ export function endBlocks(line: LineRef, stops: readonly number[]): readonly [En
       // Both facings wait clear of the West landing crossover.
       signal:
         Math.min(
-          lineIndex(line) === LINE2 && last > gorgeStop ? b.edgeCm - TRAIN_EXTENT.behindCm : b.signalCm,
+          lineIndex(line) === LINE2 && last > gorgeStop ? b.edgeCm - DIESEL_EXTENT.behindCm : b.signalCm,
           s1 - shift - TRAIN.sepCm,
         ) + shift,
     },
   ];
 }
 /** The consist keeps its facing on the ground. Its front and rear exchange coordinate directions on the lap. */
-const reflectedExtent = { aheadCm: TRAIN_EXTENT.behindCm, behindCm: TRAIN_EXTENT.aheadCm };
-function extent(row: Readonly<RailTrain>, line: LineRef) {
-  return lineIndex(line) === LINE2 && row.slot !== undefined && RAIL_LINES[RAIL_TRAINS[row.slot]!.line]!.joins
-    ? reflectedExtent
-    : TRAIN_EXTENT;
+export function trainExtent(row: Readonly<RailTrain>, line: LineRef, reserveFit = false) {
+  const slot = row.slot;
+  if (slot === undefined || lineIndex(line) < 0) return TRAIN_EXTENT;
+  const origin = RAIL_TRAINS[slot]!;
+  const diesel = !origin.cargo && (reserveFit || trainEngineEra(slot, row.boiler) === 'diesel');
+  const bounds = diesel ? DIESEL_EXTENT : TRAIN_EXTENT;
+  return lineIndex(line) === LINE2 && RAIL_LINES[origin.line]!.joins
+    ? { aheadCm: bounds.behindCm, behindCm: bounds.aheadCm }
+    : bounds;
+}
+/** How far two scheduled points must be apart for the facing ends and the 3.10 m running margin. */
+function separation(
+  follower: Readonly<RailTrain>,
+  leader: Readonly<RailTrain>,
+  line: LineRef,
+  track: number,
+  reserve = false,
+) {
+  const a = trainExtent(follower, line, reserve),
+    b = trainExtent(leader, line, reserve);
+  return Math.max(TRAIN.sepCm, (track ? a.behindCm + b.aheadCm : a.aheadCm + b.behindCm) + BUFFER_MARGIN_CM);
 }
 function within(b: EndBlock, row: Readonly<RailTrain>, line: LineRef, lo: number, hi = lo) {
-  const { behindCm, aheadCm } = extent(row, line);
+  const { behindCm, aheadCm } = trainExtent(row, line);
   return lo - behindCm < b.to && hi + aheadCm > b.from;
 }
 /** Whether a halt is one of the open ends (its track turns there). */
@@ -250,16 +270,25 @@ export function blockFree(
     if (slot === CARGO_SLOT && me.s === QUARRY_SIDING.stand && rows(slot).track && r.track) {
       const at = trainAlong(r, line, tick);
       // A passenger already committed through either turnout keeps the road.
-      if (at >= QUARRY_SIDING.exit - TRAIN.sepCm && Math.min(at, r.dest) <= QUARRY_SIDING.stand + TRAIN.sepCm)
+      if (at >= QUARRY_SIDING.exit - sidingSeparation && Math.min(at, r.dest) <= QUARRY_SIDING.stand + sidingSeparation)
         return false;
     }
     const gap = circuitAhead(me.c, trainPose(rows(other), line, stops, tick).c, c);
-    if (leg + TRAIN.sepCm > gap) return false;
+    // Reserve room to change the body while standing at a fitting depot.
+    const fitting =
+      dest === stops[0] ||
+      dest === stops.at(-1) ||
+      r.at === 0 ||
+      r.to === 0 ||
+      r.at === stops.length - 1 ||
+      r.to === stops.length - 1;
+    if (leg + separation(rows(slot), r, line, track, fitting) > gap) return false;
   }
   for (const b of protectedBlocks(rows, line, stops, tick))
     // An old end is now in the middle: a leg can cross its whole block without ending inside it.
     if (
-      within(b, rows(slot), line, Math.min(me.s, dest), Math.max(me.s, dest)) &&
+      (within(b, rows(slot), line, Math.min(me.s, dest), Math.max(me.s, dest)) ||
+        (me.s === b.signal && (dest - me.s) * b.dir > 0)) &&
       serving.some((k) => k !== slot && inBlock(rows(k), line, b, tick))
     )
       return false;
@@ -334,6 +363,7 @@ export function trainGaps(
   slot: number,
   tick: number,
   fleet = servingSlots(rows, line, stops),
+  surfaceGap = false,
 ) {
   const others = fleet.filter((k) => k !== slot);
   if (!others.length) return null;
@@ -344,7 +374,8 @@ export function trainGaps(
   for (const k of others) {
     const p = trainPose(rows(k), line, stops, tick).c;
     ahead = Math.min(ahead, circuitAhead(me, p, c));
-    behind = Math.min(behind, circuitAhead(p, me, c));
+    const extra = surfaceGap ? separation(rows(k), rows(slot), line, rows(k).track) - TRAIN.sepCm : 0;
+    behind = Math.min(behind, circuitAhead(p, me, c) - extra);
   }
   return { ahead, behind };
 }
@@ -583,7 +614,11 @@ export function fleetJoin<L extends LineRef>(io: TrainIO<L>, line: L, tick: numb
     b = endBlocks(line, stops)[0];
   for (const k of serving) {
     const p = trainPose(io.row(k), line, stops, tick).c;
-    if (inBlock(io.row(k), line, b, tick) || circuitAhead(0, p, c) < TRAIN.sepCm || circuitAhead(p, 0, c) < TRAIN.sepCm)
+    if (
+      inBlock(io.row(k), line, b, tick) ||
+      circuitAhead(0, p, c) < separation(io.row(slot), io.row(k), line, 0, true) ||
+      circuitAhead(p, 0, c) < separation(io.row(k), io.row(slot), line, io.row(k).track, true)
+    )
       return;
   }
   const s0 = stops[0]!;
@@ -706,7 +741,7 @@ export function endMoved<L extends LineRef>(io: TrainMoveIO<L>, line: L, last: n
   for (const slot of lineSlots(line)) {
     const r = io.row(slot) as Readonly<RailTrain> | undefined;
     if (!r || r.phase !== TRAIN_PHASE.RUN || r.track !== 0 || r.to !== last) continue;
-    if (trainAlong(r, line, tick) + extent(r, line).aheadCm > edge) io.set(slot, { turn: true });
+    if (trainAlong(r, line, tick) + trainExtent(r, line).aheadCm > edge) io.set(slot, { turn: true });
     else if (halt.only === undefined && slot !== CARGO_SLOT)
       io.set(slot, { req: reqAdd(r.req, last, 1, stops.length) });
   }
@@ -832,10 +867,13 @@ export function lineSpacing(rows: Rows, line: LineRef, st: readonly number[], ti
     c = circuitLen(st),
     name = typeof line === 'number' ? line : line.id;
   if (slots.length > 1) {
-    const at = slots.map((k) => trainPose(rows(k), line, st, tick).c).sort((p, q) => p - q);
+    const at = slots.map((k) => ({ k, pos: trainPose(rows(k), line, st, tick).c })).sort((p, q) => p.pos - q.pos);
     for (let k = 0; k < at.length; k++) {
-      const gap = circuitAhead(at[k]!, at[(k + 1) % at.length]!, c);
-      if (gap < TRAIN.sepCm) return `railway: line ${name} trains ${gap} cm apart`;
+      const follower = at[k]!,
+        leader = at[(k + 1) % at.length]!;
+      const gap = circuitAhead(follower.pos, leader.pos, c);
+      if (gap < separation(rows(follower.k), rows(leader.k), line, rows(follower.k).track))
+        return `railway: line ${name} trains ${gap} cm apart`;
     }
   }
   for (const b of protectedBlocks(rows, line, st, tick))

@@ -74,7 +74,7 @@ export function leanClock(clock: number, target: number, dt: number) {
 /** How far the drawn deck reaches with `stood` bents standing (0..7): Q7's deck ends at u 120. */
 export const deckEnd = (stood: number) => (stood > 0 ? spanTo(stood - 1) : 120);
 /** The farthest a train's nose stands at railhead k (RING_HEAD: 3.8 m short of the end) while the gap is open. */
-export const noseU = (k: number) => headU(k) - 3.8;
+export const noseU = (k: number) => headU(k) - 16 + 11.24;
 /** The buoy line (call 16): buoy `i` (0..6) is lifted from the start, at a railhead, or on the rivet. */
 export function buoyLifted(i: number, head: number, joined: boolean) {
   const b = RING_BUOYS[i]!;

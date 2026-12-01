@@ -820,7 +820,7 @@ function kitCars(
     cars.forEach((car, n) => {
       const parent = car.parent;
       const { wheels: list, r } = sets[n]!;
-      if (!parent?.visible) {
+      if (!parent?.visible || (n === engineIndex && car.userData.modernEngine)) {
         for (const w of list) wheelBatch.setMatrixAt(w.at, WHEEL_ZERO);
         wheelBatch.instanceMatrix.needsUpdate = true;
         return void last[n]!.set(NaN, 0, 0);

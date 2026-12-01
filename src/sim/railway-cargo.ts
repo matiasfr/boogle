@@ -17,7 +17,15 @@ const recovery = Math.ceil((fastest.speed * (fastest.speed / fastest.accel + fas
 const clearBehind = TRAIN.sepCm + braking + fastest.speed * TRAIN.dwellTicks + recovery;
 
 export function cargoGap(w: World, stops: readonly number[], tick: number, siding: boolean) {
-  const gaps = trainGaps((slot) => w.get(Train, w.lookup(Train, slot)!)!, LINE2, stops, CARGO_SLOT, tick);
+  const gaps = trainGaps(
+    (slot) => w.get(Train, w.lookup(Train, slot)!)!,
+    LINE2,
+    stops,
+    CARGO_SLOT,
+    tick,
+    undefined,
+    true,
+  );
   // The loading consist clears the main in the siding. Only its approach consumes the follower's gap.
   return !gaps || gaps.behind >= (siding ? TRAIN.sepCm + 2 * braking : clearBehind);
 }

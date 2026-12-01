@@ -4,6 +4,7 @@
 // the origin halfway along the frame. No three.js, so the layout tests read the numbers the views and colliders use.
 // Client-side only: no src/sim, wire or save reads any of this.
 import spec from '../../../assets/src/engine.json' with { type: 'json' };
+import diesel from '../../../assets/src/engine-diesel.json' with { type: 'json' };
 import type { CarSpec } from './cars.ts';
 
 const S = spec.scale,
@@ -90,9 +91,8 @@ export const CAB_KEEP = 0.25;
  * roof's underside: beside the cab on a platform, in the air next to a doorway, on the step, on the roof, on the
  * coupling or on the footplate ahead is out (owner, 14 November: the roof came off when he jumped close to the cab).
  * `keep` is for whoever was in on the last frame: CAB_KEEP wider, and down to the step. */
-export function inEngineCab(x: number, feet: number, z: number, keep = false) {
-  const c = ENGINE_CAB,
-    m = keep ? CAB_KEEP : 0,
+export function inEngineCab(x: number, feet: number, z: number, keep = false, c = ENGINE_CAB) {
+  const m = keep ? CAB_KEEP : 0,
     hxIn = c.hx - c.wall;
   return (
     Math.abs(x) < hxIn + m &&
@@ -107,9 +107,8 @@ type Box = { x: [number, number]; y: [number, number]; z: [number, number] };
 /** The engine's solid parts beyond its deck box, in the car's frame (y from the rail line): the boiler (when fitted),
  * the cab's walls either side of each doorway, its front and back walls, the roof, the steps. The doors are not solid:
  * they swing open (train-view.ts), so a doorway never blocks the player's collider (0.9 m wide, 1.7 m tall). */
-export function engineSolids(boiler: boolean): Box[] {
-  const c = ENGINE_CAB,
-    b = ENGINE_BOILER,
+export function engineSolids(boiler: boolean, c = ENGINE_CAB): Box[] {
+  const b = ENGINE_BOILER,
     w = c.wall,
     list: Box[] = [];
   if (boiler) list.push({ x: [-b.r, b.r], y: [c.floor, b.top], z: [b.zBack, b.zFront] });
@@ -131,9 +130,8 @@ export function engineSolids(boiler: boolean): Box[] {
 /** The deck under a rider's feet, as the platform asks it (src/physics/platforms.ts, `topAt`), in the car's frame:
  * the roof or the boiler's top when they stand up there, the step outside a doorway, the cab floor and footplate
  * everywhere else. `feet` is how high their feet are; within `reach` under a top, they stand on it. */
-export function engineDeckAt(x: number, z: number, feet: number, boiler: boolean, reach = 0.3) {
-  const c = ENGINE_CAB,
-    b = ENGINE_BOILER;
+export function engineDeckAt(x: number, z: number, feet: number, boiler: boolean, reach = 0.3, c = ENGINE_CAB) {
+  const b = ENGINE_BOILER;
   if (Math.abs(x) <= c.roofHx && z >= c.roofZ[0] && z <= c.roofZ[1] && feet >= c.roofTop - reach) return c.roofTop;
   if (boiler && Math.abs(x) <= b.r && z >= b.zBack && z <= b.zFront && feet >= b.top - reach) return b.top;
   if (Math.abs(x) > c.hx && z >= c.door.z[0] + 0.1 && z <= c.door.z[1] - 0.1 && feet < c.floor - 0.15) return c.step;
@@ -150,4 +148,38 @@ export const STEAM_ENGINE = {
   solids: engineSolids,
   deckAt: engineDeckAt,
   cabContains: inEngineCab,
+} as const;
+
+const dieselCab: typeof ENGINE_CAB = {
+  hx: diesel.halfWidth,
+  wall: 0.09,
+  zBack: 0.51,
+  zFront: 3.1,
+  floor: diesel.cab.floor,
+  roofUnder: 3.27,
+  roofTop: 3.49,
+  roofHx: diesel.halfWidth,
+  roofZ: [0.39, 3.17],
+  door: { z: [diesel.cab.doorZ[0]!, diesel.cab.doorZ[1]!], top: 3.14 },
+  step: 1.16,
+};
+const dieselRoom: Box = {
+  x: [-diesel.halfWidth, diesel.halfWidth],
+  y: [dieselCab.floor, 3.36],
+  z: [diesel.rear, dieselCab.zBack],
+};
+export const DIESEL_ENGINE = {
+  asset: 'engine-diesel',
+  car: { hx: 1.387, hz: 4.27, top: dieselCab.floor },
+  cab: dieselCab,
+  driver: { x: diesel.cab.seat[0]!, z: diesel.cab.seat[2]!, seat: diesel.cab.seat[1]!, footrest: dieselCab.floor },
+  axle: diesel.bogieZ,
+  pivots: [-diesel.bogieZ, diesel.bogieZ] as const,
+  coupler: 4.52,
+  solids: () => [...engineSolids(false, dieselCab), dieselRoom],
+  deckAt: (x: number, z: number, feet: number) =>
+    z >= diesel.rear && z < dieselCab.zBack && Math.abs(x) <= diesel.halfWidth && feet >= dieselRoom.y[1] - 0.3
+      ? dieselRoom.y[1]
+      : engineDeckAt(x, z, feet, false, 0.3, dieselCab),
+  cabContains: (x: number, feet: number, z: number, keep: boolean) => inEngineCab(x, feet, z, keep, dieselCab),
 } as const;

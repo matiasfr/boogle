@@ -5,7 +5,8 @@
 // a row's line is its formation's centre: the outward track 2 m to its right going out, the homeward 2 m to its left
 // (right-hand running; the platforms' 5.8 m, railway-lines.ts legPlatforms). Pure numbers; no three.js.
 import type { LinePoint } from '../../place/layout.ts';
-import { RAIL_LINES, TRAIN_EXTENT } from '../../sim/railway-lines.ts';
+import { RAIL_LINES } from '../../sim/railway-lines.ts';
+import { trainExtent } from '../../sim/railway-trains.ts';
 import { TRAIN_PHASE, trainAlong, type RailTrain } from '../../sim/railway-train.ts';
 import { ROW_LINE, type RouteLeg } from '../../sim/railway-route.ts';
 import { WORLD_LINES } from '../../sim/railway-world-lines.ts';
@@ -171,7 +172,7 @@ export function drawnSwingSections(
         if (row.turn && row.dest === halt.s) return true;
         if (row.track !== 1 || row.origin !== halt.s) return false;
         // Homebound moves toward lower s. Keep the old rail until the entire consist is past its low toe.
-        return trainAlong(row, leg.line, tick) + TRAIN_EXTENT.aheadCm >= rowEndSwing(halt.end!).s0 * 100;
+        return trainAlong(row, leg.line, tick) + trainExtent(row, leg.line).aheadCm >= rowEndSwing(halt.end!).s0 * 100;
       })
     )
       sections.push(section);

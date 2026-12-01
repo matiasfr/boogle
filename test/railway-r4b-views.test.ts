@@ -84,7 +84,7 @@ test("the shape's railheads are RING_HEAD's, and its fixtures stand where the si
     assert.equal(h.mergeCm / 100 - RING_S, headU(k) - MERGE_BACK);
     assert.deepEqual(crossoverSpan(headU(k)), [headU(k) - MERGE_BACK - 20, headU(k) - MERGE_BACK]);
     // The buffer's face is 1.8 m short of the end (the sim's stop is 10 m short; the nose stops 2 m short of the face).
-    assert.equal(h.s - RING_S_HEAD, u - 1000);
+    assert.equal(h.s - RING_S_HEAD, u - 1600);
     assert.ok(noseU(k) < headU(k) - BUFFER_BACK, "the nose stands short of the buffer");
   }
   // The bents' u (140 .. 260) and the spans between them (from Q7's end at u 120).
@@ -110,7 +110,7 @@ test("at every footing count the drawn deck reaches the nose of every train the 
     assert.ok(deckEnd(head) >= headU(head), `set ${set}: deck to the end`);
     assert.ok(deckEnd(head) >= noseU(head), `set ${set}: deck to the nose`);
     // A train ahead of its old end (one that was running when the end moved) runs on to the new one, at most 20 m.
-    assert.ok(noseU(head) - noseU(Math.max(0, head - 1)) <= 20);
+    assert.ok(Math.round(100 * noseU(head)) - Math.round(100 * noseU(Math.max(0, head - 1))) <= 2000);
   }
   // Whatever length the consist is, its rear is on deck too: Q7's deck begins at the pier head (u 0) and the pier before.
   const rear = -TRAIN_EXTENT.behindCm / 100; // R2b: the actual full coach train's reserved tail

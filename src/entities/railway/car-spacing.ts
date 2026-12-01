@@ -43,6 +43,7 @@ const a: TrackPoint = { x: 0, z: 0 },
 export type Deck = { x: number; z: number; yaw: number; hx: number; back: number; front: number };
 /** A vehicle of a train: its middle's offset along the track from the train's place, and its deck. */
 export type Vehicle = {
+  pivots?: readonly [number, number];
   d: number;
   hx: number;
   back: number;
@@ -109,12 +110,26 @@ export function deckGap(A: Deck, B: Deck) {
   return best;
 }
 /** The deck of `v` with its middle at `s` along the line: on the chord of its two axles, as the cars are posed. */
-export function deckAt(at: TrackAt, s: number, v: Vehicle, out: Deck) {
-  at(s + AXLE, a);
-  at(s - AXLE, b);
-  out.x = (a.x + b.x) / 2;
-  out.z = (a.z + b.z) / 2;
+export function deckAt(at: TrackAt, s: number, v: Vehicle, out: Deck, axles?: [number, number]) {
+  const rear = v.pivots?.[0] ?? -AXLE,
+    front = v.pivots?.[1] ?? AXLE;
+  const span = front - rear;
+  let scale = 1;
+  for (let i = 0; i < 8; i++) {
+    at(s + front * scale, a);
+    at(s + rear * scale, b);
+    const chord = Math.hypot(a.x - b.x, a.z - b.z);
+    if (!v.pivots || chord < 0.01 || Math.abs(chord - span) < 0.001 || i === 7) break;
+    scale *= span / chord;
+  }
+  const origin = -rear / span;
+  out.x = b.x + origin * (a.x - b.x);
+  out.z = b.z + origin * (a.z - b.z);
   out.yaw = Math.atan2(a.x - b.x, a.z - b.z);
+  if (axles) {
+    axles[0] = s + rear * scale;
+    axles[1] = s + front * scale;
+  }
   out.hx = v.hx;
   out.back = v.back;
   out.front = v.front;

@@ -665,7 +665,16 @@ export function railwayTrainCargo() {
     for (const k of [0, 1, 2, 3, 5]) assert.equal(stopKin(LINE2_ROWS, k, 0).brake, undefined, `halt ${k}`);
     assert.equal(stopKin(LINE2_ROWS, -1, 0).brake, undefined, 'a signal');
     assert.equal(stopKin(1, 3, 0), RAIL_LINES[1], "the catalog's lines: the line's own kin");
-    const leg = { ...trainIdle(A), phase: TRAIN_PHASE.RUN, at: 3, to: 4, track: 0, depart: 0, from: 72650, v0: 0 };
+    const leg = {
+      ...trainIdle(A),
+      phase: TRAIN_PHASE.RUN,
+      at: 3,
+      to: 4,
+      track: 0,
+      depart: 0,
+      from: PIER_STOP_CM,
+      v0: 0,
+    };
     const into = { ...leg, dest: stops[4]! };
     const eased = trainArrives(into, LINE2_ROWS),
       plain = trainArrives(into, {

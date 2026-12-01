@@ -132,7 +132,7 @@ export function haltRows(layout: Layout) {
   const pier = LINE_HALTS.find((h) => h.name === 'Pier')!;
   return [
     ...layout.HALTS.map((h) => ({ ...h, island: !!h.island })),
-    { name: pier.name, line: pier.line as 1, s0: 719, s1: 741, lat: 2.9, stop: pier.stop, island: false },
+    { name: pier.name, line: pier.line as 1, s0: 711.5, s1: 741, lat: 2.9, stop: pier.stop, island: false },
   ];
 }
 

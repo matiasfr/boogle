@@ -317,7 +317,7 @@ function stackSpec(): LegSpec {
     name: 'LINE TO HIGH GORGE',
     // Section k's frame and rack: on Ring Island's west platform (the rails are east of it), then at its railhead.
     frames: leg.sections.map((_s, j) => site(legFrame(leg, j), j, 453, 8)),
-    racks: leg.sections.map((_s, j) => site(legRack(leg, j), j, 446, 18)),
+    racks: leg.sections.map((_s, j) => site(legRack(leg, j), j, 446, 24)),
     row: false,
     noBents: [],
   };
@@ -357,7 +357,7 @@ function rowSpec(
     plat: { len: 25, lat: ROW_PLATFORM, w: 4, up: 0.9 },
     name: 'LINE TO BELL ROCK',
     frames: leg.sections.map((_s, j) => site(legFrame(leg, j), j, first.frame, 8)),
-    racks: leg.sections.map((_s, j) => site(legRack(leg, j), j, first.rack, 18)),
+    racks: leg.sections.map((_s, j) => site(legRack(leg, j), j, first.rack, 24)),
     row: true,
     noBents,
     ...more,
@@ -553,7 +553,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
         // Each leg stands its own halts' boards (the bay line's are the bay cut's and leg 3's).
         if (h.leg?.slot !== sp.k) return [];
         const deepApproach = sp === wall && h.leg.section === 4;
-        const at = h.s / 100 - (stop === 0 ? 14 : h.end?.kind === 'stub' ? 5 : 4) + (deepApproach ? 1.45 : 0);
+        const at = (h.platformS ?? h.s) / 100 - (stop === 0 ? 14 : h.end?.kind === 'stub' ? 5 : 4) + (deepApproach ? 1.45 : 0);
         const foot = deepApproach ? 2.5 : 1.4;
         const board = sign(2.6, 1.3, foot, 'two', 512);
         const point = geo.world(at, sp.plat.lat + 1.5, { x: 0, z: 0 });

@@ -113,7 +113,7 @@ test('halt kit placements, colliders, lever plaques and ordered prompts match th
       ['down', 1],
     ] as const) {
       const h = catalog.RAIL_HALTS[haltId]!;
-      const s = h.s / 100 - (h.end?.kind === 'stub' ? 0 : 8.5);
+      const s = (h.platformS ?? h.s) / 100 - (h.end?.kind === 'stub' ? 0 : 8.5);
       const at = rowPath.rowWorld(bay, s, dir * rowPath.ROW_PLATFORM, { x: 0, z: 0 });
       me.body = { position: new THREE.Vector3(at.x, rowPath.rowY(bay, s) + 1.35, at.z) };
       calls.length = 0;

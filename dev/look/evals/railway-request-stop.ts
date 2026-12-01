@@ -6,6 +6,10 @@
 // train standing at the south outbound platform; player 2's once its engine lamp is lit.
 // BOOGLE_BOT_RANK=1 npm run look -- --players 2 --rail-seed trains-on --query shot=play \
 //   --eval dev/look/evals/railway-request-stop.ts --until window.__placeDone --hud --name request-stop
+const { RAIL_LINES, LINE2 } = (await import(
+  '/src/sim/railway-lines.ts' as string
+)) as typeof import('../../../src/sim/railway-lines.ts');
+const quarryMark = RAIL_LINES[LINE2]!.halts[1]!.s;
 const { makeBot } = (await import('/dev/look/bot.ts' as string)) as typeof import('../bot.ts');
 const { inspectRailway, lines, railRead, rw, trains } = (await import(
   '/dev/look/rail-read.ts' as string
@@ -83,7 +87,7 @@ background(
           const r = trains(rw())[k]!,
             t = view().trains[k]!;
           if (r.track === 0 && t.stopLamp && r.to === 1) served = k;
-          if (r.track === 1 && r.phase === 1 && Math.abs(t.along - 17400) < 600 && !passedDown.includes(k))
+          if (r.track === 1 && r.phase === 1 && Math.abs(t.along - quarryMark) < 600 && !passedDown.includes(k))
             passedDown.push(k);
         }
         return served >= 0;
@@ -98,7 +102,7 @@ background(
             k !== served &&
             o.track === 1 &&
             o.phase === 1 &&
-            Math.abs(t.along - 17400) < 600 &&
+            Math.abs(t.along - quarryMark) < 600 &&
             !passedDown.includes(k)
           )
             passedDown.push(k);
