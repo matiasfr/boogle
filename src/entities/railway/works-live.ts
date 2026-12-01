@@ -79,6 +79,7 @@ export async function createRailwayWorksLive(
   const guides = createStationGuides(adapter, owner);
   const routeGuides = createRouteGuides(owner, () => adapter.read.ready() && adapter.read.whole());
   const signal = createWorksSignal(owner, await islandGround());
+  let pennant: ReturnType<typeof signal> | undefined;
   const updateBoard = createWorksBoard(owner);
 
   let publication: Parameters<typeof roomWorks>[0] | undefined;
@@ -135,7 +136,7 @@ export async function createRailwayWorksLive(
     const forgeCalling =
       (work.site === 'boiler' && boiler(world).state === 'pedestal') ||
       (work.site === 'breaker' && worksRow(world).breaker === 1);
-    signal(work, forgeCalling, dt, restore);
+    pennant = signal(work, forgeCalling, dt, restore);
   }
   const install = createBoilerInstall(adapter, owner);
   const views = [
@@ -158,6 +159,10 @@ export async function createRailwayWorksLive(
     footPlaces: { works: works.rackSlot, pier: crossing.rackSlot, ring: railhead.rackSlot },
     /** The junctions these views draw (the railhead's J10, the greybox stack's J12), for turnout-blades.ts. */
     points: [...railhead.points, ...leg.points],
+    intakePennant(frame: string) {
+      const site = frame === 'F1' || frame === 'F2' ? 'forge' : frame;
+      return current?.site === site && pennant?.visible ? pennant.position : undefined;
+    },
     crossingInspect: () => crossing.inspect().crossingView,
     restore() {
       updateSignal(0, true);

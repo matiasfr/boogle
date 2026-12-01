@@ -138,13 +138,14 @@ export function createWorksSignal(owner: OwnedView, island: IslandGround) {
       elapsed = restore || site === null ? 2 : 0;
       site = work.site;
     }
-    flag.visible = !work.done;
-    plume = flag.visible && !forgeCalling;
+    flag.visible = !work.done && work.site !== 'wake'; // The axe giver carries the wake marker.
+    plume = !work.done && !forgeCalling;
     elapsed = Math.min(2, elapsed + dt);
     clock += dt * (reducedMotion ? 0.3 : 1);
     mesh.count = 0;
-    if (fading && elapsed < 2 && flag.visible) draw(previous, 1 - elapsed / 2, oldHeight);
+    if (fading && elapsed < 2 && !work.done) draw(previous, 1 - elapsed / 2, oldHeight);
     if (plume) draw(flag.position, elapsed / 2, height, elapsed / 2);
     mesh.instanceMatrix.needsUpdate = true;
+    return flag;
   };
 }
