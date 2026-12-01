@@ -33,6 +33,7 @@ import {
   trainDir,
   trainWakeAt,
   trainRequestable,
+  trainEngineEra,
   type RailTrain,
 } from '../../sim/railway-train.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS, RAIL_HALTS } from '../../sim/railway-lines.ts';
@@ -1727,6 +1728,7 @@ export async function createRailwayTrains(
         // Inspection reports the running line and its matching along coordinate.
         line: trackLine(tr.slot),
         ...trainRow(adapter.read.world(), tr.slot),
+        era: trainEngineEra(tr.slot, trainRow(adapter.read.world(), tr.slot).boiler),
         along: trainAlong(trainRow(adapter.read.world(), tr.slot), trackLine(tr.slot), clock),
         cars: carsOf(tr).map((c) => ({
           role:
