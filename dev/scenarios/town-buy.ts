@@ -23,7 +23,7 @@ export default {
   about: 'one shared plot purchase, late join construction and occupied footprint',
   async run(t: T) {
     const label = 'town-choice-race';
-    if (t.dataDir) await writeRailSeed(t.dataDir, label, 'house-ready');
+    if (t.dataDir) await writeRailSeed(t.dataDir, label, 'house-ready', 1000); // The full suite shares the stack's room store.
     const A = await t.open({
       name: 'Buyer',
       ...(t.dataDir ? { room: label } : { query: 'from=house-ready' }),
@@ -72,7 +72,8 @@ export default {
     await B.page.reload();
     await enterGame(B.page, 180000, 'Partner');
     await B.waitFor(`window.boogle?.me?.body && window.boogle.sync.worldStatus().ready`);
-    await B.eval(stand(2));
+    // The Seed Shed waits while a visitor stands at its former board.
+    await B.eval(`const {teleport}=await import('/src/physics/engine.ts'); teleport(window.boogle.me.body,897,19,28);`);
     const late = await B.eval<Snapshot>(read);
     await B.motion('reload-build', { frames: 8, seconds: 2 });
     t.check('reload retains purchase tick', late.plots[0]!.at === bought.plots[0]!.at, JSON.stringify(late));
@@ -93,8 +94,10 @@ export default {
     );
     const after = await A.eval<Snapshot>(read);
     t.check(
-      'occupant moved from footprint',
-      Math.hypot(after.pos.x - inside.pos.x, after.pos.z - inside.pos.z) > 1,
+      'the walk-in house finishes with its occupant standing safely inside',
+      after.plots[0]!.state === 'done' &&
+        Math.hypot(after.pos.x - inside.pos.x, after.pos.z - inside.pos.z) < 0.5 &&
+        Math.abs(after.pos.y - inside.pos.y) < 0.75,
       JSON.stringify({ inside, after }),
     );
     await A.key('KeyW', 1000);
