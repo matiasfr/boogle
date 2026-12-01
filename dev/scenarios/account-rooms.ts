@@ -130,6 +130,16 @@ export default {
     // 1. Room isolation.
     const a = await t.open({ name: 'store-A', query: 'from=house-ready', hud: true, trace: false });
     const roomR = new URL(a.page.url()).searchParams.get('room')!;
+    const landed = await a.waitFor(
+      `(async () => {
+      const { jumpOf } = await import('/src/world/railway-jump.ts');
+      const { returnSettle } = await import('/src/place/return-settle.ts');
+      const p = window.boogle.me.body.position, at = jumpOf('house-ready').land;
+      return !returnSettle.pending() && Math.hypot(p.x - at.x, p.z - at.z) < 3 && window.boogle.me.coyote > 0;
+    })()`,
+      { timeout: 60000 },
+    );
+    if (landed < 0) throw new Error('The house-ready arrival never settled');
     const carried = await chop(a, 2);
     const a1 = (await digest(a))!;
     t.check(
@@ -237,6 +247,7 @@ export default {
     const roomX = `acct-expiry-${tag}`;
     const x = await t.open({ name: 'expiry', room: roomX, hud: true, trace: false });
     const xPin = (await x.eval(`${ACC} return await A.saveAccountPin();`)) as string;
+    await arrive(x, roomUrl(x, roomX)); // Boot confirms and stores the promoted account before the expiry case.
     const x0 = await x.eval(STATUS);
     if (!t.dataDir) t.check('expired session: needs the local stack’s data directory (no --url)', false);
     else {
