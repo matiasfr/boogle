@@ -55,6 +55,8 @@ Starts when efforts 1 to 9 have landed, or on his word.
 
 **Started 30 November on his word** ("sounds good I like the designs. i'll take your latest picks/opiniions. Let's keep our own engine for now."), on efforts 1 to 8. Effort 9 leaves the sprint: the in-house engine is kept ([owner call](../agents/owner-calls.md#engine-first)), so the Becsy package, runtime and probes are taken out of the tree first, and the frozen predecessor fixtures and its three test fixes stay. GitHub’s main had not moved (step 1 is a no-op). Steps 2 and 4 run as one job, with step 3’s four reviewers beside it; steps 5 and 6 follow once the suites are green, the bot run alone on the machine.
 
+**The ship’s gate, his word later the same day:** "ship the sprint when the checkpoint is green". The checkpoint is the suites job’s final run of the full check, the server suite, `test:net` and the 33 scenarios on one pinned commit (the seven scenarios that also fail on GitHub’s `57e90eb5f` are recorded as older faults, not gates). Orchestrator’s reading: step 8 follows the green checkpoint directly, and steps 5 and 6 (the acceptance bot run and the looks) no longer hold the ship; they are taken after it on the shipped commit, and anything they find ships as a fix.
+
 1. Merge GitHub’s main into the local main if anything landed there.
 2. Regenerate the fixtures once and take one world bump (v99 to v100).
 3. Independent reviews of everything `npm run review-stamp` marks `review` across the whole range, split by effort and run side by side, one round each.
