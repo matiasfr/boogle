@@ -2,7 +2,7 @@
 
 Open **Kit ? Crease bullet train**. The stage draws the actual GLB. The crew door slides for the standing view, and the seated view places Buddy behind the front glass. The `engineView` values are `turntable`, `standing`, `seated`, `compare` and `coastliner`. The `livery` values are `pearl`, `boogle`, `lagoon` and `night`. The named body and stripe paint regions are defined in engine-bullet.json. The cheek facet follows the body colour in every livery. The copper edge stays copper.
 
-[Concept and built model](../engine-eras/bullet/match.png) · [Four liveries](../engine-eras/bullet/liveries.png) · [All inspection and stage stills](../engine-eras/bullet/).
+[Concept and built model](../engine-eras/bullet/match.png) Â· [Four liveries](../engine-eras/bullet/liveries.png) Â· [All inspection and stage stills](../engine-eras/bullet/).
 
 ## Reference and build
 
@@ -18,8 +18,8 @@ Broad flat panels form the crown and cheeks. The windscreen and flush lamps are 
 
 The decoded asset measures **11.800 m long, 2.554 m wide over the handles, 2.980 m high**. The body alone is 2.50 m wide and the tip extends 3.54 m ahead of the front bogie pivot.
 
-- The 15.70 × 3.20 m Roundhouse bridge fits a single unit. Centred, it clears each end by 1.95 m and each side by 0.323 m.
-- The works bay is 11.00 m deep, 0.80 m too short. The 3.60 × 4.60 m door clears the body.
+- The 15.70 Ã— 3.20 m Roundhouse bridge fits a single unit. Centred, it clears each end by 1.95 m and each side by 0.323 m.
+- The works bay is 11.00 m deep, 0.80 m too short. The 3.60 Ã— 4.60 m door clears the body.
 - At Home line 1 the stop is s = 14 m. Keeping A's rear coupling point at s = 16.20 m puts this nose at 28.00 m. The 18 m deck ends at 20.77 m, so the nose overruns by 7.23 m. These are static measurements from table-bridge.ts, rotunda.ts, cars.ts and home-station.ts. Placement and boarding physics belong to wiring.
 
 ## Inspection

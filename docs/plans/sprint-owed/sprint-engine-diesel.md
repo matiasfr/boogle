@@ -4,7 +4,7 @@
 
 Open **Kit ? Coastliner diesel**. The viewer defaults to Coast teal with a saffron chevron. Select the whole asset with `/character/?asset=engine-diesel`. The viewer accepts `dieselView=turn|standing|seated|compare` and `livery=coast|boogle|night|alpine`. The Spin control turns the assembly. The two named vertex-colour regions are `paint_body` and `paint_stripe`. The doors slide independently and the two bogies have their own centres. The driver sits up front, facing +Z. Round two is viewer-only.
 
-The Siemens Charger's faceted nose informed the brow and lamp placement. The Stadler Class 68 informed the stance, enclosed engine room and radiator bank. The starting game still was `docs/plans/cutscenes-for-everyone/boiler-show-train.png`. The generated study shows more axles in its side view than in its perspective view. The recipe uses two axles per bogie and two roof fans. A taller rear exhaust stays visible above the roof. The seat top is 1.95 m above the rail. The doorway is 1.08 m wide with 1.79 m above its 1.35 m floor. The back drawbar sits at 0.52 m and the wheels run at ±0.50 m.
+The Siemens Charger's faceted nose informed the brow and lamp placement. The Stadler Class 68 informed the stance, enclosed engine room and radiator bank. The starting game still was `docs/plans/cutscenes-for-everyone/boiler-show-train.png`. The generated study shows more axles in its side view than in its perspective view. The recipe uses two axles per bogie and two roof fans. A taller rear exhaust stays visible above the roof. The seat top is 1.95 m above the rail. The doorway is 1.08 m wide with 1.79 m above its 1.35 m floor. The back drawbar sits at 0.52 m and the wheels run at Â±0.50 m.
 
 ### Size and facilities
 
