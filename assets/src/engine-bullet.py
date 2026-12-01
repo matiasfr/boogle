@@ -166,9 +166,18 @@ for a,b in zip(stations,stations[1:]):
                 inner=[mapped(outer,u,v) for u,v in [(.04,v0),(.95,v0),(.95,v1),(.04,v1)]]
                 surround(node,outer,inner,frame)
                 face('canopy',inner,glass)
-            elif a[0]==4.0 and k==9:
-                # Inboard on the upper cheek, with the point aimed at the tip.
-                inset(quad,node,[(.035,.01),(.55,.035),(.94,.63),(.32,.49)],color,rect(.12,.19),node,'fff1c9')
+            elif a[0] in (4.0,5.08) and k==8:
+                # The lens crosses the panel break where the tip turns inward.
+                # Split the surround and glass at that edge to keep both flush.
+                aft = a[0]==4.0
+                outline = ([(.52,.19),(1,.22),(1,.71),(.32,.67)] if aft else
+                           [(0,.22),(.75,.27),(.39,.74),(0,.71)])
+                ring=[mapped(quad,u,v) for u,v in outline]
+                surround(node,quad,ring,color)
+                start,end=(.12,1) if aft else (0,.84)
+                lens=[mapped(ring,u,v) for u,v in [(start,.17),(end,.17),(end,.83),(start,.83)]]
+                surround(node,ring,lens,frame)
+                face(node,lens,'fff1c9')
             else: face(node,quad,color)
 
 # Right and left strips run in opposite order around the body.
