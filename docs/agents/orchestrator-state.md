@@ -11,7 +11,6 @@ The one record of who is running what, and what the eight-job limit is counted f
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
 | Sprint model: the crease bullet’s headlights moved back out and down to the concept’s position, on his "yes sounds good" (30 November); the windscreen and cheeks stand (`a5aa2804d`) | Engine eras | codex/sprint-bullet-crease-3 | the orchestrator session, the diesel builder’s thread, Codex Astra high | 2026-12-01 01:04 | modelling; one repair at most |
-| Sprint model: the wedge electric back on the same word: the concept’s darker framed windscreen, a real framed crew door, a layered side so it reads as an express | Engine eras | codex/sprint-electric-wedge-2 | the orchestrator session, the cargo engine builder’s thread, Codex Astra high | 2026-12-01 00:58 | modelling; at most two repairs |
 | Sprint end, steps 2 and 4: one world bump (v99 to v100), fixtures once, then the full check, the server suite, `test:net` and the scenarios; fixes upkeep failures, reports rule faults by effort | The sprint | codex/sprint-end-suites | the orchestrator session, Codex Astra high | 2026-11-30 23:07 | running; the first full test run of the sprint |
 
 ## Where the work stands
