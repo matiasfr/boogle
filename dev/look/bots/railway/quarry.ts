@@ -12,7 +12,7 @@ import { CART_PHASE } from '../../../../src/sim/railway-cart.ts';
 import { splitRockToCrossing } from '../railway-works.ts';
 import { LINE2_FORGE, LINE2_STATIONS, RAILS } from '../../../../src/sim/railway-line2-layout.ts';
 import { YOKE_VERB } from '../../../../src/entities/railway/reward-data.ts';
-import { HOME_APRON, walkQuarryRail } from './navigation.ts';
+import { HOME_APRON, crossToQuarry, walkQuarryRail } from './navigation.ts';
 import type { playOpening } from './opening.ts';
 import { boilerToPier } from './pier.ts';
 import { seaToFarHead } from './sea.ts';
@@ -297,13 +297,7 @@ export async function playLineTwo(
   // Q2 and Q3: logs from the depot rack by the frame, rails from the forge by hand.
   const viaTrack = async (frameAt: { x: number; z: number }) => {
     // Q3's frame is across the gorge: walk the finished Q2 trestle.
-    const start = qAt(10);
-    await walk(start.x + layout.ORIGIN.x, start.z, 1);
-    // The depot cart runs this track too and would shove a walker off the trestle: set out while it is on line one
-    // (home, resting or loading at the camp), which leaves it at least a leg's run behind.
-    const home = [CART_PHASE.HOME, CART_PHASE.REST, CART_PHASE.LOAD] as number[];
-    await until(() => home.includes(R.cart(R.rw()).phase), 'the cart is off the quarry track', CART_MS);
-    await walkQuarry(10, 112);
+    await crossToQuarry(bot, CART_MS);
     // The parked machine fills the track's end (its rear is at 114 m): step off on the frame's side, clear of its
     // body. Aim 3 m on, at the up track's bed: square off the abutment at 112 m the ground between the two beds dips
     // 0.7 m, a pocket a walker without a jump can't step out of sideways (the double formation, 10 November).
