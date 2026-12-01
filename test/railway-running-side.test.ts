@@ -7,7 +7,7 @@ import { RAIL_HALTS, haltPlatform } from '../src/sim/railway-lines.ts';
 import { ask, at, idOf, valid } from './helpers/railway-running-side.ts';
 import { railTick } from './helpers/rail.ts';
 
-const quarrySouth = { x: 108132, z: 4114, y: 2502, reach: 1160 },
+const quarrySouth = { x: 107672, z: 4147, y: 2502, reach: 1250 },
   quarryNorth = { x: 106912, z: 3135, y: 2502, reach: 1160 },
   farEast = { x: 136361, z: -16353, y: 2502, reach: 1260 },
   farWest = { x: 135850, z: -17195, y: 2502, reach: 1260 };
@@ -43,8 +43,8 @@ test('Far Head uses the east platform at the end, then east outbound and west ho
 });
 
 test('the Pier keeps homeward service on its boarding side when Q7 opens the Railhead', () => {
-  const east = { x: 140549, z: -35859, y: 2502, reach: 1260 },
-    west = { x: 139565, z: -35815, y: 2502, reach: 1260 };
+  const east = { x: 140566, z: -35484, y: 2502, reach: 1575 },
+    west = { x: 139581, z: -35441, y: 2502, reach: 1575 };
   assert.deepEqual(haltPlatform(idOf('Pier'), -1, 0, true), east, 'the terminal still boards east before Q7');
   assert.equal(ask(at('q6-done'), 'Pier', -1, east), true);
   assert.deepEqual(haltPlatform(idOf('Pier'), -1), west, 'after Q7 the homeward track boards west');

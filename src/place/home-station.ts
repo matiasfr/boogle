@@ -118,6 +118,8 @@ export const ISLAND_A = {
   deck1: A0 + ISLAND.apron + ISLAND.headRamp + ISLAND.deck,
   foot: A0 + ISLAND.apron + ISLAND.headRamp + ISLAND.deck + ISLAND.endRamp,
 };
+// The early kerb outlines the original island until the cart retires and the full train deck drops in.
+export const KERB_FOOT = ISLAND_A.deck0 + 18 + ISLAND.endRamp;
 /** The island's centreline, across. */
 export const ISLAND_C = ROAD_GAP / 2;
 

@@ -171,11 +171,11 @@ export function railwayTrainService() {
       ]),
     );
     // LINE_HALTS keeps v25's one platform a halt: today's, the down track's; the Pier's east of it since v27 (call 53).
-    const pier = { name: 'Pier', line: 1 as const, s0: 719, s1: 741, lat: 2.9, stop: 3 };
+    const pier = { name: 'Pier', line: 1 as const, s0: 711.5, s1: 741, lat: 2.9, stop: 3 };
     LINE_HALTS.slice(0, 6).forEach((h, k) => {
       const spec = k < HALTS.length ? HALTS[k]! : pier,
         line = LINKS[spec.line]!.line,
-        s = (spec.s0 + spec.s1) / 2;
+        s = (spec.s0 + spec.s1) / 2 - ('island' in spec && spec.island ? 4 : 0);
       const q = { x: 0, z: 0, ux: 0, uz: 0 };
       lineAt(line, s, q);
       const x = (ORIGIN.x + q.x - q.uz * spec.lat) * 100;

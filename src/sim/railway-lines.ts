@@ -554,7 +554,7 @@ export const RAIL_LINES: readonly RailLineDef[] = [
         name: 'Quarry',
         s: 16500,
         opens: -1,
-        platforms: [{ x: 107672, z: 4147, y: 2502, reach: 1560 }, QUARRY_UP],
+        platforms: [{ x: 107672, z: 4147, y: 2502, reach: 1250 }, QUARRY_UP],
       },
       // The end until Q6 opens the pier: a facing crossover at s 490-512 m turns trains onto the down track.
       {

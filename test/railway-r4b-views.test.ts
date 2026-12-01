@@ -80,7 +80,7 @@ test("the shape's railheads are RING_HEAD's, and its fixtures stand where the si
       ringAt(u - (PLATFORM.len * 100) / 2, 405),
     );
     assert.equal(h.platform.y, ringDeckY(u - (PLATFORM.len * 100) / 2) + PLATFORM.up * 100);
-    // The stub's merge is 30 m short of the end, the crossover the 20 m before it.
+    // The stub's merge is 36 m short of the end, the crossover the 20 m before it.
     assert.equal(h.mergeCm / 100 - RING_S, headU(k) - MERGE_BACK);
     assert.deepEqual(crossoverSpan(headU(k)), [headU(k) - MERGE_BACK - 20, headU(k) - MERGE_BACK]);
     // The buffer's face is 1.8 m short of the end (the sim's stop is 10 m short; the nose stops 2 m short of the face).

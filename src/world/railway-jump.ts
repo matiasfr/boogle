@@ -46,7 +46,7 @@ function near(anchor: Cm, dx: number, dz: number, y: number, toward: Cm | number
   return { x, y, z, yaw: Math.round(yaw * 1000) / 1000 };
 }
 
-/** The Pier's three landings (call 57, v27): the east platform's south end, s 720.5 m, lat +2.9 (the path point plus
+/** The Pier's three landings (call 57, v27): the east platform's south end, s 713 m, lat +2.9 (the path point plus
  * 2.9 m east, worked from Place's line), on its deck (rail 24.3 m + 0.72), facing the crossing; the spots before v27
  * (lat +3 and +4 on the apron) are inside the platform and the rack. R4a draws the platform: until then this lands
  * 0.7 m above the apron and drops onto it. */

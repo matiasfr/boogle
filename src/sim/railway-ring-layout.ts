@@ -113,9 +113,8 @@ function railheadRamp(uh: number): RingRamp {
 }
 
 /** Each row is a railhead: k = bents footed past bent 6 (0..7), at u 120 + 20 k m. `s` is where a train stands at the
- * end stop: its consist's reference 10 m short of the railhead, so the engine's nose (reference + 6.2 m) stops at
- * about u - 3.8, 2 m short of the buffer's face (u - 1.8), and the wagon stands by the rack (u - 17.4 against
- * u - 18); its stub merges 20 m short of it. */
+ * end stop: its consist's reference 16 m short of the railhead to clear the buffer with a modern engine.
+ * The stub merges 20 m before that stop so the longest coach train stands entirely on the straight. */
 export const RING_HEAD: readonly {
   u: number;
   s: number;
@@ -138,7 +137,7 @@ export const RING_HEAD: readonly {
   return {
     u,
     s,
-    mergeCm: RING_S_HEAD + u - 3000,
+    mergeCm: s - 2000,
     platform: on(-1250, 405, 1260),
     rack: on(-1800, 480, 400),
     jib: on(-300, 360, 500),

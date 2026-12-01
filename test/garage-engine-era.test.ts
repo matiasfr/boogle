@@ -21,12 +21,12 @@ test('the garage offers the electric whole-body fit when Ring steel comes home',
 });
 
 test('each garage body has two independently rolling wheelsets on each steering truck', () => {
-  for (const [era, trucks] of [
-    ['diesel', ['bogie_front', 'bogie_rear']],
-    ['electric', ['electric_bogie_front', 'electric_bogie_rear']],
-    ['bullet', ['bogie_1', 'bogie_0']],
+  for (const [asset, trucks] of [
+    [new URL('../assets/built/engine-diesel.glb', import.meta.url), ['bogie_front', 'bogie_rear']],
+    [new URL('../assets/built/engine-electric.glb', import.meta.url), ['electric_bogie_front', 'electric_bogie_rear']],
+    [new URL('../assets/built/engine-bullet.glb', import.meta.url), ['bogie_1', 'bogie_0']],
   ] as const) {
-    const nodes = glbNodes(readFileSync(new URL('../assets/built/engine-' + era + '.glb', import.meta.url)));
+    const nodes = glbNodes(readFileSync(asset));
     for (const truck of trucks) {
       assert.ok(nodes.includes(truck));
       for (const axle of [1, 2]) assert.ok(nodes.includes(truck + '_axle_' + axle));

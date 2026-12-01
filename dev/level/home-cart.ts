@@ -9,6 +9,7 @@ import {
   ISLAND,
   ISLAND_A,
   ISLAND_C,
+  KERB_FOOT,
   LEG,
   PROPS,
   ROAD2_S,
@@ -204,9 +205,9 @@ export function checkHomeCart(options: { stop?: number; obstacle?: (id: string, 
   }
   for (const [name, recorded] of [
     ['players deck start', 14.34671419114904],
-    ['players deck end', 0.45328580885095704],
+    ['players deck end', 8.453285808850957],
     ['coach deck start', 10.946714191149042],
-    ['coach deck end', 4.15328580885096],
+    ['coach deck end', 12.15328580885096],
   ] as const)
     pin(name, metrics.find((m) => m.name === name)!.value, recorded);
   for (const o of obstacles) {
@@ -218,6 +219,10 @@ export function checkHomeCart(options: { stop?: number; obstacle?: (id: string, 
         ? 'docs/plans/rider-coach.md Home on merit: every car to platform edge 0.55 by design'
         : 'docs/plans/rider-coach.md R1b: static set clearance 0.25 m',
     );
+    const earlyMid = axisPoint((BUFFERS[0] + KERB_FOOT) / 2, ISLAND_C);
+    const operatingObstacle = o.id === 'island and ramps'
+      ? box(earlyMid.x, earlyMid.z, yaw, ISLAND.width / 2, (KERB_FOOT - BUFFERS[0]) / 2)
+      : o;
     let gap = Infinity;
     // Sample at 0.25 m plus exact joins and end points.
     const end = CART_ROAD.forgeCm / 100 + 120;
@@ -228,7 +233,7 @@ export function checkHomeCart(options: { stop?: number; obstacle?: (id: string, 
         p = cartRoadAt(s, LINES),
         a = cartRoadAt(Math.max(0, s - 1.1), LINES),
         b = cartRoadAt(s + 1.1, LINES);
-      gap = Math.min(gap, deckGap(box(p.x, p.z, Math.atan2(b.x - a.x, b.z - a.z), CART.hx, CART.hz), o));
+      gap = Math.min(gap, deckGap(box(p.x, p.z, Math.atan2(b.x - a.x, b.z - a.z), CART.hx, CART.hz), operatingObstacle));
     }
     minimum(`operating/${o.id}`, gap, 0.25, 'docs/plans/rider-coach.md R1b: operating static set clearance 0.25 m');
   }

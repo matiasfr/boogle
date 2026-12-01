@@ -1240,6 +1240,6 @@ export const LIVE_SECOND_TRACK: readonly SecondTrack[] = [
   {
     line: 1,
     side: -1,
-    clashes: [{ fromCm: 400, toCm: 2400, reason: 'the Village, line 2 platform', otherFree: true }],
+    clashes: [{ fromCm: 400, toCm: 3200, reason: 'the Village, line 2 platform', otherFree: true }],
   },
 ];

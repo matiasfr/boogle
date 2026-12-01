@@ -82,14 +82,14 @@ test('the predecessor tune stream preserves receipts, revision, mirror and check
 
 test('replay the guided cave fit and the competing two-table cargo orders across restores', () => {
   const seed = buildSeedWorld('quay-garage');
-  assert.deepEqual([seed.t, seed.w.hash()], [29920, 291597412]);
+  assert.deepEqual([seed.t, seed.w.hash()], [29877, 3317693980]);
   for (const [wait, pid, op, fields, result, hash, steel] of [
-    [0, 'a', 'rail.bring', { site: 0, line: 4, revision: 0 }, 1, 786245988, 12],
-    [60, 'b', 'rail.install', { site: 0, line: 4, part: 5, revision: 0 }, 0, 619638607, 12],
-    [0, 'a', 'rail.install', { site: 0, line: 4, part: 6, revision: 0 }, 1, 2571261266, 11],
-    [0, 'b', 'rail.install', { site: 0, line: 4, part: 6, revision: 0 }, 0, 643749912, 11],
-    [120, 'b', 'rail.install', { site: 1, line: 1, part: 7, revision: 1 }, 1, 2461599840, 9],
-    [0, 'a', 'rail.install', { site: 0, line: 1, part: 7, revision: 1 }, 0, 2519281370, 9],
+    [0, 'a', 'rail.bring', { site: 0, line: 4, revision: 0 }, 1, 2528093404, 12],
+    [60, 'b', 'rail.install', { site: 0, line: 4, part: 5, revision: 0 }, 0, 3389271351, 12],
+    [0, 'a', 'rail.install', { site: 0, line: 4, part: 6, revision: 0 }, 1, 3299002714, 11],
+    [0, 'b', 'rail.install', { site: 0, line: 4, part: 6, revision: 0 }, 0, 1766143424, 11],
+    [120, 'b', 'rail.install', { site: 1, line: 1, part: 7, revision: 1 }, 1, 4272296135, 9],
+    [0, 'a', 'rail.install', { site: 0, line: 1, part: 7, revision: 1 }, 0, 833443721, 9],
   ] as const) {
     advance(seed, wait);
     assert.equal(act(seed, pid, op, fields), result);

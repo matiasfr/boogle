@@ -3,7 +3,7 @@
 import { pathToFileURL } from 'node:url';
 import { consistOf, consistBounds } from '../../src/entities/railway/cars.ts';
 import { deckGap } from '../../src/entities/railway/car-spacing.ts';
-import { LINE2, RAIL_LINES, TRAIN_EXTENT, railEnd } from '../../src/sim/railway-lines.ts';
+import { LINE2, RAIL_LINES, TRAIN_EXTENT, BULLET_EXTENT, railEnd } from '../../src/sim/railway-lines.ts';
 import { RING_END, RING_HALT, RING_HEAD, RING_S_HEAD, RING_GAP } from '../../src/sim/railway-ring-layout.ts';
 import { TRAIN } from '../../src/sim/railway-train.ts';
 import { OFFSET_HALTS, CROSSING_WIDTH, FORMATION } from '../../src/place/layout.ts';
@@ -42,7 +42,7 @@ export function checkCoachAudit() {
       end = h.end!;
     row(
       `Line ${line + 1} Home held tail/block edge`,
-      (end.signalCm - TRAIN_EXTENT.behindCm - end.edgeCm) / 100,
+      (end.signalCm - BULLET_EXTENT.behindCm - end.edgeCm) / 100,
       0,
       0,
       'railway-install: held tail clears near block',
@@ -51,7 +51,7 @@ export function checkCoachAudit() {
       `Line ${line + 1} Home signal/stop`,
       (end.signalCm - h.s) / 100,
       TRAIN.sepCm / 100,
-      line === LINE2 ? 48.45 : 58.1,
+      line === LINE2 ? 52.85 : 62.5,
       'railway-install: signal at least sepCm past stop',
     );
   }
@@ -64,15 +64,15 @@ export function checkCoachAudit() {
     'audit: shared reservation, no physical-tail minimum',
   );
   const q = at('Quarry').s / 100;
-  row('Quarry tail/Home block', q - tail - halts[0]!.end!.edgeCm / 100, 1, 103.9, 'railway-install: middle stop');
+  row('Quarry tail/Home block', q - tail - halts[0]!.end!.edgeCm / 100, 1, 94.9, 'railway-install: middle stop');
   row(
     'Quarry tail/planks',
     q - tail - OFFSET_HALTS[0]!.crossS - CROSSING_WIDTH / 2,
     0,
-    9.9,
+    0.9,
     'rail-network: crossing obstacle',
   );
-  row('Quarry nose/gate', GATES.quarry.s - 0.45 - q - nose, 0, 3.35, 'rail-network: gate obstacle');
+  row('Quarry nose/gate', GATES.quarry.s - 0.45 - q - nose, 0, 12.35, 'rail-network: gate obstacle');
   const fh = at('Far Head').s / 100,
     merge = FORMATION.quarry.crossover![1];
   row(
@@ -118,7 +118,7 @@ export function checkCoachAudit() {
     'Pier drawn nose/parked layer',
     734.4 - pier - 6.7,
     1,
-    1.2,
+    8.7,
     'rider-car-fit §4: parked layer, long-engine drawn nose',
   );
   for (const [i, h] of RING_HEAD.entries())
@@ -137,7 +137,7 @@ export function checkCoachAudit() {
     'First railhead tail/Q7 deck',
     (RING_HEAD[0]!.s - RING_S_HEAD) / 100 - tail,
     0,
-    93.9,
+    87.9,
     'railway-r4b-views: whole train on deck',
   );
   const u = RING_END.u / 100;
@@ -148,8 +148,8 @@ export function checkCoachAudit() {
   row('Ring nose/buffers', RING_END.bufferU / 100 - u - nose, 14.7, 23.4, 'ring.ts');
   row('Ring nose/platform', RING_HALT.u1 / 100 - u - nose, 0, 8.4, 'ring.ts');
   const signal = at('Ring Island').end!.signalCm / 100;
-  row('Ring held tail/hinge', signal - tail - (RING_S_HEAD + RING_GAP.hinge) / 100, 20, 93.7, 'ring.ts');
-  row('Ring held tail/last Railhead', signal - tail - RING_HEAD[7]!.s / 100, TRAIN.sepCm / 100, 120.7, 'ring.ts');
+  row('Ring held tail/hinge', signal - tail - (RING_S_HEAD + RING_GAP.hinge) / 100, 20, 83.9, 'ring.ts');
+  row('Ring held tail/last Railhead', signal - tail - RING_HEAD[7]!.s / 100, TRAIN.sepCm / 100, 116.9, 'ring.ts');
   const gorge = at('High Gorge');
   const stackSignals = RAIL_LINES[LINE2]!.signals!.filter((s) => s < gorge.s);
   for (const [k, sig] of stackSignals.entries())
@@ -157,7 +157,7 @@ export function checkCoachAudit() {
       `Stack signal ${k + 1} held tail/passed stop (report only)`,
       (sig - at(`Stack head ${k + 1}`).s) / 100 - tail,
       null,
-      -6.1,
+      -0.1,
       'audit: no clearance minimum; sepCm protects trains',
     );
   const crossEnd = (gorge.end!.mergeCm + RING_END.cross.u1 - RING_END.cross.u0) / 100;
@@ -205,14 +205,14 @@ export function checkCoachAudit() {
     const value = h.s / 100 - tail - held - nose;
     const pin =
       h.name === 'Far Head'
-        ? 17.9
+        ? 27.7
         : h.name === 'Pier'
-          ? 174.4
+          ? 176.7
           : h.name === 'Ring Island'
-            ? 40.3
+            ? 50.1
             : h.name === 'High Gorge'
-              ? 22.3
-              : 23.9;
+              ? 32.1
+              : 33.7;
     row(`${h.name} terminal follower nose/standing tail`, value, 0, pin, 'railway-trains.ts: endBlocks');
   }
   row(

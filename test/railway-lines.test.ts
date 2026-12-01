@@ -177,7 +177,7 @@ test("line 2 keeps its halt order and pinned platforms after Home's move", () =>
   assert.equal(head.s, RING_HEAD[0]!.s);
   assert.deepEqual(head.platforms, [RING_HEAD[0]!.platform, RING_JOINT_UP]);
   assert.equal(head.brake, RING_END_BRAKE_CMS2 / 100);
-  assert.deepEqual(head.end, { kind: 'stub', mergeCm: 83200, edgeCm: 81200, signalCm: 79400 });
+  assert.deepEqual(head.end, { kind: 'stub', mergeCm: 82600, edgeCm: 80600, signalCm: 78800 });
   // Ring Island: the crossover on the Way, the buffers 15 m on.
   const island = halts[5]!;
   assert.equal(island.s, RING_END.s);

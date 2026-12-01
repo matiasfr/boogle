@@ -798,16 +798,17 @@ export function railwayTrainsRing() {
   });
 
   test("on the rivet a train past the railhead stub's turnout turns back; one short stops there once and runs on", () => {
+    const before = line2Stops(7, 7),
+      joined = line2Stops(7, 7, true),
+      threshold = endBlocks(V, before)[1].from - TRAIN_EXTENT.aheadCm;
     for (const [from, turns] of [
       [90000, false],
-      [94379, false],
-      [94381, true],
+      [threshold - 1, false],
+      [threshold + 1, true],
       [97000, true],
     ] as const) {
-      const before = line2Stops(7, 7),
-        joined = line2Stops(7, 7, true);
       const f = new FixtureLine(before);
-      f.rows = [runRow(from, HEAD, 99200, 0), standingAt(before, 0, 0), standingAt(before, 1, 1)];
+      f.rows = [runRow(from, HEAD, before[HEAD]!, 0), standingAt(before, 0, 0), standingAt(before, 1, 1)];
       f.rows[0] = { ...f.rows[0]!, at: PIER };
       f.stops = joined;
       endMoved(f.io(), V, HEAD, 0);
@@ -858,7 +859,7 @@ export function railwayTrainsRing() {
           assert.ok(t < 2000);
           stepF(f, t);
         }
-        assert.equal(f.rows[0]!.from, 99200, 'stands at the railhead at bent 13');
+        assert.equal(f.rows[0]!.from, stops[HEAD], 'stands at the railhead at bent 13');
       }
     }
   });
@@ -1033,7 +1034,7 @@ export function railwayTrainsRing() {
     // A leg still bound for the Pier going up when it ends (endMoved short of the stub, held off every replan by a busy
     // railhead) stands at no halt, as at a signal: its arrival tick is the step's, so no replan runs first.
     f.rows = [{ ...runRow(70000, PIER, PIER_STOP_CM, 0), at: 2 }, standingAt(stops, 0, 0), standingAt(stops, 1, 1)];
-    f.rows[0] = { ...f.rows[0]!, depart: -trainLegTicks(2650) };
+    f.rows[0] = { ...f.rows[0]!, depart: -trainLegTicks(PIER_STOP_CM - 70000) };
     trainStepLine(f.io(), V, 0);
     const r = f.rows[0]!;
     assert.ok(

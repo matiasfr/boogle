@@ -13,7 +13,7 @@ import {
 import { LINKS, ORIGIN, FORMATION, offsetLat, lineSmoothAt, CART, pathLamps } from '../../src/place/layout.ts';
 import { legPoints, CROSSING, ROAD2_S } from '../../src/place/home-station.ts';
 import { frameBesideLine, stationColliders } from '../../src/place/spatial-station.ts';
-import { RAIL_LINES, TRAIN_EXTENT } from '../../src/sim/railway-lines.ts';
+import { RAIL_LINES, BULLET_EXTENT } from '../../src/sim/railway-lines.ts';
 const box = (x: number, z: number, yaw: number, hx: number, hz: number): Deck => ({
   x,
   z,
@@ -35,7 +35,7 @@ export function checkHomeSignals(signalShift = 0) {
     const data = LINKS[line]!,
       signal = RAIL_LINES[line]!.halts[0]!.end!.signalCm / 100 + signalShift;
     const name = `Home line ${line + 1} held at ${signal.toFixed(2)}`;
-    const tail = signal - TRAIN_EXTENT.behindCm / 100;
+    const tail = signal - BULLET_EXTENT.behindCm / 100;
     const c = consistOf({ line, wagon: line === 1, steel: line === 1 });
     const at = (s: number, o: { x: number; z: number }) => {
       const p = lineSmoothAt(data.line, s, { x: 0, z: 0, ux: 0, uz: 1 });
@@ -77,8 +77,8 @@ export function checkHomeSignals(signalShift = 0) {
     // Colliders remain after completion. Include feeder and rail rack, not only the frame posts.
     const frames =
       line === 0
-        ? [93.622721, 73.204917, 37.624265]
-        : [40.378443, 13.257593, 39.636117, 93.501693, 177.430852, 415.635251];
+        ? [89.222168, 68.863502, 33.261825]
+        : [41.794681, 16.608945, 36.946552, 90.448278, 174.863539, 413.542842];
     for (const [k, station] of data.stations.entries()) {
       const f = frameBesideLine(station, data.line, data.dir),
         colliders = stationColliders(f, 0, line === 1);
@@ -117,7 +117,7 @@ export function checkHomeSignals(signalShift = 0) {
       `${name}: whole train / swept cart leg`,
       clear,
       0.25,
-      line === 0 ? 11.617058 : 21.394727,
+      line === 0 ? 15.914412 : 24.746084,
       'home-cart.ts static clearance (stronger than R1a cart/train phase exclusion)',
     );
     if (line === 0) {
@@ -168,7 +168,7 @@ export function checkHomeSignals(signalShift = 0) {
     problems,
     rows,
     notes: [
-      'Signal marks are 72.10 / 70.10 m; 80.30 / 78.30 m are reserved nose limits. The whole reservation starts at 56 / 54 m, exactly beyond each turnout and line 1 cart leg.',
+      'Signal marks are 76.50 / 74.50 m. The whole reservation starts at 56 / 54 m, exactly beyond each turnout and line 1 cart leg.',
       'Line 1 has its full three-car consist on the ridge bridge approach/trestle; line 2 has the six-car long-boiler train on its bank/rising approach. Neither held train spans the Home foot crossing or spur points.',
       `Line 2 Home service mark ${ROAD2_S} m is distinct from its held signal. Cart and running trains are phase-exclusive (R1a).`,
     ],

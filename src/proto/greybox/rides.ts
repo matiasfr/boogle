@@ -59,8 +59,8 @@ export function workRides(ride: MapData['ride']): WorkRide[] {
       mps: ride.speed,
       startS: ride.boardS,
       legs: [
-        train(RAIL_LINES[LINE2]!.halts[0]!.s / 100, EAST.quarry - 4, 'Quarry stop'),
-        train(EAST.quarry - 4, EAST.headStop, 'Far Head stop'),
+        train(RAIL_LINES[LINE2]!.halts[0]!.s / 100, RAIL_LINES[LINE2]!.halts[1]!.s / 100, 'Quarry stop'),
+        train(RAIL_LINES[LINE2]!.halts[1]!.s / 100, EAST.headStop, 'Far Head stop'),
         train(EAST.headStop, E, 'Pier'),
       ],
     },

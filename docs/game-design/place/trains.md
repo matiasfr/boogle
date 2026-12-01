@@ -11,6 +11,8 @@ its first departure is at 33 s. Maps show only trains in service. Each live spee
 the platform steam, clank and toot; restoring a room settles the appearance without replaying that moment.
 Both home lines start with the 14 m/s steam engine. The free table fit changes them to the 20 m/s Coastliner diesel. A train waiting on the footing wagon takes its fit after coupling. Ring steel earns line 2 the silver electric at 25 m/s and its steel car. High Gorge opens the 30 m/s Pearl bullet with the same cars. Quick uses the electric and Strong uses the diesel. The room chooses the body from the fit each train has actually adopted at its depot. A rider already aboard keeps the same seat or a supported place on the train. A rider on the cab roof moves onto the new cab roof when the fit takes effect. The Pearl?s stepped nose supports a rider on each panel. The modern engines? wheels roll with distance travelled.
 
+At each of the eight Ring construction heads the stop stands 16 m from the railhead. The stub merges 20 m before the stop, leaving the full coach train 3.9 m beyond the points. At the Pier, the completed Q7 personal box stands where the log rack retired. The east ramp stays reachable from the plank crossing while a player opens the box.
+
 Q5 completion casts one communal boiler on the forge apron. An empty-backed player shoulders it and walks
 line one's finished track to fit it at the old camp locomotive. Accepted fitting starts the wake (rust clearing,
 steam and whistle) and drops five Local halts into place. These effects do not replay on restore. While the boiler is

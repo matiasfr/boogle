@@ -108,7 +108,7 @@ function railheadKnobs(k: number) {
   return knobs(p.x / 100, p.z / 100, (q.x - p.x) / d, (q.z - p.z) / d);
 }
 
-test("Camp's and the Pier's levers stand within 1.5 m of the platform's -s end and within the server's reach of its centre", () => {
+test("Camp and Pier levers keep their landward boarding marks within server reach", () => {
   for (const [row, name] of [
     [1, 'Camp'],
     [5, 'Pier'],
@@ -119,7 +119,7 @@ test("Camp's and the Pier's levers stand within 1.5 m of the platform's -s end a
       dz = lever.pos[2] - c.z;
     const along = dx * Math.sin(yaw) + dz * Math.cos(yaw),
       across = (dx * Math.cos(yaw) - dz * Math.sin(yaw)) * Math.sign(h.lat);
-    assert.ok(along < 0 && along + half <= 1.5 && along + half >= 1, `${name}: ${along + half} m from its -s end`);
+    assert.ok(along < 0 && Math.abs(along + half - (name === 'Pier' ? 8.9 : 1.4)) < 0.01, `${name}: ${along + half} m from its -s end`);
     // The boarding half: toward the rails from the centre line, 0.8 m in from the edge.
     assert.ok(Math.abs(hw - across - 0.8) < 1e-9, `${name}: ${hw - across} m from the boarding edge`);
     const id = RAIL_HALTS.findIndex((r) => r.name === name);
@@ -146,8 +146,8 @@ test("every halt's generated lever keeps 3 m between its knob's reach and every 
       assert.ok(gap >= CLEAR, `${lever.id} is ${gap.toFixed(2)} m clear of ${s.name}`);
     }
   }
-  // The tightest today (Far Head's second lever stood by Q6's frame at 3.3 to 3.9 m until it moved to its -s end).
-  assert.ok(least > 3.9 && least < 4, `the least clearance is ${least.toFixed(3)} m (${tight})`);
+  // Quarry's down lever is the nearest to the works rack.
+  assert.ok(Math.abs(least - 3.237) < 0.01, `the least clearance is ${least.toFixed(3)} m (${tight})`);
 });
 
 // Right-hand running (docs/plans/running-side.md, step 4): a second platform is the homeward train's, and its lever

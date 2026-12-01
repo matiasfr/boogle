@@ -148,7 +148,8 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
 
   // ---------------------------------------------------------------- the island: the apron and the kerb outline
   {
-    const { buffers, apron, foot } = home.ISLAND_A;
+    const { buffers, apron } = home.ISLAND_A;
+    const foot = home.KERB_FOOT;
     const half = home.ISLAND.width / 2,
       c = home.ISLAND_C;
     const pts = [at(buffers, c - half), at(buffers, c + half), at(apron, c - half), at(apron, c + half)];

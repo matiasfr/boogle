@@ -31,8 +31,8 @@ test('High Gorge and Wall head 5 levers offer both directions in the joined room
   const wall = catalog.RAIL_HALTS.find((h) => h.line === cave && h.name === 'Wall head 5')!;
   const wallId = catalog.RAIL_HALTS.findIndex((h) => h.line === catalog.LINE2 && h.name === wall.name);
   for (const dir of [-1, 1] as const) {
-    const at = rowPath.rowWorld(cave, wall.s / 100, -dir * rowPath.ROW_PLATFORM, { x: 0, z: 0 });
-    me.body = { position: new THREE.Vector3(at.x, rowPath.rowY(cave, wall.s / 100) + 1.35, at.z) };
+    const at = rowPath.rowWorld(cave, (wall.platformS ?? wall.s) / 100, -dir * rowPath.ROW_PLATFORM, { x: 0, z: 0 });
+    me.body = { position: new THREE.Vector3(at.x, rowPath.rowY(cave, (wall.platformS ?? wall.s) / 100) + 1.35, at.z) };
     calls.length = 0;
     for (const target of halt.targets()) target.run?.();
     assert.deepEqual(calls, [[wallId, dir]], `Wall head 5 direction ${dir}`);
