@@ -25,7 +25,7 @@ import { interactTarget } from '../../../src/player/hands.ts';
 import { pressJump, releaseJump } from '../../../src/entities/player/state.ts';
 import { RING_HALT, ringAt } from '../../../src/sim/railway-ring-layout.ts';
 import { RING_CROSSING } from '../../../src/entities/ring-island/state.ts';
-import { LINE2, RAIL_HALTS, WALL_LEG } from '../../../src/sim/railway-lines.ts';
+import { CARGO_SLOT, LINE2, RAIL_HALTS, WALL_LEG } from '../../../src/sim/railway-lines.ts';
 import { LINE_SLOTS } from '../../../src/sim/railway-trains.ts';
 import { TRAIN_PHASE } from '../../../src/sim/railway-train.ts';
 import { ROW_PLATFORM, rowWorld } from '../../../src/entities/railway/row-path.ts';
@@ -244,6 +244,7 @@ export async function legRoute({ bot, checkpoint }: LegRoute) {
       await untilTicks(
         () =>
           LINE_SLOTS[LINE2]!.every((slot) => {
+            if (slot === CARGO_SLOT) return true; // This beat counts the six passenger trains.
             const r = trains(rw())[slot]!;
             return r.phase !== TRAIN_PHASE.SHED && r.boiler === 2;
           }),
