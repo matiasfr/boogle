@@ -65,11 +65,22 @@ async function loadEngine(era: ModernEra) {
   glass.opacity = 0.57;
   glass.depthWrite = false;
   kit.scene.updateMatrixWorld(true);
-  if (era === 'cargo') {
-    // The model stores each axle about its own pivot, as a sibling of the truck.
-    for (const name of n.trucks) {
-      const truck = kit.scene.getObjectByName(name)!;
-      for (let i = 1; i <= 3; i++) truck.attach(kit.scene.getObjectByName(name + '_axle_' + i)!);
+  // Each truck turns about its kingpin. Its wheelsets roll about level axle pivots,
+  // independently of the quantized GLB meshes' scales and origins.
+  for (const [index, name] of n.trucks.entries()) {
+    const truck = new THREE.Group();
+    truck.name = 'pivot_' + name;
+    truck.position.z = spec.pivots[index === 0 ? 1 : 0];
+    kit.scene.add(truck);
+    truck.attach(kit.scene.getObjectByName(name)!);
+    for (let i = 1; i <= (era === 'cargo' ? 3 : 2); i++) {
+      const mesh = kit.scene.getObjectByName(name + '_axle_' + i)!;
+      const axle = new THREE.Group();
+      axle.name = 'wheel_pivot';
+      new THREE.Box3().setFromObject(mesh, true).getCenter(axle.position);
+      truck.worldToLocal(axle.position);
+      truck.add(axle);
+      axle.attach(mesh);
     }
   }
   const repaint = era === 'diesel' || era === 'electric';
@@ -117,7 +128,7 @@ export function engineBody(era: ModernEra) {
     return { mesh, x: mesh.position.x, z: mesh.position.z, held: 0, open: 0 };
   });
   const bogies = n.trucks.map((name) => {
-    const mesh = root.getObjectByName(name)!;
+    const mesh = root.getObjectByName('pivot_' + name)!;
     return { mesh, rest: mesh.quaternion.clone(), rear: { x: 0, z: 0 }, front: { x: 0, z: 0 } };
   });
   const faces = Object.fromEntries(

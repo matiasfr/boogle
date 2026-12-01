@@ -112,13 +112,31 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
   owner.cleanup(() => {
     for (const material of [iron, brass, knobMat, wheelMat, spokeMat, ghostMat]) material.dispose();
   });
-  for (const m of longSet) {
-    const g = new THREE.Mesh(m.geometry, ghostMat);
-    g.renderOrder = 2;
-    ghost.add(g);
-  }
   ghost.visible = false;
-  engine.add(ghost);
+  train.add(ghost);
+  const previews = new Map<ModernEra, THREE.Group>();
+  let preview: ModernEra | undefined;
+  function previewBody(era: ModernEra | undefined) {
+    if (era === preview) return;
+    if (preview) previews.get(preview)!.visible = false;
+    preview = era;
+    if (!era) return;
+    let body = previews.get(era);
+    if (!body) {
+      body = kit.engineBody(era).root;
+      body.traverse((node) => {
+        if (node instanceof THREE.Mesh) {
+          node.material = ghostMat;
+          node.castShadow = node.receiveShadow = false;
+          node.renderOrder = 2;
+        }
+      });
+      ghost.add(body);
+      previews.set(era, body);
+    }
+    body.visible = true;
+    ghost.position.z = shift + (MODERN_ENGINES[era].coupler - MODERN_ENGINES[era].frontDrawbar) / 2;
+  }
 
   // The blast pipe lowers through the existing chimney. These copies share one geometry and the garage's brass.
   const pipeGeo = new THREE.CylinderGeometry(0.19, 0.14, 0.7, 16, 1, true).translate(
@@ -129,8 +147,6 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
   const pipe = new THREE.Mesh(pipeGeo, brass);
   pipe.castShadow = true;
   engine.add(pipe);
-  const pipeGhost = new THREE.Mesh(pipeGeo, ghostMat);
-  ghost.add(pipeGhost);
 
   const jibAt = polarAt(centre, row.jib);
   const stand = polarAt(centre, row.stand);
@@ -211,6 +227,7 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
   };
   const steamParts = [...engine.children];
   const bodies = new Map<ModernEra, THREE.Group>();
+  const axles = new Map<ModernEra, THREE.Object3D[]>();
   let current: ModernEra | undefined;
   owner.add(root);
   return {
@@ -229,13 +246,11 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
     engine,
     shortSet,
     longSet,
-    rods,
-    wheels,
     ghostMat,
     ghost,
     pipeGeo,
     pipe,
-    pipeGhost,
+    previewBody,
     jibAt,
     standYaw,
     hookMid,
@@ -248,7 +263,14 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
     armPivot,
     bolts,
     stand,
-    setLong,
+    rollWheels(angle: number) {
+      if (current) for (const axle of axles.get(current)!) axle.rotation.x = angle;
+      else {
+        for (const wheel of wheels) wheel.rotation.x = angle;
+        rods.position.y = ENGINE_WHEELS.throw * Math.cos(angle);
+        rods.position.z = ENGINE_WHEELS.throw * Math.sin(angle);
+      }
+    },
     wearFit(long: boolean, blast: boolean, era?: ModernEra) {
       const modern = !!era;
       const changed = current !== era;
@@ -260,6 +282,7 @@ export function createGaragePieces(owner: OwnedView, geo: Geo, row: GarageGeo) {
           body = kit.engineBody(era).root;
           engine.add(body);
           bodies.set(era, body);
+          axles.set(era, body.getObjectsByProperty('name', 'wheel_pivot'));
         }
         body.visible = true;
       }

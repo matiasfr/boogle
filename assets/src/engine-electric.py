@@ -164,7 +164,7 @@ for end in (-1,1):
     for axle in (-.56,.56):
         for side in (-1,1):
             x=side*spec['gauge']/2
-            rod(group,skirt,(x-.09,.31,cz+axle),(x+.09,.31,cz+axle),.31,16)
+            rod(f'{group}_axle_{1 if axle<0 else 2}',skirt,(x-.09,.31,cz+axle),(x+.09,.31,cz+axle),.31,16)
 # Map a panel onto the sloping side face. Its position follows the actual skin at each height.
 def side_pt(side,y,z,offset=.0):
     k=next(k for k in range(len(rows)-1) if rows[k][0]<=y<=rows[k+1][0])
@@ -275,7 +275,7 @@ for name,parts in groups.items():
     bpy.ops.object.join()
     obj=bpy.context.object
     bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
-    if name.startswith('bogie_'):
+    if name in ('bogie_front','bogie_rear'):
         pivot=xyz((0,.45,(1 if name.endswith('front') else -1)*spec['bogieCentre']))
         for vert in obj.data.vertices: vert.co-=pivot
         obj.location=pivot

@@ -255,8 +255,8 @@ export const JUMPS: readonly Jump[] = [
   },
   {
     stage: 'boiler-long',
-    label: 'Longer boiler',
-    line: "Line 2's trains wear the longer boiler",
+    label: 'Electric engine',
+    line: "Line 2's trains wear the electric engine.",
     land: near(VILLAGE_LINE2, 0, 0, VILLAGE_LINE2.y / 100, QUARRY_LINE2), // the Village's line 2 platform
   },
   // The greybox route's leg 1 (step 5). Labels and lines are placeholders, logged in docs/agent-calls.md.

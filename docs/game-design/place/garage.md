@@ -4,14 +4,11 @@
 
 **Cargo train.** Once the first steel reaches Home, select Line 2 and install the Cargo train at either town garage for two shared steel. The room commissions one [work train](trains.md#line-2-work-train). The tile reads "Rolling out" until the train enters service at the Village, then "Running".
 
-**Cave boiler.** Once the first cave section is laid, Home's post offers one permanent upgrade for one steel from the shared pool. The single fit is Strong. At West landing the train couples a visible kit flatbed and can carry up to two section bills at the same 20 m/s, subject to available kit. On the joined lap the cave engines keep the flatbed and their West landing fitting stop. Home's five-bay hall gains its sixth shell at 130° when the cave upgrade opens, before any steel is spent on the fit. The parked cave copy appears in that bay once its shell is up. Port Quay's five-bay hall displays its cave copy at 275°. Bringing a copy onto either table closes that site's bay.
+**Cave diesel.** Once the first cave section is laid, Home's post offers one permanent upgrade for one steel from the shared pool. The single fit is Strong. At West landing the train couples a visible kit flatbed and can carry up to two section bills at the same 20 m/s, subject to available kit. On the joined lap the cave engines keep the flatbed and their West landing fitting stop. Home's five-bay hall gains its sixth shell at 130° when the cave upgrade opens, before any steel is spent on the fit. The parked cave copy appears in that bay once its shell is up. Port Quay's five-bay hall displays its cave copy at 275°. Bringing a copy onto either table closes that site's bay.
 
 **The garage at Home's table (garage-install-moment G1/G2, moved by X1):**
 once the footing wagon has coupled and the shunter is back in its stall, a works copy of the engine and its first car
-stands on the table along the bridge, solid, wearing the room's boiler (the longer one with its four bolts once it is
-installed). On a live tick it arrives behind a puff of steam with a whistle; a reload or a late join just finds it
-there. The grey post is now the garage's lever post, with a knob that is brass, orange while steel waits and green
-once the longer boiler is on. The stand lies radially at bearing 85°, 6.5 m from the table centre, with the jib and
+stands along the bridge. Modern copies centre their full body over the turntable. The installer sees a translucent preview of the incoming engine on the rails. The crane drops its fitting, the new body appears at the 320 ms impact, then its wheelsets run up. Players watching the table see the same impact. Restoring the room shows the adopted fit immediately. The post's brass knob turns orange when an installation is ready and green after fitting. The stand lies radially at bearing 85°, 6.5 m from the table centre, with the jib and
 crew behind it and outside the sweep; the jib's arm is parked away
 from the table over the grass; when steel is home the arm swings round over the stand (a pull on its cord and a
 clank), the longer boiler lies there under its hook and two crew figures wait by the mast. The pallet is north-east

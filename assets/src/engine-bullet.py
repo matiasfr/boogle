@@ -268,14 +268,15 @@ finish_node('interior')
 # Bogie frames own their four axle wheels. Origins sit on their kingpins.
 for index, pivot in enumerate(spec['bogies']):
     box(-.43,.43,.34,.55,pivot-.68,pivot+.68,iron)
+    finish_node('bogie_'+str(index))
+    bpy.context.scene.cursor.location=(0,-pivot,spec['wheelRadius'])
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     for dz in [-spec['axleSpacing']/2,spec['axleSpacing']/2]:
         for side in [-1,1]:
             r=spec['wheelRadius']
             rings=[[(side*.5+dx,r+r*math.cos(i*math.tau/20),
                      pivot+dz+r*math.sin(i*math.tau/20)) for i in range(20)] for dx in (-.072,.072)]
             solid(rings,[iron])
-    finish_node('bogie_'+str(index))
-    bpy.context.scene.cursor.location=(0,-pivot,r)
-    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+        finish_node(f'bogie_{index}_axle_{1 if dz<0 else 2}')
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1],export_format='GLB',export_yup=True,
     export_apply=True,export_materials='NONE',export_vertex_color='ACTIVE',export_animations=False)

@@ -83,7 +83,7 @@ const FLOOR = 18.05,
 const TICKS_PER_S = 10;
 /** The longer boiler's banner for a player away from the table (placeholder lines, on main since build 2; none is The
  * Boogler's), and how far "away" is, in metres from the table's centre. */
-const BANNER = ['Longer boiler installed', 'Line 2’s trains take it at the Village'] as const,
+const BANNER = ['Electric engine installed', 'Line 2’s trains take it at the Village'] as const,
   BANNER_BEYOND = 30;
 const BRASS = '#c79a3e',
   STEEL = '#7c7c74';
