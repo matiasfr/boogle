@@ -422,14 +422,15 @@ export async function createRailwayTrains(
         const point = toPlatform(engine.platform, me.body.position, me.yaw, { x: 0, y: 0, z: 0, yaw: 0 });
         const feet = point.y + centre - PLAYER_R;
         const onRoof =
-          feet >= previousCab.roofTop - 0.18 && point.z >= previousCab.roofZ[0] && point.z <= previousCab.roofZ[1];
+          Math.abs(point.x) <= previousCab.roofHx &&
+          feet >= previousCab.roofTop - 0.18 &&
+          point.z >= previousCab.roofZ[0] &&
+          point.z <= previousCab.roofZ[1];
         const inCab = shape.inEngineCab(point.x, feet, point.z, true, previousCab);
         let platform = engine.platform;
         if (onRoof || inCab) {
           const cab = next.cab;
-          const t = Math.max(0, Math.min(1, (point.z - previousCab.zBack) / (previousCab.zFront - previousCab.zBack)));
-          point.x = Math.max(-cab.hx + 0.55, Math.min(cab.hx - 0.55, point.x));
-          point.z = cab.zBack + 0.55 + t * (cab.zFront - cab.zBack - 1.1);
+          shape.remapEngineRider(point, previousCab, cab, onRoof);
           point.y = (onRoof ? cab.roofTop : cab.floor) - centre + PLAYER_R + 0.02;
         } else {
           const car = carByRole('player');
@@ -811,6 +812,7 @@ export async function createRailwayTrains(
             frontY = height(axleMarks[1]);
           c.y = backY + (frontY - backY) * (-spec.pivots[0] / (2 * spec.axle)) + BOTTOM + c.hy;
           c.pitch = Math.atan2(frontY - backY, spec.axle * 2);
+          for (const axle of tr.modernBody.axles) axle.mesh.rotation.x = along / axle.radius;
           for (const [i, truck] of tr.modernBody.bogies.entries()) {
             const pivot = axleMarks[i === 0 ? 1 : 0];
             trackAt(pivot - spec.truckAxle, truck.rear);

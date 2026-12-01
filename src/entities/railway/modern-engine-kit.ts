@@ -77,7 +77,9 @@ async function loadEngine(era: ModernEra) {
       const mesh = kit.scene.getObjectByName(name + '_axle_' + i)!;
       const axle = new THREE.Group();
       axle.name = 'wheel_pivot';
-      new THREE.Box3().setFromObject(mesh, true).getCenter(axle.position);
+      const bounds = new THREE.Box3().setFromObject(mesh, true);
+      bounds.getCenter(axle.position);
+      axle.userData.radius = (bounds.max.y - bounds.min.y) / 2;
       truck.worldToLocal(axle.position);
       truck.add(axle);
       axle.attach(mesh);
@@ -137,5 +139,8 @@ export function engineBody(era: ModernEra) {
   const roof = root.getObjectByName('electric_cab_roof');
   if (roof) faces.roof.push(roof);
   for (const [k, side] of ['right', 'left'].entries()) faces[side as CabFace].push(doors[k]!.mesh);
-  return { root, doors, bogies, faces };
+  const axles = root
+    .getObjectsByProperty('name', 'wheel_pivot')
+    .map((mesh) => ({ mesh, radius: Number(mesh.userData.radius) }));
+  return { root, doors, bogies, axles, faces };
 }

@@ -55,6 +55,21 @@ export const ENGINE_CAB = {
   step: (cab.haltDeck + floor) / 2 + 0.03,
 };
 
+export function remapEngineRider(
+  point: { x: number; z: number },
+  previousCab: typeof ENGINE_CAB,
+  cab: typeof ENGINE_CAB,
+  onRoof: boolean,
+) {
+  const [oldBack, oldFront] = onRoof ? previousCab.roofZ : [previousCab.zBack, previousCab.zFront];
+  const [back, front] = onRoof ? cab.roofZ : [cab.zBack, cab.zFront];
+  const t = Math.max(0, Math.min(1, (point.z - oldBack) / (oldFront - oldBack)));
+  const hx = (onRoof ? cab.roofHx : cab.hx) - 0.55;
+  const inset = Math.min(0.55, (front - back) / 2);
+  point.x = Math.max(-hx, Math.min(hx, point.x));
+  point.z = back + inset + t * (front - back - 2 * inset);
+}
+
 /** The fitted boiler: its barrel's axis height and radius, its top (the rideable top, as today's), and its back end
  * (the backhead, in the cab) and front (the smokebox door). */
 export const ENGINE_BOILER = {
@@ -205,10 +220,18 @@ function modernSpec(d: BodyData) {
     coupler: d.rearDrawbar,
     buffers: { hx: 0.18, back: d.rearDrawbar - d.back, front: d.frontDrawbar - d.front },
     solids: () => [...engineSolids(false, c, d.nose ? 1.57 : c.roofUnder), room, ...(d.nose ?? [])],
-    deckAt: (x: number, z: number, feet: number) =>
-      z >= -d.back && z < c.zBack && Math.abs(x) <= c.hx && feet >= d.roomTop - 0.3
-        ? d.roomTop
-        : engineDeckAt(x, z, feet, false, 0.3, c),
+    deckAt: (x: number, z: number, feet: number) => {
+      let top =
+        z >= -d.back && z < c.zBack && Math.abs(x) <= c.hx && feet >= d.roomTop - 0.3
+          ? d.roomTop
+          : engineDeckAt(x, z, feet, false, 0.3, c);
+      if (d.nose)
+        for (const box of d.nose) {
+          if (x >= box.x[0] && x <= box.x[1] && z >= box.z[0] && z <= box.z[1] && feet >= box.y[1] - 0.3)
+            top = Math.max(top, box.y[1]);
+        }
+      return top;
+    },
     cabContains: (x: number, feet: number, z: number, keep: boolean) => inEngineCab(x, feet, z, keep, c),
   };
 }

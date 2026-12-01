@@ -4,7 +4,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLAYER_R } from '../src/constants.ts';
-import { STEAM_ENGINE, CAB_KEEP, ENGINE, ENGINE_CAB as c, inEngineCab } from '../src/entities/railway/engine.ts';
+import {
+  DIESEL_ENGINE,
+  ELECTRIC_ENGINE,
+  BULLET_ENGINE,
+  remapEngineRider,
+  STEAM_ENGINE,
+  CAB_KEEP,
+  ENGINE,
+  ENGINE_CAB as c,
+  inEngineCab,
+} from '../src/entities/railway/engine.ts';
 import spec from '../assets/src/engine.json' with { type: 'json' };
 
 const haltDeck = spec.cab.haltDeck * spec.scale,
@@ -61,8 +71,25 @@ test('the fitted steam body keeps both boarding steps and a solid below each ste
   for (const side of [-1, 1]) {
     const x = side * (c.hx + 0.05);
     assert.equal(STEAM_ENGINE.deckAt(x, doorMid, c.step, true), c.step);
-    assert.ok(STEAM_ENGINE.solids(true).some((b) =>
-      b.y[1] === c.step && b.x[0] < x && b.x[1] > x && b.z[0] < doorMid && b.z[1] > doorMid,
-    ));
+    assert.ok(
+      STEAM_ENGINE.solids(true).some(
+        (b) => b.y[1] === c.step && b.x[0] < x && b.x[1] > x && b.z[0] < doorMid && b.z[1] > doorMid,
+      ),
+    );
   }
+});
+
+test('a rider near the front of the diesel roof transfers onto the electric roof', () => {
+  const point = { x: DIESEL_ENGINE.cab.roofHx, z: 3 };
+  const cab = ELECTRIC_ENGINE.cab;
+  remapEngineRider(point, DIESEL_ENGINE.cab, cab, true);
+  assert.equal(ELECTRIC_ENGINE.deckAt(point.x, point.z, cab.roofTop), cab.roofTop);
+});
+
+test('each bullet hood panel supports a rider standing on its collision box', () => {
+  for (const box of BULLET_ENGINE.solids().filter((b) => b.z[0] >= 3)) {
+    const z = (box.z[0] + box.z[1]) / 2;
+    assert.equal(BULLET_ENGINE.deckAt(0, z, box.y[1]), box.y[1]);
+  }
+  assert.ok(BULLET_ENGINE.deckAt(0, 3.77, 1.58) > 1.5);
 });
