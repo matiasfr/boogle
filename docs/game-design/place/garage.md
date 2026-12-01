@@ -2,7 +2,7 @@
 
 [Place overview](../place.md)
 
-**Cargo train.** Once the first steel reaches Home, select Line 2 and install the Cargo train at either town garage for two shared steel. The room commissions one [work train](trains.md#line-2-work-train). The tile reads "Rolling out" until the train leaves the Village, then "Running".
+**Cargo train.** Once the first steel reaches Home, select Line 2 and install the Cargo train at either town garage for two shared steel. The room commissions one [work train](trains.md#line-2-work-train). The tile reads "Rolling out" until the train enters service at the Village, then "Running".
 
 **Cave boiler.** Once the first cave section is laid, Home's post offers one permanent upgrade for one steel from the shared pool. The single fit is Strong. At West landing the train couples a visible kit flatbed and can carry up to two section bills at the same 20 m/s, subject to available kit. On the joined lap the cave engines keep the flatbed and their West landing fitting stop. Home's five-bay hall gains its sixth shell at 130° when the cave upgrade opens, before any steel is spent on the fit. The parked cave copy appears in that bay once its shell is up. Port Quay's five-bay hall displays its cave copy at 275°. Bringing a copy onto either table closes that site's bay.
 
