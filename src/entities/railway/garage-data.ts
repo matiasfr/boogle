@@ -217,12 +217,12 @@ function tradeParts(room: RoomFacts, line: number): Part[] {
   return [
     ...(line === ROW_LINE.cave
       ? []
-      : [boiler('quick', 'Quick boiler', `${speedMs(BOILER[TRADE_ROW.quick].speed)} m/s. The same cars.`)]),
+      : [boiler('quick', 'Quick electric', `${speedMs(BOILER[TRADE_ROW.quick].speed)} m/s. The same cars.`)]),
     line === ROW_LINE.cave && room.site === 1 && !strong
       ? {
           id: 'strong',
           cat: 'engine',
-          name: 'Cave boiler',
+          name: 'Cave diesel',
           desc: 'Fit at the Home Roundhouse.',
           size: 'large',
           standing: 'later',
@@ -230,7 +230,7 @@ function tradeParts(room: RoomFacts, line: number): Part[] {
         }
       : boiler(
           'strong',
-          line === ROW_LINE.cave ? 'Cave boiler' : 'Strong boiler',
+          line === ROW_LINE.cave ? 'Cave diesel' : 'Strong diesel',
           `${speedMs(BOILER[TRADE_ROW.strong].speed)} m/s. One more car, for kit.`,
         ),
     {
@@ -257,10 +257,10 @@ function tradeParts(room: RoomFacts, line: number): Part[] {
       name: 'Kit flatbed',
       desc:
         line === ROW_LINE.cave
-          ? "The cave boiler adds a second section's kit."
+          ? "The cave diesel adds a second section's kit."
           : strong
-            ? "Came with the Strong boiler. A second section's kit."
-            : 'Comes with the Strong boiler.',
+            ? "Came with the Strong diesel. A second section's kit."
+            : 'Comes with the Strong diesel.',
       standing: strong ? 'free' : 'later',
       pill: strong ? 'Installed' : 'Later',
       size: 'medium',
@@ -298,18 +298,18 @@ export function partsOf(room: RoomFacts, line = room.tableLine): Part[] {
     {
       id: 'blast',
       cat: 'engine',
-      name: 'Blast pipe',
-      desc: 'Free: the 20 m/s upgrade',
+      name: 'Coastliner diesel',
+      desc: 'Free: the 20 m/s upgrade.',
       standing: room.boilerRev >= 1 ? 'installed' : room.upgradeReady ? 'ready' : 'later',
       pill: room.boilerRev >= 1 ? 'Installed' : room.upgradeReady ? 'Ready' : 'Later',
       size: 'medium',
-      price: 'Free: the 20 m/s upgrade',
+      price: 'Free: the 20 m/s upgrade.',
     },
     {
       id: 'long',
       cat: 'engine',
-      name: 'Longer boiler',
-      desc: 'A steel boiler, half a metre longer, with a taller chimney and a sand dome. It runs faster and pulls one more car.',
+      name: 'Electric engine',
+      desc: 'Runs at 25 m/s and brings the steel car.',
       standing: room.longFitted ? 'installed' : room.steelHome ? 'ready' : 'steel',
       pill: room.longFitted ? 'Installed' : room.steelHome ? 'Ready' : 'Needs steel',
       size: 'large',
@@ -319,7 +319,7 @@ export function partsOf(room: RoomFacts, line = room.tableLine): Part[] {
     {
       id: 'big',
       cat: 'engine',
-      name: 'Big boiler',
+      name: 'Bullet engine',
       desc: `${BOILER[3].speed / 10} m/s. The same cars.`,
       size: 'large',
       ...bigBoilerBill(room.gorgeReached && room.longFitted, room.boilerRev >= 3),
@@ -398,7 +398,7 @@ export function partsOf(room: RoomFacts, line = room.tableLine): Part[] {
           id: 'steelcar',
           cat: 'cargo',
           name: 'Steel car',
-          desc: 'Came with the longer boiler. 6 steel a trip.',
+          desc: 'Came with the electric engine. 6 steel a trip.',
           standing: 'free',
           pill: 'Owned',
           size: 'medium',
@@ -407,7 +407,7 @@ export function partsOf(room: RoomFacts, line = room.tableLine): Part[] {
           id: 'steelcar',
           cat: 'cargo',
           name: 'Steel car',
-          desc: 'Comes with the longer boiler. 6 steel a trip.',
+          desc: 'Comes with the electric engine. 6 steel a trip.',
           standing: 'later',
           pill: 'Later',
           size: 'medium',

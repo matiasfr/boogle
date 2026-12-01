@@ -47,7 +47,7 @@ async function drawn(base: boolean) {
     compiled,
     definitions,
     workshop,
-    gorge: base ? JSON.parse(read('content/built/levels/gorge.json', true)) : gorge,
+    gorge, // Compare the clipping algorithms on the same authored floor heights.
     names,
     ...validation,
     builders,
@@ -92,7 +92,7 @@ test('clipped Gorge floor has no hole inside the former walkable top', { skip: n
     const x = -106.1078391364522;
     const z = -1983.10225309756;
     const ray = new THREE.Raycaster();
-    ray.far = 0.8; // The joined walking surface drops from 3.90 m to the 3.35 m planks.
+    ray.far = 1.05; // The joined walking surface drops from 3.90 m to the 3 m planks.
     const hits = (objects: THREE.Object3D[], dx = 0, dz = 0) => {
       ray.set(new THREE.Vector3(x + dx, 4, z + dz), new THREE.Vector3(0, -1, 0));
       return ray.intersectObjects(objects, false);
@@ -133,7 +133,7 @@ test('all six clipped slabs cover interior edge probes and oblique floor rays', 
       let probes = 0;
       for (let i = 0; i < position.count; i += 3) {
         const vertices = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(position, i + k).add(origin));
-        if (vertices[1]!.clone().sub(vertices[0]!).cross(vertices[2]!.clone().sub(vertices[0]!)).normalize().y < 0.99)
+        if (vertices[1]!.clone().sub(vertices[0]!).cross(vertices[2]!.clone().sub(vertices[0]!)).normalize().y < 0.9)
           continue;
         for (let edge = 0; edge < 3; edge++) {
           const p = vertices[edge]!.clone().lerp(vertices[(edge + 1) % 3]!, 0.5);

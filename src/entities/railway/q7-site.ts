@@ -16,8 +16,8 @@ const SPOTS = {
   rack: { s: 705.2, lat: 5.0 },
   /** The rails' shelf, 2.6 m along the line (shelf-view.ts's turned 2.6 by 3.4 m plank). */
   shelf: { s: 706.2, lat: 2.9 },
-  /** Q7's personal box, at the deck's south end by the shelf (crates-view.ts). */
-  crate: { s: 704, lat: 3.4 },
+  /** Q7's personal box uses the log rack's spot once the job is laid and the rack retires. */
+  crate: { s: 705.2, lat: 5.0 },
   /** The survey stake: the east edge of the deck where Q7's stretch ends (s 862). */
   stake: { s: 862, lat: 1.2 },
 } as const;

@@ -1,3 +1,4 @@
+import { BULLET_ENGINE, DIESEL_ENGINE, ELECTRIC_ENGINE } from '../src/entities/railway/engine.ts';
 // J1 departures: the existing table needs an on-rail exception; LINE2_BOILER is not merged yet.
 // Only horizontal relocations (local metres): pier rack (402.4,-362) -> (398.94,-361.77),
 // 3.467636 m; pier frame (402.1,-371) -> (405.54,-371.07), 3.440712 m.
@@ -205,7 +206,7 @@ const gap = (a: Span, b: Span) => Math.max(a[0], b[0]) - Math.min(a[1], b[1]);
 test('no train stands inside the track layer, even with the longer boiler', () => {
   // Trains run from the boiler on, after Q5 is laid: the track layer is then parked at Q6's start, laying Q6 (its
   // flatbed never backs past where it stood) or parked at the rails' end once Q6 is laid and the Pier stop opens.
-  const q6 = LINE2_STATIONS.at(-1)!;
+  const q6 = LINE2_STATIONS.find((s) => s.id === 'Q6')!;
   // A as built, and with the longer boiler's frame 0.5 m longer ahead (docs/plans/engine-previz.md).
   for (const engine of [1, 1 + ENGINE_LONG_AHEAD / (2 * ENGINE.hz)])
     for (const [pier, head] of [
@@ -223,7 +224,7 @@ test('no train stands inside the track layer, even with the longer boiler', () =
     (c) => c.role === 'player' || c.role === 'rider',
   )) {
     const centre = PIER_STOP_CM / 100 + car.offset;
-    assert.ok(centre - car.spec.hz >= 719 && centre + car.spec.hz <= 741, car.role);
+    assert.ok(centre - car.spec.hz >= 711.5 && centre + car.spec.hz <= 741, car.role);
   }
   // Its consist is the one the wagon couples to at the village.
   assert.equal(WAGON_S, TRAIN_STOPS[1]![0]! + TRAIN_OFFSETS.at(-1)! * 100);
@@ -450,4 +451,15 @@ test('kiln hand accounts for footings already delivered to the pier rack', () =>
   });
   const spec = KILN_HAND_LINES[kilnHandStage(w as unknown as ReadWorld)];
   assert.doesNotMatch(spec.talk.join(' '), /get the Roundhouse wagon rolling/i);
+});
+
+test('modern noses clear the parked layer at their accessible stands', () => {
+  const q6 = LINE2_STATIONS.find((s) => s.id === 'Q6')!;
+  for (const [end, stop, engines] of [
+    [q6.fromCm / 100, 524, [DIESEL_ENGINE]],
+    [q6.toCm / 100, PIER_STOP_CM / 100, [DIESEL_ENGINE, ELECTRIC_ENGINE, BULLET_ENGINE]],
+  ] as const) {
+    for (const engine of engines)
+      assert.ok(layerSpan(end)[0] - (stop + 2.2 + engine.coupler + engine.frontDrawbar) >= 1);
+  }
 });

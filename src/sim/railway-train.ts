@@ -44,6 +44,19 @@ export const BOILER = [
   { speed: 250, accel: 3.5, brake: 3.5 },
   { speed: 200, accel: 3.5, brake: 3.5 },
 ] as const;
+/** The body a fit wears. Read slot origin even when a joined line reflects its scheduled route. */
+export type EngineEra = 'steam' | 'diesel' | 'electric' | 'bullet' | 'cargo';
+const FIT_ERA = ['steam', 'diesel', 'electric', 'bullet', 'electric', 'diesel'] as const;
+export function fittedEngineEra(origin: LineRef, fit = 0, cargo = false): EngineEra {
+  if (cargo) return 'cargo';
+  if (fit === 0 && lineDef(origin).speed === BOILER[1].speed) return 'diesel';
+  return FIT_ERA[fit] ?? 'steam';
+}
+export function trainEngineEra(slot: number, fit = 0): EngineEra {
+  const origin = RAIL_TRAINS[slot]!;
+  return fittedEngineEra(origin.line, fit, origin.cargo);
+}
+
 export const BOILER_CARS = [0, 0, 0, 0, 0, 1] as const;
 export const boilerCars = (row: number) => BOILER_CARS[row] ?? 0;
 export const kitBills = (row: number) => 1 + boilerCars(row);

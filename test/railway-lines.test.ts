@@ -6,6 +6,7 @@ import {
   RAIL_HALTS,
   RAIL_LINES,
   TRAIN_EXTENT,
+  BULLET_EXTENT,
   TURNOUT_CM,
   BALANCE_MAX_TICKS,
   balanceOk,
@@ -122,7 +123,7 @@ test("the sim's train reach and turnout are the drawn ones, and every signal sta
       // FORMATION's.
       if (!h.end || h.heads || h.ring) return;
       const side = k === 0 ? -1 : 1,
-        lead = side < 0 ? TRAIN_EXTENT.behindCm : TRAIN_EXTENT.aheadCm;
+        lead = side < 0 ? BULLET_EXTENT.behindCm : BULLET_EXTENT.aheadCm;
       // The greybox route's built rows (greybox-leg2.md, step 2) take their ends from the catalog, not FORMATION.
       if (h.leg) {
         if (k === 0) assert.equal(h.end.mergeCm, WORLD_LINES.find((r) => r.id === l.id)!.ends[0]!.sCm, h.name);
@@ -138,8 +139,8 @@ test("the sim's train reach and turnout are the drawn ones, and every signal sta
     }),
   );
   // The reviewer's numbers: the village's signal about 66.7 m (63 m before v33's steel car), the pier's about 530 m.
-  assert.equal(RAIL_LINES[1]!.halts[0]!.end!.signalCm, 7010);
-  assert.equal(RAIL_LINES[1]!.halts[3]!.end!.signalCm, 52780);
+  assert.equal(RAIL_LINES[1]!.halts[0]!.end!.signalCm, 7450);
+  assert.equal(RAIL_LINES[1]!.halts[3]!.end!.signalCm, 51800);
 });
 
 // ---------------------------------------------------------------- v27's line 2 (ring-island-build1, R3b)
@@ -153,13 +154,19 @@ test("line 2 keeps its halt order and pinned platforms after Home's move", () =>
   );
   halts.slice(0, 4).forEach((h, k) => assert.equal(h.s, V25_STOPS[1]![k], `${h.name} stands where v26's did`));
   // Before Q7 both ways use the east terminal; after it only the west platform serves the homeward train.
-  const [px, pz] = [line2.path[73 * 2]!, line2.path[73 * 2 + 1]!];
+  // The longer deck spans 711.5?741 m. Sample its centre on the straight approach.
+  const centre = (711.5 + 741) / 2;
+  const t = centre / 10 - 72;
+  const [px, pz] = [0, 1].map((axis) => line2.path[144 + axis]! * (1 - t) + line2.path[146 + axis]! * t) as [
+    number,
+    number,
+  ];
   const [east, west] = halts[3]!.platforms;
   assert.equal(east, PIER_EAST);
   assert.ok(Math.abs(Math.sqrt((east.x - px) ** 2 + (east.z - pz) ** 2) - 290) <= 2, 'east: 2.9 m off the path');
   assert.ok(Math.abs(Math.sqrt((west.x - px) ** 2 + (west.z - pz) ** 2) - 695) <= 2, 'west: 6.95 m off the path');
   assert.ok(east.x > px && west.x < px, 'opposite boarding sides');
-  assert.equal(west.reach, 1260);
+  assert.equal(west.reach, 1575);
   assert.equal(halts[3]!.only, -1);
   // The Railhead: every number from the ring layout, its end at bent 6 (R1b's numbers).
   const head = halts[4]!;
@@ -170,13 +177,13 @@ test("line 2 keeps its halt order and pinned platforms after Home's move", () =>
   assert.equal(head.s, RING_HEAD[0]!.s);
   assert.deepEqual(head.platforms, [RING_HEAD[0]!.platform, RING_JOINT_UP]);
   assert.equal(head.brake, RING_END_BRAKE_CMS2 / 100);
-  assert.deepEqual(head.end, { kind: 'stub', mergeCm: 83200, edgeCm: 81200, signalCm: 80380 });
+  assert.deepEqual(head.end, { kind: 'stub', mergeCm: 82600, edgeCm: 80600, signalCm: 78800 });
   // Ring Island: the crossover on the Way, the buffers 15 m on.
   const island = halts[5]!;
   assert.equal(island.s, RING_END.s);
   assert.deepEqual(island.platforms, [RING_HALT.down, RING_HALT.up]);
   assert.equal(island.ring, true);
-  assert.deepEqual(island.end, { kind: 'crossover', mergeCm: 113700, edgeCm: 113700, signalCm: 112880 });
+  assert.deepEqual(island.end, { kind: 'crossover', mergeCm: 113700, edgeCm: 113700, signalCm: 111900 });
   // A heads halt's original side is the railhead's platform where it stands now, both ways at the open end.
   for (let k = 0; k < RING_HEAD.length; k++) {
     assert.equal(haltPlatform(head, 1, k), RING_HEAD[k]!.platform);

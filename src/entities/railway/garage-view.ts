@@ -1,3 +1,5 @@
+import { MODERN_ENGINES, modernEra } from './engine.ts';
+import { fittedEngineEra } from '../../sim/railway-train.ts';
 import { advanceHold } from '../../components/hold/view.ts';
 // The train garage's world half (docs/brainstorms/engine-garage.md, first build; docs/plans/garage-install-moment.md,
 // G2; view only): the works copy of the engine standing on the Roundhouse table for the upgrade or after wagon coupling, when
@@ -9,7 +11,7 @@ import { advanceHold } from '../../components/hold/view.ts';
 // state comes in through garage-state.ts's `roomFacts` only, and where things stand through garage-geo.ts's row.
 import * as THREE from 'three/webgpu';
 import * as cars from './cars.ts';
-import { ENGINE, ENGINE_BOILER, ENGINE_LONG_AHEAD, ENGINE_WHEELS } from './engine.ts';
+import { ENGINE, ENGINE_BOILER, ENGINE_LONG_AHEAD } from './engine.ts';
 import { instantiate, liftOrWait } from '../../prefab/instantiate.ts';
 import { frameOccupied, standWhenClear } from './frame-occupied.ts';
 import type { OwnedView } from '../../render/owned-view.ts';
@@ -165,13 +167,11 @@ export function createGarageView(
     engine,
     shortSet,
     longSet,
-    rods,
-    wheels,
     ghostMat,
     ghost,
     pipeGeo,
     pipe,
-    pipeGhost,
+    previewBody,
     jibAt,
     standYaw,
     hookMid,
@@ -184,7 +184,7 @@ export function createGarageView(
     armPivot,
     bolts,
     stand,
-    setLong,
+    rollWheels,
     wearFit,
   } = pieces;
   let knobShown = '';
@@ -216,16 +216,16 @@ export function createGarageView(
     switch (p) {
       case 'boiler':
         return barrel(long);
+      case 'blast':
       case 'long':
       case 'big':
       case 'quick':
-        return barrel(ENGINE_LONG_AHEAD);
-      case 'strong':
-        return barrel(0);
+      case 'strong': {
+        const spec = MODERN_ENGINES[incomingEra(p)!];
+        return { c: [0, spec.cab.roofTop / 2, shift], s: [spec.hx * 2, spec.cab.roofTop, spec.front + spec.back] };
+      }
       case 'flatbed':
         return car(flatbedOffset, TRAILER.top, tableRow() === TRADE_ROW.strong);
-      case 'blast':
-        return { c: [0, b.chimney.y - 0.1, at + b.chimney.z], s: [0.7, 0.9, 0.7] };
       case 'plough':
         return { c: [0, 0.7, at + b.zFront + long + 0.45], s: [1.9, 1.2, 0.9] };
       case 'four':
@@ -355,6 +355,11 @@ export function createGarageView(
   const trade = () => facts.tableLine !== GARAGE_LINE;
   const tableRow = () => lineFacts(facts, facts.tableLine)?.row ?? 0;
   const isTrade = (p: InstallId): p is 'quick' | 'strong' => p === 'quick' || p === 'strong';
+  function incomingEra(part: PartId) {
+    if (!isInstall(part) || part === 'worktrain') return undefined;
+    const row = isTrade(part) ? TRADE_ROW[part] : INSTALL_PART[part];
+    return modernEra(fittedEngineEra(facts.tableLine, row));
+  }
   /** The copy wears the longer boiler's barrel and chimney: line 2's longer or Big boiler, a trade line's Quick. */
   const wearsLong = () => cars.wearsLong(facts.tableLine, lineFacts(facts, facts.tableLine)?.row ?? 0);
   /** The rate a moment's wheels start from: the boiler its part replaces (a trade fit's: the line's row before it). */
@@ -411,8 +416,6 @@ export function createGarageView(
     for (const m of longFlash) m.visible = !blast && !short;
     for (const m of shortFlash) m.visible = short;
     pipeStand.visible = blast;
-    const ghostBlast = (phase === 'idle' ? sel : momentPart) === 'blast';
-    ghost.children.forEach((m) => (m.visible = ghostBlast ? m === pipeGhost : m !== pipeGhost));
   }
   // The copy on the table. It stands along the bridge (`deps.restYaw`, read each frame, never assumed), nose to
   // whichever end turns the deck least to the garage's pose (the engine shot's camera on the row's bearing, the
@@ -443,7 +446,8 @@ export function createGarageView(
   let standingKey = '';
   function solid(atRest: boolean) {
     const long = shown && wearsLong() ? ENGINE_LONG_AHEAD : 0;
-    const key = shown && atRest ? `${restPose.toFixed(4)} ${long}` : '';
+    const modern = modernEra(fittedEngineEra(facts.tableLine, wornRow));
+    const key = shown && atRest ? `${restPose.toFixed(4)} ${long} ${modern}` : '';
     if (key === standingKey) return shown;
     const old = copyRecords.get(standingKey);
     if (old) {
@@ -458,15 +462,24 @@ export function createGarageView(
     if (!key) return shown;
     let records = copyRecords.get(key);
     if (!records) {
-      const want = [
-        {
-          z: displayOffset('engine') - shift + long / 2,
-          hx: ENGINE.hx,
-          hz: ENGINE.hz + long / 2,
-          top: ENGINE_BOILER.top,
-        },
-        { z: -shift, hx: TRAILER.hx, hz: TRAILER.hz, top: TRAILER.top + 0.1 },
-      ];
+      const want = modern
+        ? [
+            {
+              z: 0,
+              hx: MODERN_ENGINES[modern].hx,
+              hz: MODERN_ENGINES[modern].car.hz,
+              top: MODERN_ENGINES[modern].cab.roofTop,
+            },
+          ]
+        : [
+            {
+              z: displayOffset('engine') - shift + long / 2,
+              hx: ENGINE.hx,
+              hz: ENGINE.hz + long / 2,
+              top: ENGINE_BOILER.top,
+            },
+            { z: -shift, hx: TRAILER.hx, hz: TRAILER.hz, top: TRAILER.top + 0.1 },
+          ];
       const sin = Math.sin(restPose),
         cos = Math.cos(restPose);
       records = want.map((w, i) =>
@@ -545,9 +558,13 @@ export function createGarageView(
   }
 
   /** Outside an install's moment the copy wears exactly the rows: the room's boiler, bolted when it is the longer one. */
-  function wearRows() {
-    wornRow = tableRow();
-    wearFit(wearsLong(), !trade() && facts.boilerRev === 1);
+  function wearRows(row = tableRow()) {
+    wornRow = row;
+    wearFit(
+      cars.wearsLong(facts.tableLine, row),
+      !trade() && row === 1,
+      modernEra(fittedEngineEra(facts.tableLine, row)),
+    );
   }
   /** The engine's cruise in the garage, by the room's fit. */
   const today = () =>
@@ -651,6 +668,13 @@ export function createGarageView(
     // side the rest pose was picked for.
     camPos.set(c.pos[0] * side, c.pos[1], c.pos[2] - shift + slide).applyMatrix4(camFrame);
     camAt.set(c.at[0] * side, c.at[1], c.at[2] - shift + slide).applyMatrix4(camFrame);
+    if (cat === 'engine') {
+      const era = incomingEra(sel) ?? modernEra(fittedEngineEra(facts.tableLine, wornRow));
+      if (era) {
+        const scale = (MODERN_ENGINES[era].frontDrawbar + MODERN_ENGINES[era].coupler) / 8;
+        camPos.sub(camAt).multiplyScalar(Math.max(1.15, scale)).add(camAt);
+      }
+    }
     // A newly chosen category or part: the camera eases to its shot rather than cutting.
     const now = performance.now(),
       k = camSnap || reducedMotion ? 1 : 1 - Math.exp((-Math.min(100, now - camClock) / 1000) * CAM_EASE);
@@ -726,9 +750,8 @@ export function createGarageView(
     showTurn = -1;
     ring = 0;
     // The look before the fit: a trade line's from the row the copy last wore (the rows already say fitted).
-    if (!hanging) fromRow = wornRow;
-    setLong(isTrade(momentPart) ? fromRow === TRADE_ROW.quick : part >= 3 && facts.longFitted);
-    pipe.visible = !isTrade(momentPart) && part === 2;
+    if (!hanging) fromRow = part <= 3 ? part - 1 : wornRow;
+    wearRows(fromRow);
     for (const b of bolts) b.visible = false;
     spinRate = fromRate();
     phase = 'moment';
@@ -1011,9 +1034,7 @@ export function createGarageView(
         : today();
     // The wheels run only in the garage: closed, the copy stands still on the bridge rails.
     wheelAngle += dt * spin * 0.12 * (openT > 0 || phase === 'moment' ? 1 : 0);
-    for (const w of wheels) w.rotation.x = wheelAngle;
-    rods.position.y = ENGINE_WHEELS.throw * Math.cos(wheelAngle);
-    rods.position.z = ENGINE_WHEELS.throw * Math.sin(wheelAngle);
+    rollWheels(wheelAngle);
     chuffAt -= dt;
     if (chuffAt <= 0 && phase !== 'moment') {
       chuffAt = 1 / (spin * 0.1);
@@ -1029,25 +1050,22 @@ export function createGarageView(
     showPart();
     const standing =
       openT > 0 && phase === 'idle' ? parts().find((p) => p.id === sel && p.cat === cat)?.standing : null;
+    const previewEra = incomingEra(sel);
+    const beforeImpact = phase === 'moment' && momentPart !== 'worktrain' && !hit;
+    const availablePreview =
+      phase !== 'moment' &&
+      standing !== 'replaced' &&
+      standing !== 'installed' &&
+      previewEra !== modernEra(fittedEngineEra(facts.tableLine, tableRow()));
     const want =
-      openT > 0 &&
-      standing !== 'trade-building' &&
-      (sel === 'long' || sel === 'blast' || sel === 'big' || sel === 'quick') &&
-      (phase === 'moment'
-        ? !hit
-        : sel === 'quick'
-          ? tableRow() !== TRADE_ROW.quick
-          : sel === 'blast'
-            ? facts.boilerRev === 0
-            : sel === 'big'
-              ? facts.boilerRev < 3
-              : !facts.longFitted);
+      openT > 0 && previewEra !== undefined && standing !== 'trade-building' && (beforeImpact || availablePreview);
+    previewBody(want ? previewEra : undefined);
     ghost.visible = want;
     if (want) {
       ghostT = Math.min(1, ghostT + dt / 0.22);
       ghost.position.y = (1 - backOut(ghostT)) * 0.4;
       ghostMat.opacity =
-        (0.45 + 0.1 * Math.sin(performance.now() / 320)) *
+        (0.2 + 0.04 * Math.sin(performance.now() / 320)) *
         clamp01(ghostT * 2) *
         (phase === 'holding' ? 1 + ring * 0.4 : 1);
       // Pale while the room does not have what the part needs; the install's yellow once it can go on.
@@ -1254,7 +1272,15 @@ export function createGarageView(
       turnYaw,
       openT,
       chimney: chimney().toArray(),
-      copy: { shown, yaw, restPose, side, solid: copyRecords.get(standingKey)?.length ?? 0, long: longOn() },
+      copy: {
+        shown,
+        yaw,
+        restPose,
+        side,
+        era: fittedEngineEra(facts.tableLine, wornRow),
+        solid: copyRecords.get(standingKey)?.length ?? 0,
+        long: longOn(),
+      },
       partOnStand: partGroup.visible && phase === 'idle',
       /** What the chosen part shows: its frame (whole: the room has it; dashed: it goes here) and a ghost car. */
       selection: selection.inspect(),

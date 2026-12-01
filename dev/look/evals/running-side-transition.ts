@@ -10,6 +10,9 @@ const { line2World, line2Y } = (await import(
 const { trainAlong } = (await import(
   '/src/sim/railway-train.ts' as string
 )) as typeof import('../../../src/sim/railway-train.ts');
+const { PIER_STOP_CM } = (await import(
+  '/src/sim/railway-works-layout.ts' as string
+)) as typeof import('../../../src/sim/railway-works-layout.ts');
 const { retainedEndBlock } = (await import(
   '/src/sim/railway-trains.ts' as string
 )) as typeof import('../../../src/sim/railway-trains.ts');
@@ -38,7 +41,8 @@ setInterval(() => window.__debugCam?.set(camera, target, 62), 30);
 if (!(await bot.until(() => read.qjob(read.rw(), 6).completion === 1, 60000, 'Q7 opens')))
   throw new Error('Q7 transition: Q7 never opened');
 console.log(`TRANSITION opened ${JSON.stringify({ tick: read.railAt(), mode })}`);
-const row = () => read.trains(read.rw()).find((r) => r.origin === 72650 && retainedEndBlock(r, 1, read.railAt()));
+const row = () =>
+  read.trains(read.rw()).find((r) => r.origin === PIER_STOP_CM && retainedEndBlock(r, 1, read.railAt()));
 if (mode === 'signal') {
   if (
     !(await bot.until(

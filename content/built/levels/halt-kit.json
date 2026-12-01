@@ -7,7 +7,7 @@
         "colliders": [],
         "id": "railway.halt-0-down-deck",
         "params": {
-          "half": 9,
+          "half": 13,
           "halt": 0,
           "hw": 2.15,
           "island": true,
@@ -28,7 +28,7 @@
                 "a": -0.75,
                 "b": {
                   "a": {
-                    "a": 9,
+                    "a": 13,
                     "b": 2,
                     "compute": "mul"
                   },
@@ -52,7 +52,7 @@
                 "a": -0.25,
                 "b": {
                   "a": {
-                    "a": 9,
+                    "a": 13,
                     "b": 2,
                     "compute": "mul"
                   },
@@ -76,7 +76,7 @@
                 "a": 0.25,
                 "b": {
                   "a": {
-                    "a": 9,
+                    "a": 13,
                     "b": 2,
                     "compute": "mul"
                   },
@@ -100,7 +100,7 @@
                 "a": 0.75,
                 "b": {
                   "a": {
-                    "a": 9,
+                    "a": 13,
                     "b": 2,
                     "compute": "mul"
                   },
@@ -119,7 +119,7 @@
         ],
         "id": "railway.halt-0-down-canopy",
         "params": {
-          "half": 9,
+          "half": 13,
           "halt": 0,
           "hw": 2.15,
           "island": true,
@@ -145,7 +145,7 @@
               },
               2.2,
               {
-                "a": 9,
+                "a": 13,
                 "b": 0.8,
                 "compute": "sub"
               }
@@ -159,7 +159,7 @@
         ],
         "id": "railway.halt-0-down-mast",
         "params": {
-          "half": 9,
+          "half": 13,
           "halt": 0,
           "hw": 2.15,
           "island": true,
@@ -174,7 +174,7 @@
         "colliders": [],
         "id": "railway.halt-0-down-display",
         "params": {
-          "half": 9,
+          "half": 13,
           "halt": 0,
           "hw": 2.15,
           "island": true,
@@ -366,7 +366,7 @@
               },
               2.2,
               {
-                "a": 9,
+                "a": 13,
                 "b": 0.8,
                 "compute": "sub"
               }
@@ -380,7 +380,7 @@
         ],
         "id": "railway.halt-2-down-mast",
         "params": {
-          "half": 9,
+          "half": 13,
           "halt": 2,
           "hw": 2.15,
           "island": true,
@@ -395,7 +395,7 @@
         "colliders": [],
         "id": "railway.halt-3-down-deck",
         "params": {
-          "half": 10,
+          "half": 14.5,
           "halt": 3,
           "hw": 1.25,
           "island": false,
@@ -443,7 +443,7 @@
         ],
         "id": "railway.halt-3-down-shelter",
         "params": {
-          "half": 10,
+          "half": 14.5,
           "halt": 3,
           "hw": 1.25,
           "island": false,
@@ -471,7 +471,7 @@
         ],
         "id": "railway.halt-3-down-bench",
         "params": {
-          "half": 10,
+          "half": 14.5,
           "halt": 3,
           "hw": 1.25,
           "island": false,
@@ -497,7 +497,7 @@
               },
               2.2,
               {
-                "a": 10,
+                "a": 14.5,
                 "b": 0.8,
                 "compute": "sub"
               }
@@ -511,7 +511,7 @@
         ],
         "id": "railway.halt-3-down-mast",
         "params": {
-          "half": 10,
+          "half": 14.5,
           "halt": 3,
           "hw": 1.25,
           "island": false,
@@ -526,7 +526,7 @@
         "colliders": [],
         "id": "railway.halt-3-down-display",
         "params": {
-          "half": 10,
+          "half": 14.5,
           "halt": 3,
           "hw": 1.25,
           "island": false,
@@ -707,7 +707,7 @@
         "colliders": [],
         "id": "railway.halt-5-down-deck",
         "params": {
-          "half": 11,
+          "half": 14.75,
           "halt": 5,
           "hw": 1.25,
           "island": false,
@@ -755,7 +755,7 @@
         ],
         "id": "railway.halt-5-down-shelter",
         "params": {
-          "half": 11,
+          "half": 14.75,
           "halt": 5,
           "hw": 1.25,
           "island": false,
@@ -783,7 +783,7 @@
         ],
         "id": "railway.halt-5-down-bench",
         "params": {
-          "half": 11,
+          "half": 14.75,
           "halt": 5,
           "hw": 1.25,
           "island": false,
@@ -809,7 +809,7 @@
               },
               2.2,
               {
-                "a": 11,
+                "a": 14.75,
                 "b": 0.8,
                 "compute": "sub"
               }
@@ -823,7 +823,7 @@
         ],
         "id": "railway.halt-5-down-mast",
         "params": {
-          "half": 11,
+          "half": 14.75,
           "halt": 5,
           "hw": 1.25,
           "island": false,
@@ -838,7 +838,7 @@
         "colliders": [],
         "id": "railway.halt-5-down-display",
         "params": {
-          "half": 11,
+          "half": 14.75,
           "halt": 5,
           "hw": 1.25,
           "island": false,
@@ -1065,7 +1065,7 @@
         "colliders": [],
         "id": "railway.halt-5-up-deck",
         "params": {
-          "half": 11,
+          "half": 14.75,
           "halt": 5,
           "hw": 1.25,
           "island": false,
@@ -1113,7 +1113,7 @@
         ],
         "id": "railway.halt-5-up-shelter",
         "params": {
-          "half": 11,
+          "half": 14.75,
           "halt": 5,
           "hw": 1.25,
           "island": false,
@@ -1141,7 +1141,7 @@
         ],
         "id": "railway.halt-5-up-bench",
         "params": {
-          "half": 11,
+          "half": 14.75,
           "halt": 5,
           "hw": 1.25,
           "island": false,
@@ -2129,7 +2129,7 @@
       }
     ],
     "kind": "halt-kit",
-    "sourceFingerprint": "22e7b72021ba88e97c8b52a96a55cf90b657d78736970e6eea6c18de468a2591"
+    "sourceFingerprint": "cb5373a0df9743f476e694e0e5573cc395aa8e35299e8cb555792fbe27b0db1c"
   },
   "place": "halt-kit",
   "placements": [],

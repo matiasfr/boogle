@@ -46,7 +46,7 @@ function near(anchor: Cm, dx: number, dz: number, y: number, toward: Cm | number
   return { x, y, z, yaw: Math.round(yaw * 1000) / 1000 };
 }
 
-/** The Pier's three landings (call 57, v27): the east platform's south end, s 720.5 m, lat +2.9 (the path point plus
+/** The Pier's three landings (call 57, v27): the east platform's south end, s 713 m, lat +2.9 (the path point plus
  * 2.9 m east, worked from Place's line), on its deck (rail 24.3 m + 0.72), facing the crossing; the spots before v27
  * (lat +3 and +4 on the apron) are inside the platform and the rack. R4a draws the platform: until then this lands
  * 0.7 m above the apron and drops onto it. */
@@ -255,8 +255,8 @@ export const JUMPS: readonly Jump[] = [
   },
   {
     stage: 'boiler-long',
-    label: 'Longer boiler',
-    line: "Line 2's trains wear the longer boiler",
+    label: 'Electric engine',
+    line: "Line 2's trains wear the electric engine.",
     land: near(VILLAGE_LINE2, 0, 0, VILLAGE_LINE2.y / 100, QUARRY_LINE2), // the Village's line 2 platform
   },
   // The greybox route's leg 1 (step 5). Labels and lines are placeholders, logged in docs/agent-calls.md.

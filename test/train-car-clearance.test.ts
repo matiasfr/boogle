@@ -1,3 +1,9 @@
+import { INCLINE_BORE } from '../src/entities/route-greybox/massing.ts';
+import { ROW_LINE } from '../src/sim/railway-route.ts';
+import { rowY, ROW_TRACK } from '../src/entities/railway/row-path.ts';
+import { COPY_AT, COPY_POCKET, ROTUNDA_KIT } from '../src/place/rotunda.ts';
+import { CARGO_ENGINE, BULLET_ENGINE, DIESEL_ENGINE, ELECTRIC_ENGINE } from '../src/entities/railway/engine.ts';
+import { BULLET_EXTENT, DIESEL_EXTENT, ELECTRIC_EXTENT } from '../src/sim/railway-lines.ts';
 // A train's vehicles as the view stands them (src/entities/railway/train-view.ts with car-spacing.ts): each posed on
 // the 2.2 m chord of its axles, spaced by metres along the track it is drawn on, the couplings stretched where a bend
 // would still put one deck in the next. Owner, 14 November: "on certain stops, especially with curves, the train car
@@ -34,10 +40,10 @@ import {
   type Vehicle,
 } from '../src/entities/railway/car-spacing.ts';
 import { FLAT_RACK, ridesOn, consistOf } from '../src/entities/railway/cars.ts';
-import { RAIL_TRAINS } from '../src/sim/railway-lines.ts';
+import { CARGO_EXTENT, QUARRY_SIDING, RAIL_TRAINS } from '../src/sim/railway-lines.ts';
 import fs from 'node:fs';
 import { ENGINE_LONG_AHEAD } from '../src/entities/railway/engine.ts';
-import { line2At } from '../src/entities/railway/line2-path.ts';
+import { line2At, line2World, sidingOffset } from '../src/entities/railway/line2-path.ts';
 
 /** Line `k`'s drawn track: today's (lat 0) or the up track, as train-view.ts's `trackAt`; `plain` is the up track
  * as it was drawn, a flat 4 m beside the line through the Quarry's bend too. */
@@ -285,4 +291,105 @@ test('the couplings batch holds every train of the fleet, and the seated rider a
   assert.match(fs.readFileSync('src/entities/railway/car-kit.ts', 'utf8'), /getObjectByName\(FLAT_RACK\)/);
   assert.match(view, /carKit\.passengerCar\(PASSENGER_CAR_UPGRADED, car\.rock\)/);
   assert.equal(FLAT_RACK, 'flat_rack');
+});
+
+for (const [e, bounds] of [
+  [DIESEL_ENGINE, DIESEL_EXTENT],
+  [ELECTRIC_ENGINE, ELECTRIC_EXTENT],
+  [BULLET_ENGINE, BULLET_EXTENT],
+] as const)
+  test(e.asset + ' clears its couplings and stays in the reserved span', () => {
+    for (const k of [0, 1])
+      for (const up of [false, true]) {
+        const at = trackOf(k, up),
+          vehicles = vehiclesOf(true, true, k);
+        vehicles[0] = {
+          d: 2.2 + e.coupler,
+          hx: e.car.hx,
+          back: e.back,
+          front: e.front,
+          pivots: e.pivots,
+          buffers: e.buffers,
+        };
+        for (let s = 20; s <= (k ? 526 : 209); s += 0.5) {
+          const marks = trainPlaces(at, s, vehicles, [], up);
+          const poses = marks.map((m, i) => deckAt(at, m, vehicles[i]!, blank()));
+          for (let i = 1; i < poses.length; i++)
+            assert.ok(
+              couplingSlack(poses[i - 1]!, vehicles[i - 1]!, poses[i]!, vehicles[i]!) >= -0.001,
+              `road ${k}, ${s}, coupling ${i}`,
+            );
+          assert.ok((spacedAlong(at, marks[0]!, e.frontDrawbar) - s) * 100 <= bounds.aheadCm, `nose at ${s}`);
+          const end = vehicles.at(-1)!;
+          assert.ok(
+            (s - spacedAlong(at, marks.at(-1)!, -end.back - CAR_BUFFER.out)) * 100 <= bounds.behindCm,
+            `tail at ${s}`,
+          );
+        }
+      }
+  });
+
+// The line is centred in the bore; the tracks are two metres either side. The rising grade
+// makes the east mouth the tightest roof clearance. Include the raised collector.
+test('the electric clears the south-stack bore and both works door jambs at its full height', () => {
+  const e = ELECTRIC_ENGINE;
+  assert.ok(INCLINE_BORE.half - ROW_TRACK - e.hx >= 0.75);
+  for (let s = 67; s <= 232; s += 0.5) assert.ok(INCLINE_BORE.roof - rowY(ROW_LINE.ns, s) - 3.742 > 3.2);
+  assert.ok(ROTUNDA_KIT.door.high - 0.24 - 3.742 > 0.61);
+  assert.ok(ROTUNDA_KIT.door.clear / 2 - e.hx > 0.55);
+  assert.ok(e.cab.door.z[1] - e.cab.door.z[0] >= 0.99);
+  assert.ok(e.cab.door.top - e.cab.floor > 1.7);
+});
+
+test('the crease keeps both wheel pivots on the Quarry bend and clears the closed copy bay', () => {
+  const e = BULLET_ENGINE,
+    at = trackOf(1, true),
+    axles: [number, number] = [0, 0];
+  const v = { d: 0, hx: e.hx, back: e.back, front: e.front, pivots: e.pivots };
+  for (let s = 150; s < 210; s += 0.25) {
+    const frame = deckAt(at, s, v, blank(), axles);
+    for (const [i, local] of e.pivots.entries()) {
+      const p = { x: 0, z: 0 };
+      at(axles[i]!, p);
+      assert.ok(
+        Math.hypot(p.x - frame.x - Math.sin(frame.yaw) * local, p.z - frame.z - Math.cos(frame.yaw) * local) < 0.012,
+        'axle at ' + s,
+      );
+    }
+  }
+  assert.ok(COPY_AT.bullet - e.frontDrawbar >= 14.84);
+  assert.ok(COPY_AT.bullet + e.coupler < COPY_POCKET.back - 0.3);
+});
+
+test('the loaded work train parks between the turnout toes with room for its projecting drawbars', () => {
+  assert.ok(QUARRY_SIDING.clearHigh - QUARRY_SIDING.stand >= CARGO_EXTENT.aheadCm + 100);
+  assert.ok(QUARRY_SIDING.stand - QUARRY_SIDING.clearLow >= CARGO_EXTENT.behindCm);
+  const e = CARGO_ENGINE;
+  const siding = (s: number, out: TrackPoint) => line2World(s, -4 + sidingOffset(s), out);
+  const main = (s: number, out: TrackPoint) => line2World(s, -4, out);
+  const cars = consistOf({ line: 1, workTrain: true, steel: false, wagon: false }).map(
+    ({ spec, offset }, i): Vehicle =>
+      i === 0
+        ? { d: 2.2 + e.coupler, hx: e.hx, back: e.back, front: e.front, buffers: e.buffers, pivots: e.pivots }
+        : { d: offset, hx: spec.hx, back: spec.hz, front: spec.hz, buffers: CAR_BUFFERS },
+  );
+  const positions = trainPlaces(siding, QUARRY_SIDING.stand / 100, cars, [], true);
+  const parked = cars.map((v, i) => deckAt(siding, positions[i]!, v, blank()));
+  const bullet = {
+    d: 0,
+    hx: BULLET_ENGINE.hx,
+    back: BULLET_ENGINE.back,
+    front: BULLET_ENGINE.front,
+    pivots: BULLET_ENGINE.pivots,
+  };
+  for (let s = 220; s <= 264; s += 0.25) {
+    const passing = deckAt(main, s, bullet, blank());
+    for (const car of parked) assert.ok(deckGap(car, passing) > 0.5);
+  }
+  assert.ok(spacedAlong(siding, positions[0]!, e.frontDrawbar) < QUARRY_SIDING.clearHigh / 100);
+  assert.ok(spacedAlong(siding, positions.at(-1)!, -cars.at(-1)!.back - 0.2) > QUARRY_SIDING.clearLow / 100);
+  assert.equal(e.deckAt(1.1, -0.4, e.cab.floor), e.cab.floor);
+  assert.ok(e.solids().every((box) => !(box.x[0] < 1.1 && box.x[1] > 1.1 && box.z[0] < -0.4 && box.z[1] > -0.4)));
+  assert.ok(e.cab.door.z[1] - e.cab.door.z[0] > 1.0);
+  assert.equal(e.pivots[1] - e.pivots[0], 5.96);
 });

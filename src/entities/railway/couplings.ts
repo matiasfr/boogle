@@ -69,9 +69,9 @@ export function createCouplings(owner: OwnedView, links: number) {
     },
     /** Couple `front` to `back`, the next vehicle behind it. `ownBuffers`: `front` is the engine, whose model has its
      * buffers. Skipped while either is not drawn. */
-    link(front: Car, back: Car, ownBuffers: boolean) {
+    link(front: Car, back: Car, ownBuffers: boolean, rearDrawbar = front.spec.hz) {
       if (!front.mesh.visible || !back.mesh.visible || bars.count >= MAX) return;
-      point(front, 0, -front.spec.hz, ownBuffers ? BAR.engine : BAR.y, a);
+      point(front, 0, -rearDrawbar, ownBuffers ? BAR.engine : BAR.y, a);
       point(back, 0, back.spec.hz, BAR.y, b);
       const len = a.distanceTo(b);
       if (len < 0.02 || len > 6) return;

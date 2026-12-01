@@ -27,6 +27,17 @@ const BAY_SOLIDS = [
   box(0, 6.44, 17.72, 3.12, 0.45, 1.0, ROOF_PITCH),
 ];
 
+// The longer copy roads open through the centre of the old back wall into a level pocket.
+const copyBaySolids = [
+  ...BAY_SOLIDS.filter((_, index) => index !== 3),
+  ...[-1, 1].flatMap((side) => [
+    box(side * 3.09, 2.4, 24.47, 1.25, 2.4, 0.15),
+    box(side * 1.87, 2.4, 26.26, 0.08, 2.4, 1.94),
+  ]),
+  box(0, 2.4, 28.05, 1.95, 2.4, 0.15),
+  box(0, 4.95, 26.26, 1.95, 0.15, 1.94),
+];
+
 export const prefabs = [
   definePrefab({
     key: 'roundhouse.yard-ring',
@@ -64,9 +75,31 @@ export const prefabs = [
     scope: 'owner',
   }),
   definePrefab({
+    key: 'roundhouse.copy-diesel',
+    visual: { builder: 'roundhouse.bay', params: { part: 'copy-plate' } },
+    colliders: [box(0, 2.0, 19.37, 1.387, 1.76, 4.27)],
+    scope: 'owner',
+  }),
+  definePrefab({
+    key: 'roundhouse.copy-electric',
+    visual: { builder: 'roundhouse.bay', params: { part: 'copy-plate' } },
+    colliders: [box(0, 1.62, 19.82, 1.246, 1.38, 4.965)],
+    scope: 'owner',
+  }),
+  definePrefab({
+    key: 'roundhouse.copy-bullet',
+    visual: { builder: 'roundhouse.bay', params: { part: 'copy-plate' } },
+    colliders: [
+      box(0, 1.73, 22.28, 1.275, 1.49, 4.13),
+      box(0, 1.09, 16.74, 1.05, 0.85, 1.43),
+      box(0, 0.72, 15.16, 0.65, 0.48, 0.3),
+    ],
+    scope: 'owner',
+  }),
+  definePrefab({
     key: 'roundhouse.copy-flatbed',
     visual: { builder: 'roundhouse.bay', params: { part: 'copy-flatbed' }, batch: 'rotunda-copy-flatbeds' },
-    colliders: [box(0, 0.59, 22.1, 1.1, 0.35, 1.6)],
+    colliders: [box(0, 0.59, 26.09, 1.1, 0.35, 1.6)],
     scope: 'owner',
   }),
   definePrefab({
@@ -104,6 +137,22 @@ export const prefabs = [
     key: 'roundhouse.bay-steel',
     visual: { builder: 'roundhouse.bay', params: { part: 'bay', steel: true }, batch: 'rotunda-steel-bays' },
     colliders: BAY_SOLIDS,
+    scope: 'owner',
+  }),
+  definePrefab({
+    key: 'roundhouse.copy-bay',
+    visual: { builder: 'roundhouse.bay', params: { part: 'bay', pocket: true }, batch: 'rotunda-copy-bays' },
+    colliders: copyBaySolids,
+    scope: 'owner',
+  }),
+  definePrefab({
+    key: 'roundhouse.copy-bay-steel',
+    visual: {
+      builder: 'roundhouse.bay',
+      params: { part: 'bay', pocket: true, steel: true },
+      batch: 'rotunda-copy-steel-bays',
+    },
+    colliders: copyBaySolids,
     scope: 'owner',
   }),
   definePrefab({

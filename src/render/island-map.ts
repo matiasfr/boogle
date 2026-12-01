@@ -278,6 +278,7 @@ export function mapLabels(
     return dx * dx + dy * dy < r * r;
   };
   // Each name's candidate boxes with their own cost, cheapest first.
+  const joined = lines.some((line) => line.stops.some((stop) => stop.retired));
   const options = list.map((n) => {
     const lw = labelWidth(n.name, S.label) + (n.frame ? frameWidth(S.label) : 0);
     const ox = n.x - mx,
@@ -285,7 +286,7 @@ export function mapLabels(
       od = Math.hypot(ox, oy) || 1;
     const spots: [number, number, number, number, number][] = [];
     for (const [cx, cy, bias] of SIDES)
-      for (const far of [0, 1])
+      for (const far of joined ? [0, 1, 2, 3] : [0, 1])
         for (const slide of cx === 0 || cy === 0 ? [0, -1, 1] : [0]) spots.push([cx, cy, bias, far, slide]);
     return spots
       .map(([cx, cy, bias, far, slide]) => {
@@ -354,24 +355,26 @@ export function mapLabels(
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h + S.label * stackGap && b.y < a.y + a.h + S.label * stackGap;
   // With the whole lap on one face, place the most constrained labels first. Each candidate
   // already clears the edges and stop circles. The first non-overlapping placement suffices.
-  if (lines.some((l) => l.stops.some((s) => s.retired))) {
+  if (joined) {
     const groups = options
       .map((group) => group.filter((o) => o.cost < STOP_CLASH_COST))
       .sort((a, b) => a.length - b.length);
     const placed: MapLabel[] = [];
     mapLabelSteps = 0;
-    const fit = (i: number): boolean => {
-      if (i === groups.length) return true;
-      for (const { box } of groups[i]!) {
+    const fit = (remaining: typeof groups): boolean => {
+      if (!remaining.length) return true;
+      const [first, ...rest] = remaining;
+      for (const { box } of first!) {
         if (++mapLabelSteps >= SEARCH_MAX) return false;
-        if (placed.some((other) => clash(box, other))) continue;
+        const next = rest.map((group) => group.filter((option) => !clash(box, option.box)));
+        if (next.some((group) => !group.length)) continue;
         placed.push(box);
-        if (fit(i + 1)) return true;
+        if (fit(next.sort((a, b) => a.length - b.length))) return true;
         placed.pop();
       }
       return false;
     };
-    if (fit(0)) return placed;
+    if (fit(groups)) return placed;
   }
   let best = Infinity,
     pick: MapLabel[] = [];

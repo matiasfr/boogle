@@ -3,6 +3,7 @@
 import { PLAYER_R, WALKABLE_NY } from '../../src/constants.ts';
 import { CROSSING_WIDTH, LINKS, OFFSET_HALTS, ORIGIN, lineAt, upHaltReady } from '../../src/place/layout.ts';
 import { stationColliders } from '../../src/place/spatial-station.ts';
+import { HALT_PIER } from '../../src/prefab/halt-deck.ts';
 import { haltRamps } from '../../src/prefab/halt-ramps.ts';
 import { haltCrossing } from '../../src/prefab/halt-crossing.ts';
 import { RAIL_LINES, TRAIN_EXTENT } from '../../src/sim/railway-lines.ts';
@@ -69,8 +70,8 @@ export function pierCrossingReport(assertion: (pass: boolean, text: string) => v
     );
     pin(`${name}: tail to planks`, stop - tail - end, recorded);
   }
-  pin('planks south edge s', h.crossS - CROSSING_WIDTH / 2, 707.2);
-  pin('planks north edge s', end, 709.6);
+  pin('planks south edge s', h.crossS - CROSSING_WIDTH / 2, 699.7);
+  pin('planks north edge s', end, 702.1);
   pin('head ramp station interval', h.headRamp ?? 6, 9.4);
   const ramp = haltRamps('pier-row', { row, up: true }).find((p) => p.params?.piece === 'ramp')!;
   const [ax, az, bx, bz, ya, yb] = ramp.params!.support as number[];
@@ -145,7 +146,7 @@ export function pierCrossingReport(assertion: (pass: boolean, text: string) => v
     'designer/orchestrator R2b.1 simultaneous-piece rule',
   );
   // Pin filled from the real oriented prefab and catalog frame, not rounded s/lat approximations.
-  pin('Q7 frame including feeder to east planks', frameGap, 1.310301);
+  pin('Q7 frame including feeder to east planks', frameGap, 6.404427);
 
   // Every personal tier, including the opening shake's 1.14 scale and any rotation, inside a sphere about its pivot.
   // Decorative glow is not a piece of furniture. Personal boxes create no colliders.
@@ -167,11 +168,12 @@ export function pierCrossingReport(assertion: (pass: boolean, text: string) => v
     0.6,
     'designer/orchestrator R2b.1 simultaneous-piece rule',
   );
-  pin('Q7 personal box (all tiers and shake) to east planks', boxGap, 1.476609);
+  pin('Q7 personal box (all tiers and shake) to east planks', boxGap, 1.796888);
   assertion(boxGap > 0, 'every player’s Q7 personal box stays off the planks');
 
   // A real-width corridor along the trestle's east side, then onto the existing east ramp's foot.
-  const path = [at(h.crossS, 1.5), at(713, 1.5), at(713, 2.9)];
+  const footS = HALT_PIER.s0 - 6;
+  const path = [at(h.crossS, 1.5), at(footS, 1.5), at(footS, HALT_PIER.lat)];
   let walkGap = Infinity;
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1]!,
@@ -188,5 +190,5 @@ export function pierCrossingReport(assertion: (pass: boolean, text: string) => v
     walkGap = Math.min(walkGap, ...pieces.map((p) => deckGap(corridor, p)), deckGap(corridor, boxEnvelope));
   }
   minimum('east-end to east-ramp walking corridor', walkGap, 0, 'R2b.1 clear walk, swept PLAYER_R');
-  pin('east-end to east-ramp walking corridor', walkGap, 0.853422);
+  pin('east-end to east-ramp walking corridor', walkGap, 0.417594);
 }

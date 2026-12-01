@@ -14,6 +14,8 @@ import {
 } from './railway-ring-layout.ts';
 import {
   HEAD_BACK_CM,
+  HEAD_STOP_BACK_CM,
+  destinationMark,
   RAIL_LEGS,
   ROW_LINE,
   ROW_SHIFT,
@@ -45,6 +47,8 @@ export type RailHalt = {
   name: string;
   /** Cm along the line where a train stands. */
   s: number;
+  /** Fixed platform datum when the scheduled stop is set back from its original position. */
+  platformS?: number;
   /** The QJob slot whose completion opens it; -1 open from the start. */
   opens: number;
   /** [+s, -s]: original-side platform (track 0), offset-side platform (track 1), for right-hand running.
@@ -126,13 +130,20 @@ export const TURNOUT_CM = 2000;
  * (docs/plans/rider-coach.md, R2b) the reach behind is the steel car's tail on the wagon's coach train (16.1 m, cars.ts's
  * TRAIN_TAIL_M), whichever cars a train pulls: one extent for every train, as ahead. */
 export const TRAIN_EXTENT = { aheadCm: 820, behindCm: 1610 } as const;
+/** Maximum nose for a Coastliner consist on a protected approach, measured from the players' car. */
+export const DIESEL_EXTENT = { aheadCm: 1500, behindCm: 2050 } as const;
+export const ELECTRIC_EXTENT = { aheadCm: 1600, behindCm: 2050 } as const;
+export const BULLET_EXTENT = { aheadCm: 1800, behindCm: 2050 } as const;
+/** Work consist nose and tail measured about its first cargo flat, including the projecting drawbars. */
+export const CARGO_EXTENT = { aheadCm: 1600, behindCm: 1610 } as const;
+export const BUFFER_MARGIN_CM = 310;
 /** A line end at `mergeCm`, at its line's low end (`side` -1, the first halt) or high end (+1). Its block reaches the
  * merge plus a stub's turnout (`edgeCm`: past it the tracks are apart; a crossover's block starts at the crossover);
  * its signal stands outside that by the reach of an inbound train's leading end, so a train held there is clear of the
  * block and of a train leaving it. */
 export const railEnd = (kind: RailEndKind, mergeCm: number, side: -1 | 1): RailEnd => {
   const edgeCm = mergeCm - side * (kind === 'stub' ? TURNOUT_CM : 0),
-    lead = side < 0 ? TRAIN_EXTENT.behindCm : TRAIN_EXTENT.aheadCm;
+    lead = side < 0 ? BULLET_EXTENT.behindCm : BULLET_EXTENT.aheadCm;
   return { kind, mergeCm, edgeCm, signalCm: edgeCm - side * lead };
 };
 // Step 2's up platforms (src/place/layout.ts OFFSET_HALTS, lat -6.95), at their deck: Quarry s 154-174.5, Far Head
@@ -142,9 +153,9 @@ const FAR_HEAD_UP: RailPlatform = { x: 135850, z: -17195, y: 2502, reach: 1260 }
 /** The Pier's one platform from Q6 on (ring-island-build1, call 53): s 719-741 m, lat +2.9, east of the down track;
  * the pier rack stands on it. v26's west platform mirrored across the track at s 730, 2.9 m east of the path point
  * (140259, -35846). */
-export const PIER_EAST: RailPlatform = { x: 140549, z: -35859, y: 2502, reach: 1260 };
+export const PIER_EAST: RailPlatform = { x: 140566, z: -35484, y: 2502, reach: 1575 };
 /** The piled west platform after Q7: s 719-741 m, lateral -6.95, beside the homeward track. */
-const PIER_WEST: RailPlatform = { x: 139565, z: -35815, y: 2502, reach: 1260 };
+const PIER_WEST: RailPlatform = { x: 139581, z: -35441, y: 2502, reach: 1575 };
 
 // ---------------------------------------------------------------- the greybox route's rows (greybox-route.md, step 3)
 // From ./railway-route.ts's catalog (RAIL_LEGS, derived from the generated WORLD_LINES), appended to the catalog below:
@@ -166,7 +177,7 @@ const stackPath: readonly number[] = (() => {
   return out;
 })();
 /** The stack railhead's stop at each section laid but the last (the Gorge's is the last's). */
-const STACK_HEADS = STACK.sections.slice(0, -1).map((sec) => legS(STACK, sec.toCm) - HEAD_BACK_CM);
+const STACK_HEADS = STACK.sections.slice(0, -1).map((sec) => legS(STACK, sec.toCm) - HEAD_STOP_BACK_CM);
 const STACK_HEAD_PLATFORMS = STACK_HEADS.map((at) => rowPoint('ring', at + ROW_SHIFT.ring));
 // Stack-west-platforms: homeward service at a passed head boards at its west deck, with the usual 12.6 m reach.
 const STACK_HEAD_WEST = STACK_HEADS.map((at) => rowSide('ring', at + ROW_SHIFT.ring - 250, -805, 90, 1260));
@@ -269,7 +280,8 @@ function appendLeg(
     // stop both ways once passed (the stack's third head's rule: nothing lays after next to close it behind).
     ...heads.map((at, k): RailHalt => ({
       name: r.halts[r.stops.indexOf(at)]?.name ?? `${headName} ${k + 1}`,
-      s: at,
+      s: at - (HEAD_STOP_BACK_CM - HEAD_BACK_CM),
+      platformS: at,
       opens: -1,
       leg: { slot, section: k },
       platforms: legPlatforms(id, at),
@@ -278,7 +290,8 @@ function appendLeg(
     })),
     {
       name: r.halts[leg.destRowHalt]!.name,
-      s: dest,
+      s: destinationMark(id, dest),
+      ...(destinationMark(id, dest) !== dest ? { platformS: dest } : {}),
       opens: -1,
       leg: { slot, section: last },
       platforms: legPlatforms(id, dest),
@@ -539,9 +552,9 @@ export const RAIL_LINES: readonly RailLineDef[] = [
       },
       {
         name: 'Quarry',
-        s: 17400,
+        s: 16500,
         opens: -1,
-        platforms: [{ x: 108132, z: 4114, y: 2502, reach: 1160 }, QUARRY_UP],
+        platforms: [{ x: 107672, z: 4147, y: 2502, reach: 1250 }, QUARRY_UP],
       },
       // The end until Q6 opens the pier: a facing crossover at s 490-512 m turns trains onto the down track.
       {
@@ -728,7 +741,7 @@ export const RAIL_TRAINS: readonly { line: number; home: number; track: number; 
 ];
 export const CARGO_SLOT = RAIL_TRAINS.length - 1;
 /** Quarry's homeward siding, measured along line 2 in cm. */
-export const QUARRY_SIDING = { entry: 27000, clearHigh: 25000, stand: 23700, clearLow: 22000, exit: 20000 } as const;
+export const QUARRY_SIDING = { entry: 27400, clearHigh: 25400, stand: 23700, clearLow: 22000, exit: 20000 } as const;
 /** Every halt, line by line in s order; its index is the halt id. */
 export const RAIL_HALTS: readonly (RailHalt & { line: number; stop: number })[] = RAIL_LINES.flatMap((l, line) =>
   l.halts.map((h, stop) => ({ ...h, line, stop })),
@@ -784,7 +797,7 @@ RAIL_LEGS.forEach((leg, k) => {
       h.leg.section !== j ||
       h.heads ||
       !h.end ||
-      h.s !== legS(leg, leg.sections[j]!.toCm) - HEAD_BACK_CM
+      h.s !== legS(leg, leg.sections[j]!.toCm) - HEAD_STOP_BACK_CM
     )
       throw new Error(`railway: leg ${leg.id}'s heads`);
   }
@@ -795,7 +808,7 @@ RAIL_LEGS.forEach((leg, k) => {
     dest.leg.section !== last ||
     dest.heads ||
     !dest.end ||
-    dest.s !== legS(leg, leg.sections[last]!.toCm)
+    dest.s !== destinationMark(leg.row, legS(leg, leg.sections[last]!.toCm))
   )
     throw new Error(`railway: leg ${leg.id}'s ends`);
 });

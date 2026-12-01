@@ -143,9 +143,12 @@ for side in (-1,1):
                 # Trim the cab to the actual roof rake and shoulders, including the narrow A-pillars.
                 lining=[(x-side*.030,y-.020,z) for x,y,z in pts]
                 panel('equipment','455360',lining,(-side,-.4,0))
-# One cap across the ordered outer boundary; the folded roof shoulders stay separate.
-cap=[point(-1,j,1) for j in range(len(stations))]+[point(-1,j,-1) for j in reversed(range(1,len(stations)-1))]
-panel('body',body,cap,(0,1,0))
+# Split the roof on the cab bulkhead so the fitted engine can reveal its interior.
+seam = 6  # d0, at the rear of the crew door
+cab_cap = [point(-1,j,1) for j in range(seam+1)] + [point(-1,j,-1) for j in range(seam,0,-1)]
+aft_cap = [point(-1,j,1) for j in range(seam,len(stations))] + [point(-1,j,-1) for j in range(len(stations)-2,seam-1,-1)]
+panel('cab_roof',body,cab_cap,(0,1,0))
+panel('body',body,aft_cap,(0,1,0))
 
 box('equipment',skirt,0,spec['floor']-.045,-.30,2.14,.09,8.07)
 # Driver's low bucket behind the screen and the rear drawbar at rail +0.52.
@@ -161,7 +164,7 @@ for end in (-1,1):
     for axle in (-.56,.56):
         for side in (-1,1):
             x=side*spec['gauge']/2
-            rod(group,skirt,(x-.09,.31,cz+axle),(x+.09,.31,cz+axle),.31,16)
+            rod(f'{group}_axle_{1 if axle<0 else 2}',skirt,(x-.09,.31,cz+axle),(x+.09,.31,cz+axle),.31,16)
 # Map a panel onto the sloping side face. Its position follows the actual skin at each height.
 def side_pt(side,y,z,offset=.0):
     k=next(k for k in range(len(rows)-1) if rows[k][0]<=y<=rows[k+1][0])
@@ -272,7 +275,7 @@ for name,parts in groups.items():
     bpy.ops.object.join()
     obj=bpy.context.object
     bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
-    if name.startswith('bogie_'):
+    if name in ('bogie_front','bogie_rear'):
         pivot=xyz((0,.45,(1 if name.endswith('front') else -1)*spec['bogieCentre']))
         for vert in obj.data.vertices: vert.co-=pivot
         obj.location=pivot

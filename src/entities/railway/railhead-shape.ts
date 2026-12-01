@@ -1,7 +1,7 @@
 // The railhead's numbers (ring-island-build1, R4b), pure: what stands where as the gap is footed, in metres out from the
 // pier head (`u`, src/sim/railway-ring-layout.ts) and metres east of the down track (`lat`). No three.js, no rows: the
 // view (./railhead-view.ts), the lookout's buoys and the tests read the same functions.
-import { RING_BUOYS, RING_HEAD, RING_WALK, ringAt, ringDeckY } from '../../sim/railway-ring-layout.ts';
+import { RING_BUOYS, RING_HEAD, RING_S_HEAD, RING_WALK, ringAt, ringDeckY } from '../../sim/railway-ring-layout.ts';
 import type { RailPlatform } from '../../sim/railway-lines.ts';
 import { HAUL, type RailheadHaul } from '../../sim/railway-ring-haul.ts';
 
@@ -60,13 +60,13 @@ export function deckPlatform(end: number): RailPlatform {
 export const RACK_BACK = 18,
   JIB_BACK = 3,
   BUFFER_BACK = 1.8,
-  MERGE_BACK = 30,
+  MERGE_BACK = (RING_S_HEAD + RING_HEAD[0]!.u - RING_HEAD[0]!.mergeCm) / 100,
   CROSS_LEN = 20;
 export const crossoverSpan = (u: number) => [u - MERGE_BACK - CROSS_LEN, u - MERGE_BACK] as const;
 /** Where the railhead view takes the two inner rails (the down track's west, the up track's east) over from Q7's deck
- * (ring-deck.ts): on its rail joint (3 m lengths from u 0) before the first head's crossover (u 70 to 90), so its
+ * (ring-deck.ts): on its rail joint (3 m lengths from u 0) before the first head's crossover (u 64 to 84), so its
  * blades' cuts at the first three heads are this view's. */
-export const INNER_FROM = 69;
+export const INNER_FROM = Math.floor(crossoverSpan(headU(0))[0] / 3) * 3;
 export function leanClock(clock: number, target: number, dt: number) {
   if (clock < 0 || Math.abs(target - clock) > 3) return target;
   return clock + dt * 10 + Math.max(-0.02, Math.min(0.02, (target - clock) * 0.05));
@@ -74,7 +74,7 @@ export function leanClock(clock: number, target: number, dt: number) {
 /** How far the drawn deck reaches with `stood` bents standing (0..7): Q7's deck ends at u 120. */
 export const deckEnd = (stood: number) => (stood > 0 ? spanTo(stood - 1) : 120);
 /** The farthest a train's nose stands at railhead k (RING_HEAD: 3.8 m short of the end) while the gap is open. */
-export const noseU = (k: number) => headU(k) - 3.8;
+export const noseU = (k: number) => headU(k) - 16 + 11.24;
 /** The buoy line (call 16): buoy `i` (0..6) is lifted from the start, at a railhead, or on the rivet. */
 export function buoyLifted(i: number, head: number, joined: boolean) {
   const b = RING_BUOYS[i]!;

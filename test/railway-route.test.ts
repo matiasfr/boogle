@@ -352,8 +352,8 @@ test('cave cuts put head 2 at Saltpan and the quay stop 25 m before the Wall tur
   for (const [i, section] of leg.sections.entries()) assert.ok(section.toCm - sectionFromCm(leg, i) < 90000);
   for (const [i, [fx, fz, rx, rz]] of [
     [809.7, 22.9, 810.2, 16.9],
-    [651.2, 345.9, 654.1, 336.3],
-    [540.5, 694.5, 546.2, 687.4],
+    [651.2, 345.9, 656.0, 330.1],
+    [540.5, 694.5, 549.1, 682.6],
   ].entries()) {
     const f = legFrame(leg, i),
       r = legRack(leg, i);

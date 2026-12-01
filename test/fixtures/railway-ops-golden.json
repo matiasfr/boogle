@@ -2848,22 +2848,22 @@
   [
    "footTake works rack",
    1,
-   3206832876
+   1792778060
   ],
   [
    "footRelease",
    1,
-   1384669932
+   1050124108
   ],
   [
    "footRelease nothing held",
    0,
-   1384669932
+   1050124108
   ],
   [
    "footTake pier rack",
    0,
-   1906857787
+   2806484315
   ]
  ]
 }

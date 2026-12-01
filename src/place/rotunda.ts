@@ -81,9 +81,10 @@ export function copyBays(site: RotundaSite) {
 export function openDoorBays(site: RotundaSite) {
   return [...new Set([...bayOccupants(site, { serving: 1 }).waiting, ...copyBays(site).map((c) => c.bay)])];
 }
-/** The copy's engine centre and its Strong flatbed's, metres out from the table along the bay (the flatbed couples
- * 0.6 m behind, as a train's first car does; its end stays clear of the back wall's 24.3 m face). */
-export const COPY_AT = { engine: 17.9, flatbed: 22.1 } as const;
+// A copy faces the pit. Its nearest buffer stays 25 cm behind the inner door face.
+export const COPY_AT = { engine: 17.9, diesel: 19.37, electric: 19.9, bullet: 20.73, flatbed: 26.09 } as const;
+/** Straight pocket behind each copy bay; the original radial walls, neighbours and facade stay put. */
+export const COPY_POCKET = { back: 28.2, halfWidth: 1.95 } as const;
 /** What stands in the bays: the waiting engines, in departure order (signed bay offsets: 250°, 150°, then 170°, 210°,
  * 230°), and the works copies. The first engine already belongs to the line. Building a bay never adds or removes an
  * engine: these stand in the ruins too. Use the actual serving count, not the route's target fleet, so a delayed join
@@ -119,8 +120,24 @@ export function rotundaFootprint(site: RotundaSite, bays: number): XZ[] {
   const hi = offsets.length ? site.mid + Math.max(...offsets) * ROTUNDA_KIT.bayDeg + half : 0;
   const out: XZ[] = [];
   if (offsets.length) {
-    for (let bearing = lo; bearing <= hi; bearing += ROTUNDA_KIT.bayDeg)
+    const copies = copyBays(site);
+    for (let bearing = lo; bearing < hi; bearing += ROTUNDA_KIT.bayDeg) {
       out.push(at(site, bearing, ROTUNDA_KIT.doorR + ROTUNDA_KIT.depth));
+      const mid = bearing + half;
+      if (!copies.some(({ bay }) => offsets.includes(bay) && site.mid + bay * ROTUNDA_KIT.bayDeg === mid)) continue;
+      const back = (ROTUNDA_KIT.doorR + ROTUNDA_KIT.depth) * Math.cos(rad(half));
+      const right = { x: Math.cos(rad(mid)), z: Math.sin(rad(mid)) };
+      for (const [r, side] of [
+        [back, -1],
+        [COPY_POCKET.back, -1],
+        [COPY_POCKET.back, 1],
+        [back, 1],
+      ] as const) {
+        const p = at(site, mid, r);
+        out.push({ x: p.x + side * right.x * COPY_POCKET.halfWidth, z: p.z + side * right.z * COPY_POCKET.halfWidth });
+      }
+    }
+    out.push(at(site, hi, ROTUNDA_KIT.doorR + ROTUNDA_KIT.depth));
   }
   if (hi - lo >= 360) {
     out.push(out[0]!);

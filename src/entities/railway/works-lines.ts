@@ -28,8 +28,8 @@ export const WORKS_LINES = {
     objective: "Light Ring Island's steel works. Ride line 2 to the island; the train brings its kit.",
   }, // draft:
   install: {
-    name: 'The longer boiler',
-    objective: 'Steel is in the Roundhouse bay. Hold Install at the table for the longer boiler.',
+    name: 'The electric engine',
+    objective: 'Steel is in the Roundhouse bay. Hold Install at the table for the electric engine.',
   }, // draft:
   pick: { name: 'The powered pick', objective: 'High Gorge is open. Ride line 2 to its end and climb the stair.' }, // draft:
   seeds: { name: 'The crystal seeds', objective: 'Take the crystal seeds' }, // draft:
@@ -135,7 +135,7 @@ export const WORKS_GIFTS = {
   trains: 'Trains on both lines', // draft:
   footings: 'Footings', // draft:
   wagon: 'The footing wagon', // draft:
-  'longer-boiler': 'The longer boiler', // draft:
+  'longer-boiler': 'The electric engine', // draft:
   ending: 'All lines connected', // draft:
 } as const; // draft:
 export const WORKS_ACTIONS = {

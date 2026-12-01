@@ -64,11 +64,9 @@ export const SHED_TABLE = { x: 94455, z: 1918, y: 1830, reach: 1000 } as const;
 export const QUAY_TABLE = { x: 10991, z: 91479, y: 420, reach: 1000 } as const;
 export const SHED_ROAD = { stall: 0, line2: 1 } as const;
 export const WAGON_S = 1085; // the Village stop less the wagon offset (v57: 2165 - 1080); cargo stays put
-// Line 2 stands 3.5 m short of the Pier halt's middle (s 730), so its engine stops 2.7 m clear of the track layer
-// parked at the rails' end (742 m, its loco's back at 734.4 m), still 1.2 m with an engine half as long again, and the
-// wagon still stands at the halt's landward end (s 719-741).
-export const PIER_STOP_CM = 72650;
-export const PIER_STOP = { x: 140275, z: -35496, y: 2430 } as const;
+// Keep the player car and rider coach beside the extended Pier deck, clear of the Q6 layer at 742 m.
+export const PIER_STOP_CM = 71900;
+export const PIER_STOP = { x: 140307, z: -34747, y: 2430 } as const;
 // Least displacement on the centimetre grid to clear the real rail by 3.5 m (not its 1 m sample vertices), east of
 // the down track at s 733 m since v27 (ring-island-build1, call 54): on the Pier platform's seaward edge, so a footing
 // goes rack to jib without crossing the track and the up track Q7 lays passes clear of it.

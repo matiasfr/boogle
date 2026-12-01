@@ -189,8 +189,8 @@ export function railwayLapRules(shard: 0 | 1 | 2) {
               [LAP_S0 - block.to, LAP_S0 - block.from, LAP_S0 - block.signal, -block.dir],
             );
             for (const [edge, sign] of [
-              [block.from - 820, 1],
-              [block.to + 1610, -1],
+              [block.from - 1500, 1],
+              [block.to + 2050, -1],
             ] as const) {
               for (const cm of [edge - sign, edge, edge + sign]) {
                 const held = { ...r, from: cm, dest: cm };
@@ -210,7 +210,7 @@ export function railwayLapRules(shard: 0 | 1 | 2) {
       const native = RAIL_TRAINS.findIndex((t) => t.line === LINE2);
       const occupied = native + 1;
       for (const [approach, lead] of [
-        [slot, 1610],
+        [slot, 2050],
         [native, 820],
       ] as const) {
         const rows = RAIL_TRAINS.map((_, k) => ({ ...trainIdle(k), slot: k, phase: TRAIN_PHASE.SHED as number }));

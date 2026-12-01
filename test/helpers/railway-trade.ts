@@ -108,6 +108,11 @@ const sendBuy = (
   return railApply(w, pid, { op: 'rail.buy', id, kind, epoch: a.epoch, request: a.request + 1 }, tick, undefined, pct);
 };
 /** Controlled money for rule isolation, with its conservation ledger intact. Seeds never do this. */
+function credit(w: World, n: number) {
+  const b = w.mut(Till, w.single(Till))!;
+  b.boogles += n;
+  b.landed += n;
+}
 
 /** Cross the six stock paths on copies of one progressed room, including the cast and install operations. */
 function auditSteelPairs(seed: { w: World; t: number }) {
@@ -728,6 +733,7 @@ export function railwayTradeRules() {
     assert.equal(buy2(6).accepted, 0);
     for (const kind of [7, 14]) {
       const choice = copy(seed.w);
+      credit(choice, 300);
       assert.equal(sendBuy(choice, seed.t, 17, 'a', 50, kind).accepted, 1);
       assert.equal(plot(choice, 17).paid, 300);
       assert.equal(housesOf(choice, 1, at), 2);
@@ -1836,11 +1842,7 @@ export function railwayTradePurchases() {
   const READY = buildSeedWorld('house-ready');
   const PIER = buildSeedWorld('q6-done');
 
-  function credit(w: World, n: number) {
-    const b = w.mut(Till, w.single(Till))!;
-    b.boogles += n;
-    b.landed += n;
-  }
+
 
   test('B1: unstaked, short and bought plots reject; duplicates and two players in one tick spend once', () => {
     assert.equal(sendBuy(copy(ASLEEP.w), ASLEEP.t, 0).status, 'rejected');

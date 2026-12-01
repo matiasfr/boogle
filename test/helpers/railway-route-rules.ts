@@ -261,7 +261,7 @@ export function routeRulesShard(shard: number, half: 1 | 2 = 1) {
     // One halt a head (call 88), 10 m short of each laid end but the last, each a stub end; the Gorge at the leg's end.
     assert.deepEqual(
       line2.halts.slice(HEAD, HEAD + N - 1).map((h) => [h.s, h.end?.kind, h.leg?.section]),
-      LEG.sections.slice(0, -1).map((sec, k) => [legS(LEG, sec.toCm) - 1000, 'stub', k]),
+      LEG.sections.slice(0, -1).map((sec, k) => [legS(LEG, sec.toCm) - 1600, 'stub', k]),
     );
     assert.equal(line2.halts[GORGE]!.s, legS(LEG, LEG.sections.at(-1)!.toCm));
     // Fourth car, design review finding 5 (call 25): a train standing at the Gorge has its tail (the steel car's, on the
@@ -1919,7 +1919,8 @@ export function routeRulesShard(shard: number, half: 1 | 2 = 1) {
   // the idle-leg figure stands for it, as it matched it exactly at v60. `home` keeps v31's 1,824: v61's first steel home
   // and install measure +1,820 idle and fed (v60 1,822 idle, 2,392 fed), inside home + 1,050. v60's rules started from
   // v61's rivet world give the same figures: the phase, not the re-route.
-  const BUILD2 = { yard: 588, home: 1824 } as const;
+  // The v101 approach marks move both idle and fed arrivals five ticks later.
+  const BUILD2 = { yard: 593, home: 1824 } as const;
   function gate15(fed: boolean) {
     const s = unaudited(copy(joined())),
       t0 = s.t;

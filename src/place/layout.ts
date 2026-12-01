@@ -406,7 +406,7 @@ export const LINKS: LineSpec[] = [
     dir: 1,
     camp: { x: 98, z: 52, y: 24 },
     stations: onLine(LINE2_STATIONS, LINES.east),
-    stops: [21.65, EAST.quarry - 4, EAST.headStop], // advance with the coach; freight stays at its old world positions
+    stops: [21.65, EAST.quarry - 13, EAST.headStop], // advance with the coach; freight stays at its old world positions
     freeUpTo: 4,
   },
 ];
@@ -421,7 +421,7 @@ export const HALTS: Halt[] = [
   island(0, 'Village'),
   { name: 'Camp', line: 0, s0: N - 26, s1: N - 2, lat: 2.9, stop: 1 },
   island(1, 'Village, line 2'),
-  { name: 'Quarry', line: 1, s0: EAST.quarry - 12, s1: EAST.quarry + 8, lat: 2.9, stop: 1 }, // the straight before the quarry's bend
+  { name: 'Quarry', line: 1, s0: EAST.quarry - 21, s1: EAST.quarry + 8, lat: 3.5, stop: 1 }, // the straight before the quarry's bend
   { name: 'Far Head', line: 1, s0: EAST.headStop - 11, s1: EAST.headStop + 11, lat: 2.9, stop: 2 },
 ];
 
@@ -529,11 +529,11 @@ export const OFFSET_HALTS: UpHalt[] = [
   {
     name: 'Pier, up',
     line: 1,
-    s0: 719,
+    s0: 711.5,
     s1: 741,
     lat: -6.95,
     pair: 5,
-    crossS: 708.4,
+    crossS: 700.9,
     headRamp: 9.4,
     crossTo: -8.2,
     endRamp: false,

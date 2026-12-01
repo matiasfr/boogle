@@ -142,6 +142,9 @@ export const CANOPY_STRAIT = 174323,
   CANOPY_EDGE = 214613;
 /** A temporary head stops 10 m short of the laid deck's end. */
 export const HEAD_BACK_CM = 1000;
+/** The section ends stay fixed. The scheduled player car stands six metres farther back to clear the buffers. */
+export const HEAD_STOP_BACK_CM = HEAD_BACK_CM + 600;
+export const destinationMark = (row: RowId, cm: number) => (row === 'bay' && cm === stopCm('bay', 1) ? cm - 600 : cm);
 
 const BILL = { logs: 20, rails: 20 } as const; // one train load, Q7's bill (call 21)
 const BILL_END = { logs: 6, rails: 6 } as const; // the ending's two
@@ -333,7 +336,6 @@ export const TRADE_LEG: Readonly<Record<number, number>> = Object.fromEntries(
 export const TRADE_OPENS: Readonly<Record<number, number>> = {
   [ROW_LINE.ns]: RAIL_LEGS[TRADE_LEG[ROW_LINE.ns]!]!.sections.length,
   [ROW_LINE.bay]: 1,
-
 };
 
 /** The pinned cloth post and its surveyed distance to the Notch frame, in cm (greybox-leg6.md, Level findings). */
@@ -527,7 +529,8 @@ export const ROW_SHIFT: Readonly<Record<RowId, number>> = {
 export const legS = (leg: Pick<RouteLeg, 'row'>, cm: number) => cm - ROW_SHIFT[leg.row];
 /** The departure halt's stop mark, distinct from the physical start of track construction.
  * Ring's coach advances the mark while the laid sections, frame and rack keep their coordinates. */
-export const legStartS = (leg: RouteLeg) => (leg.row === 'ring' ? RING_END.s : legS(leg, leg.fromCm));
+export const legStartS = (leg: RouteLeg) =>
+  leg.row === 'ring' ? RING_END.s : destinationMark(leg.row, legS(leg, leg.fromCm));
 /** A catalog row's point `cm` along it (row cm) and a catalog halt's platform point: the sim catalog's sources. */
 export const rowPoint = pointAt;
 export const rowHalt = haltAt;
@@ -594,7 +597,7 @@ export function legFrame(leg: RouteLeg, k: number): RailPlatform {
  * others abreast of the kit car at the head's stop, 18 m short of the railhead, 4.8 m right. */
 export function legRack(leg: RouteLeg, k: number): RailPlatform {
   if (k === 0) return FIRST_SITE[leg.id]?.rack ?? legFrame(leg, 0);
-  return rowSide(leg.row, sectionFromCm(leg, k) - 1800, 480, 90, LEG_SITE_REACH);
+  return rowSide(leg.row, sectionFromCm(leg, k) - 2400, 480, 90, LEG_SITE_REACH);
 }
 /** The meeting marker on the north beach, 12 m beyond the platform ends. */
 export const RAIL_ARRIVAL: RailPlatform = { x: 370, z: -10460, y: 228, reach: 400 };

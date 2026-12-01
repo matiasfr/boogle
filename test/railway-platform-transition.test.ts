@@ -1,7 +1,9 @@
+import { trainExtent } from '../src/sim/railway-trains.ts';
+import { PIER_STOP_CM } from '../src/sim/railway-works-layout.ts';
 // Review round two: platform authority must follow an accepted old-end departure through line growth.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LINE2, RAIL_HALTS, RAIL_LINES, TRAIN_EXTENT, type RailPlatform } from '../src/sim/railway-lines.ts';
+import { LINE2, RAIL_HALTS, RAIL_LINES, type RailPlatform } from '../src/sim/railway-lines.ts';
 import { Train } from '../src/sim/railway-components.ts';
 import { LINE_SLOTS, retainedEndBlock } from '../src/sim/railway-trains.ts';
 import { railCallReady, railPlatformEnd, railServing } from '../src/sim/railway-queries-trains.ts';
@@ -31,7 +33,7 @@ test('the Pier lever still boards the retained east-side train selected after Q7
   const s = fixture();
   assert.equal(railServing(s.w, LINE2, 3, -1, s.t), slot);
   const row = s.w.get(Train, trainId(s.w, slot))!;
-  assert.equal(row.origin, 72650);
+  assert.equal(row.origin, PIER_STOP_CM);
   assert.equal(line2Lat(row, 730, line2Stops(7)), 0);
   assert.equal(
     railValid(
@@ -72,7 +74,7 @@ for (const { name, before, after } of endTransitions) {
     }
     // A late mirror computes the same authority, without a tab-local remembered platform.
     assert.equal(railPlatformEnd(s.w.clone(), LINE2, stop, s.t, after), true, 'late mirror');
-    row.from = row.dest = block.from - TRAIN_EXTENT.aheadCm + 1;
+    row.from = row.dest = block.from - trainExtent(row, LINE2).aheadCm + 1;
     assert.equal(railPlatformEnd(s.w, LINE2, stop, s.t, after), true, 'last centimetre still in block');
     if (before.length !== after.length)
       assert.equal(
@@ -80,7 +82,7 @@ for (const { name, before, after } of endTransitions) {
         false,
         'left platform, not clear: neither lever invites',
       );
-    row.from = row.dest = block.from - TRAIN_EXTENT.aheadCm;
+    row.from = row.dest = block.from - trainExtent(row, LINE2).aheadCm;
     assert.equal(railPlatformEnd(s.w, LINE2, stop, s.t, after), stop === after.length - 1, 'full clearance');
     if (before.length !== after.length) {
       Object.assign(row, standingAt(before, stop, 0, s.t), {
@@ -123,7 +125,7 @@ test('a pending Far Head turn keeps homeward authority and refuses an onward lev
 test('the old Pier lever cannot invite a future west-side train after its east train has left', () => {
   const s = fixture();
   const row = s.w.mut(Train, trainId(s.w, slot))!;
-  Object.assign(row, { phase: TRAIN_PHASE.RUN, to: 1, dest: 17400 });
+  Object.assign(row, { phase: TRAIN_PHASE.RUN, to: 1, dest: RAIL_LINES[LINE2]!.halts[1]!.s });
   assert.ok(retainedEndBlock(row, LINE2, s.t + 5));
   assert.equal(railServing(s.w, LINE2, 3, -1, s.t + 5), -1, 'no future other-side assignment while blocked');
   assert.equal(railCallReady(s.w, LINE2, 3, -1, s.t + 5), false);

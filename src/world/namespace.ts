@@ -176,7 +176,8 @@
 // v98 (2026-11-29): Village rail reservations have their own account column.
 // v99 (2026-11-30): Saltpan trains serve Port Quay while the Wall still needs kit.
 // v100 (2026-11-30): Home seat holds, pooled cast steel, the cave boiler and cargo trains share one sprint reset.
-export const WORLD_NS = 'v100';
+// v101 (2026-12-01): engine era catalogue, derived from slot origin and adopted fit.
+export const WORLD_NS = 'v101';
 
 // The id a room's world lives under. The server takes [a-z0-9-]{1,32}: a room name too long to fit keeps
 // its start plus a short hash of the whole name, so two long names practically never share a world.

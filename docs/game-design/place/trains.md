@@ -9,14 +9,9 @@ Railhead, then reaches six on the greybox route (seven including line 1). Reserv
 growing in with a whistle. The first line-2 engine stays rusty until its own answering wake at 27 s after the fit;
 its first departure is at 33 s. Maps show only trains in service. Each live speed adoption at the Village gets
 the platform steam, clank and toot; restoring a room settles the appearance without replaying that moment.
-Both home lines begin at 14 m/s, accelerating at 2.5 m/s² and braking
-at 3.5 m/s². Installing the free blast pipe after turning the Roundhouse table sets both lines' fit to 20 m/s with 3.5 m/s² acceleration; each engine
-takes it only while standing at the Village, so a leg in flight keeps its original profile. A line-2 train waiting
-there for the footing wagon keeps its old fit through rollout and takes the faster fit only after coupling.
-The later free longer
-boiler is part 2: 25 m/s and the fourth car on line 2 only. The garage's existing speed and throughput rows follow
-these fits. The garage screen hides previews for locked boilers. Once the garage-moment work is built, the automatic
-table fit becomes the agreed free first install.
+Both home lines start with the 14 m/s steam engine. The free table fit changes them to the 20 m/s Coastliner diesel. A train waiting on the footing wagon takes its fit after coupling. Ring steel earns line 2 the silver electric at 25 m/s and its steel car. High Gorge opens the 30 m/s Pearl bullet with the same cars. Quick uses the electric and Strong uses the diesel. The room chooses the body from the fit each train has actually adopted at its depot. A rider already aboard keeps the same seat or a supported place on the train. A rider on the cab roof moves onto the new cab roof when the fit takes effect. The Pearl's stepped nose supports a rider on each panel. The modern engines? wheels roll with distance travelled.
+
+At each of the eight Ring construction heads the stop stands 16 m from the railhead. The stub merges 20 m before the stop, leaving the full coach train 3.9 m beyond the points. At the Pier, the completed Q7 personal box stands where the log rack retired. The east ramp stays reachable from the plank crossing while a player opens the box. At the three Stack heads the two decks and foot crossing follow the scheduled car. The stopped coach train leaves 0.8 m between its tail and the planks.
 
 Q5 completion casts one communal boiler on the forge apron. An empty-backed player shoulders it and walks
 line one's finished track to fit it at the old camp locomotive. Accepted fitting starts the wake (rust clearing,
@@ -242,7 +237,7 @@ pieces, the completed pier with rockets, and the northward Ring Island view (`gr
 
 ## Line 2 work train
 
-Once commissioned at [either garage](garage.md), the work train rolls out from the Village when the road is clear. It runs at the line's fitted speed. Two open cars show the strapped supplies and crates aboard, and players can stand on the decks. Passenger trains answer the levers and carry seated riders.
+Once commissioned at [either garage](garage.md), the work train rolls out from the Village when the road is clear. Its red and gold six-axle cargo engine runs at the line's fitted speed. Two open cars show the strapped supplies and crates aboard, and players can stand on the decks. Passenger trains answer the levers and carry seated riders.
 
 At the Quarry the work train picks up homeward stone on the siding, leaving the main track clear for passing trains. It gives through traffic priority at first. After 100 ticks (10 seconds) from arrival, it gets the next safe gap to rejoin, once trains already committed through the points have cleared.
 

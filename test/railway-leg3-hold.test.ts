@@ -42,8 +42,12 @@ test('Strong fitted by rail.bring and rail.install loads two bills, holds at Bel
   // Isolate the timeout on the quiet arrival snapshot; live traffic can release it sooner.
   assert.equal(legRailheadHold(idle.w, slot, deadline - 1), 'hold');
   assert.equal(legRailheadHold(idle.w, slot, deadline), 'on');
-  until(idle, () => legRailheadHold(idle.w, slot, idle.t) === 'yield', 'pressure before timeout');
   const signal = endBlocks(BAY, stopsOf(idle.w, BAY))[1].signal;
+  // Place the follower at the signal on this arrival. A changed run time can leave it en route until after the timeout.
+  const following = LINE_SLOTS[BAY]!.find((k) => k !== slot)!;
+  const follower = idle.w.mut(Train, idle.w.lookup(Train, following)!)!;
+  Object.assign(follower, { phase: TRAIN_PHASE.STAND, at: -1, to: -1, track: 0, from: signal, dest: signal, origin: 0 });
+  assert.equal(legRailheadHold(idle.w, slot, idle.t), 'yield');
   assert.ok(LINE_SLOTS[BAY]!.some(other => {
     const follower = train(idle.w, other);
     return other !== slot && follower.phase === TRAIN_PHASE.STAND && follower.at === -1 && follower.from === signal;

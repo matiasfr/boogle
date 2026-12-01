@@ -4,7 +4,7 @@
 import * as THREE from 'three/webgpu';
 import { createRailheadDeck } from './railhead-state.ts';
 import { quarrySiding } from './quarry-siding.ts';
-import { CARGO_SLOT, LINE2, QUARRY_SIDING, TRAIN_EXTENT } from '../../sim/railway-lines.ts';
+import { CARGO_SLOT, LINE2, QUARRY_SIDING, CARGO_EXTENT } from '../../sim/railway-lines.ts';
 import { TRAIN_PHASE, trainAlong } from '../../sim/railway-train.ts';
 import { train as cargoRow } from '../../sim/railway-rows.ts';
 import { besideLine, buildTrack, thud } from './rail-kit.ts';
@@ -1181,9 +1181,9 @@ export async function createRailwayLine2(
         farHeadLaid(w),
         running &&
           workCar.dest === QUARRY_SIDING.stand &&
-          along <= QUARRY_SIDING.entry + TRAIN_EXTENT.behindCm &&
-          along + TRAIN_EXTENT.aheadCm > QUARRY_SIDING.clearHigh,
-        running && workCar.from === QUARRY_SIDING.stand && along + TRAIN_EXTENT.aheadCm >= QUARRY_SIDING.exit,
+          along <= QUARRY_SIDING.entry + CARGO_EXTENT.behindCm &&
+          along + CARGO_EXTENT.aheadCm > QUARRY_SIDING.clearHigh,
+        running && workCar.from === QUARRY_SIDING.stand && along + CARGO_EXTENT.aheadCm >= QUARRY_SIDING.exit,
       );
       const owed = waitsForTrain(w, active);
       if (tick !== shownTick) {

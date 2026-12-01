@@ -27,7 +27,9 @@ export function haltAttachmentPose(p: JsonObject): { pos: Vec3; rot: Vec3 } {
     // the +s end; while it is the line's open end it calls the train home and halts-view.ts stands it at the -s end.
     const home = !island && !OFFSET_HALTS.some((u) => u.pair === p.row && !u.piles);
     dl = island ? sign * (hw - ISLAND_LEVER.edge) : mast - sign * 0.5;
-    ds = island ? half - ISLAND_LEVER.fromEnd : (home ? -1 : 1) * (half - 0.8 - 0.6);
+    // The Pier's extended landward end passes the Q7 frame. Keep the request at its former mark.
+    const inset = p.row === 5 ? 7.5 : p.row === 3 ? 3.5 : 0;
+    ds = island ? half - ISLAND_LEVER.fromEnd : (home ? -1 : 1) * (half - 0.8 - 0.6 - inset);
   }
   return {
     pos: [c.x + dl * Math.cos(yaw) + ds * Math.sin(yaw), y, c.z - dl * Math.sin(yaw) + ds * Math.cos(yaw)],

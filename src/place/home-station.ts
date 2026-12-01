@@ -108,7 +108,7 @@ export const ROAD_GAP = toAxis(HEADS[1].start).c;
 export const BUFFERS = [-5.53, -2.6] as const;
 /** The island between the roads: a ground-level apron off the buffers (kept open for passengers), a head ramp, the
  * deck at rail + 0.72 (level with the flat cars), an end ramp. No ramp off the back: it would cross a track. */
-export const ISLAND = { width: 4.3, edge: 1.65, apron: 3.3, headRamp: 5, deck: 18, endRamp: 4, lift: 0.72 };
+export const ISLAND = { width: 4.3, edge: 1.65, apron: 3.3, headRamp: 5, deck: 26, endRamp: 4, lift: 0.72 };
 const A0 = BUFFERS[0];
 /** The island along the axis: buffers, apron's end, deck's start and end, the end ramp's foot. */
 export const ISLAND_A = {
@@ -118,6 +118,8 @@ export const ISLAND_A = {
   deck1: A0 + ISLAND.apron + ISLAND.headRamp + ISLAND.deck,
   foot: A0 + ISLAND.apron + ISLAND.headRamp + ISLAND.deck + ISLAND.endRamp,
 };
+// The early kerb outlines the original island until the cart retires and the full train deck drops in.
+export const KERB_FOOT = ISLAND_A.deck0 + 18 + ISLAND.endRamp;
 /** The island's centreline, across. */
 export const ISLAND_C = ROAD_GAP / 2;
 
@@ -368,7 +370,7 @@ export const LEVER_REACH = 1.8;
 /** The island's two request levers: each on its own edge under its own signal mast, `edge` in from the deck's side
  * and `fromEnd` short of the deck's far end. They stand further apart than twice `LEVER_REACH`, so no spot on the
  * island offers both (design review of the Home flip, call 13: a lever calls its own line's train). */
-export const ISLAND_LEVER = { edge: 0.3, fromEnd: 1.4 };
+export const ISLAND_LEVER = { edge: 0.3, fromEnd: 9.4 };
 /** Road `road`'s lever frame on the island, Place-local (halts-view.ts stands it there). */
 export function islandLever(road: 0 | 1): XZ {
   const h = ISLAND_HALTS[road],

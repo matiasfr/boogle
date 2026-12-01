@@ -41,7 +41,7 @@ async function rotundaFixture(quay = false) {
   const THREE = await import('three/webgpu');
   const { definitions } = await import('../src/prefab/catalogue.ts');
   const geometry = await import('../src/place/rotunda.ts');
-  const { ENGINE_WHEELS } = await import('../src/entities/railway/engine.ts');
+  const { ENGINE_WHEELS, PASSENGER_ENGINES } = await import('../src/entities/railway/engine.ts');
   const { HEAD_OFFSET } = await import('../src/constants.ts');
   const { default: level } = await import('../content/built/levels/rotunda-home.json', { with: { type: 'json' } });
   const { ROTUNDA_HOME } = await import('../src/place/home-station.ts');
@@ -65,6 +65,7 @@ async function rotundaFixture(quay = false) {
       ROTUNDA_HOME,
       ORIGIN,
       ENGINE_WHEELS,
+      PASSENGER_ENGINES,
       THREE,
       HEAD_OFFSET,
       PLAYER_R,

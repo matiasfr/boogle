@@ -528,6 +528,11 @@ for (const kind of [6, 7]) {
       f.w.mut(Yard, f.w.lookup(Yard, 2)!)!.made += 16 - ring.stone;
       ring.stone = 16;
       assert.equal(f.send({ id: 17, kind: other }, 'alice', at).result?.status, 'rejected');
+      // Isolate the board race from how many fares have arrived by the ring-joined seed.
+      const purse = f.w.mut(Till, f.w.single(Till))!;
+      const shortfall = Math.max(0, 300 - purse.boogles);
+      purse.boogles += shortfall;
+      purse.landed += shortfall;
       const available = f.w.snapshot();
       assert.equal(f.send({ id: 17, kind: other }, 'alice', spare).result?.status, 'accepted');
       const competingKind = other === 14 ? 6 : 14;

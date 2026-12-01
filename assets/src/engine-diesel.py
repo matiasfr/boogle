@@ -101,9 +101,11 @@ for end in [-1,1]:
     for side in [-1,1]:
         for axle in [-1,1]:
             z=axle*spec['axleSpacing']/2
-            disc(node,rubber,'x',(side*spec['gauge']/2,.405,z),.405,.20)
-            disc(node,steel,'x',(side*.655,.405,z),.314,.11)
-            disc(node,silver,'x',(side*.83,.405,z),.145,.18,12)
+            wheel=f"{node}_axle_{1 if axle<0 else 2}"
+            pivots[wheel]=pivots[node]
+            disc(wheel,rubber,'x',(side*spec['gauge']/2,.405,z),.405,.20)
+            disc(wheel,steel,'x',(side*.655,.405,z),.314,.11)
+            disc(wheel,silver,'x',(side*.83,.405,z),.145,.18,12)
         panel(node,'9caaa9',side*.70,side*.79,[(.31,-.77),(.31,.78),(.51,.91),(.68,.73),(.62,.27),(.48,.17),(.48,-.17),(.62,-.27),(.68,-.73)])
 box(fixed,ink,-.83,.83,.35,.94,-1.43,1.43)
 for end in [-1,1]:

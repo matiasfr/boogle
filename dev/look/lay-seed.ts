@@ -7,6 +7,7 @@ import { need, restore } from '../../src/sim/railway-drive.ts';
 import { rail, qjob, trains, beam, rocks } from '../../src/sim/railway-rows.ts';
 import { buildSeedWorld } from '../../src/sim/railway-seeds.ts';
 import { railSession } from '../../src/sim/railway-sys-core.ts';
+import { PIER_STOP_CM } from '../../src/sim/railway-works-layout.ts';
 import { Q7, LINE2_STATIONS } from '../../src/sim/railway-line2-layout.ts';
 import { LINE1_STATIONS } from '../../src/sim/railway-line-layout.ts';
 import { retainedEndBlock } from '../../src/sim/railway-trains.ts';
@@ -101,7 +102,7 @@ function buildQ7Doc(signal: boolean) {
   }
   const rows = trains(future.w);
   need(
-    rows.some((r) => r.origin === 72650 && r.phase === (signal ? 1 : 0) && retainedEndBlock(r, 1, future.t)),
+    rows.some((r) => r.origin === PIER_STOP_CM && r.phase === (signal ? 1 : 0) && retainedEndBlock(r, 1, future.t)),
     'Q7 look: retained train',
   );
   if (signal)

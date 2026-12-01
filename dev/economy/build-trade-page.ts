@@ -24,7 +24,7 @@ export const SOURCES = [
 ];
 export const sourceHash = () => {
   const h = createHash('sha256');
-  for (const f of SOURCES) h.update(readFileSync(join(ROOT, f)));
+  for (const f of SOURCES) h.update(readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n'));
   return h.digest('hex').slice(0, 16);
 };
 

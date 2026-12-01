@@ -101,7 +101,7 @@ import type { Clearing } from '../../place/clearance.ts';
 import { AREA_CENTRES, LEG2_TEXT } from './leg2-layout.ts';
 import { areaBoardVisibility, areaLabels, routeAreas } from './state.ts';
 import type { GreyBox } from './boxes.ts';
-import { STACK_CROSSING, STACK_EAST, stackPieces, westStands } from './stack-halts.ts';
+import { STACK_CROSSING, STACK_EAST, stackDeckEnd, stackPieces, westStands } from './stack-halts.ts';
 
 // Placeholder labels (the step 4 design review's answers b, e, i, k and l; none is The Boogler's).
 const FEED = 'Feed the frame',
@@ -317,7 +317,7 @@ function stackSpec(): LegSpec {
     name: 'LINE TO HIGH GORGE',
     // Section k's frame and rack: on Ring Island's west platform (the rails are east of it), then at its railhead.
     frames: leg.sections.map((_s, j) => site(legFrame(leg, j), j, 453, 8)),
-    racks: leg.sections.map((_s, j) => site(legRack(leg, j), j, 446, 18)),
+    racks: leg.sections.map((_s, j) => site(legRack(leg, j), j, 446, 24)),
     row: false,
     noBents: [],
   };
@@ -357,7 +357,7 @@ function rowSpec(
     plat: { len: 25, lat: ROW_PLATFORM, w: 4, up: 0.9 },
     name: 'LINE TO BELL ROCK',
     frames: leg.sections.map((_s, j) => site(legFrame(leg, j), j, first.frame, 8)),
-    racks: leg.sections.map((_s, j) => site(legRack(leg, j), j, first.rack, 18)),
+    racks: leg.sections.map((_s, j) => site(legRack(leg, j), j, first.rack, 24)),
     row: true,
     noBents,
     ...more,
@@ -553,7 +553,7 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
         // Each leg stands its own halts' boards (the bay line's are the bay cut's and leg 3's).
         if (h.leg?.slot !== sp.k) return [];
         const deepApproach = sp === wall && h.leg.section === 4;
-        const at = h.s / 100 - (stop === 0 ? 14 : h.end?.kind === 'stub' ? 5 : 4) + (deepApproach ? 1.45 : 0);
+        const at = (h.platformS ?? h.s) / 100 - (stop === 0 ? 14 : h.end?.kind === 'stub' ? 5 : 4) + (deepApproach ? 1.45 : 0);
         const foot = deepApproach ? 2.5 : 1.4;
         const board = sign(2.6, 1.3, foot, 'two', 512);
         const point = geo.world(at, sp.plat.lat + 1.5, { x: 0, z: 0 });
@@ -811,12 +811,13 @@ export async function createLegView(adapter: RailwayAdapter, owner: OwnedView) {
       for (let j = 1; j < n; j++) {
         // Saltpan Halt and the Wall's Canopy stop use the area's permanent platforms.
         if ((sp.leg.id === 'cave' && j === 2) || (sp.leg.id === 'wall' && j === 3)) continue;
-        const closes = RAIL_LINES[sp.leg.line]!.halts[sp.leg.railheadHalt + j - 1]!.closesAt;
+        const halt = RAIL_LINES[sp.leg.line]!.halts[sp.leg.railheadHalt + j - 1]!;
+        const closes = halt.closesAt;
         if (laid < j || (closes !== undefined && laid >= j + 2)) continue;
         const first = out.length;
         const r = R[j - 1]!;
         if (sp.crossing) {
-          const head = stackPieces(r, westStands(j, laid), SEA_BED, {
+          const head = stackPieces(stackDeckEnd(halt.s), westStands(j, laid), SEA_BED, {
             deck: LOG,
             ramp: '#ad987a',
             pile: TIMBER,

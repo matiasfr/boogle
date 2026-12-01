@@ -28562,13 +28562,521 @@
         }
       }
     },
+    "roundhouse.copy-bay": {
+      "colliders": [
+        {
+          "at": [
+            -2.12,
+            3.1,
+            14.2
+          ],
+          "half": [
+            0.31,
+            3.1,
+            0.4
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            2.12,
+            3.1,
+            14.2
+          ],
+          "half": [
+            0.31,
+            3.1,
+            0.4
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            5.4,
+            14.2
+          ],
+          "half": [
+            1.8,
+            0.8,
+            0.4
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            6.116,
+            15.6
+          ],
+          "half": [
+            3.07,
+            0.15,
+            1.82
+          ],
+          "rot": [
+            0,
+            0.129,
+            0
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            5.65,
+            19.2
+          ],
+          "half": [
+            3.7,
+            0.15,
+            1.82
+          ],
+          "rot": [
+            0,
+            0.129,
+            0
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            5.184,
+            22.81
+          ],
+          "half": [
+            4.34,
+            0.15,
+            1.82
+          ],
+          "rot": [
+            0,
+            0.129,
+            0
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            6.44,
+            17.72
+          ],
+          "half": [
+            3.12,
+            0.45,
+            1
+          ],
+          "rot": [
+            0,
+            0.129,
+            0
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            -3.09,
+            2.4,
+            24.47
+          ],
+          "half": [
+            1.25,
+            2.4,
+            0.15
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            -1.87,
+            2.4,
+            26.26
+          ],
+          "half": [
+            0.08,
+            2.4,
+            1.94
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            3.09,
+            2.4,
+            24.47
+          ],
+          "half": [
+            1.25,
+            2.4,
+            0.15
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            1.87,
+            2.4,
+            26.26
+          ],
+          "half": [
+            0.08,
+            2.4,
+            1.94
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            2.4,
+            28.05
+          ],
+          "half": [
+            1.95,
+            2.4,
+            0.15
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            4.95,
+            26.26
+          ],
+          "half": [
+            1.95,
+            0.15,
+            1.94
+          ],
+          "shape": "box"
+        }
+      ],
+      "key": "roundhouse.copy-bay",
+      "scope": "owner",
+      "visual": {
+        "batch": "rotunda-copy-bays",
+        "builder": "roundhouse.bay",
+        "params": {
+          "part": "bay",
+          "pocket": true
+        }
+      }
+    },
+    "roundhouse.copy-bay-steel": {
+      "colliders": [
+        {
+          "at": [
+            -2.12,
+            3.1,
+            14.2
+          ],
+          "half": [
+            0.31,
+            3.1,
+            0.4
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            2.12,
+            3.1,
+            14.2
+          ],
+          "half": [
+            0.31,
+            3.1,
+            0.4
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            5.4,
+            14.2
+          ],
+          "half": [
+            1.8,
+            0.8,
+            0.4
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            6.116,
+            15.6
+          ],
+          "half": [
+            3.07,
+            0.15,
+            1.82
+          ],
+          "rot": [
+            0,
+            0.129,
+            0
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            5.65,
+            19.2
+          ],
+          "half": [
+            3.7,
+            0.15,
+            1.82
+          ],
+          "rot": [
+            0,
+            0.129,
+            0
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            5.184,
+            22.81
+          ],
+          "half": [
+            4.34,
+            0.15,
+            1.82
+          ],
+          "rot": [
+            0,
+            0.129,
+            0
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            6.44,
+            17.72
+          ],
+          "half": [
+            3.12,
+            0.45,
+            1
+          ],
+          "rot": [
+            0,
+            0.129,
+            0
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            -3.09,
+            2.4,
+            24.47
+          ],
+          "half": [
+            1.25,
+            2.4,
+            0.15
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            -1.87,
+            2.4,
+            26.26
+          ],
+          "half": [
+            0.08,
+            2.4,
+            1.94
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            3.09,
+            2.4,
+            24.47
+          ],
+          "half": [
+            1.25,
+            2.4,
+            0.15
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            1.87,
+            2.4,
+            26.26
+          ],
+          "half": [
+            0.08,
+            2.4,
+            1.94
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            2.4,
+            28.05
+          ],
+          "half": [
+            1.95,
+            2.4,
+            0.15
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            4.95,
+            26.26
+          ],
+          "half": [
+            1.95,
+            0.15,
+            1.94
+          ],
+          "shape": "box"
+        }
+      ],
+      "key": "roundhouse.copy-bay-steel",
+      "scope": "owner",
+      "visual": {
+        "batch": "rotunda-copy-steel-bays",
+        "builder": "roundhouse.bay",
+        "params": {
+          "part": "bay",
+          "pocket": true,
+          "steel": true
+        }
+      }
+    },
+    "roundhouse.copy-bullet": {
+      "colliders": [
+        {
+          "at": [
+            0,
+            1.73,
+            22.28
+          ],
+          "half": [
+            1.275,
+            1.49,
+            4.13
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            1.09,
+            16.74
+          ],
+          "half": [
+            1.05,
+            0.85,
+            1.43
+          ],
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            0.72,
+            15.16
+          ],
+          "half": [
+            0.65,
+            0.48,
+            0.3
+          ],
+          "shape": "box"
+        }
+      ],
+      "key": "roundhouse.copy-bullet",
+      "scope": "owner",
+      "visual": {
+        "builder": "roundhouse.bay",
+        "params": {
+          "part": "copy-plate"
+        }
+      }
+    },
+    "roundhouse.copy-diesel": {
+      "colliders": [
+        {
+          "at": [
+            0,
+            2,
+            19.37
+          ],
+          "half": [
+            1.387,
+            1.76,
+            4.27
+          ],
+          "shape": "box"
+        }
+      ],
+      "key": "roundhouse.copy-diesel",
+      "scope": "owner",
+      "visual": {
+        "builder": "roundhouse.bay",
+        "params": {
+          "part": "copy-plate"
+        }
+      }
+    },
+    "roundhouse.copy-electric": {
+      "colliders": [
+        {
+          "at": [
+            0,
+            1.62,
+            19.82
+          ],
+          "half": [
+            1.246,
+            1.38,
+            4.965
+          ],
+          "shape": "box"
+        }
+      ],
+      "key": "roundhouse.copy-electric",
+      "scope": "owner",
+      "visual": {
+        "builder": "roundhouse.bay",
+        "params": {
+          "part": "copy-plate"
+        }
+      }
+    },
     "roundhouse.copy-flatbed": {
       "colliders": [
         {
           "at": [
             0,
             0.59,
-            22.1
+            26.09
           ],
           "half": [
             1.1,

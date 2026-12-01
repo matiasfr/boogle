@@ -558,7 +558,7 @@ export async function createRailwayHalts(adapter: RailwayAdapter, owner: OwnedVi
   };
   for (const [id, h] of RAIL_HALTS.entries()) {
     if (!h.leg || !isRowLine(h.line)) continue;
-    const at = h.s / 100,
+    const at = (h.platformS ?? h.s) / 100,
       on = () => mainWay(h.line, h.stop),
       passed = () => stopsNow[h.line]!.length > h.stop + 1,
       // A head closed behind is passed both ways: no lever there asks for a train (as the departure boards).

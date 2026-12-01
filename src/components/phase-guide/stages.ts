@@ -118,10 +118,10 @@ export const ROUNDHOUSE_HAND_LINES: Record<RoundhouseHandStage, GuideLines> = {
     ],
   },
   steel: {
-    bark: "Steel's in the bay! Fit the longer boiler at the garage post.",
+    bark: "Steel's in the bay! Fit the electric engine at the garage post.",
     talk: [
-      "Ring Island's steel is in the bay! Open the garage post and install the longer boiler on line 2.",
-      'Longer boiler gives her proper legs. Hang onto your hat when line 2 gets going.',
+      "Ring Island's steel is in the bay! Open the garage post and install the electric engine on line 2.",
+      'Electric gives her proper legs. Hang onto your hat when line 2 gets going.',
     ],
   },
   trade: {
@@ -158,7 +158,7 @@ export const HOOTER_STAGE_LINES: Record<HooterStage, GuideLines> = {
     talk: ['Steel works is dark! Carry the kit from the yard into the shed to light it!', HOOTER[1]],
   },
   'steel-home': {
-    talk: ["Steel's rolling! Line 2 carries it Home to the Roundhouse for the longer boiler!", HOOTER[2]],
+    talk: ["Steel's rolling! Line 2 carries it Home to the Roundhouse for the electric engine!", HOOTER[2]],
   },
   'high-gorge': {
     talk: [

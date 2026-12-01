@@ -227,16 +227,28 @@ registerBuilder('roundhouse.bay', (params, batch) => {
         box(x, y, front - 0.055, 0.285, 0.28, 0.13, i === 5 || i === 6 ? TRIM : '#a56445');
       }
       const bw = edge(back);
-      stoneWall(-bw, bw, back - 0.15, 0.3, 0, 1.45);
-      stoneWall(-bw, bw, back - 0.15, 0.3, 3.85, 4.8);
-      const windows = [-2.75, 0, 2.75];
-      let x = -bw;
-      for (const centre of windows) {
-        stoneWall(x, centre - 1.05, back - 0.15, 0.3, 1.45, 3.85);
-        window(centre, 2.65, back - 0.15, 2.1, 2.4);
-        x = centre + 1.05;
+      if (params.pocket) {
+        stoneWall(-bw, -1.8, back - 0.15, 0.3, 0, 4.8);
+        stoneWall(1.8, bw, back - 0.15, 0.3, 0, 4.8);
+        for (const side of [-1, 1]) {
+          box(side * 1.87, 2.4, 26.26, 0.16, 4.8, 3.88, STONE[1]);
+          box(side * 0.5, 0.2, 26.1, 0.08, 0.08, 3.5, STEEL);
+        }
+        box(0, 0.025, 26.26, 3.9, 0.05, 3.88, '#9b9687');
+        box(0, 4.95, 26.26, 3.9, 0.3, 3.88, ROOF);
+        stoneWall(-1.95, 1.95, 28.05, 0.3, 0, 4.8);
+      } else {
+        stoneWall(-bw, bw, back - 0.15, 0.3, 0, 1.45);
+        stoneWall(-bw, bw, back - 0.15, 0.3, 3.85, 4.8);
+        const windows = [-2.75, 0, 2.75];
+        let x = -bw;
+        for (const centre of windows) {
+          stoneWall(x, centre - 1.05, back - 0.15, 0.3, 1.45, 3.85);
+          window(centre, 2.65, back - 0.15, 2.1, 2.4);
+          x = centre + 1.05;
+        }
+        stoneWall(x, bw, back - 0.15, 0.3, 1.45, 3.85);
       }
-      stoneWall(x, bw, back - 0.15, 0.3, 1.45, 3.85);
       wedge(
         front,
         back,

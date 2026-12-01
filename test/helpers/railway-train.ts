@@ -171,11 +171,11 @@ export function railwayTrainService() {
       ]),
     );
     // LINE_HALTS keeps v25's one platform a halt: today's, the down track's; the Pier's east of it since v27 (call 53).
-    const pier = { name: 'Pier', line: 1 as const, s0: 719, s1: 741, lat: 2.9, stop: 3 };
+    const pier = { name: 'Pier', line: 1 as const, s0: 711.5, s1: 741, lat: 2.9, stop: 3 };
     LINE_HALTS.slice(0, 6).forEach((h, k) => {
       const spec = k < HALTS.length ? HALTS[k]! : pier,
         line = LINKS[spec.line]!.line,
-        s = (spec.s0 + spec.s1) / 2;
+        s = (spec.s0 + spec.s1) / 2 - ('island' in spec && spec.island ? 4 : 0);
       const q = { x: 0, z: 0, ux: 0, uz: 0 };
       lineAt(line, s, q);
       const x = (ORIGIN.x + q.x - q.uz * spec.lat) * 100;
@@ -665,7 +665,16 @@ export function railwayTrainCargo() {
     for (const k of [0, 1, 2, 3, 5]) assert.equal(stopKin(LINE2_ROWS, k, 0).brake, undefined, `halt ${k}`);
     assert.equal(stopKin(LINE2_ROWS, -1, 0).brake, undefined, 'a signal');
     assert.equal(stopKin(1, 3, 0), RAIL_LINES[1], "the catalog's lines: the line's own kin");
-    const leg = { ...trainIdle(A), phase: TRAIN_PHASE.RUN, at: 3, to: 4, track: 0, depart: 0, from: 72650, v0: 0 };
+    const leg = {
+      ...trainIdle(A),
+      phase: TRAIN_PHASE.RUN,
+      at: 3,
+      to: 4,
+      track: 0,
+      depart: 0,
+      from: PIER_STOP_CM,
+      v0: 0,
+    };
     const into = { ...leg, dest: stops[4]! };
     const eased = trainArrives(into, LINE2_ROWS),
       plain = trainArrives(into, {

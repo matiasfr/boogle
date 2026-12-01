@@ -87,7 +87,7 @@ export function leg5RulesShard(shard: 0 | 1 | 2 | 3) {
             const withStock = deadline(seed, false);
             const withoutStock = deadline(seed, true);
             t.diagnostic(`${label}: kit ticks ${withStock} with stock, ${withoutStock} without`);
-            if (row.goods === 'salt') assert.deepEqual([withStock, withoutStock], [1394, 1288]);
+            if (row.goods === 'salt') assert.deepEqual([withStock, withoutStock], [1391, 1285]);
             else assert.deepEqual(withStock, withoutStock, 'outward freight changed the next section kit deadline');
           };
           compare(buildSeedWorld(stage), stage);

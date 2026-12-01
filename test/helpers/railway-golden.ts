@@ -239,8 +239,8 @@ export function goldenShard(shard: number) {
   }
   const golden = JSON.parse(readFileSync(FILE, 'utf8')) as Golden;
   if (got['causeway-open'])
-    test('outward Quarry calls preserve the v93 wait for the Causeway kit', () => {
-      const priorWait = 1126;
+    test('the Causeway kit arrives on the v101 fitting-stop timetable', () => {
+      const priorWait = 1138; // v101 set-backs on the unfinished heads; v100 took 1126 ticks.
       const wait = got['causeway-open']!.tick - got['notch-reached']!.tick;
       assert.equal(wait, priorWait, 'Ring and Gorge freight preserve the Bell Rock to Causeway kit timetable');
     });

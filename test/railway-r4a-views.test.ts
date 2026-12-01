@@ -148,7 +148,7 @@ test('line 2 lateral: out on the original track, home on the offset one, and eac
   const stood = { halt: 4, s: head[4]! / 100 },
     moved = OPEN(7, 1);
   assert.equal(line2Lat({ ...HOME, origin: stood ? stood.s * 100 : 0 }, stood.s, moved), 0);
-  assert.equal(line2Lat({ ...HOME, origin: stood ? stood.s * 100 : 0 }, stood.s - 20, moved), 0);
+  assert.equal(line2Lat({ ...HOME, origin: stood ? stood.s * 100 : 0 }, RING_HEAD[0]!.mergeCm / 100, moved), 0);
   assert.ok(worstStep(moved, 700, stood.s, stood) < 0.3, 'no jump for the train the railhead moved on from');
   // Ring Island the end (the rivet struck): the homeward train crosses out at RING_END.cross.
   assert.equal(endMergeM(island), RING_END.mergeCm / 100);

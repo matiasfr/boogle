@@ -187,14 +187,14 @@ export function drawCar(c: Car, alpha: number) {
 }
 /** `lat` (optional) is the car's track's offset from the line at s, metres (the up track's, layout.ts offsetLat): each
  * axle end is set across by its own offset, so a car on a turnout's curve yaws with it. */
-export function poseCarOnLine(c: Car, line: Line, s: number, sign: number, lat?: (s: number) => number) {
+export function poseCarOnLine(c: Car, line: Line, s: number, sign: number, lat?: (s: number) => number, axle = 1.1) {
   // Set across along the line's smooth heading (layout.ts lineSmoothAt; `lat` is the offset for it): along the
   // stepped one an axle beside the line stood back at every metre of a bend.
-  (lat ? lineSmoothAt : lineAt)(line, s + 1.1, a);
-  (lat ? lineSmoothAt : lineAt)(line, s - 1.1, b);
+  (lat ? lineSmoothAt : lineAt)(line, s + axle, a);
+  (lat ? lineSmoothAt : lineAt)(line, s - axle, b);
   if (lat) {
-    const la = lat(s + 1.1),
-      lb = lat(s - 1.1);
+    const la = lat(s + axle),
+      lb = lat(s - axle);
     a.x -= a.uz * la;
     a.z += a.ux * la;
     b.x -= b.uz * lb;
@@ -203,10 +203,10 @@ export function poseCarOnLine(c: Car, line: Line, s: number, sign: number, lat?:
   c.x = (a.x + b.x) / 2 + ORIGIN.x;
   c.z = (a.z + b.z) / 2 + ORIGIN.z;
   c.yaw = Math.atan2((a.x - b.x) * sign, (a.z - b.z) * sign);
-  const ya = railY(line, s + 1.1),
-    yb = railY(line, s - 1.1);
+  const ya = railY(line, s + axle),
+    yb = railY(line, s - axle);
   c.y = (ya + yb) / 2 + BOTTOM + c.hy;
-  c.pitch = Math.atan2((ya - yb) * sign, 2.2);
+  c.pitch = Math.atan2((ya - yb) * sign, 2 * axle);
 }
 const a = { ...P },
   b = { ...P };

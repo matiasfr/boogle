@@ -1,3 +1,4 @@
+import { PIER_STOP_CM } from '../../src/sim/railway-works-layout.ts';
 import { ServiceHealth, fleetBudget } from './railway-service-health.ts';
 // Several trains on a line (docs/plans/generic-lines.md, step 4a): the block rule, the end blocks and their signals,
 // the headway hold, who serves a lever ask, a rider's own ask, the wagon's exemption, the pier opening mid-run, and
@@ -291,7 +292,13 @@ export function railwayTrainsWorld() {
       dest: f.stops[2]!,
       depart: 0,
     };
-    f.rows[1] = { ...standingAt(f.stops, 1, 0), at: -1, to: -1, from: 48000, dest: 48000 };
+    f.rows[1] = {
+      ...standingAt(f.stops, 1, 0),
+      at: -1,
+      to: -1,
+      from: endBlocks(f.line, f.stops)[1].signal - 200,
+      dest: endBlocks(f.line, f.stops)[1].signal - 200,
+    };
     f.rows[2] = standingAt(f.stops, 1, 1, 1e9);
     assert.equal(f.broken(), null);
     let signalLeg = false;
@@ -309,7 +316,14 @@ export function railwayTrainsWorld() {
       assert.equal(f.broken(), null);
     }
     assert.ok(signalLeg);
-    f.rows[1] = { ...f.rows[1]!, phase: TRAIN_PHASE.RUN, at: -1, to: -1, from: 48000, dest: 48000 };
+    f.rows[1] = {
+      ...f.rows[1]!,
+      phase: TRAIN_PHASE.RUN,
+      at: -1,
+      to: -1,
+      from: endBlocks(f.line, f.stops)[1].signal - 200,
+      dest: endBlocks(f.line, f.stops)[1].signal - 200,
+    };
     assert.match(f.broken() ?? '', /^railway:/, 'zero-length legs remain refused');
   });
 
@@ -402,7 +416,11 @@ export function railwayTrainsWorld() {
     ]);
     step(w);
     assert.equal(row(w, B).phase, TRAIN_PHASE.RUN);
-    assert.deepEqual([row(w, B).to, row(w, B).dest], [-1, 7010], "B's leg ends at the village block's signal");
+    assert.deepEqual(
+      [row(w, B).to, row(w, B).dest],
+      [-1, endBlocks(LINE2, line2Stops(5))[0].signal],
+      "B's leg ends at the village block's signal",
+    );
     return w;
   }
   test('a train held at a signal leaves the tick the block clears; the end block holds one train', () => {
@@ -689,7 +707,7 @@ export function railwayTrainsRing() {
     assert.ok(f.rows[0]!.dest < 119340, 'homeward');
   });
 
-  test("a second up train holds at the island's signal (112880) until the first is out of its block", () => {
+  test("a second up train holds at the island's signal until the first is out of its block", () => {
     const stops = line2Stops(7, 7, true);
     const f = new FixtureLine(stops);
     f.rows = [standingAt(stops, ISLAND, 1, 0), standingAt(stops, HEAD, 0, 0), standingAt(stops, 0, 0)];
@@ -700,7 +718,7 @@ export function railwayTrainsRing() {
       assert.ok(t < 4000, 'B reaches the island');
       stepF(f, t);
       const b = f.rows[1]!;
-      if (b.to === -1 && b.dest === 112880) held = true;
+      if (b.to === -1 && b.dest === block.signal) held = true;
       const aIn = alongF(f, 0, t) + TRAIN_EXTENT.aheadCm > block.from;
       if (aIn)
         assert.ok(alongF(f, 1, t) + TRAIN_EXTENT.aheadCm <= block.from, `B is out of the block while A is in (${t})`);
@@ -762,7 +780,7 @@ export function railwayTrainsRing() {
       const q6 = line2Stops(6),
         q7 = line2Stops(7, 0);
       const f = new FixtureLine(q6);
-      f.rows = [runRow(from, PIER, 72650, 0), standingAt(q6, 0, 0), standingAt(q6, 1, 1)];
+      f.rows = [runRow(from, PIER, PIER_STOP_CM, 0), standingAt(q6, 0, 0), standingAt(q6, 1, 1)];
       f.rows[0] = { ...f.rows[0]!, at: 2 };
       f.stops = q7;
       endMoved(f.io(), V, PIER, 0);
@@ -780,16 +798,17 @@ export function railwayTrainsRing() {
   });
 
   test("on the rivet a train past the railhead stub's turnout turns back; one short stops there once and runs on", () => {
+    const before = line2Stops(7, 7),
+      joined = line2Stops(7, 7, true),
+      threshold = endBlocks(V, before)[1].from - TRAIN_EXTENT.aheadCm;
     for (const [from, turns] of [
       [90000, false],
-      [94379, false],
-      [94381, true],
+      [threshold - 1, false],
+      [threshold + 1, true],
       [97000, true],
     ] as const) {
-      const before = line2Stops(7, 7),
-        joined = line2Stops(7, 7, true);
       const f = new FixtureLine(before);
-      f.rows = [runRow(from, HEAD, 99200, 0), standingAt(before, 0, 0), standingAt(before, 1, 1)];
+      f.rows = [runRow(from, HEAD, before[HEAD]!, 0), standingAt(before, 0, 0), standingAt(before, 1, 1)];
       f.rows[0] = { ...f.rows[0]!, at: PIER };
       f.stops = joined;
       endMoved(f.io(), V, HEAD, 0);
@@ -840,7 +859,7 @@ export function railwayTrainsRing() {
           assert.ok(t < 2000);
           stepF(f, t);
         }
-        assert.equal(f.rows[0]!.from, 99200, 'stands at the railhead at bent 13');
+        assert.equal(f.rows[0]!.from, stops[HEAD], 'stands at the railhead at bent 13');
       }
     }
   });
@@ -1014,11 +1033,14 @@ export function railwayTrainsRing() {
     assert.equal(f.broken(), null);
     // A leg still bound for the Pier going up when it ends (endMoved short of the stub, held off every replan by a busy
     // railhead) stands at no halt, as at a signal: its arrival tick is the step's, so no replan runs first.
-    f.rows = [{ ...runRow(70000, PIER, 72650, 0), at: 2 }, standingAt(stops, 0, 0), standingAt(stops, 1, 1)];
-    f.rows[0] = { ...f.rows[0]!, depart: -trainLegTicks(2650) };
+    f.rows = [{ ...runRow(70000, PIER, PIER_STOP_CM, 0), at: 2 }, standingAt(stops, 0, 0), standingAt(stops, 1, 1)];
+    f.rows[0] = { ...f.rows[0]!, depart: -trainLegTicks(PIER_STOP_CM - 70000) };
     trainStepLine(f.io(), V, 0);
     const r = f.rows[0]!;
-    assert.ok(r.phase === TRAIN_PHASE.STAND && r.at === -1 && r.to === -1 && r.from === 72650, JSON.stringify(r));
+    assert.ok(
+      r.phase === TRAIN_PHASE.STAND && r.at === -1 && r.to === -1 && r.from === PIER_STOP_CM,
+      JSON.stringify(r),
+    );
     assert.equal(f.broken(), null);
   });
 

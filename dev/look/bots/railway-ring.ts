@@ -24,6 +24,7 @@ import {
   RING_BRACE,
   RING_BRACE_PLATFORM,
   RING_HALT,
+  RING_HOOK,
   RING_HEAD,
   RING_RIVET,
   ringAt,
@@ -238,6 +239,10 @@ export async function rideToIsland(bot: Bot, { rideFrom, hopTo, view, until }: R
   // `wait` below reads the outbound lever at once. From a just-struck rivet it may not stand yet, and it can stand
   // for a moment and go back: a train already bound for the old end keeps its end block (and the lever its Village
   // side, chained) until it clears. Wait until it has stood, at rest, for 100 server ticks.
+  // The rivet sits between the running rails. Wait on the hook's landing pad while the old end block clears.
+  const pad = cm(RING_HOOK.pad);
+  await hopTo(pad.x, pad.z, 'off the joint onto the Railhead landing pad', 15000, 0.7, RING_HOOK.pad.y / 100);
+  await until(() => me.coyote > 0 && !me.swimming, 'standing on the Railhead landing pad', 5000);
   const t0 = railAt();
   let since = -1,
     was = '';
@@ -287,7 +292,7 @@ export async function rideToIsland(bot: Bot, { rideFrom, hopTo, view, until }: R
         );
         waitAt = { x: me.body!.position.x, z: me.body!.position.z };
       },
-      // Stay at the rivet if the train is already standing. After calling it, wait on the platform the bot hopped onto.
+      // Stay on the landing pad if the train is already standing. After calling it, wait on the platform the bot hopped onto.
       wait: () => waitAt,
     },
     STOP.island,

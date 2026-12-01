@@ -5,6 +5,7 @@ import { pressJump, releaseJump } from '../../../../src/entities/player/state.ts
 import { PLAYER_R } from '../../../../src/constants.ts';
 import { ISLAND_C, axisPoint } from '../../../../src/place/home-station.ts';
 import { toWorld } from '../../../../src/place/layout.ts';
+import { CART_PHASE } from '../../../../src/sim/railway-cart.ts';
 
 /** Home's apron, off the buffers between the roads (where the forge rack stood until 17 November): the station's hub
  * for legs that pass through Home. The rack now stands across road 2, a pointless detour. */
@@ -24,6 +25,22 @@ export type B4Route = {
   walkQuarry?: (from: number, to: number) => Promise<void>;
   quarryFrom?: number;
 };
+
+/** Wait on the apron while the depot cart returns through the point where the walker enters the track. */
+export async function crossToQuarry(bot: Bot, waitMs: number) {
+  const { LINKS, ORIGIN, lineAt } = await import('../../../../src/place/layout.ts');
+  const start = lineAt(LINKS[1]!.line, 10, { x: 0, z: 0, ux: 0, uz: 1 });
+  const x = start.x + ORIGIN.x;
+  hookCheck(bot, await bot.walk(HOME_APRON.x, HOME_APRON.z, 1), 'reached the apron beside the quarry track');
+  const clear = () => {
+    const { cart } = inspectRailway()!.line2View;
+    return (cart.phase === CART_PHASE.REST || cart.phase === CART_PHASE.LOAD || cart.phase === CART_PHASE.HOME) &&
+      Math.hypot(cart.x - x, cart.z - start.z) > 20;
+  };
+  hookCheck(bot, await bot.until(clear, waitMs), 'the returning cart has cleared the quarry track entrance');
+  hookCheck(bot, await bot.walk(x, start.z, 1), 'reached the clear quarry track entrance');
+  await walkQuarryRail(bot, 10, 112);
+}
 
 export async function walkQuarryRail(bot: Bot, from: number, to: number) {
   if (from === to) return;
