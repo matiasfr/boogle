@@ -86,10 +86,20 @@ def section(st,side):
     window_head=2.53 if z<=spec['nosePanels'][0][0] else lower+room*(.75-.37*hood)
     profile=[(0,base),(.78*w,base),(.94*w,base+(sk-base)*.23),(w,sk),
         (w,band),(w,lower),(w,window_base),(.984*w,window_head),
-        ((.93+.035*hood)*w,lower+room*(.87-.33*hood)),((.70-.14*hood)*w,h-.012*room),(0,h)]
+        ((.93+.015*hood)*w,lower+room*(.87-.42*hood)),((.70-.22*hood)*w,h-(.012+.075*hood)*room),(0,h)]
     # A swept wrap: front glass's side corners terminate behind the centre sill.
-    sweep=.69 if z==3.54 else .22 if z==spec['nosePanels'][1][0] else 0
-    return [(side*x,y,z-sweep*(x/w)**2) for x,y in profile]
+    sill = z == spec['nosePanels'][2][0]
+    sweep = .69 if sill else .22 if z == spec['nosePanels'][1][0] else 0
+    points = []
+    for k,(x,y) in enumerate(profile):
+        offset = -sweep*(x/w)**2
+        if sill and k>=7:
+            # Continue the hood pitch under the glass as the centre of its
+            # sill bows forward and the outboard ends return around the cab.
+            offset += .43*(1-(x/w)**2)
+            y -= .38*offset
+        points.append((side*x,y,z+offset))
+    return points
 
 def face(name,points,color):
     patches.setdefault(name,[]).append((points,color))
@@ -145,24 +155,20 @@ for a,b in zip(stations,stations[1:]):
                 face(node,bottom,frame if k==3 else body)
                 face(node,top,body if k==3 else frame)
             elif a[0]==spec['nosePanels'][1][0] and k>=7:
-                # One uninterrupted front pane, small glazed returns outside its dark corner pillars.
-                # The glass curves back around its sill: the corner pane ends behind
-                # the wide centre pane, lifting its lower edge along the cheek.
-                lead={7:(.54,.70),8:(.70,.92),9:(.92,.966)}
-                u0,u1=lead[k]
-                bottom=.12 if k==7 else 0
-                inside=[mapped(quad,u,v) for u,v in [(.05,bottom),(u0,bottom),(u1,1),(.05,1)]]
-                surround('shell',quad,inside,frame)
-                if k in (8,9):
-                    trim=.14 if k==8 else .025
-                    low=1-trim if k==8 else trim
-                    mid=[mapped(inside,1,low),mapped(inside,0,low)]
-                    face('canopy' if k==8 else 'shell',[inside[0],inside[1],*mid],glass if k==8 else frame)
-                    face('shell' if k==8 else 'canopy',[mid[1],mid[0],inside[2],inside[3]],frame if k==8 else glass)
-                else: face('canopy',inside,glass)
-            elif a[0]==4.0 and k==8:
-                # Slim skewed lenses in the inclined cheek, entirely within the panel.
-                inset(quad,node,[(.055,.12),(.58,.27),(.88,.92),(.30,.64)],color,rect(.08,.16),node,'fff1c9')
+                # The brow and sill sweep continuously round the cab. Cut both
+                # into the cheek surfaces so the glass sits flush with the nose.
+                sill={7:(.32,.51),8:(.51,.90),9:(.90,.97)}
+                lead0,lead1=sill[k]
+                outer=[mapped(quad,u,v) for u,v in [(0,0),(lead0,0),(lead1,1),(0,1)]]
+                surround(node,quad,outer,body)
+                v0=.13 if k==7 else .035 if k==9 else 0
+                v1=.92 if k==8 else 1
+                inner=[mapped(outer,u,v) for u,v in [(.04,v0),(.95,v0),(.95,v1),(.04,v1)]]
+                surround(node,outer,inner,frame)
+                face('canopy',inner,glass)
+            elif a[0]==4.0 and k==9:
+                # Inboard on the upper cheek, with the point aimed at the tip.
+                inset(quad,node,[(.035,.01),(.55,.035),(.94,.63),(.32,.49)],color,rect(.12,.19),node,'fff1c9')
             else: face(node,quad,color)
 
 # Right and left strips run in opposite order around the body.
