@@ -224,9 +224,10 @@ export default {
         const { padGrab } = await import('/src/player/controls.ts');
         const grab = padGrab(), fn = grab.fn;
         window.__picks = 0;
+        window.__restorePick = () => { grab.fn = fn; };
         grab.fn = (s) => (s === 'down' && window.__picks++, fn(s));`);
       await dpad('down', 1.3);
-      const picks = (await g.eval(`return window.__picks;`)) as number;
+      const picks = (await g.eval(`window.__restorePick(); return window.__picks;`)) as number;
       t.check(`${shape}: holding D-pad down repeats`, picks >= 3, `${picks} picks in 1.3 s`);
 
       if (shape === 'standard') {
