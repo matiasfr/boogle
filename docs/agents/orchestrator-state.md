@@ -10,7 +10,6 @@ The one record of who is running what, and what the eight-job limit is counted f
 
 | Job | Backlog row | Branch | Started by | Started (UTC) | State |
 | --- | --- | --- | --- | --- | --- |
-| Plan: wire the engine eras into the game (his word, 30 November: "wire the new engines into the game"): each era’s body on its speed step, the cargo engine on the work train, stops, bays, seats and colliders for the longer engines; the plan and its design review only, then it stops; the build starts when the sprint has shipped | Engine eras | codex/engine-eras-wiring | the orchestrator session, Codex Astra high | 2026-12-01 01:08 | planning; reads and writes only while the sprint’s acceptance run needs a quiet machine |
 | Sprint end, steps 2 and 4: one world bump (v99 to v100), fixtures once, then the full check, the server suite, `test:net` and the scenarios; fixes upkeep failures, reports rule faults by effort | The sprint | codex/sprint-end-suites | the orchestrator session, Codex Astra high | 2026-11-30 23:07 | running; the first full test run of the sprint |
 
 ## Where the work stands
