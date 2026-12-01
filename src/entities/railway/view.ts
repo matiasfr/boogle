@@ -64,16 +64,18 @@ export async function createRailwayView(adapter: RailwayAdapter) {
     const distance = Math.hypot(frame.x - p.x, frame.z - p.z);
     const x = frame.x + Math.sin(frame.yaw);
     const z = frame.z + Math.cos(frame.yaw);
+    const objective = works?.intakePennant(frame.spec.id);
     if (takesLogs && distance < logDistance) {
       logDistance = distance;
       logIntake.rack.set(frame.x, frame.y, frame.z);
-      logIntake.pennant.set(x, frame.y + 6 * intakeFlag.scale.y, z);
+      if (objective) logIntake.pennant.set(objective.x, objective.y + 6, objective.z);
+      else logIntake.pennant.set(x, frame.y + 6 * intakeFlag.scale.y, z);
     }
     if (distance >= intakeDistance) return;
     intakeDistance = distance;
     intakeFlag.position.set(x, frame.y, z);
     intakeFlag.rotation.y = Math.atan2(p.x - frame.x, p.z - frame.z);
-    intakeFlag.visible = true;
+    intakeFlag.visible = !objective;
   }
   const connection = document.createElement('div');
   connection.setAttribute('role', 'status');

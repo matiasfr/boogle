@@ -106,7 +106,7 @@ the board and the rooftop route's gaps are unchanged. One shape table, `src/plac
 
 The lower corners of the painted Station 1 bill show exposed timber and streaks along its grain. At Camp two small pennants fly above the first station bill. The cloth hangs still under reduced motion. The pennants are visible at full general Detail, including when Auto is on its full rung.
 
-When the local player's back holds material an open station or forge frame needs, a short red pennant marks the receiving rack. Partial loads count. The pennant stays visible on Low Detail and has no flutter or particles. At a log tree that could otherwise be worked, a full log back shows the existing draft “Logs full” and a press plays the full-back swing. While that chip is selected and the receiving rack and pennant are off screen, a still arrow on the chip points toward the nearest intake accepting logs.
+When the local player's back holds material an open station or forge frame needs, the current objective uses its existing gold pennant. A receiving rack elsewhere uses a short red pennant. The axe giver carries the single wake marker. Partial loads count. The pennant stays visible on Low Detail and has no flutter or particles. At a log tree that could otherwise be worked, a full log back shows the existing draft “Logs full” and a press plays the full-back swing. While that chip is selected and the receiving rack and pennant are off screen, a still arrow on the chip points toward the nearest intake accepting logs.
 
 A starter axe bite throws a fan of pale cut wood and occasional bark out of the struck face. Three smaller chips settle near the tree. Lower Detail halves the airborne fan and reduced motion omits the chips.
 

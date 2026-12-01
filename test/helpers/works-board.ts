@@ -20,7 +20,11 @@ export async function observeWorks(
       .map((name) => [name, () => ({ points: [], update() {} })]),
   );
   const { createRailwayWorksLive } = sourceModule<{
-    createRailwayWorksLive(adapter: unknown, owner: unknown, deps: unknown): Promise<{ update(dt: number): void }>;
+    createRailwayWorksLive(
+      adapter: unknown,
+      owner: unknown,
+      deps: unknown,
+    ): Promise<{ update(dt: number): void; intakePennant(id: string): unknown }>;
   }>(
     fs
       .readFileSync('src/entities/railway/works-live.ts', 'utf8')
@@ -48,9 +52,12 @@ export async function observeWorks(
         sites.push(work.site);
         thanks = names;
       },
-      createWorksSignal: () => (work: RoomWorks) => sites.push(work.site),
+      createWorksSignal: () => (work: RoomWorks) => {
+        sites.push(work.site);
+        return { visible: !work.done, position: work.at };
+      },
     },
   );
   const mounted = await createRailwayWorksLive({ read }, {}, {});
-  return { update: () => mounted.update(0), sites, thanks: () => thanks };
+  return { update: () => mounted.update(0), intakePennant: mounted.intakePennant, sites, thanks: () => thanks };
 }
