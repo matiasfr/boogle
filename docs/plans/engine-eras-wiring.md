@@ -118,6 +118,8 @@ Estimate seven implementation commits, roughly 35–50 distinct source, fixture,
 
 ### Owner questions
 
+**All three answered (owner, 30 November 2026, in the orchestrator thread, shown the three questions with the recommendations below):** "I agree with your recommendations for number one for the paint. Agree on number two as well. Number three, the copy is fine". So calls 5, 6 and 10 of the design review are decided: the four recommended liveries enter service; the table keeps the crane drop and reveals the whole new body at the impact, and a running train changes at its fitting stop; and the names and every draft line in the [copy sheet](#copy-sheet-for-the-owner) are approved as written there. Lines of The Boogler’s that the sheet does not list stay as they are.
+
 1. **Which paints enter service?** Recommend Coast teal/saffron, Silver/red, Pearl/blue and Boogle red/gold freight. They identify the next arrival before its speed is apparent.
 2. **How should the table reveal the new body?** Recommend the single silhouette swap on the existing crane impact. Keep the running train's separate platform reveal.
 3. **Which names belong on the post and in the guide's mouth?** Recommend Coastliner diesel, Electric engine, Bullet engine and Cave diesel. The copy sheet includes the affected lines for his wording.
