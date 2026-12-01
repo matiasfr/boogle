@@ -1,6 +1,6 @@
 # 10. Status
 
-What's next is in the one roadmap, [direction.md](../direction.md); owner decisions live in [decisions.md](../decisions.md). [find-the-fun.md](../archive/plans/find-the-fun.md), [PLAN.md](../../PLAN.md) and older proposals are historical, not today's roadmap. The [alpha wrap-up](../plans/alpha-wrap-up.md) is the current checkpoint, with world v99 frozen. On 30 November the owner suspended the seat hold, shared pool step 4, Garage G-f and cargo trains. They are planned, not built, not in the alpha. The wrap-up records the [other postponements](../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort).
+What's next is in the one roadmap, [direction.md](../direction.md); owner decisions live in [decisions.md](../decisions.md). [find-the-fun.md](../archive/plans/find-the-fun.md), [PLAN.md](../../PLAN.md) and older proposals are historical, not today's roadmap. World v100 shipped with the [sprint](../plans/sprint.md): the Home seat hold, Ring Island's cast steel in the garage pool, the cave boiler and sixth Home bay, the Line 2 work train, and the removal of Pause's stage picker.
 
 ## Related ideas (not built)
 

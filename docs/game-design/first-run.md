@@ -37,7 +37,7 @@ stand-up-to-town and town-to-machine durations. The shore follows option A in
 
 ## Home welcome post
 
-The south post keeps the live friend row. Within three metres it also shows a direct departure to that friend's halt, or to the active works for a solo guest. Press Interact with hands and back empty to hold a bench place. Press again at the post to release it. A friend moving on leaves the accepted destination on the ticket. Rejoining still uses the ordinary arrival rules.
+The south post keeps the live friend row. Within three metres it also shows the train, destination and estimated time until the next direct outward passenger departure to that friend's halt, or to the active works for a solo guest. Press Interact with hands and back empty to hold a bench place. Press again at the post to release it. A friend moving on leaves the accepted destination on the ticket. Follow the platform and bench markers to [claim the place](place/trains.md#home-passenger-bench). Rejoining still uses the ordinary arrival rules.
 
 ## Existing arrival
 
@@ -72,7 +72,7 @@ The south post keeps the live friend row. Within three metres it also shows a di
   `welcome`), and a browser that last joined a different one reloads into a first visit, forgetting that room's
   progress, wardrobe and reward claims, and The Boogler's memory
   ([src/features/room-reset.ts](../../src/features/room-reset.ts)). A restore brings the backup's world back under its own id, so it starts over only
-  browsers that joined a different world in between.
+  browsers that joined a different world in between. If the browser closes before it finishes clearing a room's local progress and reward claims, it finishes on the next visit to that room.
 - **Returning visit.** With a name saved (and no world reset since the last load), there is no card and no fall: the game goes in on its own as soon as the island
   can be drawn, with the saved name and colour, where you last stood in this room and facing the same way
   ([src/features/return-spot.ts](../../src/features/return-spot.ts), for prototype entries). The production railway now records

@@ -92,7 +92,7 @@ const backButton = (to: () => Page) => {
 const identityRow = () => {
   const r = el('div', 'pause-identity');
   r.append(dom.rosterEl, dom.netEl);
-  const group = el('div');
+  const group = el('div', 'pause-status');
   group.append(el('div', 'pause-works'), r);
   return group;
 };
@@ -438,7 +438,7 @@ function show(next: Page) {
   const head = card.querySelector<HTMLElement>('.pause-head')!;
   head.querySelector('.pause-actions')?.remove();
   head.querySelector('.pause-note')?.remove();
-  head.querySelector(':scope > .pause-identity')?.remove();
+  head.querySelector(':scope > .pause-status')?.remove();
   const onStart = page === startId;
   const mute = onStart || (page === OPTIONS && !startId);
   const fullscreen = page === OPTIONS && canFullscreen();

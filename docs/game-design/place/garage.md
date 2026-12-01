@@ -1,10 +1,10 @@
 # Place ? Garage and steel car
 
-Once steel reaches Home, either town table can commission one cargo train for two shared steel with line 2 selected. Its first departure is from the Village after rollout and a clear entry block.
-
 [Place overview](../place.md)
 
-**Cave boiler.** Once the first cave section is laid, Home's post offers one permanent upgrade for one steel from the shared pool. It adds a kit flatbed at West landing. A fitted cave engine runs at 20 m/s and can carry up to two section bills, subject to available kit. On the joined lap the cave engines keep the flatbed and their West landing fitting stop. Home's five-bay hall gains its sixth shell at 130°. Port Quay's five-bay hall displays its cave copy at 275°. Bringing a copy onto either table closes that site's bay.
+**Cargo train.** Once the first steel reaches Home, select Line 2 and install the Cargo train at either town garage for two shared steel. The room commissions one [work train](trains.md#line-2-work-train). The tile reads "Rolling out" until the train enters service at the Village, then "Running".
+
+**Cave boiler.** Once the first cave section is laid, Home's post offers one permanent upgrade for one steel from the shared pool. The single fit is Strong. At West landing the train couples a visible kit flatbed and can carry up to two section bills at the same 20 m/s, subject to available kit. On the joined lap the cave engines keep the flatbed and their West landing fitting stop. Home's five-bay hall gains its sixth shell at 130° when the cave upgrade opens, before any steel is spent on the fit. The parked cave copy appears in that bay once its shell is up. Port Quay's five-bay hall displays its cave copy at 275°. Bringing a copy onto either table closes that site's bay.
 
 **The garage at Home's table (garage-install-moment G1/G2, moved by X1):**
 once the footing wagon has coupled and the shunter is back in its stall, a works copy of the engine and its first car
@@ -74,7 +74,6 @@ so spending cannot undo either. Bay 150° opens at stage 2. The boiler stand hid
 so a low token pallet at the old apron position shows up to six blocks from that same bay.
 Both lose blocks when steel is spent from Home. New solids clear an overlapping player first.
 Later route steel bills and footing demand are still offline stand-ins; this step adds no route or per-line trade.
-The owner resumed Garage G-f and step 4 of the shared pool in the [30 November sprint](../../plans/sprint.md).
 Proof and remaining limits: [Garage choices, step 3 as built](../../plans/garage-choices.md#7-steps).
 
 **Quick or Strong, a line at a time (24 November, garage step 4).** Once a new line can be built on, the room fits it

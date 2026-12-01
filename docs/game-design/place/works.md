@@ -48,7 +48,7 @@ builder are gone; earned stages rise in front of you.
   three-second build timing, with dust and clanks at the start and finish; stage 1 waits for the working door frame.
   Existing ruins stay solid until the new stage settles, then its record colliders switch on. Shared camera moments
   pause the rise; opening the garage settles it before the install. Restores, late joins and reduced motion snap
-  without a rise. Seven bays is held: it needs its own brief.
+  without a rise. Once the first cave section is laid, the sixth shell rises at 130° after the first five. The [parked cave copy](garage.md) waits for that shell. The seventh bay stays in ruins.
 - **Rails** fan from the table to every one of the seven bays from arrival, built or not.
 - **Waiting engines (17 November, garage choices step 2)** stand under sage canvas in the ruins and in open bays.
   Five wait at most: 250°'s open road leaves first at the Pier, then 150° at the Railhead (empty before steel lands),

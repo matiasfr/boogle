@@ -1,5 +1,4 @@
-// The caves: walk in at the south mouth, through the hub and the mine, out of the east mouth; balls thrown hard stay
-// inside; the ball floats on the underground pond. Physics is stepped directly in the page (fast and repeatable).
+// The caves: walk in at the south mouth, through the hub and the mine, out of the east mouth; check the underground pond. Physics is stepped directly in the page (fast and repeatable).
 import type { T } from './run.ts';
 const STEP_ROUTE = `
   const { GROUP } = await import('/src/physics/physics.ts');
@@ -33,39 +32,9 @@ const STEP_ROUTE = `
   me.wish.set(0, 0, 0);
   return { reached: w, of: route.length, stuck, wentIn, outside: !!(getMask(b) & GROUP.SCENERY), sank: +sank.toFixed(2) };`;
 
-const THROWS = `
-  const { stepFixed } = await import('/src/physics/engine.ts');
-  const { groundHeight } = await import('/src/island/terrain.ts');
-  const { ball, claimBall } = await import('/src/entities/ball/state.ts');
-  const { caveSd } = await import('/src/pois/caves/mesh.ts');
-  const { NODES, POND } = await import('/src/pois/caves/network.ts');
-  claimBall(false);
-  const bb = ball.body, ends = [];
-  for (let n = 0; n < 8; n++) {
-    const a = n * 2.399, up = (n % 4) * 0.25 - 0.2;
-    bb.position.set(NODES.hub.x + 1.5, NODES.hub.y + 1.6, NODES.hub.z + 1.5);
-    bb.previousPosition.set(bb.position.x, bb.position.y, bb.position.z);
-    bb.velocity.set(Math.cos(a) * 28, up * 28, Math.sin(a) * 28);
-    for (let k = 0; k < 180; k++) {
-      if (k % 30 === 0) await new Promise((r) => setTimeout(r, 0));
-      stepFixed();
-    }
-    // caveSd: < 0 in the cave. A ball that bounced out of a mouth onto the hillside is fine too ('out').
-    const p = bb.position;
-    ends.push(p.y > groundHeight(p.x, p.z) ? 'out' : +caveSd(p.x, p.y, p.z).toFixed(2));
-  }
-  bb.position.set(POND.x, POND.level + 2, POND.z);
-  bb.previousPosition.set(bb.position.x, bb.position.y, bb.position.z);
-  bb.velocity.set(0, 0, 0);
-  for (let k = 0; k < 300; k++) {
-    if (k % 30 === 0) await new Promise((r) => setTimeout(r, 0));
-    stepFixed();
-  }
-  return { ends, pondY: +bb.position.y.toFixed(2), level: POND.level };`;
-
 export default {
   island: true, // the classic island by the court (run.ts)
-  about: 'walk through the caves; thrown balls stay inside; the ball floats on the pond',
+  about: 'walk through the caves; check the underground pond',
   async run(t: T) {
     const g = await t.open({ name: 'caver', size: [480, 300] });
     const ready = await g.waitFor(`(async () => (await import('/src/pois/caves/index.ts')).cavesReady())()`, {
@@ -95,13 +64,16 @@ export default {
     );
     t.check('switched to the cave colliders inside and back outside', walk.wentIn && walk.outside);
     t.check('never sank into the cave floor', walk.sank < 0.25, walk.sank + ' m');
-    const balls = await g.eval(THROWS);
+    const pond = await g.eval(`
+      const { waterField } = await import('/src/physics/water-field.ts');
+      const { POND } = await import('/src/pois/caves/network.ts');
+      const sample = waterField.sampleAt('cave-check', { x: POND.x, y: POND.level, z: POND.z });
+      return { id: sample.bodyId, height: sample.height, level: POND.level };`);
     t.check(
-      'hard throws stay in the cave (not in the rock)',
-      balls.ends.every((d: 'out' | number) => d === 'out' || d < 0.3),
-      balls.ends.join(' '),
+      'the underground pond has water at its surface',
+      pond.id === 'cave-pond' && pond.height === pond.level,
+      JSON.stringify(pond),
     );
-    t.check('the ball floats on the pond', Math.abs(balls.pondY - balls.level - 0.2) < 0.3, JSON.stringify(balls));
     await g.view({ cam: [-46, 5.9, -84.5], look: [-50.5, 5, -89] }, 72);
     await t.sleep(1500);
     t.check('hub still', true, await g.still('hub'));

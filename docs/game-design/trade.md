@@ -5,7 +5,9 @@ from Place rather than duplicated. The [slice plan](../plans/town-economy-visibl
 
 ## Outward freight and build kit
 
-Dedicated cargo trains were planned, not built and not in the alpha. The owner suspended them on [30 November](../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort).
+The [Line 2 work train](place/trains.md#line-2-work-train) takes over new homeward stone pickups at the Quarry once it enters service. Trains already carrying stone finish their delivery. The outward stone service to Ring Island continues on passenger trains.
+
+Stock the Quarry or Far Head bins with spare logs and rails. The work train takes unreserved supplies for one open section's build rack, within the need left after kit already aboard other trains. Its kit board shows a section number while that rack can take some of the load. If the section is laid before the train gets there, the number clears and the supplies go back to the Village. Take the delivered supplies from the rack and feed the frame as usual.
 
 A train can load outward freight at an eligible stand when build kit, footings and steel have no trip waiting. At Port Quay, a cave train holding Wall kit for a closed frame can still stop at Saltpan and deliver salt to the Quay. The room can leave the Wall unfinished. In the recorded idle-room run after reaching the Quay, the first eight salt arrived after 109.0 seconds and all sixteen after 403.2 seconds. In the recorded run with a 90-second pause before feeding the first Wall frame, automatic salt service delayed the second kit by 10.6 seconds: it reached the rack 139.4 seconds after work resumed, up from 128.8 seconds.
 

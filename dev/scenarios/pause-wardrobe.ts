@@ -120,21 +120,24 @@ export default {
     t.check('standing up with the page open lets the swing start', unseated.weight > 0.9, JSON.stringify(unseated));
     await a.eval(`document.querySelector('[data-act=resume]').click();`);
     // Swimming for real: into the sea, well off the island, then back.
+    await until(a, `${MIRROR} return m.weight === 0;`);
     await a.eval(`const { me } = await import('/src/player/player.ts'); const { groundHeight } = await import('/src/island/terrain.ts');
       const { teleport } = await import('/src/physics/engine.ts'); const { SEA } = await import('/src/constants.ts');
       const p = me.body.position; window.__land = [p.x, p.y, p.z];
       for (let r = 70; r < 600; r += 10) for (let k = 0; k < 24; k++) {
         const x = Math.cos((k / 24) * Math.PI * 2) * r, z = Math.sin((k / 24) * Math.PI * 2) * r;
-        if (groundHeight(x, z) < SEA - 6) { teleport(me.body, x, SEA + 0.5, z); r = 1e9; break; }
+        if (groundHeight(x, z) < SEA - 6) { teleport(me.body, x, SEA - 3, z); r = 1e9; break; }
       }`);
-    await a.wait(2);
-    await a.eval(OPEN);
-    await a.wait(1.5);
-    const swum = await a.eval(`const { me } = await import('/src/player/player.ts'); return me.swimming;`);
+    const swum = await until(
+      a,
+      `const { me } = await import('/src/player/player.ts');
+      if (!me.swimming) return false; ${OPEN} return true;`,
+    );
+    await a.wait(0.25);
     const swim = await a.eval(`${MIRROR} return m;`);
     t.check(
       'swimming (in the sea): no swing, and the page is up',
-      swum && swim.weight === 0 && !swim.turned,
+      swum && swim.weight === 0 && !swim.turned && (await a.eval(`return ${IS_OPEN} && ${PAGE} === 'you';`)),
       JSON.stringify({ swum, swim }),
     );
     await a.eval(`document.querySelector('[data-act=resume]').click();`);
@@ -330,7 +333,7 @@ export default {
     await l.wait(1);
     await l.eval(GRANT(OWN));
     await l.eval(
-      `const s = document.createElement('style'); s.textContent = 'dialog.pause[open] { padding: 8px 47px 21px 47px !important; }'; document.head.append(s);`,
+      `const s = document.createElement('style'); s.textContent = 'dialog.pause[open] { padding: 8px 47px 21px 47px !important; }'; s.id = 'test-notch'; document.head.append(s);`,
     );
     await l.page.tap('.menu-btn');
     await l.wait(0.8);
@@ -349,5 +352,20 @@ export default {
         land.prompt,
       `${JSON.stringify(land)}; ${landShot}`,
     );
+    await l.eval("document.querySelector('#test-notch').remove();");
+    for (const [width, height] of [
+      [844, 390],
+      [568, 320],
+    ] as const) {
+      await l.page.setViewportSize({ width, height });
+      const overflow = await l.eval(
+        `const body = document.querySelector('.pause-body'); return body.scrollHeight - body.clientHeight;`,
+      );
+      t.check(
+        `landscape ${width} by ${height} fits without scrolling`,
+        overflow === 0,
+        `${overflow} px; ${await l.still(`you-${width}x${height}`)}`,
+      );
+    }
   },
 };

@@ -14,7 +14,7 @@ dialog.pause[data-page='you'][open] {
 .pause-card[data-page='you'] {
   gap: 10px;
 }
-.pause-head > .pause-identity {
+.pause-head .pause-identity {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
@@ -173,15 +173,16 @@ dialog.pause[data-page='you'][open] {
     padding: 8px 12px;
   }
   /* The room id gives way: with a notch's inset the card has to fit in about 360 px without scrolling. */
-  .pause-card[data-page='you'] .pause-title {
+  .pause-card[data-page='you'] .pause-title,
+  .pause-card[data-page='you'] .pause-works {
     display: none;
   }
-  .pause-head > .pause-identity {
+  .pause-head .pause-identity {
     margin-top: 0;
-    padding-right: 96px;
+    min-height: 44px;
   }
   .you {
-    gap: 6px;
+    gap: 4px;
   }
   .you-resume {
     order: 3;
@@ -204,5 +205,32 @@ dialog.pause[data-page='you'][open] {
   .pause .you-options {
     min-height: 44px;
     padding: 4px 12px;
+  }
+}
+
+@media (max-height: 350px) and (orientation: landscape) {
+  .you {
+    gap: 2px;
+  }
+  .you-colour {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .you-colour .pause-swatches {
+    gap: 2px;
+  }
+  .pause-card[data-page='you'] {
+    width: min(480px, 100%);
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+  .pause-card[data-page='you'] .pause-head {
+    padding: 0;
+  }
+  .pause-card[data-page='you'] .pause-actions {
+    position: static;
+  }
+  .pause-card[data-page='you'] .pause-identity {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
