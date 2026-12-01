@@ -7,6 +7,8 @@
 // reads the rows first, so the bot also resumes from `steel-kit`, `steel-lit` and `steel-home` seeds. Inspection
 // observes; it never seeds a world or moves a player. A fall into the sea is a finding (no recovery).
 import type { Bot } from '../bot.ts';
+import { axisPoint, CROSSING, ISLAND_C, ROAD2_S, toAxis } from '../../../src/place/home-station.ts';
+import { ORIGIN, toWorld } from '../../../src/place/layout.ts';
 import { account, aperture, line, railAt, railPid, railRead, rw, shed, steel, train } from '../rail-read.ts';
 import { me } from '../../../src/player/player.ts';
 import { input } from '../../../src/player/input.ts';
@@ -98,8 +100,9 @@ export async function steelRoute({ bot, checkpoint }: SteelRoute) {
   }
 
   // 3. The first steel on its rack; home by the next train (or wait for it at the Village).
-  if (home() < 1 || nearIsland()) {
-    if (nearIsland()) {
+  const returningFromRing = nearIsland();
+  if (home() < 1 || returningFromRing) {
+    if (returningFromRing) {
       if (home() < 1) await untilTicks(() => st().rack >= 1, 'the first steel on the rack', 3000);
       // The island's homeward lever (halts-view.ts, u 457), as a rider asks for the train home.
       const levers = () =>
@@ -134,6 +137,20 @@ export async function steelRoute({ bot, checkpoint }: SteelRoute) {
   // Beside the lever and inside the server's reach, with room for the walk's stopping tolerance.
   const stood = polarAt(table, { bearing: geo.post.bearing + 6, r: geo.post.r - 0.6 });
   if (boiler() < 2) {
+    if (returningFromRing) {
+      // Leave the island behind the train. A diagonal to the post crosses its departing cars.
+      const crossingA = CROSSING.s - ROAD2_S;
+      const pos = me.body!.position;
+      const arrival = toAxis({ x: pos.x - ORIGIN.x, z: pos.z });
+      // The canopy posts occupy the centreline. Stay a metre to the crossing side on the deck.
+      for (const point of [
+        axisPoint(arrival.a, ISLAND_C + 1),
+        axisPoint(crossingA, ISLAND_C + 1),
+        axisPoint(crossingA, CROSSING.c1 + 1),
+      ]) {
+        check(await bot.straight(toWorld(point.x), point.z, 0.45, 15000), 'left Home by the board crossing');
+      }
+    }
     check(await bot.walk(stood.x, stood.z, 0.3), 'walked to the garage post');
     face(post.x, post.z);
     await until(() => interactTarget()?.id === 'railway-garage', 'the garage is offered at the post', 20000);
