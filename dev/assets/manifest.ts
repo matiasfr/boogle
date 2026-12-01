@@ -66,14 +66,17 @@ export function sidecar(name: string, dir = SRC): Sidecar {
   const p = path.join(dir, name + '.json');
   return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
 }
-/** Same source-plus-sidecar byte hash used by the build and freshness check. */
+/** Match Git's LF checkout for text recipes and sidecars, preserving every other byte. */
+function recipeBytes(file: string) {
+  const bytes = fs.readFileSync(file);
+  if (!/\.(?:py|gltf|json)$/.test(file) || !bytes.includes('\r\n')) return bytes;
+  return bytes.filter((byte, i) => !(byte === 0x0d && bytes[i + 1] === 0x0a));
+}
+
 export function sourceHash(file: string, name: string, dir = SRC) {
   const side = path.join(dir, name + '.json');
   return sha(
-    Buffer.concat([
-      fs.readFileSync(path.join(dir, file)),
-      fs.existsSync(side) ? fs.readFileSync(side) : Buffer.alloc(0),
-    ]),
+    Buffer.concat([recipeBytes(path.join(dir, file)), fs.existsSync(side) ? recipeBytes(side) : Buffer.alloc(0)]),
   );
 }
 /** Load priority of each built asset, read from the registrations (`registerAsset` in src/), which are its only owner. */
