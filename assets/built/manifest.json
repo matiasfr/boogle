@@ -106,6 +106,94 @@
       "engine_stool"
     ]
   },
+  "engine-bullet": {
+    "source": "engine-bullet.py",
+    "sourceHash": "1195d5fbcdf414e6",
+    "outHash": "510314d12f25d2a3",
+    "rawBytes": 192912,
+    "bytes": 40416,
+    "triangles": 3406,
+    "nodes": [
+      "bogie_0",
+      "bogie_1",
+      "canopy",
+      "door_left",
+      "door_right",
+      "interior",
+      "shell"
+    ],
+    "animations": [],
+    "textures": []
+  },
+  "engine-cargo": {
+    "source": "engine-cargo.py",
+    "sourceHash": "7c9bd2b2c30104d0",
+    "outHash": "3d37006a443e16f1",
+    "rawBytes": 404256,
+    "bytes": 58468,
+    "triangles": 6320,
+    "nodes": [
+      "cab_glass",
+      "chassis",
+      "door_left",
+      "door_right",
+      "front_truck",
+      "front_truck_axle_1",
+      "front_truck_axle_2",
+      "front_truck_axle_3",
+      "interior",
+      "paint_body",
+      "paint_stripe",
+      "rear_truck",
+      "rear_truck_axle_1",
+      "rear_truck_axle_2",
+      "rear_truck_axle_3"
+    ],
+    "animations": [],
+    "textures": []
+  },
+  "engine-diesel": {
+    "source": "engine-diesel.py",
+    "sourceHash": "0c33f3891d8efcbe",
+    "outHash": "2db98aab4ce0a449",
+    "rawBytes": 212716,
+    "bytes": 37928,
+    "triangles": 2572,
+    "nodes": [
+      "bogie_front",
+      "bogie_rear",
+      "cab_door_left",
+      "cab_door_right",
+      "cab_glazing",
+      "diesel_fittings",
+      "paint_body",
+      "paint_stripe"
+    ],
+    "animations": [],
+    "textures": []
+  },
+  "engine-electric": {
+    "source": "engine-electric.py",
+    "sourceHash": "eca162dc858553ce",
+    "outHash": "81eb71458c6a09d9",
+    "rawBytes": 192892,
+    "bytes": 42144,
+    "triangles": 2121,
+    "nodes": [
+      "electric_accent",
+      "electric_body",
+      "electric_bogie_front",
+      "electric_bogie_rear",
+      "electric_door_left",
+      "electric_door_right",
+      "electric_equipment",
+      "electric_glass",
+      "electric_lights",
+      "electric_pantograph"
+    ],
+    "animations": [],
+    "textures": []
+  },
   "feeder-roller": {
     "source": "feeder-roller.py",
     "sourceHash": "33c90b849d25aa5b",

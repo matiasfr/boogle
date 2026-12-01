@@ -8,6 +8,8 @@ import {
   resetForWorld,
   pruneProfiles,
   roomReborn,
+  finishRoomReset,
+  pendingRoomReset,
   resetForRoom,
 } from '../src/player/world-reset.ts';
 
@@ -188,13 +190,14 @@ test('profiles require a lock, re-read inside it and tolerate rejected locks', a
   assert.equal(s.getItem(key), null);
 });
 
-test('a room is reborn only when its world changed since this browser last joined', () => {
+test('a room is reborn only when its world changed since this browser last joined', async () => {
   const s = storage();
   assert.equal(roomReborn(s, 'rail-v19-a', 'aaa'), false, 'first sight is not a reset');
   assert.equal(roomReborn(s, 'rail-v19-a', 'aaa'), false);
   assert.equal(roomReborn(s, 'rail-v19-b', 'bbb'), false, 'another room has its own world');
   assert.equal(roomReborn(s, 'rail-v19-a', 'ccc'), true);
-  assert.equal(roomReborn(s, 'rail-v19-a', 'ccc'), false, 'only once');
+  await finishRoomReset(s, undefined, ns.rail, { id: 'rail-v19-a', name: 'a', stage: '', born: 'ccc' });
+  assert.equal(roomReborn(s, 'rail-v19-a', 'ccc'), false, 'only once cleanup finishes');
   assert.deepEqual(resetForWorld(s, { world: 'v20', rail: 'rail-v20' }).removed.sort(), [
     'boogle.room-born.v0:rail-v19-a',
     'boogle.room-born.v0:rail-v19-b',
@@ -222,4 +225,70 @@ test('a room reset forgets that room only, and its reward claims', () => {
   ]);
   assert.equal(pruneClaims(profile('rail-v19-a', 'rail-v19-ab'), 'rail-v19', 'rail-v19-a'), profile('rail-v19-ab'));
   assert.equal(pruneClaims(profile('rail-v19-a'), 'rail-v19', 'rail-v19-a'), null);
+});
+
+test('restoring the original birth resets only a browser that joined the replacement', () => {
+  const room = 'rail-v19-a';
+  const wardrobe = 'boogle.railway-wardrobe.v0:' + room + ':p';
+  const visitor = storage({ [wardrobe]: 'original' });
+  const absent = storage({ [wardrobe]: 'original' });
+  function join(browser: Storage, born: string) {
+    if (roomReborn(browser, room, born)) resetForRoom(browser, room, 'a');
+  }
+  for (const browser of [visitor, absent]) join(browser, 'original');
+  join(visitor, 'replacement');
+  assert.equal(visitor.getItem(wardrobe), null);
+  visitor.setItem(wardrobe, 'found after replacement');
+  for (const browser of [visitor, absent]) join(browser, 'original');
+  assert.equal(visitor.getItem(wardrobe), null);
+  assert.equal(absent.getItem(wardrobe), 'original');
+});
+
+test('closing the detecting tab before its reset reload still clears progress on the next visit', () => {
+  const room = 'rail-v19-a';
+  const wardrobe = 'boogle.railway-wardrobe.v0:' + room + ':p';
+  const browser = storage({ [wardrobe]: 'old wardrobe' });
+  roomReborn(browser, room, 'original');
+  assert.equal(roomReborn(browser, room, 'replacement'), true);
+
+  // The detecting tab closes during the host lookup. Its sessionStorage reset note dies with it.
+  // The next tab keeps the origin's localStorage and joins the replacement again.
+  if (roomReborn(browser, room, 'replacement')) resetForRoom(browser, room, 'a');
+  assert.equal(browser.getItem(wardrobe), null);
+});
+
+test('an interrupted boot retries until the room claims have been pruned', async () => {
+  const room = { id: 'rail-v19-a', name: 'a', born: 'new', stage: 'awake' };
+  const key = 'boogle.railway-profile.v0.p';
+  const wardrobe = 'boogle.railway-wardrobe.v0:rail-v19-a:p';
+  const s = storage({ [key]: profile(room.id, 'rail-v19-b'), [wardrobe]: 'old' });
+  roomReborn(s, room.id, 'old');
+  roomReborn(s, room.id, room.born);
+  // This boot cleared the wardrobe but the tab closed while waiting for the profile lock.
+  const closed = { request: () => new Promise(() => {}) } as unknown as LockManager;
+  void finishRoomReset(s, closed, ns.rail, room);
+  assert.equal(s.getItem(wardrobe), null);
+  assert.equal(s.getItem(key), profile(room.id, 'rail-v19-b'));
+  assert.equal(roomReborn(s, room.id, room.born), true);
+  const locks = { request: (_key: string, _opts: LockOptions, run: () => void) => run() } as unknown as LockManager;
+  await finishRoomReset(s, locks, ns.rail, room);
+  assert.equal(s.getItem(key), profile('rail-v19-b'));
+  assert.equal(roomReborn(s, room.id, room.born), false);
+});
+
+test('finishing a room reset acknowledges only its own room and birth', async () => {
+  const s = storage();
+  const a = { id: 'rail-v19-a', name: 'a', stage: '', born: 'first' };
+  const b = { ...a, id: 'rail-v19-b', name: 'b' };
+  for (const room of [a, b]) {
+    roomReborn(s, room.id, 'original');
+    roomReborn(s, room.id, room.born);
+  }
+  roomReborn(s, a.id, 'second');
+  await finishRoomReset(s, undefined, ns.rail, a);
+  await finishRoomReset(s, undefined, ns.rail, b);
+  assert.equal(pendingRoomReset(s, a.id, 'second'), true);
+  assert.equal(roomReborn(s, b.id, b.born), false);
+  await finishRoomReset(s, undefined, ns.rail, { ...a, born: 'second' });
+  assert.equal(roomReborn(s, a.id, 'second'), false);
 });

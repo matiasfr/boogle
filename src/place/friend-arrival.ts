@@ -11,6 +11,13 @@ export function friendArrivalStep(first: boolean, recent: boolean, trains: boole
   return elapsedMs < 1500 ? 'wait' : 'skip';
 }
 
+export function nearbyHalt(site: XZ, standing: readonly ReturnCandidate[]) {
+  const reach = (p: ReturnCandidate) => distance(p.platform ?? p, site);
+  const ordered = [...standing].sort((a, b) => reach(a) - reach(b));
+  const nearest = ordered[0];
+  return nearest && reach(nearest) <= 250 ? ordered.filter((p) => p.halt === nearest.halt) : [];
+}
+
 /** Filter before ranking: the friend working nearest the bill must themselves be within reach of an open halt. */
 export function friendDestination<T extends XZ>(
   friends: readonly T[],
@@ -22,10 +29,8 @@ export function friendDestination<T extends XZ>(
     .filter((p) => distance(p, home) > 150)
     .sort((a, b) => distance(a, works) - distance(b, works));
   for (const friend of visitors) {
-    const reach = (p: ReturnCandidate) => distance(p.platform ?? p, friend);
-    const ordered = [...standing].sort((a, b) => reach(a) - reach(b));
-    const nearest = ordered[0];
-    if (nearest && reach(nearest) <= 250) return { friend, platforms: ordered.filter((p) => p.halt === nearest.halt) };
+    const platforms = nearbyHalt(friend, standing);
+    if (platforms.length) return { friend, platforms };
   }
   return null;
 }

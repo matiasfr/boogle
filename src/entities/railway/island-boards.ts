@@ -9,6 +9,7 @@
 // second and the ring stays lit. Local.
 import * as THREE from 'three/webgpu';
 import { reducedMotion } from '../../constants.ts';
+import { CARGO_SLOT } from '../../sim/railway-lines.ts';
 import {
   drawMapBase,
   drawMarker,
@@ -252,7 +253,7 @@ export function createIslandBoards(
     trainLines.forEach((li, t) => {
       // A train on a line the map does not draw (the greybox route's rows beyond line 2) has no marker.
       if (!lines[li]) return;
-      color.set(lines[li]!.color);
+      color.set(t === CARGO_SLOT ? '#ffb633' : lines[li]!.color);
       for (let b = 0; b < count; b++) marks.setColorAt(b * T + t, color);
     });
 

@@ -69,6 +69,7 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
     }
   }
 
+  let seatTargets: ReturnType<typeof worksFace>['seatTargets'];
   // ---------------------------------------------------------------- the hall: posts, low end walls, roof, on its floor
   {
     const { a, c, w, d, height, endWall, floor, posts } = home.HALL;
@@ -76,9 +77,9 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
     const board = world(home.HALL_BOARD);
     const towardSquare = Math.atan2(layout.SPAWN.x - home.HALL_BOARD.x, layout.SPAWN.z - home.HALL_BOARD.z);
     worksFace(owner, { ...board, y: floor }, towardSquare, true);
-    const south = home.axisPoint(a + d / 2 - 1, c + w / 2 - 2.9);
+    const south = home.SOUTH_POST;
     const facing = Math.atan2(layout.SPAWN.x - south.x, layout.SPAWN.z - south.z);
-    worksFace(owner, { ...world(south), y: floor }, facing, true, [], true);
+    seatTargets = worksFace(owner, { ...world(south), y: floor }, facing, true, [], true).seatTargets;
     add(box(mid.x, floor - 0.12, mid.z, w + 0.2, 0.24, d + 0.2, yaw), STONE, true);
     const row = (d + 0.2) / 3;
     for (let k = 0; k < 3; k++) flagCourse(boxes, at, a + (k - 1) * row, c, floor, w + 0.2, row, 5, k);
@@ -247,5 +248,5 @@ export async function createHomeStation(adapter: RailwayAdapter, owner: OwnedVie
     statics.count = line2Trains(adapter.read.world()) ? boxes.length : boxes.length + kerb.length;
   };
   update();
-  return { update, targets: till.targets };
+  return { update, targets: () => [...till.targets(), ...seatTargets()] };
 }

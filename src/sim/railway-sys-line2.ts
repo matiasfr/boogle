@@ -262,6 +262,8 @@ function takeFromRack(w: World, { a: aid, e }: Act, kind: typeof LOGS | typeof R
       key = kind === LOGS ? 'rackLogs' : 'rackRails';
     n = Math.min(leg[key], room);
     leg[key] -= n;
+    const spare = kind === LOGS ? 'spareRackLogs' : 'spareRackRails';
+    leg[spare] = Math.min(leg[spare], leg[key]);
     legKitLifted(w, aid, e.leg, kind === LOGS ? n : 0, kind === RAILS ? n : 0);
   }
   a[kind === LOGS ? 'carry' : 'rails'] += n;

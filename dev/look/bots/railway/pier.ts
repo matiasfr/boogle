@@ -193,6 +193,19 @@ export async function boilerToPier(
     );
     await until(() => R.works(R.rw()).breaker === 2, 'breaker taken before Q6', 30000);
     await checkpoint('breaker');
+    // The breaker is across line one's road from the island platform.
+    // Wait here until the Camp train has cleared the crossing with its last car.
+    const village = view().halts[0]!;
+    await until(
+      () =>
+        view()
+          .trains.filter((t) => t.line === 0)
+          .every(
+            (t) =>
+              t.to !== village.stop && t.cars.every((car) => Math.hypot(car.x - village.x, car.z - village.z) > 20),
+          ),
+      'the Camp train clears the walk from the breaker to the island',
+    );
   }
   await ride(1, 2, 2, from === 'q6');
   await until(

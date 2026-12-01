@@ -322,6 +322,7 @@ export const sectionFromCm = (leg: RouteLeg, k: number): number => (k === 0 ? le
 // ---- Garage step 4 (docs/plans/garage-step4.md): the per-line Quick or Strong trade. Catalog data, no state.
 /** The sim lines the room fits with Quick (row 4) or Strong (row 5) at Home's Roundhouse. */
 export const TRADE_LINES: readonly number[] = [ROW_LINE.ns, ROW_LINE.bay];
+export const CAVE_LEG = RAIL_LEGS.findIndex((leg) => leg.id === 'cave');
 export const isTradeLine = (line: unknown): line is number => TRADE_LINES.includes(line as number);
 /** A trade line's first leg (a RAIL_LEGS index), by line: the incline, the bay cut. */
 export const TRADE_LEG: Readonly<Record<number, number>> = Object.fromEntries(
@@ -332,6 +333,7 @@ export const TRADE_LEG: Readonly<Record<number, number>> = Object.fromEntries(
 export const TRADE_OPENS: Readonly<Record<number, number>> = {
   [ROW_LINE.ns]: RAIL_LEGS[TRADE_LEG[ROW_LINE.ns]!]!.sections.length,
   [ROW_LINE.bay]: 1,
+
 };
 
 /** The pinned cloth post and its surveyed distance to the Notch frame, in cm (greybox-leg6.md, Level findings). */

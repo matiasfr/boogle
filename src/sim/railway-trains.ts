@@ -22,6 +22,8 @@
 import {
   RAIL_LINES,
   RAIL_TRAINS,
+  CARGO_SLOT,
+  QUARRY_SIDING,
   LAP_S0,
   LINE2,
   BALANCE_MAX_TICKS,
@@ -68,6 +70,9 @@ export type RailLineRow = { req: number; left0: number; left1: number };
 export const TRAIN_HEAD_PCT = 75;
 /** Train rows by slot. */
 export type Rows = (slot: number) => Readonly<RailTrain>;
+const sidingSignal = QUARRY_SIDING.entry + TRAIN.sepCm;
+const rejoinDue = (r: Readonly<RailTrain> | undefined, tick: number) =>
+  r?.phase === TRAIN_PHASE.STAND && r.from === QUARRY_SIDING.stand && tick - r.arrived >= 2 * TRAIN.dwellTicks;
 /** Each line's train slots, in slot order. */
 export const LINE_SLOTS = originSlots;
 /** A line's train slots: LINE_SLOTS for a catalog line, 0 to `trains - 1` for a fixture line. */
@@ -226,6 +231,28 @@ export function blockFree(
   const serving = servingSlots(rows, line, stops);
   for (const other of serving) {
     if (other === slot) continue;
+    const r = rows(other);
+    // A standing work train is wholly between the points. A committed departure
+    // owns its main-line gap again from the instant it starts.
+    if (other === CARGO_SLOT && r.phase === TRAIN_PHASE.STAND && r.from === QUARRY_SIDING.stand) {
+      // Let the current through moves pass. After a second dwell, stop granting new moves across the exit
+      // until the waiting car has its safe gap. Existing legs keep their destinations.
+      if (
+        track === 1 &&
+        rejoinDue(r, tick) &&
+        me.s >= sidingSignal &&
+        dest < sidingSignal &&
+        !(rows(slot).phase === TRAIN_PHASE.RUN && rows(slot).dest < sidingSignal)
+      )
+        return false;
+      continue;
+    }
+    if (slot === CARGO_SLOT && me.s === QUARRY_SIDING.stand && rows(slot).track && r.track) {
+      const at = trainAlong(r, line, tick);
+      // A passenger already committed through either turnout keeps the road.
+      if (at >= QUARRY_SIDING.exit - TRAIN.sepCm && Math.min(at, r.dest) <= QUARRY_SIDING.stand + TRAIN.sepCm)
+        return false;
+    }
     const gap = circuitAhead(me.c, trainPose(rows(other), line, stops, tick).c, c);
     if (leg + TRAIN.sepCm > gap) return false;
   }
@@ -258,7 +285,9 @@ export function trainServes(
       const r = rows(slot),
         b = retainedEndBlock(r, line, tick);
       if (b?.stop === stop && (b.dir > 0 ? b.to : b.from) === stops[stop])
-        return dir === -b.dir && ((r.phase === TRAIN_PHASE.STAND && r.at === stop) || (r.turn && r.to === stop))
+        return slot !== CARGO_SLOT &&
+          dir === -b.dir &&
+          ((r.phase === TRAIN_PHASE.STAND && r.at === stop) || (r.turn && r.to === stop))
           ? slot
           : -1;
     }
@@ -269,6 +298,7 @@ export function trainServes(
   let best = -1,
     near = c;
   for (const slot of servingSlots(rows, line, stops)) {
+    if (slot === CARGO_SLOT) continue;
     const r = rows(slot),
       p = trainPose(r, line, stops, tick),
       d = circuitAhead(p.c, at, c);
@@ -297,8 +327,15 @@ export function trainReasons(
 }
 
 /** The circuit gaps from train `slot` to the nearest serving train ahead and behind; null with no other train. */
-export function trainGaps(rows: Rows, line: LineRef, stops: readonly number[], slot: number, tick: number) {
-  const others = servingSlots(rows, line, stops).filter((k) => k !== slot);
+export function trainGaps(
+  rows: Rows,
+  line: LineRef,
+  stops: readonly number[],
+  slot: number,
+  tick: number,
+  fleet = servingSlots(rows, line, stops),
+) {
+  const others = fleet.filter((k) => k !== slot);
   if (!others.length) return null;
   const c = circuitLen(stops),
     me = trainPose(rows(slot), line, stops, tick).c;
@@ -329,19 +366,40 @@ export function planLeg(
     // boiler (v28): the pose's speed `v` is what the longer boiler changes.
     kin = lineDef(line),
     at = (j: number) => stopKin(line, j, track);
-  const k = trainNextStop(stops, s, v, dir, reasons, at);
+  const siding =
+    slot === CARGO_SLOT && track === 1 && s >= QUARRY_SIDING.entry + TRAIN_EXTENT.behindCm && reasons(1, dir);
+  const goals = siding ? stops.map((cm, i) => (i === 1 ? QUARRY_SIDING.stand : cm)) : stops;
+  const k = trainNextStop(
+    goals,
+    s,
+    v,
+    dir,
+    slot === CARGO_SLOT && track === 1 ? (i, d) => (i === 1 ? siding : reasons(i, d)) : reasons,
+    at,
+  );
   if (k < 0) return null;
-  const goal = stops[k]!;
+  const goal = goals[k]!;
   // A hold never stands at a halt that refuses this way (no platform for it: the homeward-only Pier going up).
   const holds: { to: number; dest: number }[] = [];
   for (let j = 0; j < stops.length; j++)
     if (
       j !== k &&
+      !(slot === CARGO_SLOT && track === 1 && j === 1 && rows(slot)?.at === 1) &&
       (goal - stops[j]!) * dir > 0 &&
       !trainPassesBy(line, j, dir, stops.length) &&
       trainCanBrake(s, v, dir, stops[j]!, at(j))
     )
       holds.push({ to: j, dest: stops[j]! });
+  if (
+    lineIndex(line) === LINE2 &&
+    track === 1 &&
+    slot !== CARGO_SLOT &&
+    goal < sidingSignal &&
+    s > sidingSignal &&
+    rejoinDue(rows(CARGO_SLOT), tick) &&
+    trainCanBrake(s, v, dir, sidingSignal, kin)
+  )
+    holds.push({ to: -1, dest: sidingSignal });
   for (const b of protectedBlocks(rows, line, stops, tick))
     if (b.dir === dir && (goal - b.signal) * dir > 0 && trainCanBrake(s, v, dir, b.signal, kin))
       holds.push({ to: -1, dest: b.signal });
@@ -380,6 +438,7 @@ export type TrainIO<L extends LineRef = number> = {
   /** The trains the line runs at its stage now (railway-train.ts, fleetOf; the greybox route, step 3). Absent (a test's
    * fixture IO): no train ever joins from the shed. */
   fleet?(line: L): number;
+  cargoReady?(): boolean;
   /** Slot ownership for the current stage. A stand-alone fixture uses its catalog's slots. */
   slots?(line: L): readonly number[];
 };
@@ -391,6 +450,13 @@ function replan<L extends LineRef>(io: TrainIO<L>, line: L, slot: number, tick: 
     stops = io.stops(line),
     dir = r.track ? -1 : 1;
   const pose = trainPose(r, line, stops, tick);
+  if (
+    slot === CARGO_SLOT &&
+    r.track &&
+    (r.dest === QUARRY_SIDING.stand ||
+      (r.from === QUARRY_SIDING.stand && pose.s + TRAIN_EXTENT.aheadCm >= QUARRY_SIDING.exit))
+  )
+    return;
   const reasons = trainReasons(io.row, line, stops, slot, io.line(line).req, tick, io.service(slot));
   const leg = planLeg(io.row, line, stops, slot, { s: pose.s, v: pose.v, track: r.track }, tick, reasons);
   if (!leg || leg.dest === r.dest) return;
@@ -469,7 +535,7 @@ export function balancedHold<L extends LineRef>(
     r = io.row(slot);
   const middle = !atEnd(from, stops);
   const greybox = middle || greyboxSpacing(line, stops);
-  const fleet = servingSlots(io.row, line, stops);
+  const fleet = servingSlots(io.row, line, stops).filter((k) => k !== CARGO_SLOT);
   if (fleet.length < 2) return false;
   if (
     middle &&
@@ -496,7 +562,7 @@ export function balancedHold<L extends LineRef>(
     )
       return false;
   }
-  const gaps = trainGaps(io.row, line, stops, slot, tick);
+  const gaps = trainGaps(io.row, line, stops, slot, tick, fleet);
   return gaps !== null && gaps.ahead < gaps.behind;
 }
 /** The greybox route's fleet (step 3): while the line runs fewer trains than its stage's fleet, its first shed train
@@ -506,8 +572,11 @@ export function balancedHold<L extends LineRef>(
 export function fleetJoin<L extends LineRef>(io: TrainIO<L>, line: L, tick: number) {
   if (!io.fleet || tick < trainWakeAt(line, io.awake) + TRAIN.wakeTicks) return;
   const serving = servingSlots(io.row, line, io.stops(line), io.slots?.(line));
-  if (serving.length >= io.fleet(line)) return;
-  const slot = (io.slots?.(line) ?? lineSlots(line, io.stops(line))).find((k) => io.row(k).phase === TRAIN_PHASE.SHED);
+  const needPassenger = serving.filter((k) => k !== CARGO_SLOT).length < io.fleet(line);
+  const slot = (io.slots?.(line) ?? lineSlots(line, io.stops(line))).find(
+    (k) =>
+      io.row(k).phase === TRAIN_PHASE.SHED && (k === CARGO_SLOT ? !needPassenger && io.cargoReady?.() : needPassenger),
+  );
   const stops = io.stops(line);
   if (slot === undefined || stops.length < 2) return;
   const c = circuitLen(stops),
@@ -592,7 +661,7 @@ export function trainStepLine<L extends LineRef>(io: TrainIO<L>, line: L, tick: 
       // moved on from: stopMoved), which it leaves as from that end.
       const from = r.at >= 0 ? r.at : endStanding(line, stops, r),
         end = from >= 0 && atEnd(from, stops);
-      const head = headTicks(line, stops, io.headPct, r.boiler ?? 0, serving.length),
+      const head = headTicks(line, stops, io.headPct, r.boiler ?? 0, serving.filter((k) => k !== CARGO_SLOT).length),
         left = from === 0 ? io.line(line).left0 : io.line(line).left1;
       if (end && head > 0 && left >= 0 && tick < left + head && !io.headExempt(slot)) break;
       if (from >= 0 && balancedHold(io, line, stops, slot, from, tick)) break;
@@ -600,7 +669,7 @@ export function trainStepLine<L extends LineRef>(io: TrainIO<L>, line: L, tick: 
       const leg = planLeg(io.row, line, stops, slot, { s: r.from, v: 0, track: r.track }, tick, reasons);
       if (!leg) break; // held: the block ahead is not clear
       const dir = r.track ? -1 : 1;
-      if (from >= 0) {
+      if (from >= 0 && slot !== CARGO_SLOT) {
         // Leaving that way serves this halt's asks that way: its riders' and the lever's.
         io.setLine(line, { req: reqDrop(io.line(line).req, from, dir, n) });
         if (end) io.setLine(line, from === 0 ? { left0: tick } : { left1: tick });
@@ -638,7 +707,8 @@ export function endMoved<L extends LineRef>(io: TrainMoveIO<L>, line: L, last: n
     const r = io.row(slot) as Readonly<RailTrain> | undefined;
     if (!r || r.phase !== TRAIN_PHASE.RUN || r.track !== 0 || r.to !== last) continue;
     if (trainAlong(r, line, tick) + extent(r, line).aheadCm > edge) io.set(slot, { turn: true });
-    else if (halt.only === undefined) io.set(slot, { req: reqAdd(r.req, last, 1, stops.length) });
+    else if (halt.only === undefined && slot !== CARGO_SLOT)
+      io.set(slot, { req: reqAdd(r.req, last, 1, stops.length) });
   }
 }
 /** Halt `k`'s stop has moved on (the railhead's next bent: `io.stops` already has it). A train standing at the old
@@ -680,6 +750,9 @@ export function trainRowBroken(
   cargo: number,
   asleep = false,
 ): string | null {
+  const siding = r.slot === CARGO_SLOT && r.track === 1 && r.to === 1 && r.dest === QUARRY_SIDING.stand;
+  if (siding && r.phase === TRAIN_PHASE.RUN && r.from < QUARRY_SIDING.entry + TRAIN_EXTENT.behindCm)
+    return 'railway: siding approach';
   const last = st.length - 1,
     dir = r.track ? -1 : 1;
   if (
@@ -725,10 +798,10 @@ export function trainRowBroken(
         atEnd(r.to, st) ||
         !lineDef(line).halts[r.to]!.end ||
         r.dest !== st[r.to])) ||
-    (r.at >= 0 && r.phase === TRAIN_PHASE.STAND && r.from !== st[r.at]) ||
+    (r.at >= 0 && r.phase === TRAIN_PHASE.STAND && !siding && r.from !== st[r.at]) ||
     // Never standing at a halt that refuses its way (an up train at the homeward-only Pier: it has no platform).
     (r.at >= 0 && r.phase === TRAIN_PHASE.STAND && trainPassesBy(line, r.at, dir, st.length)) ||
-    (r.to >= 0 && r.dest !== st[r.to])
+    (r.to >= 0 && !siding && r.dest !== st[r.to])
   )
     return 'railway: train';
   // A rider's ask is for a middle halt its own way (an end it stops at anyway; the other way it can't serve), and
@@ -753,7 +826,9 @@ export function lineBlocksBroken(trains: readonly Readonly<RailTrain>[], line: L
 export function lineSpacing(rows: Rows, line: LineRef, st: readonly number[], tick: number): string | null {
   // A line with no open end yet (the greybox route's shut rows) has no train in service and nothing to space.
   if (st.length < 2) return null;
-  const slots = servingSlots(rows, line, st),
+  const slots = servingSlots(rows, line, st).filter(
+      (k) => k !== CARGO_SLOT || rows(k).phase !== TRAIN_PHASE.STAND || rows(k).from !== QUARRY_SIDING.stand,
+    ),
     c = circuitLen(st),
     name = typeof line === 'number' ? line : line.id;
   if (slots.length > 1) {

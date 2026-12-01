@@ -44,11 +44,14 @@ export function arrivalPlan(o: { saved: boolean; worldWasReset: boolean; replace
   const card = !o.saved || (o.worldWasReset && !o.replacedStage);
   return { card, fall: card && !o.replacedStage };
 }
-export type RoomReset = { id: string; name: string; stage: string };
-export const roomResetNote = (id: string, name: string, stage = '') => [id, name, ...(stage ? [stage] : [])].join(' ');
+export type RoomReset = { id: string; name: string; stage: string; born?: string };
+export const roomResetNote = (id: string, name: string, stage = '', born = '') =>
+  [id, name, ...(stage || born ? [stage] : []), ...(born ? [born] : [])].join(' ');
 export function readRoomReset(text: string | null): RoomReset | null {
-  const [id, name, stage = ''] = (text ?? '').split(' ');
-  return id && name ? { id, name, stage: /^[a-z0-9-]{1,40}$/.test(stage) ? stage : '' } : null;
+  const [id, name, stage = '', born] = (text ?? '').split(' ');
+  return id && name
+    ? { id, name, ...(born ? { born } : {}), stage: /^[a-z0-9-]{1,40}$/.test(stage) ? stage : '' }
+    : null;
 }
 
 export function staleKeys(keys: string[], marker: string | null, ns: Namespace): string[] {
@@ -106,20 +109,17 @@ const record = (v: unknown): v is Record<string, unknown> => v !== null && typeo
 const exact = (v: Record<string, unknown>, keys: string[]) =>
   Object.keys(v).length === keys.length && keys.every((key) => Object.hasOwn(v, key));
 
-function storageKeys(storage: Storage): string[] {
+function storageKeys(storage: Storage, strict = false): string[] {
   const keys: string[] = [];
   try {
     const length = storage.length;
     for (let i = 0; i < length; i++) {
-      try {
-        const key = storage.key(i);
-        if (key !== null) keys.push(key);
-      } catch {
-        // Blocked storage must never prevent boot.
-      }
+      const key = storage.key(i);
+      if (key !== null) keys.push(key);
     }
-  } catch {
-    // Even accessing length can be blocked.
+  } catch (error) {
+    if (strict) throw error;
+    // Optional storage may be blocked. A pending reset must retry incomplete enumeration.
   }
   return keys;
 }
@@ -150,13 +150,27 @@ export function resetForWorld(storage: Storage, ns: Namespace): { removed: strin
   return { removed, newWorld: marker !== null && marker !== ns.world };
 }
 
-/** True when the room's world (the server's `born`, server/src/store.ts) is not the one this browser last joined
- * there: an operator reset or restored it (docs/decisions.md, 2026-11-09). Remembers `born` either way; a room seen
- * for the first time is not a reset. */
+// The birth marker is one localStorage write per transition. The server issues opaque birth IDs;
+// a pending marker survives both the detecting tab and the boot performing asynchronous cleanup.
 export function roomReborn(storage: Storage, id: string, born: string): boolean {
-  const last = storage.getItem(ROOM_BORN + id);
-  storage.setItem(ROOM_BORN + id, born);
-  return last !== null && last !== born;
+  const key = ROOM_BORN + id;
+  const last = storage.getItem(key);
+  if (last === null) storage.setItem(key, born);
+  if (last === null || last === born) return false;
+  if (last !== 'pending:' + born) storage.setItem(key, 'pending:' + born);
+  return true;
+}
+
+export function pendingRoomReset(storage: Storage, id: string, born: string): boolean {
+  return storage.getItem(ROOM_BORN + id) === 'pending:' + born;
+}
+
+export async function finishRoomReset(storage: Storage, locks: LockManager | undefined, rail: string, room: RoomReset) {
+  if (room.born && !pendingRoomReset(storage, room.id, room.born)) return;
+  resetForRoom(storage, room.id, room.name);
+  const pruned = await pruneProfiles(storage, locks, rail, room.id);
+  if (pruned && room.born && pendingRoomReset(storage, room.id, room.born))
+    storage.setItem(ROOM_BORN + room.id, room.born);
 }
 
 /** Forgets this browser's progress in one room (`id`, with `name` as the URL has it): what a world reset forgets, for
@@ -164,16 +178,12 @@ export function roomReborn(storage: Storage, id: string, born: string): boolean 
  * Reward claims go with pruneProfiles(..., id). */
 export function resetForRoom(storage: Storage, id: string, name: string): string[] {
   const removed: string[] = [];
-  for (const key of storageKeys(storage)) {
+  for (const key of storageKeys(storage, true)) {
     const prefix = ROOM_PREFIXES.find((p) => p !== ROOM_BORN && key.startsWith(p));
     const mine = prefix ? roomKey(key, prefix) === id : key === `boogle.visit.${name}` || key === 'boogle.boogler';
     if (!mine) continue;
-    try {
-      storage.removeItem(key);
-      removed.push(key);
-    } catch {
-      // Keep going if one key cannot be removed.
-    }
+    storage.removeItem(key);
+    removed.push(key);
   }
   return removed;
 }
@@ -183,9 +193,11 @@ export async function pruneProfiles(
   locks: LockManager | undefined,
   rail: string,
   resetRoom?: string,
-): Promise<void> {
-  if (!locks) return; // Never rewrite a profile without the same cross-tab lock as claims.
-  for (const key of storageKeys(storage).filter((key) => key.startsWith(PROFILE_PREFIX))) {
+): Promise<boolean> {
+  const keys = storageKeys(storage, !!resetRoom).filter((key) => key.startsWith(PROFILE_PREFIX));
+  if (!locks) return keys.length === 0;
+  let complete = true;
+  for (const key of keys) {
     try {
       await locks.request(key, { mode: 'exclusive' }, () => {
         const text = storage.getItem(key);
@@ -195,7 +207,9 @@ export async function pruneProfiles(
         else if (next !== undefined) storage.setItem(key, next);
       });
     } catch {
+      complete = false;
       // A denied lock or blocked write must not reject boot, nor stop pruning another profile.
     }
   }
+  return complete;
 }

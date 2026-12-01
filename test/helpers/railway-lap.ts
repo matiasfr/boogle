@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import nodeTest, { type TestFn } from 'node:test';
-import { LAP_S0, LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from '../../src/sim/railway-lines.ts';
+import { CARGO_SLOT, LAP_S0, LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, WALL_LEG } from '../../src/sim/railway-lines.ts';
 import { lapRow, runLine, gorgeStop, lapRequests } from '../../src/sim/railway-lap.ts';
 import { LEG_TUNE, RAIL_GATES, ROW_LINE } from '../../src/sim/railway-route.ts';
 import { wallService } from '../../dev/look/bots/railway-wall-service.ts';
@@ -124,7 +124,8 @@ export function railwayLapRules(shard: 0 | 1 | 2) {
     assert.deepEqual(stops(cave, after), []);
     assert.equal(fleetOf(cave, after), 0);
     assert.equal(fleetOf(LINE2, after), 11);
-    assert.equal(RAIL_TRAINS.filter((_, k) => runLine(k, true) === LINE2).length, 11);
+    assert.equal(RAIL_TRAINS.filter((_, k) => k !== CARGO_SLOT && runLine(k, true) === LINE2).length, 11);
+    assert.equal(runLine(CARGO_SLOT, true), LINE2);
     assert.ok(RAIL_TRAINS.every((_, k) => runLine(k, true) !== cave));
   });
 
@@ -133,11 +134,14 @@ export function railwayLapRules(shard: 0 | 1 | 2) {
       for (let k = 1; k < old.length; k++) {
         const at = track ? k : k - 1,
           to = track ? k - 1 : k;
-        const r = { ...trainIdle(slot), phase: TRAIN_PHASE.RUN, track, at, to, from: old[at]!, dest: old[to]!, v0: 17 };
-        const joined = { ...r, ...lapRow(r) };
-        for (let t = 0; t <= trainArrives(r, cave); t++) {
-          assert.equal(trainAlong(joined, LINE2, t), LAP_S0 - trainAlong(r, cave, t));
-          assert.equal(trainSpeed(joined, LINE2, t), trainSpeed(r, cave, t));
+        for (const boiler of [0, 5]) {
+          const r = { ...trainIdle(slot), phase: TRAIN_PHASE.RUN, track, at, to, boiler, from: old[at]!, dest: old[to]!, v0: 17 };
+          const joined = { ...r, ...lapRow(r) };
+          assert.equal(joined.boiler, boiler || 1);
+          for (let t = 0; t <= trainArrives(r, cave); t++) {
+            assert.equal(trainAlong(joined, LINE2, t), LAP_S0 - trainAlong(r, cave, t));
+            assert.equal(trainSpeed(joined, LINE2, t), trainSpeed(r, cave, t));
+          }
         }
       }
   });

@@ -61,12 +61,14 @@ export const consistOf = ({
   wagon,
   steel,
   strong = false,
+  workTrain = false,
 }: {
   line: number;
   wagon: boolean;
   steel: boolean;
   strong?: boolean;
-}): Consist => layouts[Number(lineRoute(line) >= 0)]![Number(wagon)]![Number(steel)]![Number(strong)]!;
+  workTrain?: boolean;
+}): Consist => layouts[Number(!workTrain && lineRoute(line) >= 0)]![Number(wagon)]![Number(steel)]![Number(strong)]!;
 const bounds = new Map(
   layouts.flat(3).map(
     (consist) =>

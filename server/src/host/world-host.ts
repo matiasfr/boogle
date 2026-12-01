@@ -12,6 +12,7 @@ import { createHostStatus } from './host-status.ts';
 import { createHostCheckpoint } from './host-checkpoint.ts';
 import type { RailwayPosition } from './railway-supply.ts';
 import { createHostAway } from './host-away.ts';
+import { homeVisits } from './home-visits.ts';
 export type { RailwayPosition } from './railway-supply.ts';
 import { install as installRailway } from '../../../src/world/railway-server.ts';
 import { createReplicator, type Replicator } from '../../../src/world/replicate-server.ts';
@@ -70,12 +71,28 @@ export function createRailwayWorldHost({
   const ops = createServerOps();
   const sync = createSync();
   const roster = installRoster(sync, ops, replication, now);
-  const seats = installSeats(ops, replication, now);
-  projectSeats(replication, seats);
+
   projectRoster(replication, roster);
   const railTune = installRailTune(sync, ops, replication);
   projectRailTune(replication, railTune);
   const api = installRailway(sync, { railTune }, replication);
+  const visits = homeVisits(
+    api.world,
+    api.advance,
+    positions,
+    now,
+    () => replication.touchAll('homeVisit'),
+    () => railTune.tune.revision + api.commandRevision(),
+  );
+  const seats = installSeats(ops, replication, now, visits);
+  projectSeats(replication, seats, visits.visits);
+  const expireHolds = () => {
+    for (const h of seats.seats.holds.values()) if (!visits.valid(h)) seats.cancel(h.pid);
+  };
+  sync.onTick((tick) => {
+    visits.update(tick, seats.seats.holds.size > 0);
+    expireHolds();
+  }, 'home seats');
   const rules = { roster, railTune, railway: api, seats };
   const sent = new Set<(message: Msg) => void>();
   const send = (message: Msg) => {
@@ -111,6 +128,7 @@ export function createRailwayWorldHost({
     pauseActors: () => {
       boogler.pause();
       seats.clear();
+      visits.clear();
     },
   });
   const supply = createHostSupply({
@@ -162,6 +180,7 @@ export function createRailwayWorldHost({
   return {
     sync,
     rules,
+    cancelSeatHold: seats.cancel,
     replication,
     ops,
     stats: status.stats,
@@ -177,6 +196,7 @@ export function createRailwayWorldHost({
     deliver(message: unknown, from: string) {
       if (!requests.failed() && !supply.current()) supply.maintain();
       status.deliver(message, from);
+      expireHolds();
     },
     step: status.step,
     status: status.status,

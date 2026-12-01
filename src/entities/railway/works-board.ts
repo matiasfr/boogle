@@ -6,7 +6,7 @@ import { registerWorksFace, worksBoardRows } from './works-board-state.ts';
 import { stockGlyphs } from './stock-glyphs.ts';
 type Place = { x: number; z: number };
 type Halt = { line: number; stop: number };
-import { watchWelcomeRows } from '../../player/welcome-board.ts';
+import { installHomeSeatBoard } from './home-seat-board.ts';
 export function worksFace(
   owner: OwnedView,
   at: Place & { y: number },
@@ -27,6 +27,13 @@ export function worksFace(
       g.font = (i === 0 ? 'bold ' : '') + Math.floor(step * 0.65) + 'px system-ui';
       const y = step * (i + 0.5);
       const needs = i === 1 && /^[^·]+· (?:\w+ \d+\/\d+\s*)+$/.test(row) ? [...row.matchAll(/(\w+) (\d+\/\d+)/g)] : [];
+      const eta = welcome && / · (~\d+:\d\d)$/.exec(row);
+      if (eta) {
+        const width = g.measureText('~00:00').width;
+        g.fillText(row.slice(0, eta.index), 12, y, right - width - 24);
+        g.fillText(eta[1]!, right - width, y, width);
+        return;
+      }
       if (!needs.length) {
         g.fillText(row, 12, y, right - 12);
         return;
@@ -75,11 +82,8 @@ export function worksFace(
   );
   board.root.name = 'railway:works-board';
   board.setEnabled(true);
-  const paint = () => {
-    const rows = worksBoardRows(at);
-    board.relabel('sign', rows.length ? rows : ['']);
-  };
-  if (welcome) owner.cleanup(watchWelcomeRows((rows) => board.relabel('sign', rows)));
-  else registerWorksFace(owner, at, halts, paint);
-  return board.root;
+  const paint = (rows: readonly string[]) => board.relabel('sign', rows.length ? rows : ['']);
+  const seatTargets = welcome ? installHomeSeatBoard(owner, at, paint) : () => [];
+  if (!welcome) registerWorksFace(owner, at, halts, () => paint(worksBoardRows(at)));
+  return Object.assign(board.root, { seatTargets });
 }

@@ -385,6 +385,17 @@ body.garage-open #touch {
 @media (max-width: 899px) {
   .g-chips {
     right: 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 3px 3px 6px;
+    pointer-events: auto;
+  }
+  .g-chip {
+    flex: none;
+  }
+  .g-chips:not([hidden]) ~ .g-panel {
+    top: 118px;
+    max-height: max(100px, calc(100% - 355px));
   }
   .g-chips:not([hidden]) ~ .g-rail {
     top: auto;

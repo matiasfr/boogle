@@ -112,3 +112,59 @@ One batch job, G24 keeps Sleeves' line; G29 moved to [start-area](plans/start-ar
 ## Cargo trains of their own, after the greybox route
 
 Parked 27 November 2026 ([course change](plans/course-change.md#parked-by-this-plan)): Lane B's brief (#2604) chose the kit trains, not a cargo train, as the gifts' carrier ([lane-b-any-work-counts](brainstorms/lane-b-any-work-counts.md)). Its speed is answered (28 November, [entry](decisions-rail.md#d-2026-11-28-cargo-trains-line-speed)): line speed; the row stays parked. Was: Lane B’s brief decides whether a cargo train is the carrier for gifts given at a station ([course-change](plans/course-change.md#lane-b-any-work-anywhere-counts)); nothing is built before it. A plan once the greybox route is through. Its brief is on main ([cargo-trains](brainstorms/cargo-trains.md), 26 November, a proposal with its design review: cargo trains commissioned at the Roundhouse for steel, line 2 first, loading at a short siding beside the Quarry so main-line trains never wait; five questions proceeding on its recommendations). The plan is on main ([cargo-trains](plans/cargo-trains.md), 27 November, the planner on Opus high with its design review: 9 Decided, 13 Default, 3 New; seven steps in two builds, the Quarry siding as build 2). Its New call 13, the cargo train at the line's speed rather than slow, departs from the brief's wording he took, so no step is built until he answers (state file, open owner questions); the lap ships first. It also takes the halt yard's build 2, cargo cars carrying a yard's goods ([halt-yard](plans/halt-yard.md); build 1 is on main: #2305, #2319, #2325)
+
+## Rows closed for the alpha
+
+### Home's town as the Round
+
+The retired driver’s room, working model railway, museum miniature colours, doorway cues, jump-buy reach, staged mid-build room solids, Plot 3 completion, 390 px phone/forge/stool/Plot 3 proofs, pitched roof-ridge colliders + K3 z-fighting cleanup, and 390 px build-prompt vs touch-camera hint priority are on main (#2253–#2970, #3005, #3020, #3026, #3034). Owed: his walk of the Round, his [lines for the driver](decisions-characters.md#d-2026-11-19-first-house-resident) and second player. Not tested on a device. Next: his walk and driver copy. History: [backlog-history](backlog-history.md)
+
+"this stuff could be in conjunction with the first version of the updated town that we designed that we plan to implement. Make sure that we plan to implement that." (12 Nov 2026)
+
+### The forge's rewards
+
+All five forge steps are on main (#2117), including the frame fitted by Buddy, the shared axe reveal and hiding `.carry-tag` during full-screen moments (#3001). The [proof report](reports/forge-rewards-looks.md) covers both players’ cuts, reduced motion, reload, carry and touch dismissal. Owed: timing, cadence and audio are unverified. On phones the reward cards sit clear of touch buttons and the landscape left thumb stick (#2898, #2920). The build was not tested on a device. Next: the row stays until he plays it or closes it. History: [backlog-history](backlog-history.md)
+
+"it's really not obvious that the pack frame exists"; "Maybe the forge creates it as opposed to just a random gift off to the side"; "Start building it with Opus" (17 Nov 2026)
+
+### Cutscenes for everyone
+
+The [three steps](plans/cutscenes-for-everyone.md), owner-scoped `closeConversation()` hold release, landscape phone reward-card clearance, Steam card eval `--real` timing, Steam wake cancellation coverage, touch Grab blocking under reward cards, 390 px phone friend-card proof, Music Man quiet two-player Q6 (763.05 s, 1,799/1,799 hashes) + 4 friend Steam-card reduced-motion/phone stills, and the Steam card boiler-camera handback guard & reset cancellation are on main (#2167, #2247, #2920–#2954, #3021). Owed: sound proofs. Not tested on a device. Next: sound/device checks and owner play. History: [backlog-history](backlog-history.md)
+
+"maybe we should make this a standard that cutscenes should be visible by everyone, including for getting items. That way, the shared progression is really earned if you're online" (17 Nov 2026); asked whether to add this row: "Yes" (18 Nov 2026)
+
+### Persistent player accounts
+
+The two-browser admission, recovery and load proofs, as-built account roadmap, and `saveAccountPin` cross-tab sign-in race fix + 128-pile/mid-chop yield host coverage are on main (#2187, #2194, #3029). The Account page was seen at desktop and phone widths and with controller input. It was not tested on a device. Owed: his read of three Account page notes in the [state file](agents/orchestrator-state.md#open-owner-questions). Next: close step 5 after his read. History: [backlog-history](backlog-history.md)
+
+"that seems like a plan we definitely want to implement" (14 Nov 2026)
+
+### Friends hear and signal each other
+
+Nearby voice, rail labels, ping replies, honk replies (preserving `"On my way"`) and downward-pitch ping card anchoring are on main (#2443, #2446, #2910). Owed: an iPhone Nearby session for speaker, echo and lock/unlock, listening to Nearby, and a look at halt-yard targeting and touch replies with the chime heard. His placeholder words are `Hear`, `Everyone`, `Nearby`, `far`, `Rails here`, `Train!`, `On my way` and ♪. The work was not tested on a device. Next: the [friends-voice plan](plans/friends-voice.md) leaves the iPhone proof and his words. History: [backlog-history](backlog-history.md)
+
+"Although let's have proximity chat off by default so everyone can hear each other" (25 Nov 2026), picking from the drop-in ideas
+
+### Phase guides
+
+Both waves of discoverable characters are on main (#2601, #2649). Owed: he owns the characters, their names and every line, all marked as placeholders in the build. They were not tested on a device. The 41 lines players read as `[placeholder — owner’s line: …]` are drafted words on main for his edit (#2885; a fresh review found six lines false partway through a stage, fixed in one round; the fixed lines were not looked at in a browser). Next: his edit of the [drafts](brainstorms/guide-lines-drafts.md); no further wave for direction. The works signal and station board take that role under the [course change](decisions-core-loop.md#d-2026-11-27-course-change). History: [backlog-history](backlog-history.md)
+
+"Send a brainstorm session to think how we can improve the direction at different points of the game. There should be a little guy you can talk to at each phase that tells you what to do to progress, in character"; "Also maybe it should be a new little guy at each station, so we can have more fun characters to discover" (27 Nov 2026)
+
+### A living world
+
+The shared wind effects, shore wash, Camp bill details, lit-particle updates, protected running-smoke/workshop-flue proofs, Camp pennant Detail switch, and feathered wash/glitter are on main (#2794–#2984). Day-tinted fog, the list’s last effect, is on main (#3121, WebGPU and WebGL 2). Owed: owner verdict on wash, foam, glitter, pennants and the fog. Not tested on a device. Next: none: the [alpha wrap-up](plans/alpha-wrap-up.md) closes this row with no further effect. History: [backlog-history](backlog-history.md)
+
+Critters and living-world shaders "seem like things that'll be great to flesh out the game world and make it feel alive" (11 Nov 2026); "2. yes please!" (28 Nov 2026); "Then 1-3 visuals" (30 Nov 2026)
+
+### Critters and life for the new environments
+
+All 11 places, the [second pass](brainstorms/critters-second-pass.md), the two-page Mac crossing-ray agreement proof, widened Ring halt clearance, the `sampledSpeed` contract, HOTBOX High Gorge/crossing-ray proofs, crossing rare visitor deck-edge/pile-clearance/reduced-motion/reconnect proofs, and 2P Home gull scatter + Home court low-Detail/friend ring + Gorge/Quay Lane C proofs are on main (#2829, #2835, #2914, #2929, #2981, #3024, #3042). Owed: his [critter names](brainstorms/critters-new-world.md), reaction sounds and the ray cue heard. The work was not tested on a device. Next: await his names and audio checks. History: [backlog-history](backlog-history.md)
+
+"fish and gulls now live on the classic island only; give the new world its own critters and life" (6 Nov 2026, as recorded in ideas); "seem like things that'll be great to flesh out the game world and make it feel alive" (11 Nov 2026); "2. yes please!" (28 Nov 2026)
+
+### Grant’s P3 batch
+
+The layer’s slower start, the tree’s falling chips, and the browser proofs (catching the layer on foot, scarf plinth bump, reduced-motion & 390 px glider card, Pause hint, friend glider card desktop/390 px, Canopy ramps/walk, real-speed Gorge/swim/train/fixed-deck/zero-window reloads + `boardToward ?? track` facing observer fix, and quiet-load two-player Railhead `duo` reload proof) are on main (#2293, world v63, #2296, #3020, #3037, #3050, #3064). Owed: remaining particle-fix effects and reload edge proofs in [leftovers](agents/orchestrator-leftovers.md). The Pause hint is draft copy and the summit vane removal is his to reverse. The builds were not tested on a device. Next: pick remaining C8 leftovers when slots open. History: [backlog-history](backlog-history.md)
+
+(Grant's 14 November playtest)

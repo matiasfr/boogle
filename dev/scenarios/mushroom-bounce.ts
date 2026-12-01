@@ -22,7 +22,6 @@ const MIN_RISE = 4; // m above the cap the first bounce has to reach (a bounce i
 const CAPS = `import('/src/physics/engine.ts').then(({ forEachStatic }) => { let n = 0; forEachStatic(-1, (b, shapes) => { if (shapes.length === 2 && shapes[1].rTop === 1.9) n++; }); return n; })`;
 
 export default {
-  island: true, // the classic island by the court (run.ts)
   about: 'a player dropped onto a sprouted mushroom bounces high off it',
   timeout: 180000,
   async run(t: Run) {
@@ -33,8 +32,12 @@ export default {
     await friend.waitFor(`window.boogle?.me?.entered && window.boogle.remotes.size >= 1`, { timeout: 90000 });
     await g.waitFor(`window.boogle.remotes.size >= 1`, { timeout: 90000 });
 
-    // Open grass: use a bag and let the mushrooms pop up.
-    await g.eval(`${TP(-30, 30)} window.boogle.me.yaw = 0;`);
+    // The Seed Shed's mushrooms grow on Home's green.
+    await g.eval(`const { TOWN_CENTRE } = await import('/src/place/town-plan.ts');
+      const { ORIGIN } = await import('/src/place/layout.ts');
+      const { surfaceHeight } = await import('/src/place/terrain.ts');
+      const x = ORIGIN.x + TOWN_CENTRE.x + 5, z = ORIGIN.z + TOWN_CENTRE.z + 5;
+      ${TP('x', 'z', 'surfaceHeight(x, z) + 0.6')} window.boogle.me.yaw = 0;`);
     await t.sleep(400);
     const spot = (await g.eval(`
       const M = await import('/src/adapters/mushrooms.ts');

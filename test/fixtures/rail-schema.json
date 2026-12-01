@@ -1,5 +1,5 @@
 {
- "worldNs": "v99",
+ "worldNs": "v100",
  "components": [
   {
    "kind": "rail",
@@ -48,6 +48,10 @@
     ],
     [
      "giftOut",
+     "int"
+    ],
+    [
+     "spareOut",
      "int"
     ],
     [
@@ -951,6 +955,10 @@
     [
      "legKit",
      "bool"
+    ],
+    [
+     "spareBill",
+     "int"
     ]
    ]
   },
@@ -1117,7 +1125,8 @@
    "defaults": {
     "left0": -1,
     "left1": -1,
-    "fitted": -1
+    "fitted": -1,
+    "cargo": -1
    },
    "fields": [
     [
@@ -1147,6 +1156,14 @@
     [
      "rev",
      "int"
+    ],
+    [
+     "cargo",
+     "int"
+    ],
+    [
+     "cargoSite",
+     "u8"
     ]
    ]
   },
@@ -1407,6 +1424,10 @@
      "int"
     ],
     [
+     "spent",
+     "int"
+    ],
+    [
      "outLogs",
      "int"
     ],
@@ -1474,6 +1495,14 @@
     ],
     [
      "rackLogs",
+     "int"
+    ],
+    [
+     "spareRackLogs",
+     "int"
+    ],
+    [
+     "spareRackRails",
      "int"
     ],
     [

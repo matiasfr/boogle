@@ -260,6 +260,7 @@ export function railValid(w: World, e: RailAction, actor: Actor, tick = 0): bool
       if (e.train !== undefined)
         return (
           railInt(e.train, RAIL_TRAINS.length - 1) &&
+          !RAIL_TRAINS[e.train]!.cargo &&
           runningLine(w, e.train) === h.line &&
           nearTrain(w, e.train, tick, actor) &&
           actor.cadence(e.op)
@@ -367,7 +368,7 @@ export function railValid(w: World, e: RailAction, actor: Actor, tick = 0): bool
     case 'rail.install':
       // At the selected post: line 2's upgrade (1), longer boiler (2), big boiler (3); a trade
       // line's Quick (5) or Strong (6) boiler (garage step 4), on the line's install revision.
-      return installAdmits(e.line, e.part) && railInt(e.revision) && atTable();
+      return installAdmits(e.line, e.part, e.site) && railInt(e.revision) && atTable();
     case 'rail.bring':
       // The sim checks the cave leg, the line and the selected table's hold.
       return railInt(e.line, RAIL_LINES.length - 1) && railInt(e.revision) && atTable();
@@ -405,6 +406,38 @@ export function install(
   // The railway's state is an E world (src/sim/railway-components.ts); its rules are systems
   // (src/sim/railway-systems.ts).
   let world = createRailwayWorld();
+  // Inputs to passenger dispatch: stop requests, route/fleet changes and goods which can
+  // change a service stop or dwell. Gathering into a player's own inventory leaves the timetable alone.
+  const serviceActions = new Set([
+    'rail.call',
+    'rail.deposit',
+    'rail.beamDeposit',
+    'rail.rackTake',
+    'rail.forgeTake',
+    'rail.depotTake',
+    'rail.lever',
+    'rail.seaSwitch',
+    'rail.depotRailTake',
+    'rail.boilerFit',
+    'rail.breaker',
+    'rail.strike',
+    'rail.kiln',
+    'rail.footTake',
+    'rail.footSet',
+    'rail.brace',
+    'rail.cradle',
+    'rail.turn',
+    'rail.bring',
+    'rail.steelTake',
+    'rail.steel',
+    'rail.install',
+    'rail.legStock',
+    'rail.gate',
+    'rail.haltPut',
+    'rail.haltTake',
+    'rail.buy',
+  ]);
+  let commandRevision = 0;
   const touch = (kind: string, id: number | string) => replication.touch(kind, id);
   const cells = {
     tree: (_id: number, f: Fields) =>
@@ -433,9 +466,9 @@ export function install(
     },
     { server: true },
   );
-  sync.onTick((tick) => {
+  const advance = (target: World, tick: number) => {
     railTick(
-      world,
+      target,
       tick,
       rules.railTune.get('railTrainHeadPct'),
       {
@@ -445,6 +478,9 @@ export function install(
       },
       timing,
     );
+  };
+  sync.onTick((tick) => {
+    advance(world, tick);
     commit();
   }, 'railway');
   const touchAll = () => {
@@ -469,6 +505,7 @@ export function install(
         rules.railTune.get('railPricePct'),
       );
       railSettle(world);
+      if (result.status === 'accepted' && serviceActions.has(e.op)) commandRevision++;
       commit();
       return result.status === 'accepted' && result.accepted > 0
         ? { ...result, effect: railEffect(world, pid, e, before) }
@@ -586,5 +623,7 @@ export function install(
     felled: (slot: number) => world.get(Tree, world.lookup(Tree, slot)!)!.left === 0,
     /** The world itself, for tests and tools (state only through the systems). */
     world: () => world,
+    commandRevision: () => commandRevision,
+    advance,
   };
 }

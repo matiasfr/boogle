@@ -5,6 +5,9 @@ import type { OwnedView } from '../../render/owned-view.ts';
 import type { SignBoard } from '../../render/sign-board.ts';
 import { createPrefabBatch, instantiate } from '../../prefab/instantiate.ts';
 import { Yard } from '../../sim/railway-components.ts';
+import { CARGO_SLOT } from '../../sim/railway-lines.ts';
+import { train } from '../../sim/railway-rows.ts';
+import { TRAIN_PHASE } from '../../sim/railway-train.ts';
 import { TRADE } from '../../sim/railway-trade-layout.ts';
 import { ringJoined } from '../../sim/railway-queries.ts';
 import { toWorld } from '../../place/layout.ts';
@@ -12,6 +15,7 @@ import { ringAt, RING_STEEL_YARD } from '../../sim/railway-ring-layout.ts';
 import { legDone } from '../../sim/railway-queries-route.ts';
 import { gorgeAt, rowSide } from '../../sim/railway-route.ts';
 import { H } from '../../place/terrain.ts';
+import { QUARRY_LOADER } from './line2-path.ts';
 
 // Designer ruling, 16 November: Place-local pile and board anchors, clear of the halt decks and rear ramps.
 // A2's 0.78 m crates and 0.84 m pitch, in two layers of four.
@@ -78,10 +82,23 @@ function paintCount({ g, cw, ch }: Pick<SignBoard, 'g' | 'cw' | 'ch'>, lines: re
 }
 
 export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
-  const yards = TRADE.yards.map((yard, slot) => {
-    const { pile, board: sign, yaw, floor } = sites[slot]!;
+  const locations = TRADE.yards.map((yard, slot) => ({ yard, slot, site: sites[slot]!, siding: false }));
+  locations.push({
+    yard: TRADE.yards[1]!,
+    slot: 1,
+    siding: true,
+    site: {
+      pile: QUARRY_LOADER,
+      board: { x: QUARRY_LOADER.x + 2.3, z: QUARRY_LOADER.z },
+      yaw: 0.054,
+      floor: () => QUARRY_LOADER.top,
+    },
+  });
+  const yards = locations.map(({ yard, slot, site, siding }) => {
+    const { pile, board: sign, yaw, floor } = site;
+    const name = `freight:yard${slot}${siding ? ':siding' : ''}`;
     const batch = createPrefabBatch('town.plot-crate', 8, owner);
-    batch.mesh.name = `freight:yard${slot}`;
+    batch.mesh.name = name;
     batch.mesh.castShadow = batch.mesh.receiveShadow = true;
     const tint = new Color(TINT[yard.goods]);
     const crates = Array.from({ length: 8 }, (_, i) => {
@@ -90,7 +107,7 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
       const crate = instantiate(
         'town.plot-crate',
         {
-          id: `freight:yard${slot}:crate${i}`,
+          id: `${name}:crate${i}`,
           prefab: 'town.plot-crate',
           pos: [cx, floor(cx, cz) + 0.39 + Math.floor(i / 4) * 0.78, cz],
           scale: [0.78, 0.78, 0.78],
@@ -104,7 +121,7 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
     const board = instantiate(
       'railway.waiting-board',
       {
-        id: `freight:yard${slot}:board`,
+        id: `${name}:board`,
         prefab: 'railway.waiting-board',
         pos: [sign.x, floor(sign.x, sign.z), sign.z],
         rot: [yaw, 0, 0],
@@ -112,8 +129,8 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
       },
       { owner, texts: { count: ['0'] }, paintLabel: (sign, lines) => paintCount(sign, lines, yard.goods !== 'wood') },
     );
-    board.root.name = `freight:yard${slot}:board`;
-    return { slot, crates, board, count: -1, shown: false };
+    board.root.name = `${name}:board`;
+    return { slot, crates, board, siding, count: -1, shown: false };
   });
   return {
     update() {
@@ -122,6 +139,7 @@ export function createFreight(adapter: RailwayAdapter, owner: OwnedView) {
         const id = w.lookup(Yard, yard.slot),
           row =
             id === undefined ||
+            (yard.slot === 1 && (train(w, CARGO_SLOT).phase !== TRAIN_PHASE.SHED) !== yard.siding) ||
             (yard.slot === 2 && !ringJoined(w)) ||
             (yard.slot === 3 && !legDone(w, 0)) ||
             (yard.slot === 4 && !legDone(w, 4)) ||

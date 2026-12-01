@@ -3,6 +3,7 @@
 // railway's own leg maths (src/sim/railway-train.ts) so a number on the screen is the number the timetable gives.
 import { BOILER, boilerCars, boilerSpeed, kitBills, trainLegTicks, TRAIN } from '../../sim/railway-train.ts';
 import { LINE2, RAIL_LINES } from '../../sim/railway-lines.ts';
+import { ROW_LINE } from '../../sim/railway-route.ts';
 import { WORKS, INSTALL_STEEL, TRADE_ROW as SIM_TRADE_ROW, type InstallPart } from '../../sim/railway-works-layout.ts';
 import { TRADE } from '../../sim/railway-trade-layout.ts';
 import type { TradeRefusal } from '../../sim/railway.ts';
@@ -35,13 +36,15 @@ export type RoomFacts = {
   boilerFitted: boolean;
   /** The footing wagon is coupled to a line-2 train. */
   wagonCoupled: boolean;
+  cargoState?: 'rolling' | 'running';
   /** The shunter or the footing wagon is using the table (the roll-out): the garage waits ("The table's busy"). */
   tableBusy: boolean;
   /** The cradle is fitted and the table has turned to line 2. */
   upgradeReady: boolean;
   /** Steel has come home (`Shed.steel` of 1 or more): the longer boiler can be installed. */
   steelHome: boolean;
-  /** Unspent steel (`Shed.steel - Shed.spent`): the count a part's bill shows as in. */
+  rackSteel: number;
+  /** Unspent steel in both stores. */
   steel: number;
   /** The room's line 2 wears the longer boiler (`Line.boiler` of 2 or more). */
   longFitted: boolean;
@@ -65,6 +68,7 @@ export type LineFacts = {
   row: number;
   rev: number;
   kitTrip: boolean;
+  joinedCave?: boolean;
   swapRefusal?: TradeRefusal;
 };
 
@@ -83,6 +87,7 @@ export type PartId =
   | 'two'
   | 'quick'
   | 'strong'
+  | 'worktrain'
   | 'flatbed';
 /** How big an install of this part is (brief, "Three sizes of install"): a tunable table, not three code paths. */
 export type Size = 'small' | 'medium' | 'large';
@@ -104,11 +109,17 @@ export type Standing =
   | 'later';
 /** One line of a part's bill: the material, how many it needs and how many are home. */
 export type Bill = { what: string; need: number; have: number };
-// Placeholder for The Boogler. Home currently holds the entire shared pool.
-export const billLocation = (facts: RoomFacts) => (facts.site === 1 && facts.steel > 0 ? " in Home's bay" : '');
+// Draft bill locations for the owner's edit.
+export function billLocation(facts: RoomFacts, part: PartId) {
+  if (part === 'long') return '';
+  if (facts.rackSteel > 0) {
+    return facts.steel === facts.rackSteel ? ' on Ring Island' : " in Home's bay and on Ring Island";
+  }
+  return facts.site === 1 && facts.steel > 0 ? " in Home's bay" : '';
+}
 /** The longer boiler needs steel home (`Shed.steel` of 1 or more: the server's rule for `rail.install`). */
 export const LONG_NEEDS_STEEL = 1;
-export const INSTALL_PART = { blast: 1, long: 2, big: 3, quick: 5, strong: 6 } as const;
+export const INSTALL_PART = { blast: 1, long: 2, big: 3, quick: 5, strong: 6, worktrain: 7 } as const;
 export type InstallId = keyof typeof INSTALL_PART;
 export const isInstall = (id: PartId): id is InstallId => Object.hasOwn(INSTALL_PART, id);
 /** `INSTALL_PART` the other way: the part an install number fits. */
@@ -204,8 +215,24 @@ function tradeParts(room: RoomFacts, line: number): Part[] {
   };
   const strong = row === TRADE_ROW.strong;
   return [
-    boiler('quick', 'Quick boiler', `${speedMs(BOILER[TRADE_ROW.quick].speed)} m/s. The same cars.`),
-    boiler('strong', 'Strong boiler', `${speedMs(BOILER[TRADE_ROW.strong].speed)} m/s. One more car, for kit.`),
+    ...(line === ROW_LINE.cave
+      ? []
+      : [boiler('quick', 'Quick boiler', `${speedMs(BOILER[TRADE_ROW.quick].speed)} m/s. The same cars.`)]),
+    line === ROW_LINE.cave && room.site === 1 && !strong
+      ? {
+          id: 'strong',
+          cat: 'engine',
+          name: 'Cave boiler',
+          desc: 'Fit at the Home Roundhouse.',
+          size: 'large',
+          standing: 'later',
+          pill: 'Fit at Home',
+        }
+      : boiler(
+          'strong',
+          line === ROW_LINE.cave ? 'Cave boiler' : 'Strong boiler',
+          `${speedMs(BOILER[TRADE_ROW.strong].speed)} m/s. One more car, for kit.`,
+        ),
     {
       id: 'four',
       cat: 'cars',
@@ -228,7 +255,12 @@ function tradeParts(room: RoomFacts, line: number): Part[] {
       id: 'flatbed',
       cat: 'cargo',
       name: 'Kit flatbed',
-      desc: strong ? "Came with the Strong boiler. A second section's kit." : 'Comes with the Strong boiler.',
+      desc:
+        line === ROW_LINE.cave
+          ? "The cave boiler adds a second section's kit."
+          : strong
+            ? "Came with the Strong boiler. A second section's kit."
+            : 'Comes with the Strong boiler.',
       standing: strong ? 'free' : 'later',
       pill: strong ? 'Installed' : 'Later',
       size: 'medium',
@@ -281,9 +313,7 @@ export function partsOf(room: RoomFacts, line = room.tableLine): Part[] {
       standing: room.longFitted ? 'installed' : room.steelHome ? 'ready' : 'steel',
       pill: room.longFitted ? 'Installed' : room.steelHome ? 'Ready' : 'Needs steel',
       size: 'large',
-      ...(room.longFitted || room.steelHome
-        ? {}
-        : { needs: { what: 'Steel', need: LONG_NEEDS_STEEL, have: Math.min(room.steel, LONG_NEEDS_STEEL) } }),
+      ...(room.longFitted || room.steelHome ? {} : { needs: { what: 'Steel', need: LONG_NEEDS_STEEL, have: 0 } }),
       price: 'Free: the reward for reaching steel',
     },
     {
@@ -320,6 +350,27 @@ export function partsOf(room: RoomFacts, line = room.tableLine): Part[] {
       standing: 'installed',
       pill: 'Installed',
       size: 'medium',
+    },
+    {
+      id: 'worktrain',
+      cat: 'cargo',
+      name: 'Cargo train',
+      size: 'large',
+      desc: 'Hauls Quarry stone home and carries spare logs and rails to the build rack.',
+      standing: room.cargoState ? 'installed' : room.steelHome && room.steel >= INSTALL_STEEL[7] ? 'ready' : 'steel',
+      pill:
+        room.cargoState === 'running'
+          ? 'Running'
+          : room.cargoState === 'rolling'
+            ? 'Rolling out'
+            : room.steel >= INSTALL_STEEL[7]
+              ? room.steelHome
+                ? 'Ready'
+                : 'First steel at Home'
+              : `STEEL ${Math.min(room.steel, INSTALL_STEEL[7])}/2`,
+      ...(room.cargoState
+        ? {}
+        : { needs: { what: 'STEEL', need: INSTALL_STEEL[7], have: Math.min(room.steel, INSTALL_STEEL[7]) } }),
     },
     room.wagonCoupled
       ? {
@@ -382,7 +433,7 @@ export const BOILERS = {
 export type BoilerId = keyof typeof BOILERS;
 /** The boiler an install moment's wheels start from, the one the part replaces: the Big boiler's from the long
  * boiler's rate (owner, 18 November 2026, docs/decisions-look.md#d-2026-11-18-decisions-page-look). */
-export const MOMENT_FROM: Record<Exclude<InstallId, 'quick' | 'strong'>, BoilerId> = {
+export const MOMENT_FROM: Record<Exclude<InstallId, 'quick' | 'strong' | 'worktrain'>, BoilerId> = {
   blast: 'boiler',
   long: 'table',
   big: 'long',

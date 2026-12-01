@@ -12,15 +12,16 @@ import type { World } from '../ecs/index.ts';
 import { workAboard } from './railway-queries-gift.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
 import { STEEL } from './railway-ring-layout.ts';
-import { LINE2, RAIL_TRAINS } from './railway-lines.ts';
+import { CARGO_SLOT, LINE2, RAIL_TRAINS } from './railway-lines.ts';
 import { BOILER_MAX } from './railway-train.ts';
-import { TRADE_LINES, isTradeLine } from './railway-route.ts';
+import { TRADE_LINES, ROW_LINE, isTradeLine } from './railway-route.ts';
 import { Leg } from './railway-components.ts';
 import { cart, lines, rail, shed, steel, steelClock, trains } from './railway-rows.ts';
 import { aboard, ringJoined } from './railway-queries.ts';
 import { INSTALL_STEEL } from './railway-works-layout.ts';
 import { runningLine } from './railway-queries-trains.ts';
-import { legDone, tradeRepickReached, tradeOpen } from './railway-queries-route.ts';
+import { tableOpen } from './railway-queries-works.ts';
+import { garageLineOpen, legDone, tradeRepickReached, tradeOpen } from './railway-queries-route.ts';
 
 const bad = (what: string): never => {
   throw new Error(`railway: ${what}`);
@@ -40,6 +41,7 @@ export function checkSteel(w: World, tick: number) {
     !railInt(s.lit, RAILWAY_MAX_INT, -1) ||
     !railInt(s.rack, STEEL.rackCap) ||
     !railInt(s.poured, STEEL.total) ||
+    !railInt(s.spent, s.poured) ||
     !railInt(s.outLogs) ||
     !railInt(s.giftDelivered, s.outLogs - workAboard(w, 5)) ||
     !railInt(s.outRails) ||
@@ -71,6 +73,8 @@ export function checkSteel(w: World, tick: number) {
   if (
     r0.depot + rackLogs + c.logs - c.giftGivers.length / 2 + aboard(w, 'logs') + s.yardLogs >
     r0.depotProduced +
+      r0.spareOut +
+      ts[CARGO_SLOT]!.logs +
       r0.giftOut +
       r0.depotGiftDelivered +
       workAboard(w, 4) -
@@ -81,31 +85,40 @@ export function checkSteel(w: World, tick: number) {
       s.outLogs
   )
     bad('steel sent logs');
-  if (r0.depotRails + rackRails + c.rails + aboard(w, 'rails') + s.yardRails > r0.shelfOut + s.outRails + legRails)
+  if (
+    r0.depotRails + rackRails + c.rails + aboard(w, 'rails') + s.yardRails >
+    r0.shelfOut + s.outRails + legRails + ts[CARGO_SLOT]!.rails
+  )
     bad('steel sent rails');
   if (s.lit >= 0 !== (s.logs === STEEL.logs && s.rails === STEEL.rails)) bad('steel lit');
   if (s.lit >= 0 && lastCast < s.lit) bad('steel cast clock');
   if (s.lit < 0 && (s.poured || lastCast)) bad('steel unlit cast');
-  // Every steel cast is on the rack, aboard a train or in the bay.
-  if (s.poured !== s.rack + ts.reduce((n, r) => n + r.steel, 0) + bay) bad('steel conservation');
+  // Home counts all landings, including later spends. Only rack spends never land.
+  if (s.poured !== s.rack + s.spent + ts.reduce((n, r) => n + r.steel, 0) + bay) bad('steel conservation');
   // Landed steel remains the gate even after the pool empties. Every bought fit accounts for its steel once.
   const ls = lines(w);
   const allowed = (line: number, row: number) => {
+    if (line === ROW_LINE.cave) return row === 0 || row === 5;
     if (isTradeLine(line)) return row === 0 || row === 4 || row === 5;
     return railInt(row, line === LINE2 ? 3 : line === 0 ? 1 : 0);
   };
-  if (ls.some((l) => !railInt(l.boiler, BOILER_MAX) || !railInt(l.fitted, RAILWAY_MAX_INT, -1) || !railInt(l.rev)))
+  if (ls.some((l) => !railInt(l.boiler, BOILER_MAX) || !railInt(l.fitted, tick, -1) || !railInt(l.rev)))
     bad('boiler bounds');
   // Every bought fit accounts for its steel once: line 2's big boiler, and each trade line's first fit.
   const fittedSteel =
+    (ls[LINE2]!.cargo >= 0 ? INSTALL_STEEL[7] : 0) +
     (ls[LINE2]!.boiler === 3 ? INSTALL_STEEL[3] : 0) +
+    (ls[ROW_LINE.cave]!.boiler === 5 ? INSTALL_STEEL[6] : 0) +
     TRADE_LINES.reduce((n, line) => n + (ls[line]!.boiler > 0 ? INSTALL_STEEL[5] : 0), 0);
-  if (spent !== fittedSteel) bad('steel spent');
+  if (spent + s.spent !== fittedSteel) bad('steel spent');
   if (
     ls.some(
       (l, line) =>
         l.boiler > 0 !== l.fitted >= 0 ||
         !allowed(line, l.boiler) ||
+        !railInt(l.cargo, tick, -1) ||
+        !railInt(l.cargoSite, 1) ||
+        (l.cargo < 0 ? l.cargoSite !== 0 : line !== LINE2 || bay < 1 || !tableOpen(w, l.cargoSite)) ||
         (line <= LINE2 && (l.boiler >= 1 !== shed(w).ready >= 0 || (l.boiler >= 1 && shed(w).table !== 1))) ||
         (line === LINE2 && l.boiler >= 2 && bay < 1) ||
         (l.boiler === 3 && !legDone(w, 0)),
@@ -115,7 +128,9 @@ export function checkSteel(w: World, tick: number) {
   if (
     ts.some((r, slot) => {
       const line = runningLine(w, slot);
-      // A cave slot keeps its standard cruise until its first Village stand.
+      const origin = RAIL_TRAINS[slot]!.line;
+      if (origin === ROW_LINE.cave && r.boiler >= 4) return r.boiler !== 5 || ls[origin]!.boiler !== 5;
+      // A reflected standard slot keeps its cruise until adoption.
       if (line !== RAIL_TRAINS[slot]!.line && r.boiler === 1) return false;
       return !allowed(line, r.boiler) || (line <= LINE2 && r.boiler > ls[line]!.boiler);
     })
@@ -125,6 +140,7 @@ export function checkSteel(w: World, tick: number) {
   // is 0 until its first fit, which only an open trade accepts; no other line installs.
   const revOk = (l: (typeof ls)[number], line: number) => {
     if (line === LINE2) return l.rev === l.boiler;
+    if (line === ROW_LINE.cave) return l.boiler === 0 ? l.rev === 0 : l.rev === 1 && garageLineOpen(w, line);
     if (!isTradeLine(line)) return l.rev === 0;
     if (!l.boiler) return l.rev === 0;
     return tradeOpen(w, line) && (l.rev === 1 || (l.rev === 2 && tradeRepickReached(w, line)));
@@ -136,11 +152,11 @@ export function checkSteel(w: World, tick: number) {
     !railInt(h.quayRev) ||
     !railInt(h.quayBrought, tick, -1) ||
     (h.quayBrought === -1) !== (h.quayRev === 0) ||
-    (h.quayLine !== LINE2 && (!h.quayRev || !tradeOpen(w, h.quayLine))) ||
+    (h.quayLine !== LINE2 && (!h.quayRev || !garageLineOpen(w, h.quayLine))) ||
     !railInt(h.bringRev) ||
     !railInt(h.brought, RAILWAY_MAX_INT, -1) ||
     h.brought >= 0 !== h.bringRev > 0 ||
-    (h.tableLine !== LINE2 && (h.bringRev === 0 || !tradeOpen(w, h.tableLine)))
+    (h.tableLine !== LINE2 && (h.bringRev === 0 || !garageLineOpen(w, h.tableLine)))
   )
     bad('garage table');
 }

@@ -5,6 +5,7 @@ import { sourceFunction } from '../dev/level/source.ts';
 import { rotundaContent } from '../dev/prefab/rotunda.ts';
 import { ROTUNDA_PORT_QUAY } from '../src/place/port-quay.ts';
 import { LINE2 } from '../src/sim/railway-lines.ts';
+import { ROW_LINE } from '../src/sim/railway-route.ts';
 import {
   ROTUNDA_KIT,
   bayFrame,
@@ -71,10 +72,10 @@ test('the kit has 4.86 m door chords, 8.68 m backs and shared edges between 20 d
   }
 });
 
-test('the site owns the 0/3/5/7 ladder; the kit also serves a translated, turned nine-bay hub', () => {
+test('Home raises the cave bay separately from the reserved seventh road', () => {
   assert.deepEqual(
-    [0, 1, 2, 3].map((s) => rotundaBays(ROTUNDA_HOME, s)),
-    [[], [0, -1, 1], [0, -1, 1, -2, 2], [0, -1, 1, -2, 2, -3, 3]],
+    [0, 1, 2, 3, 4].map((s) => rotundaBays(ROTUNDA_HOME, s)),
+    [[], [0, -1, 1], [0, -1, 1, -2, 2], [0, -1, 1, -2, 2, -3], [0, -1, 1, -2, 2, -3, 3]],
   );
   const other = {
     ...ROTUNDA_HOME,
@@ -118,10 +119,15 @@ test("Port Quay's five bays stand complete, with its working doors open and no w
     waiting: [],
     copies: [{ line: LINE2, bay: -1, colour: '#c79a3e' }],
   });
+  const cave = { serving: 1, copies: [ROW_LINE.cave] };
+  const homeCopy = bayOccupants(ROTUNDA_HOME, cave).copies[0]!;
+  const quayCopy = bayOccupants(site, cave).copies[0]!;
+  assert.deepEqual([homeCopy.bay, quayCopy.bay], [-3, -2]);
+  assert.equal(homeCopy.colour, quayCopy.colour);
   const level = rotundaContent().levels.find((l) => l.place === 'rotunda-port-quay');
   assert.deepEqual(
     level?.placements.filter((p) => p.prefab === 'roundhouse.bay-open-doors').map((p) => p.params),
-    [{ turn: 0 }],
+    [{ turn: 0 }, { turn: -1 }, { turn: 1 }, { turn: 2 }, { turn: -2 }],
   );
 });
 

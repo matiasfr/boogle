@@ -8,7 +8,7 @@
 //                             stops does not work them out again for every train and every halt.
 import type { World } from '../ecs/index.ts';
 import { Line, Rail, Train } from './railway-components.ts';
-import { RAIL_HALTS, RAIL_LINES, LINE2, WALL_LEG, haltPlatform } from './railway-lines.ts';
+import { RAIL_HALTS, RAIL_LINES, LINE2, CARGO_SLOT, WALL_LEG, haltPlatform } from './railway-lines.ts';
 import { TRAIN, TRAIN_PHASE, reqHas, trainCanBrake, trainWakeAt } from './railway-train.ts';
 import { runLine, lapSlots, gorgeStop } from './railway-lap.ts';
 import { atEnd, retainedEndBlock, trainPose, trainServes } from './railway-trains.ts';
@@ -110,6 +110,7 @@ export function railCallReady(
 ) {
   if (stop === stops.length - 1 || !railPlatformEnd(w, line, stop, tick, stops)) return true;
   return lapSlots(line, legDone(w, WALL_LEG)).some((slot) => {
+    if (slot === CARGO_SLOT) return false;
     const r = trainRow(w, slot);
     const block = retainedEndBlock(r, line, Math.floor(tick));
     if (block?.stop !== stop || dir !== -block.dir) return false;

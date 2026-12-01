@@ -81,6 +81,7 @@ const RAILWAY_BEATS: [string, RegExp][] = [
   ['lit the steel works', /^steel works lit$/],
   ['brought steel home', /^steel home$/],
   ['installed the longer boiler', /^boiler installed$/],
+  ['commissioned the cargo train', /^cargo train commissioned$/],
   ['saw the crossing finale', /^crossing finale$/],
   ['saw a shared moment', /^moment played$/],
   ['fitted the cradle', /^cradle rails$/],

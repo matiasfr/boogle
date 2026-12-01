@@ -27664,6 +27664,19 @@
         }
       }
     },
+    "railway.seat-post-control": {
+      "colliders": [],
+      "interactions": [
+        {
+          "action": "railway.hold-seat"
+        }
+      ],
+      "key": "railway.seat-post-control",
+      "scope": "owner",
+      "visual": {
+        "none": true
+      }
+    },
     "railway.till": {
       "attach": {
         "sign": {

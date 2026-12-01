@@ -48,6 +48,13 @@ export const codeDescriptors = [
     source: 'src/pois/windmills/model.ts',
     motion: 'windmill',
   },
+  {
+    id: 'bullet-power-car',
+    label: 'Bullet power car: turntable',
+    category: 'previz',
+    source: 'character/bullet-previz.ts',
+    motion: 'none',
+  },
   // Train engine previz blockouts (docs/plans/engine-previz.md): `&engineView=turn|long|cab|halt|states`.
   {
     id: 'engine-a',

@@ -1,5 +1,7 @@
 # Place ? Boiler, trains and the pier
 
+A commissioned work engine runs at the line’s fitted speed. Its two open cars carry freight and build supplies. Players can stand on the loaded deck. Passenger trains answer the levers and carry seated riders.
+
 [Place overview](../place.md)
 
 ### Production boiler, trains and the pier (8 November 2026)
@@ -239,6 +241,10 @@ bot times at 1×, not first-visitor pacing. Opened photos show the carried boile
 pieces, the completed pier with rockets, and the northward Ring Island view (`greybox=sickle`).
 [B8's record](../../plans/line2-part2-greybox.md#b5b8-proof-record-8-november) links the manifests and limitations.
 `WORLD_NS` v21; not tested on a device. The orchestrator owns the long final pass and owner playtest guide.
+
+## Home passenger bench
+
+A guest at the south welcome post can reserve one of four bench places on a direct outward passenger service. The gold platform ring identifies the Village road. The matching ring rides on the assigned seat. Walk aboard and sit with the ordinary control. Standing riders may stay aboard when an unused reservation expires at departure.
 
 ## Production boiler and train authority (8 November 2026, job A)
 

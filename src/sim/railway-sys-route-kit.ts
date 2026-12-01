@@ -25,6 +25,7 @@ import {
   donated,
   giftLegs,
   giftPourRoom,
+  giftUnload,
   rideableLogs,
   takeGivers,
   workQueued,
@@ -96,10 +97,7 @@ export function legKitArrive(w: World, slot: number, tick: number) {
   for (const k of legsServed(w, line)) {
     if (r.at !== legKitDrop(w, line, k)) continue;
     const car = w.get(Train, trainOf(w, slot))!;
-    const atFrame = giftAtFrame(w, line, k);
-    const committed = car.gift && !atFrame ? legYard(w, k).gift + giftAboard(w, RAIL_LEGS[k]!.line) : 0;
-    const pour = car.gift && Math.min(car.gift, Math.max(0, giftBill(w, line, k) - committed));
-    const rails = car.giftBill === giftBillId(w, k) ? Math.min(car.giftRails, giftBill(w, line, k, 'rails')) : 0;
+    const { logs: pour, rails } = giftUnload(w, line, k, car);
     if (pour || rails) {
       const m = w.mut(Train, trainOf(w, slot))!;
       m.giftRails -= rails;
@@ -108,7 +106,7 @@ export function legKitArrive(w: World, slot: number, tick: number) {
       m.gift -= pour;
       m.logs -= pour;
       if (!m.logs && !m.rails) m.legKit = false;
-      if (!atFrame) {
+      if (!giftAtFrame(w, line, k)) {
         const yard = w.mut(LegYard, legYardId(w, k))!;
         yard.giftRails += rails;
         yard.rails += rails;
@@ -208,6 +206,17 @@ function legKitHome(w: World, slot: number) {
 /** A yard leg completed: whatever its yard still holds goes home (greybox-leg2.md, "Completion"). */
 export function legYardHome(w: World, k: number) {
   const rack = w.mut(Leg, legId(w, k))!;
+  if (rack.spareRackLogs || rack.spareRackRails) {
+    const rail = w.mut(Rail, w.single(Rail))!;
+    rail.rack += rack.spareRackLogs;
+    rail.returnedLogs += rack.spareRackLogs;
+    rail.spareOut -= rack.spareRackLogs;
+    w.mut(HaltYard, haltYardId(w, VILLAGE_YARD))!.rails += rack.spareRackRails;
+    retireLoaded(w, [k], rack.spareRackLogs, rack.spareRackRails);
+    rack.rackLogs -= rack.spareRackLogs;
+    rack.rackRails -= rack.spareRackRails;
+    rack.spareRackLogs = rack.spareRackRails = 0;
+  }
   if (rack.rackLogs || rack.rackRails) {
     kitHome(w, [k], rack.rackLogs, rack.rackRails);
     rack.rackLogs = rack.rackRails = 0;

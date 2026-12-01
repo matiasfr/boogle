@@ -175,7 +175,8 @@
 // v97 (2026-11-28): High Gorge copper deliveries and Canopy Town's second plot.
 // v98 (2026-11-29): Village rail reservations have their own account column.
 // v99 (2026-11-30): Saltpan trains serve Port Quay while the Wall still needs kit.
-export const WORLD_NS = 'v99';
+// v100 (2026-11-30): Home seat holds, pooled cast steel, the cave boiler and cargo trains share one sprint reset.
+export const WORLD_NS = 'v100';
 
 // The id a room's world lives under. The server takes [a-z0-9-]{1,32}: a room name too long to fit keeps
 // its start plus a short hash of the whole name, so two long names practically never share a world.

@@ -3,16 +3,17 @@
 //
 //   inv.held               a catalog id (src/sim/gift-catalog.ts), 'ball', or null for empty hands
 //   take(id)               into your hand; what you held lets go (onLetGo)
-//   onHandChange(fn)       fn() after any change: one listener, src/player/hands.ts
+//   onHandChange(fn)       fn() after any change; returns its disposer
 //   onLetGo(fn)            fn(id) when something is pushed out of your hand: src/player/hands.ts drops it by your feet
 import { GIFTS, carryable } from '../sim/gift-catalog.ts';
 
 const known = (id: string) => GIFTS.some((g) => g.id === id && carryable(g));
 
 export const inv = { held: null as string | null, version: 0 };
-let handChanged = () => {};
+const handListeners = new Set<() => void>();
 export const onHandChange = (fn: () => void) => {
-  handChanged = fn;
+  handListeners.add(fn);
+  return () => handListeners.delete(fn);
 };
 let letGo: (id: string) => void = () => {};
 export const onLetGo = (fn: (id: string) => void) => {
@@ -21,7 +22,7 @@ export const onLetGo = (fn: (id: string) => void) => {
 
 function changed() {
   inv.version++;
-  handChanged();
+  for (const listener of handListeners) listener();
 }
 
 export const heldId = () => inv.held;

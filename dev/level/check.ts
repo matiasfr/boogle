@@ -159,6 +159,11 @@ async function runChecks() {
       );
   }
   if (checkPlace) {
+    const { checkQuarrySiding } = await import('./quarry-siding.ts');
+    const siding = checkQuarrySiding();
+    failed += siding.failures;
+    report.push(siding);
+    if (!json && siding.failures) console.error(siding.issues);
     const { checkZfights, printZfights } = await import('./zfight.ts');
     const zfights = await checkZfights();
     report.push(zfights);

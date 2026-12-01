@@ -1,0 +1,21 @@
+{
+  "provenance": "Original geometry. GE ES44AC wide safety cab, outside walkways and flared rear radiator; compressed wheelbase and faceting are Boogle's.",
+  "budgetKB": 256,
+  "deckHalfLength": 4.65,
+  "deckHalfWidth": 1.36,
+  "floor": 1.36,
+  "truckCentres": [-2.98, 2.98],
+  "axlePitch": 0.82,
+  "wheelRadius": 0.39,
+  "railGauge": 1.0,
+  "couplerHeight": 0.52,
+  "driver": {"x": -0.45, "z": 2.64, "seat": 1.99},
+  "standing": {"x": 0.47, "z": 2.32},
+  "liveries": {
+    "boogle": ["e8392a", "ffc233"],
+    "coast": ["155869", "e3dbbc"],
+    "orchard": ["454265", "feb584"],
+    "alpine": ["e2e5db", "c74621"]
+  },
+  "notes": "Nose +Z. Couplers project 0.32 m beyond both deck ends. Measured L x H x W: 9.94 x 4.03 x 2.75 m; steam A 4.675 x 3.295 x 2.31 m. Fits the 15.7 x 3.2 m turntable deck and a centred 11 m bay through its 3.6 x 4.6 m door. Pier platform length fits; at the existing train stop the nose overlaps the Q6 parked track layer. Measurements and assumptions in docs/plans/sprint-owed/sprint-engine-cargo.md."
+}

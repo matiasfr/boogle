@@ -74,7 +74,12 @@ export const COPY_BAYS: readonly { line: number; bay: number; colour: `#${string
   { line: ROW_LINE.bay, bay: 2, colour: '#2f9e8f' },
 ];
 export function copyBays(site: RotundaSite) {
-  return COPY_BAYS.filter(({ bay }) => site.order.includes(bay));
+  const cave = { line: ROW_LINE.cave, bay: site.grows ? -3 : -2, colour: '#9668ac' as const };
+  return [...COPY_BAYS, cave].filter(({ bay }) => site.order.includes(bay));
+}
+/** Every road that can display an engine needs open leaves, including sites without a waiting fleet. */
+export function openDoorBays(site: RotundaSite) {
+  return [...new Set([...bayOccupants(site, { serving: 1 }).waiting, ...copyBays(site).map((c) => c.bay)])];
 }
 /** The copy's engine centre and its Strong flatbed's, metres out from the table along the bay (the flatbed couples
  * 0.6 m behind, as a train's first car does; its end stays clear of the back wall's 24.3 m face). */

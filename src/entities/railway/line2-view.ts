@@ -3,6 +3,10 @@
 // Geometry and colliders are rebuilt from accepted construction state; nothing here transfers material.
 import * as THREE from 'three/webgpu';
 import { createRailheadDeck } from './railhead-state.ts';
+import { quarrySiding } from './quarry-siding.ts';
+import { CARGO_SLOT, LINE2, QUARRY_SIDING, TRAIN_EXTENT } from '../../sim/railway-lines.ts';
+import { TRAIN_PHASE, trainAlong } from '../../sim/railway-train.ts';
+import { train as cargoRow } from '../../sim/railway-rows.ts';
 import { besideLine, buildTrack, thud } from './rail-kit.ts';
 import type { RailwayAdapter } from '../../adapters/railway-session.ts';
 import type { RailwayAccepted, RailwayCorrection } from '../../adapters/railway-effects.ts';
@@ -328,6 +332,7 @@ export async function createRailwayLine2(
   }
 
   // ---------------------------------------------------------------- the quarry line, its frames and the depot rack
+  const siding = quarrySiding(owner, land.addStatic);
   const track = buildTrack(quarry, (_k, kind, x, y, z) => thud(machine, kind, x, y, z), owner, 'panels');
   const frames = quarry.stations
     .slice(0, LINE2_STATIONS.length)
@@ -1169,6 +1174,17 @@ export async function createRailwayLine2(
         jobs = jobsOf(w),
         completed = line2Completed(w),
         gateOpen = line2GateOpen(w);
+      const workCar = cargoRow(w, CARGO_SLOT);
+      const running = workCar.phase === TRAIN_PHASE.RUN && workCar.track === 1;
+      const along = running ? trainAlong(workCar, LINE2, rd.tickNow()) : 0;
+      siding(
+        farHeadLaid(w),
+        running &&
+          workCar.dest === QUARRY_SIDING.stand &&
+          along <= QUARRY_SIDING.entry + TRAIN_EXTENT.behindCm &&
+          along + TRAIN_EXTENT.aheadCm > QUARRY_SIDING.clearHigh,
+        running && workCar.from === QUARRY_SIDING.stand && along + TRAIN_EXTENT.aheadCm >= QUARRY_SIDING.exit,
+      );
       const owed = waitsForTrain(w, active);
       if (tick !== shownTick) {
         shownTick = tick;

@@ -3,6 +3,7 @@
 // Only the server's check of a passenger's stop request reads it (is the actor near the train?), so a metre of chord
 // error is nothing. Pure.
 import { RAIL_LINES } from './railway-lines.ts';
+import { passengerDeckY } from './railway-deck-height.ts';
 const STEP_CM = 1000;
 /** World (x, z) in cm of `cm` along line `line`, clamped to its sampled length. */
 export function railLinePoint(line: number, cm: number) {
@@ -12,6 +13,7 @@ export function railLinePoint(line: number, cm: number) {
     k = Math.min(last - 1, Math.floor(f)),
     t = f - k;
   return {
+    y: passengerDeckY(line, cm),
     x: p[k * 2]! + (p[k * 2 + 2]! - p[k * 2]!) * t,
     z: p[k * 2 + 1]! + (p[k * 2 + 3]! - p[k * 2 + 1]!) * t,
   };

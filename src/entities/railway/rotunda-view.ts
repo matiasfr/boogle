@@ -12,6 +12,7 @@ import {
   bayOccupants,
   COPY_AT,
   copyBays,
+  openDoorBays,
   type RotundaSite,
   rotundaBays,
   rotundaPieces,
@@ -60,10 +61,12 @@ export function createRotundaView(
   const pieces = [
     ...rotundaPieces(site),
     { id: 'open-doors', part: 'door' as const, turn: 0 },
-    ...bayOccupants(site, { serving: 1 }).waiting.flatMap((turn) => [
-      { id: `waiting-${turn}`, part: 'waiting' as const, turn },
-      { id: `open-${turn}`, part: 'open' as const, turn },
-    ]),
+    ...bayOccupants(site, { serving: 1 }).waiting.map((turn) => ({
+      id: `waiting-${turn}`,
+      part: 'waiting' as const,
+      turn,
+    })),
+    ...openDoorBays(site).map((turn) => ({ id: `open-${turn}`, part: 'open' as const, turn })),
     ...copyBays(site).flatMap(({ bay: turn }) => [
       { id: `copy-${turn}`, part: 'copy' as const, turn },
       { id: `flatbed-${turn}`, part: 'flatbed' as const, turn },
@@ -145,8 +148,10 @@ export function createRotundaView(
     if (site.grows && stage >= 2 && piece.turn === -2 && piece.part === 'open') return true;
     if (site.grows && stage >= 2 && piece.turn === -2 && piece.part === 'door') return false;
     if (piece.part === 'waiting') return occupied.has(piece.turn);
-    if (piece.part === 'copy') return copies.has(piece.turn);
-    if (piece.part === 'flatbed') return !!copies.get(piece.turn)?.flatbed;
+    if (piece.part === 'copy' || piece.part === 'flatbed') {
+      const copy = copies.get(piece.turn);
+      return !!copy && (piece.part === 'copy' || copy.flatbed) && rotundaBays(site, stage).includes(piece.turn);
+    }
     const filled = occupied.has(piece.turn) || copies.has(piece.turn);
     if (piece.part === 'open') return filled && rotundaBays(site, stage).includes(piece.turn);
     if (piece.part === 'door' && filled) return false;
@@ -157,6 +162,7 @@ export function createRotundaView(
    * switches on as one, by the copies' rule: feet within STEP_UP of a solid's top are lifted onto it; anyone else in
    * it, this tab's player or a friend, keeps the set off until they are clear. Nobody is moved sideways. */
   const guarded = (piece: (typeof pieces)[number]['piece']) =>
+    (site.grows && ((piece.turn === -3 && piece.part === 'shell') || (piece.turn === -3.5 && piece.part === 'wall'))) ||
     piece.part === 'waiting' ||
     piece.part === 'open' ||
     piece.part === 'copy' ||
@@ -267,7 +273,7 @@ export function createRotundaView(
           instance.setEnabled(false);
           pending = true;
         }
-        instance.root.visible = on && (site.grows || entry.enabled);
+        instance.root.visible = on && entry.enabled;
         if (batch) {
           batch.mesh.setMatrixAt(index, instance.root.visible ? rest : matrix.makeScale(0, 0, 0));
           batch.mesh.instanceMatrix.needsUpdate = true;
@@ -279,7 +285,7 @@ export function createRotundaView(
       }
       for (const [bay, e] of engines) {
         const c = copies.get(bay);
-        e.root.visible = !!c;
+        e.root.visible = !!c && pieces.some((p) => p.piece.turn === bay && p.piece.part === 'copy' && p.enabled);
         for (const m of e.short) m.visible = !c?.long;
         for (const m of e.long) m.visible = !!c?.long;
       }

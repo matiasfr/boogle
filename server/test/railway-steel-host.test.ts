@@ -6,13 +6,7 @@
 // the install replicated to a fitted train and a joiner's snapshot, and a rider's ask from the steel car's deck.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import { createStore } from '../src/store.ts';
-import { createRailwayWorldHost } from '../src/host/world-host.ts';
-import { railwayRoomId } from '../../src/world/railway-namespace.ts';
-import { railwayCheck } from '../../src/sim/railway-check.ts';
+import { host } from './railway-host-fixture.ts';
 import { worksThanks } from '../../src/sim/railway-queries-gift.ts';
 import { HALT_YARDS, VILLAGE_YARD } from '../../src/sim/railway-yard-layout.ts';
 import { chopTo } from '../../src/sim/railway-seed-works.ts';
@@ -27,7 +21,7 @@ import {
 } from '../../src/sim/railway-works-layout.ts';
 import { railwayAtGarage } from '../../src/sim/railway-seed-garage.ts';
 import { laySection, legStagesOn, railwayAtLegs } from '../../src/sim/railway-seed-legs.ts';
-import { railwayAtSteel, type SteelStage } from '../../src/sim/railway-seed-steel.ts';
+import { railwayAtSteel, steelLitOn, type SteelStage } from '../../src/sim/railway-seed-steel.ts';
 import { buildSeedWorld, invariant, line, steel, unaudited, type Seed } from '../../test/helpers/rail.ts';
 import { account, shed } from '../../src/sim/railway-rows.ts';
 import { rail } from '../../src/sim/railway-rows.ts';
@@ -57,7 +51,7 @@ import { steelCarOffset } from '../../src/entities/railway/cars.ts';
 import { isRailwayRoom } from '../../src/world/railway-namespace.ts';
 import { currentRoomId, roomNamespaces } from '../src/room-ids.ts';
 import { railwayRequestEdit } from '../src/host/railway-requests.ts';
-import { createRailwayMirror } from '../../src/world/railway-replicate.ts';
+
 import { train } from '../../src/sim/railway-rows.ts';
 import { LINE_SLOTS, balancedHold, trainGaps, trainSpacing } from '../../src/sim/railway-trains.ts';
 import { TRAIN, TRAIN_PHASE, trainAlong } from '../../src/sim/railway-train.ts';
@@ -69,121 +63,7 @@ import { setTune } from '../../src/sim/tune.ts';
 type Obj = Record<string, unknown>;
 type At = [number, number, number];
 
-/** A real host on a temp store, loaded with an accepted fixture; actions go through r:edit with their actor's spot. */
-async function host(name: string, fixture: Seed, players: Record<string, string> = { s: 'a' }) {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), `boogle-steel-${name}-`));
-  const store = createStore({ dataDir: dir, maxRooms: 2 });
-  await store.init();
-  let now = 1800000000000;
-  const sent: Obj[] = [];
-  const make = () => {
-    const made = createRailwayWorldHost({
-      roomId: railwayRoomId(`steel-${name}`),
-      store,
-      tick: false,
-      now: () => now,
-      pidOf: (sid) => players[sid] ?? null,
-      positions: () => [],
-    });
-    made.onSend((m) => sent.push(m));
-    return made;
-  };
-  let h = make();
-  // Clients that read the replication (`connect`): each a mirror filled from the packets the host sends it.
-  const mirrors = new Map<string, ReturnType<typeof createRailwayMirror>>();
-  // Every replication packet each mirror was sent, as sent (the effect events other players' views play).
-  const packets: { cid: string; p: Obj }[] = [];
-  const ticks = async (n: number) => {
-    for (let i = 0; i < n; i++) {
-      now += 100;
-      h.step(0.1);
-      if (!mirrors.size) continue;
-      h.replication.commit(h.sync.roomStep());
-      h.replication.flush(h.sync.roomStep(), (cid, _p, json) => {
-        packets.push({ cid, p: JSON.parse(json) as Obj });
-        assert.ok(mirrors.get(cid)?.mirror.apply(JSON.parse(json), 0), 'a well-formed packet');
-      });
-    }
-    await h.sync.whenDurable();
-  };
-  await h.whenReady();
-  while (h.sync.world.tick <= fixture.t) await ticks(1);
-  h.rules.railway.world().load(JSON.parse(JSON.stringify(fixture.w.snapshot())), railwayCheck);
-  h.rules.railway.touchAll();
-  const sessions: Record<string, { epoch: number; request: number }> = {};
-  for (const sid of Object.keys(players)) {
-    if (sid.startsWith('unopened')) continue;
-    h.deliver({ t: 'r:open' }, sid);
-    await ticks(3);
-    const session = sent.findLast((m) => m.t === 'r:session' && m.to === sid)!;
-    sessions[sid] = { epoch: Number(session.epoch), request: Number(session.next) - 1 };
-  }
-  return {
-    get w() {
-      return h.rules.railway.world();
-    },
-    ticks,
-    packets,
-    /** The room's rule tick now. */
-    get tick() {
-      return h.sync.world.tick;
-    },
-    /** A client joins the replication now; its mirror's world once the whole state has reached it. */
-    connect(cid: string) {
-      const m = createRailwayMirror();
-      mirrors.set(cid, m);
-      h.replication.addClient(cid);
-      return () => (m.synced() ? m.world() : undefined);
-    },
-    later(ms: number) {
-      now += ms;
-    },
-    get tune() {
-      return h.rules.railTune.tune;
-    },
-    /** An orderly restart (a deploy): the room saves on close and comes back from its save. */
-    async restart() {
-      await h.close({ save: true });
-      mirrors.clear();
-      h = make();
-      await h.whenReady();
-    },
-    open: (sid: string) => h.deliver({ t: 'r:open' }, sid),
-    depart: (sid: string) => h.depart(sid),
-    grace: () => h.rules.railTune.get('railBeamGraceS') * 1000,
-    /** Several r:edits delivered back to back on one rule tick (no step between), each with its own session. */
-    async race(edits: [Obj, At, string][]) {
-      now += 1000;
-      const keys = edits.map(([e, at, sid]) => {
-        const x = sessions[sid]!;
-        h.deliver({ t: 'r:edit', e: { ...e, epoch: x.epoch, request: ++x.request, at, ms: now - 1800000000000 } }, sid);
-        return [sid, x.epoch, x.request] as const;
-      });
-      await h.sync.whenDurable();
-      assert.equal(invariant(h.rules.railway.world()), null);
-      return keys.map(([sid, epoch, request]) => h.rules.railway.outcome(players[sid]!, epoch, request)?.status);
-    },
-    /** An r:edit from a socket whose player never opened a railway session (r:open). */
-    async stranger(e: Obj, at: At, sid: string) {
-      now += 1000;
-      h.deliver({ t: 'r:edit', e: { ...e, epoch: 1, request: 1, at, ms: now - 1800000000000 } }, sid);
-      await h.sync.whenDurable();
-      return h.rules.railway.outcome(players[sid] ?? sid, 1, 1)?.status;
-    },
-    async action(e: Obj, at: At, sid = 's') {
-      const x = sessions[sid]!;
-      now += 1000;
-      h.deliver({ t: 'r:edit', e: { ...e, epoch: x.epoch, request: ++x.request, at, ms: now - 1800000000000 } }, sid);
-      await h.sync.whenDurable();
-      assert.equal(invariant(h.rules.railway.world()), null);
-      return h.rules.railway.outcome(players[sid]!, x.epoch, x.request)?.status;
-    },
-    async done() {
-      await h.close({ save: false }).catch(() => {});
-      await fs.rm(dir, { recursive: true, force: true });
-    },
-  };
-}
+
 const spot = (p: { x: number; y: number; z: number }): At => [p.x, p.y, p.z];
 const away = (p: { x: number; y: number; z: number }): At => [p.x + 2000, p.y, p.z];
 const fixture = (stage: SteelStage) => railwayAtSteel(stage);
@@ -209,6 +89,38 @@ test('pool host: an install at Port Quay spends Home’s bay through r:edit', { 
   }
 });
 const install = (revision: unknown = 1, line = 1, part = 2) => ({ op: 'rail.install', site: 0, line, part, revision });
+test('the cave boiler fits once at Home and survives a restart with both copies selected', { timeout: 300000 }, async () => {
+  const cave = ROW_LINE.cave;
+  const r = await host('cave-boiler', railwayAtGarage('quay-garage'), { s: 'a', peer: 'b' });
+  try {
+    const mirror = r.connect('viewer');
+    const home = spot(SHED_TABLE);
+    const quay = spot(QUAY_TABLE);
+    const fit = install(0, cave, 6);
+    const spent = shed(r.w).spent;
+    assert.equal(await r.action(bring(cave, 0), home), 'accepted');
+    assert.equal(await r.action({ ...bring(cave, 0), site: 1 }, quay), 'accepted');
+    await r.ticks(BRING_TICKS);
+    for (const [request, at] of [
+      [install(0, cave, 5), home],
+      [{ ...fit, site: 1 }, quay],
+      [{ ...fit, site: 2 }, home],
+      [fit, away(SHED_TABLE)],
+    ] as const) assert.equal(await r.action(request, at), 'rejected');
+    assert.deepEqual(await r.race([[fit, home, 's'], [fit, home, 'peer']]), ['accepted', 'noop']);
+    await r.ticks(3);
+    const facts = (w: typeof r.w) => [shed(w).tableLine, shed(w).quayLine, shed(w).spent, line(w, cave).rev, line(w, cave).boiler];
+    const expected = [cave, cave, spent + 1, 1, 5];
+    assert.deepEqual(facts(mirror()!), expected);
+    await r.ticks(WORKS.upgradeTicks);
+    assert.equal(await r.action(install(1, cave, 6), home), 'noop');
+    await r.restart();
+    assert.deepEqual(facts(r.w), expected);
+  } finally {
+    await r.done();
+  }
+});
+
 test('pool host: an unfunded fit at the quay leaves the bay and line untouched', async () => {
   const r = await host('quay-short', railwayAtLegs('port-reached'));
   try {
@@ -218,6 +130,34 @@ test('pool host: an unfunded fit at the quay leaves the bay and line untouched',
     assert.equal(steelPool(shed(r.w)), 0);
     assert.equal(await r.action({ ...install(0, BAYL, 5), site: 1 }, post), 'noop');
     assert.deepEqual([shed(r.w).spent, line(r.w, BAYL).rev], [0, 0]);
+  } finally {
+    await r.done();
+  }
+});
+
+test('pool host: a first Bay fit draws from the island rack before any steel lands and survives restart', { timeout: 300000 }, async () => {
+  const seed = unaudited(railwayAtLegs('bay-mid'));
+  assert.equal(act(seed, 'a', 'rail.bring', { site: 0, line: BAYL, revision: 0 }), 1);
+  const r = await host('ring-pool', steelLitOn(seed));
+  try {
+    const viewer = r.connect('viewer');
+    const post = spot(SHED_TABLE);
+    // The host opens its session a few ticks after the first cast. A passing train can take that cast.
+    for (let t = 0; !steel(r.w).rack; t++) {
+      assert.ok(t <= 2 * STEEL.castTicks);
+      await r.ticks(1);
+    }
+    const rack = steel(r.w).rack;
+    assert.equal(shed(r.w).steel, 0);
+    assert.equal(await r.action(install(0, BAYL, 5), post), 'accepted');
+    assert.equal(steel(r.w).rack, rack - 1);
+    await r.ticks(2);
+    assert.equal(steel(viewer()!).rack, steel(r.w).rack);
+    assert.equal(steel(viewer()!).spent, 1);
+    await r.restart();
+    assert.equal(line(r.w, BAYL).rev, 1);
+    assert.deepEqual([steel(r.w).spent, shed(r.w).spent], [1, 0]);
+    assert.equal(invariant(r.w), null);
   } finally {
     await r.done();
   }

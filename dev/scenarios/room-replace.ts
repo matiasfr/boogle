@@ -9,6 +9,7 @@
 // it typed into the dock's Key field, as the owner would.
 import crypto from 'node:crypto';
 import type { Page } from 'playwright';
+import { railwayRoomId } from '../../src/world/railway-namespace.ts';
 import { jumpOf } from '../../src/world/railway-jump.ts';
 
 process.env.ADVANCE_KEY ||= crypto.randomBytes(32).toString('base64');
@@ -63,6 +64,16 @@ export default {
     const room = 'swap' + Math.random().toString(36).slice(2, 8);
     // No Playwright trace for anyone here: a trace records `fill(KEY)` and the request's Authorization header
     // verbatim, and a failed run keeps its ZIP. `trace: false` overrides the runner's default for these players.
+    // Dee leaves before the countdown, keeping the original world's birth on this device.
+    const away = await t.open({ name: 'Dee', room, hud: true, trace: false });
+    const returnUrl = away.page.url();
+    const world = railwayRoomId(room);
+    const bornKey = 'boogle.room-born.v0:' + world;
+    await away.page.waitForFunction((key) => !!localStorage.getItem(key), bornKey);
+    const seenKey = 'boogle.jump.seen.v1:' + world;
+    await away.page.evaluate((key) => localStorage.setItem(key, '1'), seenKey);
+    await away.page.goto('about:blank');
+
     const A = await t.open({ name: 'Ana', room, hud: true, query: 'dev=1', trace: false });
     const B = await t.open({ name: 'Ben', room, hud: true, trace: false });
     for (const g of [A, B]) await g.waitFor(`window.boogle.remotes.size === 1`, { timeout: 60000 });
@@ -210,5 +221,20 @@ export default {
     );
     const ben = await B.eval(`return sessionStorage.getItem('boogle.dev.advance-key');`);
     t.check('the other player never had the key', ben === null);
+
+    // This device missed the notice. Joining the new birth must still reset it and explain the landing.
+    await away.page.goto(returnUrl, { waitUntil: 'commit' });
+    await away.page.waitForFunction(
+      (expected) => document.querySelector('.notify.shown .notify-text')?.textContent === expected,
+      line,
+      { timeout: 180000 },
+    );
+    const at = (await away.eval(`return ${POSE};`)) as { x: number; y: number; z: number };
+    t.check(
+      'returning after missing replacement clears old room state and lands at the named stage',
+      (await away.page.evaluate((key) => localStorage.getItem(key), seenKey)) === null &&
+        Math.hypot(at.x - LAND.x, at.z - LAND.z) < 6 && Math.abs(at.y - LAND.y) < 2.5,
+      await away.still('after-away'),
+    );
   },
 };

@@ -55,6 +55,7 @@ export const Rail = defineComponent(
     depot: 'int',
     // Logs loaded from Home's rack, less those returned as surplus or poured directly into a frame.
     giftOut: 'int',
+    spareOut: 'int',
     convertedRails: 'int',
     returnedLogs: 'int',
     depotGiftDelivered: 'int',
@@ -161,6 +162,7 @@ export const Train = defineComponent(
     workStone: 'int',
     workGivers: 'str',
     legKit: 'bool',
+    spareBill: 'int',
   },
   { key: 'slot' },
 );
@@ -195,6 +197,7 @@ export const Steel = defineComponent(
     lit: 'int',
     rack: 'int',
     poured: 'int',
+    spent: 'int', // Cast steel spent at the rack before shipment.
     outLogs: 'int',
     giftDelivered: 'int',
     outRails: 'int',
@@ -208,8 +211,18 @@ export const Steel = defineComponent(
  * 0 is unfitted, 1 is the first fit and 2 has used the re-pick. On line 2 it equals the boiler row. */
 export const Line = defineComponent(
   'line',
-  { slot: 'int', req: 'int', left0: 'int', left1: 'int', boiler: 'u8', fitted: 'int', rev: 'int' },
-  { key: 'slot', defaults: { left0: -1, left1: -1, fitted: -1 } },
+  {
+    slot: 'int',
+    req: 'int',
+    left0: 'int',
+    left1: 'int',
+    boiler: 'u8',
+    fitted: 'int',
+    rev: 'int',
+    cargo: 'int',
+    cargoSite: 'u8',
+  },
+  { key: 'slot', defaults: { left0: -1, left1: -1, fitted: -1, cargo: -1 } },
 );
 /** Split-rock Works (./railway-works.ts): the breaker, the seams, the kiln, its rack and the pier's footings. */
 export const WorksClock = defineComponent('worksClock', { lastCast: 'int' }, { replicate: false });
@@ -242,7 +255,7 @@ export const Shed = defineComponent(
     table: 'u8',
     tableRev: 'int',
     ready: 'int',
-    // Landed steel never falls: stage/gate facts read it; stock and bills read steel - spent.
+    // Landed steel never falls. The bay holds steel - spent, and the island rack adds to the pool.
     steel: 'int',
     spent: 'int',
     // Garage step 4 (v67): the line whose copy stands on the garage table (LINE2 or a trade line), the bring's
@@ -395,6 +408,8 @@ export const Leg = defineComponent(
     loadedLogs: 'int',
     loadedRails: 'int',
     rackLogs: 'int',
+    spareRackLogs: 'int',
+    spareRackRails: 'int',
     rackRails: 'int',
     heldLogs: 'int',
     heldRails: 'int',

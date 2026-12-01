@@ -7,7 +7,7 @@ import { WORKS } from './railway-works-layout.ts';
 import { SEAM_STALL, SEAM_THROAT } from './railway-works.ts';
 import { railInt, RAILWAY_MAX_INT } from './railway.ts';
 import { LINE2, RAIL_LINES } from './railway-lines.ts';
-import { tradeOpen } from './railway-queries-route.ts';
+import { garageLineOpen } from './railway-queries-route.ts';
 import { tableBusy, tableOpen } from './railway-queries-works.ts';
 import {
   Account,
@@ -178,7 +178,7 @@ export const bring = defineSystem(
     const rev = e.site === 1 ? 'quayRev' : 'bringRev';
     const line = e.site === 1 ? 'quayLine' : 'tableLine';
     if (e.revision !== h[rev] || h[rev] >= RAILWAY_MAX_INT || e.line === h[line]) return 0;
-    if (e.line !== LINE2 && !tradeOpen(w, e.line)) return 0;
+    if (e.line !== LINE2 && !garageLineOpen(w, e.line)) return 0;
     if (tableBusy(w, tick, e.site)) return 0;
     const hm = w.mut(Shed, shedId(w))!;
     hm[line] = e.line;

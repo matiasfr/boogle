@@ -52,6 +52,7 @@ import {
   trainSpacing,
 } from '../../src/sim/railway-trains.ts';
 import { trainStops } from '../../src/sim/railway-queries-trains.ts';
+import { joinedCaveStop } from '../../src/sim/railway-lap.ts';
 import { apply } from '../../src/sim/railway-drive.ts';
 import { BRING_TICKS, INSTALL_STEEL, WORKS, steelPool } from '../../src/sim/railway-works-layout.ts';
 import { RAIL_GATES, RAIL_LEGS, ROW_LINE } from '../../src/sim/railway-route.ts';
@@ -772,6 +773,130 @@ export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
     assert.equal(bring(s, line), 1, `line ${line} brought`);
     advance(s, BRING_TICKS);
   }
+  tradeTest('the cave boiler opens after the first lay, fits once and survives either branch finishing', () => {
+    const cave = ROW_LINE.cave;
+    const s = legStagesOn(tradeReady(), 'bay-mid', 'cave-first-open');
+    assert.equal(bring(s, cave), 0);
+    const k = RAIL_LEGS.findIndex((leg) => leg.id === 'cave');
+    laySection(s, k);
+    brought(s, cave);
+    const before = shed(s.w).spent;
+    assert.equal(fit(s, cave, 5), 0);
+    assert.equal(fit(s, cave, 6), 1);
+    assert.equal(fit(s, cave, 6, 'b', { revision: 0 }), 0);
+    laySection(s, k);
+    laySection(s, k);
+    assert.equal(fit(s, cave, 5), 0);
+    assert.equal(fit(s, cave, 6), 0);
+    legStagesOn(s, 'bay-reached', 'canopy-reached');
+    const loaded = restore(s.w);
+    assert.equal(invariant(loaded), null);
+    assert.equal(lineRow(loaded, cave).rev, 1);
+    assert.equal(shed(loaded).spent, before + 1);
+    for (const patch of [{ rev: 2 }, { boiler: 4 }]) {
+      const bad = restore(loaded);
+      Object.assign(bad.mut(Line, bad.lookup(Line, cave)!)!, patch);
+      const checkpoint = loaded.hash();
+      assert.throws(() => loaded.load(bad.snapshot(), railwayCheck));
+      assert.equal(loaded.hash(), checkpoint);
+    }
+  });
+
+  tradeTest('restore rejects a future cave fit that would hold both tables', () => {
+    const s = railwayAtGarage('quay-garage');
+    const cave = ROW_LINE.cave;
+    brought(s, cave);
+    assert.equal(fit(s, cave, 6), 1);
+    const restored = restore(s.w);
+    restored.mut(Line, restored.lookup(Line, cave)!)!.fitted = s.t + 1000000;
+    assert.ok([0, 1].every((site) => tableFree(restored, site) > s.t + 1000000));
+    assert.throws(() => railwayCheck(restored, s.t));
+  });
+
+  tradeTest('matched standard and fitted cave hauls deliver the two remaining bills', (t) => {
+    const cave = ROW_LINE.cave;
+    const k = RAIL_LEGS.findIndex((leg) => leg.id === 'cave');
+    const base = legStagesOn(tradeReady(), 'bay-mid', 'cave-first-open');
+    laySection(base, k);
+    for (const fitted of [false, true]) {
+      const s = copy(base);
+      const received = { logs: 0, rails: 0 };
+      let peakLogs = 0;
+      let peakRails = 0;
+      let adoptedAt = -1;
+      const step = (seed: Seed, ticks: number) => {
+        for (let tick = 0; tick < ticks; tick++) {
+          const before = { ...legRow(seed.w, k) };
+          advance(seed, 1);
+          const after = legRow(seed.w, k);
+          for (const slot of LINE_SLOTS[cave]!) {
+            const r = train(seed.w, slot);
+            peakLogs = Math.max(peakLogs, r.logs);
+            peakRails = Math.max(peakRails, r.rails);
+            if (r.boiler === 5 && adoptedAt < 0) adoptedAt = seed.t - base.t;
+          }
+          received.logs += Math.max(0, after.rackLogs - before.rackLogs);
+          received.rails += Math.max(0, after.rackRails - before.rackRails);
+        }
+      };
+      assert.equal(bring(s, cave), 1);
+      step(s, BRING_TICKS);
+      if (fitted) assert.equal(fit(s, cave, 6), 1);
+      while (!legDone(s.w, k)) laySection(s, k, step);
+      const bills = RAIL_LEGS[k]!.sections.slice(1);
+      for (const kind of ['logs', 'rails'] as const)
+        assert.equal(received[kind], bills.reduce((n, bill) => n + bill[kind], 0));
+      assert.equal(invariant(s.w), null);
+      t.diagnostic(`${fitted ? 'Fitted' : 'Standard'}: ${received.logs} logs, ${received.rails} rails, ${s.t - base.t} rule ticks from cave lay one to Port Quay`);
+      t.diagnostic(`Peak per cave train: ${peakLogs} logs, ${peakRails} rails; first fitted train at tick offset ${adoptedAt}`);
+    }
+  });
+
+  portQuayTest('cave engines adopt at West landing on the lap, including a purchase after joining', () => {
+    const cave = ROW_LINE.cave;
+    for (const payEarly of [true, false]) {
+      const s = railwayAtGarage('quay-garage');
+      const before = shed(s.w).spent;
+      brought(s, cave);
+      if (payEarly) assert.equal(fit(s, cave, 6), 1);
+      legStagesOn(s, 'port-reached', 'wall-closed');
+      if (!payEarly) assert.equal(fit(s, cave, 6), 1);
+      const loaded = copy(s);
+      const slots = LINE_SLOTS[cave]!;
+      const row = (j: number) => train(loaded.w, j);
+      const stops = RAIL_LINES.map((_, l) => trainStops(loaded.w, l));
+      const service = new ServiceHealth([LINE2], loaded.w);
+      const halt = RAIL_HALTS.findIndex((h) => h.line === LINE2 && h.stop === joinedCaveStop(cave, 2));
+      const circuit = cycleTicks(LINE2, stops[LINE2]!, 1);
+      let calls = 0;
+      const step = () => {
+        advance(loaded, 1);
+        assert.equal(trainSpacing(row, (l) => stops[l]!, loaded.t), null);
+      };
+      for (let ticks = 0; ticks < circuit; ticks++) {
+        if (ticks % 500 === 0 && act(loaded, 'a', 'rail.call', { id: halt, dir: 1 })) {
+          service.ask(loaded.w, halt, 1, loaded.t);
+          calls++;
+        }
+        const before = slots.map((j) => row(j).boiler);
+        step();
+        for (const [i, j] of slots.entries()) {
+          const r = row(j);
+          if (before[i] !== 5 && r.boiler === 5)
+            assert.equal(r.from, stops[LINE2]![joinedCaveStop(cave, 0)], 'the flatbed couples only at West landing');
+          if (before[i] === 5) assert.equal(r.boiler, 5, 'the Village cannot replace a cave fit');
+        }
+        service.tick(loaded.w, loaded.t);
+      }
+      service.drain(loaded.w, loaded.t, step);
+      assert.ok(calls > 0 && service.worst.has(LINE2), 'joined passenger service answered Saltpan');
+      assert.deepEqual(service.failures, []);
+      assert.ok(slots.some((j) => row(j).boiler === 5));
+      assert.equal(shed(loaded.w).spent, before + 1);
+      assert.equal(invariant(loaded.w), null);
+    }
+  });
+
   /** An op on a hand-made or fuzzed world (no load check after it), as the server would apply it. */
   function raw(w: World, op: string, fields: Record<string, unknown>, t: number, pid = 'a') {
     const a = account(w, pid)!;
@@ -1125,7 +1250,7 @@ export function installShard(shard: 0 | 1 | 2 | 3 | 4) {
         `${stage} install`,
       );
     }
-    // The cave line, line 1 and junk lines never come to the table.
+    // Cave is still closed at bay-mid. Line 1 and junk lines never come to the table.
     const s = tradeReady();
     for (const bad of [ROW_LINE.cave, 0, 5, -1, 1.5, '2', null, Number.NaN])
       assert.equal(bring(s, bad), 0, `line ${String(bad)}`);

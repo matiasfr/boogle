@@ -275,6 +275,7 @@ function refresh() {
           `<button class="g-chip${onChips && i === chip ? ' focus' : ''}" type="button" data-line="${l.line}" aria-pressed="${l.line === snap.facts.tableLine}"${wait ? ' aria-disabled="true"' : ''}>${h(l.name)}</button>`,
       )
       .join('');
+    if (onChips) els.chips.querySelector('.focus')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const groupOf = (g: Group) =>
       `<span class="g-grp ${g}">${GROUP_NAME[g]}</span>` +
       CATS.filter((c) => c.group === g)
@@ -304,7 +305,7 @@ function refresh() {
     // What is missing, as a bill (what is needed, how many are in): shown where Install would be, with no button.
     els.need.hidden = !part.needs;
     els.need.innerHTML = part.needs
-      ? `<span>${h(part.needs.what + billLocation(snap.facts))}</span><b>${part.needs.have}/${part.needs.need}</b>`
+      ? `<span>${h(part.needs.what + billLocation(snap.facts, part.id))}</span><b>${part.needs.have}/${part.needs.need}</b>`
       : '';
   }
   // Through a real install the rows count from the old numbers to the new, though the room's rows already say fitted.
@@ -316,6 +317,8 @@ function refresh() {
     snap.facts.tableLine !== GARAGE_LINE && table
       ? tradeRowsFor(snap.cat, snap.sel, row, table.line, table.kitTrip)
       : rowsFor(snap.cat, snap.sel, row);
+  if (snap.cat === 'engine' && table?.joinedCave)
+    rows.push({ id: 'service', label: 'Service', kind: 'text', now: 0, then: 0, text: 'Cave engines on the lap' });
   const html = rows.map((r, i) => rowHtml(r, i, snap)).join('');
   if (html !== shownKey) {
     shownKey = html;

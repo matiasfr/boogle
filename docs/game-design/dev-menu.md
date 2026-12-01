@@ -16,7 +16,7 @@ The separate-page island picker (Starting area, Lower home island, Current home 
 6. **Copy test report** includes build, world namespace, effective flags, player/camera pose, loaded tool settings, inspection, room health and the last 40 command outcomes. Clipboard failure leaves selectable text and a JSON download. PNG download captures the existing game canvas, excluding menu DOM. It is not exact world replay. Existing `record=1` input trace controls remain optional and are not a complete world snapshot.
 
 Place's Go to, Test scenarios, disposable TEST runs and setup links were deleted with Place (11 November,
-[ecs-m12-m13](../archive/plans/ecs-m12-m13.md) M13e). People's setups are jump-ins or an operator's room replacement; agents' are `--rail-seed`. Removing the Jump in rows was postponed on 30 November ([alpha wrap-up](../plans/alpha-wrap-up.md#what-happens-to-each-committed-effort)).
+[ecs-m12-m13](../archive/plans/ecs-m12-m13.md) M13e). Use the room replacement for live testing and `--rail-seed` for isolated harness runs.
 
 **Sync kinds:** dock, camera, preferences, tools and reports are Local. There are no new wire operations, Host mutations or Lockstep writes. Without explicit or remembered opt-in, the tiny eager gate imports no Dev chunk/CSS and creates no Dev DOM, entity, sampler or frame hook. Normal invite links carry only the room and strip all Dev/debug flags.
 
@@ -83,14 +83,10 @@ Files: `src/debug/dev/room.ts`, `src/debug/dev/room-replace.ts`, `src/features/r
 
 ## Jump in
 
-Jump in rows stay until the owner has replaced a room himself ([plan](../plans/room-fast-forward.md), step 7).
-Replaced jump rooms leave the automatic expiry pool.
+Pause offers no stage picker. Only a seeded jump room has **Pause → Options → More → Jump in**, showing its original stage and **Back to the shared island**. Dev → Room offers **New empty room** and the authenticated replacement control. Replaced jump rooms leave the automatic expiry pool.
 
-The tooling jump `?from=lap-ride` opens **The lap** on Line 2's north platform at High Gorge. The platform has called the approaching Wall train. It stops for boarding and continues toward Ring Island.
+Tooling can still open fresh private rooms through `/?from=<stage>` using the stage IDs in `src/world/railway-jump.ts`. For example, `lap-ride` starts on Line 2's north platform at High Gorge with the approaching Wall train called.
 
-A playtest jump-in opens a fresh private room on the real server, seeded at a stage of the route, so a beat can be played without replaying everything before it ([plan](../archive/plans/playtest-jump-in.md)). The shared `boogle` world is never touched: the server refuses any room that isn't a new jump room, has a save or is loaded. Links work for anyone and land in a new room each time, for example https://boogle.club/?from=hook-taken (right after the hook, before Q3), https://boogle.club/?from=hook-earned (the quarry gate) and https://boogle.club/?from=start (from the beginning, a fresh private room with no fall). Pause → More → **Jump in** lists the same rows; it shows with Dev on, and inside any jump room, where its header reads "This room started at …" with a way back to the shared island.
-
-- **Rows** (`src/world/railway-jump.ts`, in route order): From the beginning, Just woke, Cart starts, Hook earned, Quarry gate, Sea switch, Boiler waiting, Glide earned, Trains running, Pier reached, Works open, Crossing built, Deck laid, Gap footed, Ring joined. Each names its stage, a one-line description and where you land.
 - **Landing.** Anyone with no saved pose in the room, including a friend who joins by invite on their first visit to Boogle (a jump room skips the fall), lands at the row's segment, standing on the terrain, pad or deck it names (when the spot lies in an area that loads by distance, the railway arrival holds you there behind the veil until the area is in, up to 20 s; then it checks the surface is there under the spot's centre, else the usual spawn). A friend already standing there moves you 1.4 m aside. A saved pose wins after that, as anywhere.
 - **Marking.** The room's name starts with the stage (`hook-earned-k3x9qa`). Each device sees one line per room, through the notification lane: "A test room, started at <label>. The shared island is unchanged." No HUD badge. A jump room nobody has played in for three days is deleted with everything built in it.
 - **Your things.** A jump room starts with an empty wardrobe, and a hat or scarf from a crate opened there stays in that room: the shared island's wardrobe never gets it.

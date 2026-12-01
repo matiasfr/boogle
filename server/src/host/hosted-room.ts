@@ -150,6 +150,7 @@ export function createHostedRoom({
               z: p[2],
               at,
               pid: client.pid,
+              riding: (client.d as { riding?: unknown }).riding,
               ...booglerActivity((client.d as { bg?: unknown }).bg),
             }
           : null;
@@ -317,6 +318,7 @@ export function createHostedRoom({
 
   function leave(c: Client) {
     if (clients.get(c.id) !== c) return; // replaced by a newer socket
+    world.cancelSeatHold?.(c.pid);
     clients.delete(c.id);
     poseAt.delete(c.id);
     lastSignal.delete(c.id);
@@ -399,7 +401,10 @@ export function createHostedRoom({
       rtc: { tokens: RTC_BURST, at: now },
       dropped: 0,
     };
-    if (old) drop(old, CLOSE.REPLACED);
+    if (old) {
+      world.cancelSeatHold?.(old.pid);
+      drop(old, CLOSE.REPLACED);
+    }
     clients.set(id, c);
     replication.addClient(id); // a fresh mirror: everything whole from change tick -1 (the proof slice subscribes all)
     ws.on('message', (data) => {

@@ -168,7 +168,7 @@ export function cordPull(x: number, z: number): void {
 
 // The whistle at the end of a run: a two-note steam chord with a little wobble. `hear` widens its range for a call
 // meant to carry across the island (the forge's call, docs/reviews/home-flow.md findings 2 and 3).
-export function whistle(x: number, z: number, hear = HEAR): void {
+export function whistle(x: number, z: number, hear = HEAR, workTrain = false): void {
   const a = at(x, z, 0.18 * dbToGain(audioSettings.machineWhistleDb), hear);
   if (!a) return;
   const { ctx, out, g, t } = a;
@@ -185,7 +185,7 @@ export function whistle(x: number, z: number, hear = HEAR): void {
   lfo.connect(depth);
   lfo.start(t);
   lfo.stop(t + 1.6);
-  for (const f of [587, 740, 880]) {
+  for (const f of workTrain ? [196, 247] : [587, 740, 880]) {
     const o = ctx.createOscillator();
     o.frequency.setValueAtTime(f * 0.94, t);
     o.frequency.exponentialRampToValueAtTime(f, t + 0.12);

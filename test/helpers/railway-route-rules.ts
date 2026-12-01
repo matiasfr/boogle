@@ -342,12 +342,13 @@ export function routeRulesShard(shard: number, half: 1 | 2 = 1) {
         [4, true],
         [4, true],
         [4, true],
+        [LINE2, true], // Dedicated cargo slot, commissioned separately from the passenger fleet.
       ],
     );
     const w = createRailwayWorld();
     assert.deepEqual(
       trains(w).map((r) => r.phase),
-      [0, 0, ...Array.from({ length: 15 }, () => TRAIN_PHASE.SHED)],
+      [0, 0, ...Array.from({ length: 16 }, () => TRAIN_PHASE.SHED)],
     );
     // Spawned last, in catalog order, nothing laid.
     assert.equal(w.count(Leg), RAIL_LEGS.length);
@@ -796,7 +797,7 @@ export function routeRulesShard(shard: number, half: 1 | 2 = 1) {
       (w) => Object.assign(w.mut(Route, w.single(Route))!, { gates: 64 }),
       /route bounds/,
     );
-    const shed = LINE_SLOTS[LINE2]!.at(-1)!;
+    const shed = LINE_SLOTS[LINE2]!.findLast((slot) => !RAIL_TRAINS[slot]!.cargo)!;
     const train0 = LINE_SLOTS[LINE2]![0]!;
     refuse(
       'a shed train moved',
@@ -818,7 +819,7 @@ export function routeRulesShard(shard: number, half: 1 | 2 = 1) {
     );
     refuse(
       'more trains than the stage runs',
-      (w) => Object.assign(w.mut(Train, w.lookup(Train, LINE_SLOTS[LINE2]!.at(-1)!)!)!, { phase: TRAIN_PHASE.STAND }),
+      (w) => Object.assign(w.mut(Train, w.lookup(Train, shed)!)!, { phase: TRAIN_PHASE.STAND }),
       /railway: fleet/,
       true,
     );
@@ -1039,7 +1040,7 @@ export function routeRulesShard(shard: number, half: 1 | 2 = 1) {
     feedSectionStart(s);
     while (legRow(s.w, STACK).laid === 0) advance(s, 1);
     const laidAt = s.t;
-    const extra = LINE_SLOTS[LINE2]!.slice(3);
+    const extra = LINE_SLOTS[LINE2]!.filter((slot) => !RAIL_TRAINS[slot]!.cargo).slice(3);
     assert.equal(extra.length, 3, 'three rows wait in the shed');
     while (extra.some((k) => train(s.w, k).phase === TRAIN_PHASE.SHED)) {
       assert.ok(s.t - laidAt <= 1800, 'all joined within 1,800 ticks of the first section laying');

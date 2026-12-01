@@ -9,7 +9,7 @@
 //   ridersArrive(w, slot, pct) R3: a train come to a stand at the route halt its riders ride to: they step off and pay
 //   ridersBoard(w, slot)       R3: a train standing at a route halt, leaving toward the other: the waiting board
 import { defineSystem, type World } from '../ecs/index.ts';
-import { RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
+import { QUARRY_SIDING, RAIL_TRAINS, WALL_LEG } from './railway-lines.ts';
 import { TRAIN_PHASE, trainDir } from './railway-train.ts';
 import { RIDER_UNIT, TRADE, validPlotKind, lineRoute, type TradePct, type TradeYard } from './railway-trade-layout.ts';
 import {
@@ -37,6 +37,7 @@ import {
   plotsStaked,
   fareOf,
   yardAtStop,
+  pickupCarrier,
   yardOpen,
   yardLive,
   outwardAvailable,
@@ -88,6 +89,9 @@ export function freightLoads(w: World, slot: number, joined = legDone(w, WALL_LE
   const yard: TradeYard | undefined = TRADE.yards[y];
   if (
     !yard ||
+    !pickupCarrier(w, slot, yard) ||
+    (RAIL_TRAINS[slot]!.cargo && r.from !== QUARRY_SIDING.stand) ||
+    r.spareBill ||
     (r.freight && r.freightOrigin !== y + 1) ||
     (yard.dir === 1 && (!yardOpen(w, yard) || !outwardAvailable(w, slot, yard)))
   )

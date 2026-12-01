@@ -15,7 +15,7 @@ import {
   railY,
   type LinePoint,
 } from '../../place/layout.ts';
-import { LAP_S0, LINE2, RAIL_LINES } from '../../sim/railway-lines.ts';
+import { LAP_S0, LINE2, QUARRY_SIDING, RAIL_LINES } from '../../sim/railway-lines.ts';
 import { RING_S_HEAD, ringAt, ringDeckY } from '../../sim/railway-ring-layout.ts';
 import { ROW_LINE, ROW_SHIFT } from '../../sim/railway-route.ts';
 import { ROW_TRACK, rowAt as caveAt, rowY, rowLat } from './row-path.ts';
@@ -31,6 +31,12 @@ const ease = (t: number) => {
   const x = Math.max(0, Math.min(1, t));
   return x * x * (3 - 2 * x);
 };
+/** Surveyed world metres. The pile moves here when the dedicated train joins. */
+export const QUARRY_LOADER = { x: 1123, z: -3.3, top: 24.9, w: 4, h: 0.68, d: 2.4 } as const;
+export const sidingOffset = (s: number) =>
+  -4 * ease((s - QUARRY_SIDING.exit / 100) / 20) * ease((QUARRY_SIDING.entry / 100 - s) / 20);
+export const onSiding = (row: { track: number; from: number; dest: number }) =>
+  row.track === 1 && (row.dest === QUARRY_SIDING.stand || row.from === QUARRY_SIDING.stand);
 const ringLocal = (s: number, out: LinePoint) => {
   const u = (s - RING_S) * 100,
     a = ringAt(u),

@@ -5,6 +5,7 @@
 import { defineSystem, type World } from '../ecs/index.ts';
 import { LINE2_KIT, LINE2_STATIONS } from './railway-line2-layout.ts';
 import { CART_PHASE } from './railway-cart.ts';
+import { cargoLoad, cargoArrive, cargoGap, spareDraw, spareDrop } from './railway-cargo.ts';
 import {
   TRAIN,
   TRAIN_PHASE,
@@ -15,7 +16,7 @@ import {
   trainPassesBy,
   type ServiceStop,
 } from './railway-train.ts';
-import { LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, lapJoined } from './railway-lines.ts';
+import { CARGO_SLOT, LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, lapJoined } from './railway-lines.ts';
 import { runningLine } from './railway-queries-trains.ts';
 import { lineSlots, atEnd, trainStepLine, type TrainIO, type TrainMoveIO } from './railway-trains.ts';
 import { WORKS } from './railway-works-layout.ts';
@@ -91,7 +92,7 @@ import { LINE_TIMING } from './railway-line.ts';
 import type { LineTiming } from './railway-line-schedule.ts';
 import type { Act, Tick } from './railway-sys-core.ts';
 import { freightArrives, freightLoads, ridersArrive, ridersBoard } from './railway-sys-trade.ts';
-import { lapSlots, runLine } from './railway-lap.ts';
+import { joinedCaveStop, lapSlots, runLine } from './railway-lap.ts';
 import { deckHeld, footCap, footCarrier, freightStop, outwardAvailable, yardLive } from './railway-queries-trade.ts';
 import { TRADE, type TradePct, type TradeYard } from './railway-trade-layout.ts';
 import { boilerAdopt, lightSteel, steelArrives, steelLoads, steelService } from './railway-sys-steel.ts';
@@ -141,7 +142,7 @@ export const call = defineSystem(
     if (e.train !== undefined) {
       if (!railInt(e.train, RAIL_TRAINS.length - 1) || runningLine(w, e.train) !== halt.line) return 0;
       const r = w.get(Train, trainId(w, e.train))!;
-      if (r.phase === TRAIN_PHASE.SHED) return 0;
+      if (r.phase === TRAIN_PHASE.SHED || e.train === CARGO_SLOT) return 0;
       if (atEnd(halt.stop, stops) || trainDir(r) !== dir || reqHas(r.req, halt.stop, dir, n)) return 0;
       w.mut(Train, trainId(w, e.train))!.req = reqAdd(r.req, halt.stop, dir, n);
       wait(e.train);
@@ -151,7 +152,7 @@ export const call = defineSystem(
     // A request can predate the stand. Its first eligible platform call gets one boarding dwell even with the
     // digit pending. Further calls cannot move depart again; no per-request or per-player state is needed.
     let refreshed = false;
-    for (const slot of lineSlots(halt.line, stops)) if (wait(slot)) refreshed = true;
+    for (const slot of lineSlots(halt.line, stops)) if (slot !== CARGO_SLOT && wait(slot)) refreshed = true;
     if (reqHas(l.req, halt.stop, dir, n)) return refreshed ? 1 : 0;
     w.mut(Line, lineId(w, halt.line))!.req = reqAdd(l.req, halt.stop, dir, n);
     return 1;
@@ -193,6 +194,12 @@ function footingsArrive(w: World, row: Row<typeof Train>, tick: number) {
 function serviceOf(w: World, slot: number, r: Readonly<Row<typeof Train>>, tick: number, joined: boolean): ServiceStop {
   // Slice 5 R2b: a yard's full-load stop, on any line from its TRADE.yards row (freightStop); the greybox route's kit
   // at its rack, on any line with an open leg (legKitService).
+  if (slot === CARGO_SLOT) {
+    return (k, dir) =>
+      (r.spareBill > 0 && k === spareDrop(w, r.spareBill)) ||
+      ((freightStop(w, slot, r, k, dir, joined) || !!spareDraw(w, k, dir)) &&
+        cargoGap(w, stopsOf(w, LINE2), tick, k === 1 && dir === -1));
+  }
   const route = legKitService(w, slot, r);
   const yard: TradeYard | undefined = TRADE.yards[r.freightOrigin - 1];
   const home = yard && yardLive(yard, joined).home;
@@ -264,6 +271,7 @@ function trainIO(
       )
         w.mut(Route, routeId(w))!.reached = tick;
       freightArrives(w, slot, joined);
+      if (slot === CARGO_SLOT) return cargoArrive(w);
       ridersArrive(w, slot, pct, tick);
       // The greybox route: a leg's kit off at its rack (none while a Q job's kit is owed: one open leg comes after Q7).
       legKitArrive(w, slot, tick);
@@ -334,6 +342,11 @@ function trainIO(
       // in serviceOf is the one stop freight adds).
       freightLoads(w, slot, joined);
       // R3: riders waiting here to ride its way board, whatever it stopped for.
+      if (slot === CARGO_SLOT) {
+        cargoLoad(w);
+        if (row(slot).at === 0) boilerAdopt(w, trainId(w, slot), LINE2);
+        return 'on';
+      }
       ridersBoard(w, slot);
       const r = row(slot);
       // The footing wagon couples to the first line 2 train standing at the village once it has rolled out; a train
@@ -347,9 +360,16 @@ function trainIO(
         }
         if (due >= 0) return 'hold';
       }
-      // Each line takes its fit standing at the Village, after any wagon rollout and coupling. A running leg
-      // retains its own boiler row; the platform beat must not overlap the wagon's rollout.
-      if (r.at === 0) boilerAdopt(w, trainId(w, slot), runLine(slot, joined));
+      // Slot origin selects the fitting depot. Routing and passenger calls still use the running line.
+      const origin = RAIL_TRAINS[slot]!.line;
+      const running = runLine(slot, joined);
+      const caveFit = origin !== running && w.get(Line, lineId(w, origin))!.rev > 0;
+      if (r.at === (caveFit ? joinedCaveStop(origin, 0) : 0))
+        boilerAdopt(w, trainId(w, slot), caveFit ? origin : running);
+      else if (caveFit && r.at === 0 && r.boiler === 0)
+        // A cave slot first leaves the shed at the joined Village. Match the reflected standard
+        // cruise until it can take the paid flatbed at West landing.
+        w.mut(Train, trainId(w, slot))!.boiler = 1;
       if (!line2(slot)) {
         if (legKitLoad(w, slot, tick) === 'hold' || legRailheadHold(w, slot, tick) === 'hold') return 'hold';
         // The cart's hold is line 1's alone (its trains meet the cart); the greybox route's lines never wait for it.
@@ -440,7 +460,11 @@ function trainIO(
     },
     // The footing wagon's train is never held for headway (nor by the balanced hold) while the pier or the ring still
     // owes footings (design review, 9; ring-island-build1, R3).
-    headExempt: (slot) => row(slot).wagon && footingsOwed(w, RAIL_TRAINS[slot]!.line),
+    cargoReady: () => {
+      const commissioned = w.get(Line, lineId(w, LINE2))!.cargo;
+      return commissioned >= 0 && tick >= commissioned + WORKS.upgradeTicks + WORKS.rollTicks;
+    },
+    headExempt: (slot) => slot === CARGO_SLOT || (row(slot).wagon && footingsOwed(w, RAIL_TRAINS[slot]!.line)),
     // The greybox route: the trains a line runs at its legs' stage (its fleet).
     slots: (line) => lapSlots(line, joined),
     fleet: (line) => fleetOf(line, laid, open[line]!),

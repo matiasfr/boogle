@@ -9,11 +9,12 @@
 import type { World } from '../ecs/index.ts';
 import { RAILWAY_MAX_INT, railInt } from './railway.ts';
 import { LINE2, RAIL_LINES, RAIL_TRAINS } from './railway-lines.ts';
-import { lineBlocksBroken, lineReqOk, servingSlots, trainRowBroken } from './railway-trains.ts';
+import { lineBlocksBroken, lineReqOk, trainRowBroken } from './railway-trains.ts';
 import { TRAIN_PHASE, fleetOf, kitBills, trainIdle } from './railway-train.ts';
 import { LEG_KIT_MOST, SERVED_LEGS, legsLaid } from './railway-queries-route.ts';
 import { lines, rail, trains } from './railway-rows.ts';
 import { stopsOf } from './railway-queries.ts';
+import { WORKS } from './railway-works-layout.ts';
 import { railTrainsOf, runningLine } from './railway-queries-trains.ts';
 
 const bad = (what: string): never => {
@@ -52,8 +53,8 @@ export function checkTrains(w: World) {
       bad('shed train');
   });
   RAIL_LINES.forEach((l, line) => {
-    const serving = servingSlots((k) => rows[k]!, line, stops(line)),
-      all = railTrainsOf(w, line);
+    const all = railTrainsOf(w, line).filter((r) => !RAIL_TRAINS[r.slot]!.cargo);
+    const serving = all.filter((r) => r.phase !== TRAIN_PHASE.SHED);
     if (
       serving.length > Math.max(l.trains, fleetOf(line, legs, stops(line))) ||
       serving.length < l.trains ||
@@ -63,7 +64,24 @@ export function checkTrains(w: World) {
   });
   rows.forEach((r, slot) => {
     if (r.phase === TRAIN_PHASE.SHED) return;
-    const { line, home, track } = RAIL_TRAINS[slot]!;
+    const { line, home, track, cargo } = RAIL_TRAINS[slot]!;
+    const commissioned = cargo ? lines(w)[LINE2]!.cargo : -1;
+    if (
+      cargo &&
+      (commissioned < 0 ||
+        r.arrived < commissioned + WORKS.upgradeTicks + WORKS.rollTicks ||
+        r.riders ||
+        r.req ||
+        r.wagon ||
+        r.foot ||
+        r.workStop ||
+        ((r.logs > 0 || r.rails > 0) && !r.spareBill) ||
+        r.steel ||
+        r.gift ||
+        r.giftRails ||
+        r.stoneGivers)
+    )
+      bad('cargo train');
     const asleep =
       !awake &&
       !!(r.phase || r.at !== home || r.to !== home || r.track !== track || r.depart || r.req || r.logs || r.rails);

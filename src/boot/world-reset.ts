@@ -1,21 +1,30 @@
 // Evaluate before arrival or any feature reads progress. Accessing localStorage itself can be blocked.
-import { resetForWorld, resetForRoom, pruneProfiles, readRoomReset, ROOM_RESET_KEY } from '../player/world-reset.ts';
+import {
+  resetForWorld,
+  finishRoomReset,
+  pendingRoomReset,
+  pruneProfiles,
+  readRoomReset,
+  ROOM_RESET_KEY,
+} from '../player/world-reset.ts';
 import { WORLD_NS } from '../world/namespace.ts';
 import { RAILWAY_PLAY_NS } from '../world/railway-namespace.ts';
 
 let newWorld = false;
 let stage = '';
+export let attemptedReset: { id: string; born: string } | undefined;
 function reset() {
   try {
     const storage = localStorage;
     newWorld = resetForWorld(storage, { world: WORLD_NS, rail: RAILWAY_PLAY_NS }).newWorld;
     const room = resetRoom();
-    if (room) {
-      resetForRoom(storage, room.id, room.name);
+    if (room && (!room.born || pendingRoomReset(storage, room.id, room.born))) {
+      if (room.born) attemptedReset = { id: room.id, born: room.born };
       newWorld = true;
       stage = room.stage;
+      return finishRoomReset(storage, navigator.locks, RAILWAY_PLAY_NS, room).catch(() => {});
     }
-    return pruneProfiles(storage, navigator.locks, RAILWAY_PLAY_NS, room?.id);
+    return pruneProfiles(storage, navigator.locks, RAILWAY_PLAY_NS);
   } catch {
     return Promise.resolve();
   }

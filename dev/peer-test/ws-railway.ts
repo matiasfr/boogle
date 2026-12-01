@@ -1017,8 +1017,8 @@ export async function railwayRequestStop(c: Ctx) {
   }, 10000);
   c.check(
     `request stop: every tab mirrors line 2's ${slots.length} trains`,
-    // Every row line 2 has: its fleet's two shed rows too (the greybox route, v32), mirrored where they wait.
-    slots.length === lineRows(RAIL_LINES[LINE2]!) && bothMirrored >= 0,
+    // The line has its passenger fleet plus one dedicated cargo row.
+    slots.length === lineRows(RAIL_LINES[LINE2]!) + 1 && bothMirrored >= 0,
   );
   c.check('request stop: the seed starts with nothing asked at the quarry', !asked(leverReq()));
   // From off the platform: refused, nothing set.

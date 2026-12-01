@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import type { World } from '../../src/ecs/index.ts';
-import { RAIL_HALTS, type LineRef } from '../../src/sim/railway-lines.ts';
+import { CARGO_SLOT, RAIL_HALTS, type LineRef } from '../../src/sim/railway-lines.ts';
 import { footingsOwed, stopsOf } from '../../src/sim/railway-queries.ts';
 import { line, train } from '../../src/sim/railway-rows.ts';
 import { TRAIN, TRAIN_PHASE, trainDir, trainPassesBy } from '../../src/sim/railway-train.ts';
-import { balancedHold, cycleTicks, platformHoldPressure, servingSlots, trainGaps, trainPose, trainServes } from '../../src/sim/railway-trains.ts';
+import { balancedHold, cycleTicks, platformHoldPressure, servingSlots as physicalSlots, trainGaps, trainPose, trainServes } from '../../src/sim/railway-trains.ts';
+const servingSlots = (...args: Parameters<typeof physicalSlots>) => physicalSlots(...args).filter(slot => slot !== CARGO_SLOT);
 
 // A missed braking window can cost one headway. Allow another for uneven demand,
 // plus one boarding dwell per open intermediate platform on the trip.

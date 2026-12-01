@@ -7,6 +7,7 @@ export type RailwayPosition = {
   pid?: string;
   act?: number;
   wary?: number;
+  riding?: unknown;
 };
 function freshRailPosition(p: RailwayPosition | null, now: number): p is RailwayPosition {
   return (

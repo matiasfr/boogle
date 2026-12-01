@@ -497,7 +497,17 @@ async function choose(reframe = true) {
     const code =
       entry.sourceKind === 'code'
         ? await (await import('./code-preview.ts')).codePreview(entry.codeId, kitPart, stagedBuddy)
-        : undefined;
+        : state.asset === 'engine-bullet' && !state.node
+          ? await (await import('./bullet-previz.ts')).bulletPreviz(kitPart, stagedBuddy)
+          : state.asset === 'engine-diesel' && !state.node
+            ? await (await import('./diesel-stage.ts')).dieselStage(q.get('dieselView'), kitPart, stagedBuddy)
+            : state.asset === 'engine-cargo' && !state.node
+              ? await (
+                  await import('./cargo-stage.ts')
+                ).cargoStage(kitPart, stagedBuddy, q.get('cargoView'), asset!.instance(), q.get('livery'))
+              : state.asset === 'engine-electric' && !state.node
+                ? await (await import('./electric-stage.ts')).electricStage(kitPart, stagedBuddy, q.get('electricView'))
+                : undefined;
     if (token !== generation) {
       code?.dispose();
       return;
@@ -531,6 +541,7 @@ async function choose(reframe = true) {
     select('clip').value = state.clip;
     duration = clips.find((clip) => clip.name === state.clip)?.duration ?? 0;
     if (state.asset === 'buddy' && state.chop !== 'off') duration = CHOP_PREVIEW_DURATION;
+    if (state.asset === 'engine-cargo' && !state.node && q.get('cargoView') === 'turn') duration = 8;
     if (diagnosticRate !== null) duration = (Math.PI * 2) / Math.abs(diagnosticRate);
     else if (entry.motion.kind === 'spin') duration = sailCycleSeconds();
     else if (entry.motion.kind === 'coach-steps') duration = COACH_REVIEW_SECONDS;
@@ -609,6 +620,12 @@ function updateLink() {
   const url = new URL(location.href);
   url.search = '';
   const p = url.searchParams;
+  if (state.asset === 'engine-bullet' || state.asset === 'code:bullet-power-car')
+    for (const key of ['engineView', 'livery']) if (q.has(key)) p.set(key, q.get(key)!);
+  if (state.asset === 'engine-diesel' || state.asset === 'engine-electric') {
+    const viewKey = state.asset === 'engine-diesel' ? 'dieselView' : 'electricView';
+    for (const key of [viewKey, 'livery']) if (q.has(key)) p.set(key, q.get(key)!);
+  }
   for (const [key, value] of Object.entries({
     asset: state.asset,
     node: state.node,

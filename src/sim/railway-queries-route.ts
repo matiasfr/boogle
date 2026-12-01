@@ -26,12 +26,14 @@
 //   gateMayOpen(w, g)            its frame is current, its grant held and its barrier shut
 //   haltHead(w, halt)            the head a `heads` halt stands at now (the Railhead's ring head, a leg's sections)
 import type { World } from '../ecs/index.ts';
-import { WALL_LEG, LINE2, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, legBuilt } from './railway-lines.ts';
+import { WALL_LEG, LINE2, CARGO_SLOT, RAIL_HALTS, RAIL_LINES, RAIL_TRAINS, legBuilt } from './railway-lines.ts';
 import {
   LEG_TUNE,
   RAIL_GATES,
   RAIL_LEGS,
   RAIL_YARDS,
+  ROW_LINE,
+  CAVE_LEG,
   TRADE_LEG,
   TRADE_OPENS,
   isTradeLine,
@@ -52,6 +54,8 @@ export const legDone = (w: World, k: number) => legRow(w, k).laid >= RAIL_LEGS[k
 /** A trade line's Quick or Strong trade is open (garage step 4): its first leg has TRADE_OPENS' sections laid. */
 export const tradeOpen = (w: World, line: number) =>
   isTradeLine(line) && legRow(w, TRADE_LEG[line]!).laid >= TRADE_OPENS[line]!;
+export const garageLineOpen = (w: World, line: number) =>
+  line === ROW_LINE.cave ? legRow(w, CAVE_LEG).laid >= 1 : tradeOpen(w, line);
 /** The most of each kind one kit bill holds, over every leg's sections: a leg-kit train carries at most its row's
  * `kitBills` of it (the load check's cargo bound and boilerAdopt's kit guard). */
 export const LEG_KIT_MOST = Math.max(...RAIL_LEGS.flatMap((l) => l.sections.map((s) => Math.max(s.logs, s.rails))));
@@ -106,7 +110,7 @@ function aboardKit(w: World, line: number, skip = -1): Kit {
     rails = 0;
   for (const s of LINE_SLOTS[line]!) {
     const t = w.get(Train, w.lookup(Train, s)!)!;
-    if (t.legKit && s !== skip) [logs, rails] = [logs + t.logs, rails + t.rails];
+    if (t.legKit && !t.spareBill && s !== skip) [logs, rails] = [logs + t.logs, rails + t.rails];
   }
   return { logs, rails };
 }
@@ -222,7 +226,9 @@ export const legYardAhead = (w: World, k: number) => !!RAIL_LEGS[k]!.kitAhead &&
 export function legMintChain(w: World, line: number, skip = -1) {
   const legs = MINT_LEGS[line]!,
     loading: boolean[] = [],
-    owed: Kit[] = [];
+    owed: Kit[] = [],
+    aboard: Kit[] = [];
+  const car = line === LINE2 && skip !== CARGO_SLOT ? w.get(Train, w.lookup(Train, CARGO_SLOT)!) : undefined;
   let spare = aboardKit(w, line, skip);
   legs.forEach((k, i) => {
     const leg = RAIL_LEGS[k]!,
@@ -238,13 +244,19 @@ export function legMintChain(w: World, line: number, skip = -1) {
         !prev!.logs &&
         !prev!.rails);
     loading.push(on);
-    if (!on) return owed.push(NONE);
-    const lack = leg.kit === 'home' ? legLack(w, k) : yardLack(w, k);
+    if (!on) {
+      aboard.push(NONE);
+      owed.push(NONE);
+      return;
+    }
+    const reserved = car?.spareBill === giftBillId(w, k) ? car : NONE;
+    const lack = less(leg.kit === 'home' ? legLack(w, k) : yardLack(w, k), reserved);
     const use = { logs: Math.min(spare.logs, lack.logs), rails: Math.min(spare.rails, lack.rails) };
+    aboard.push({ logs: use.logs + reserved.logs, rails: use.rails + reserved.rails });
     spare = less(spare, use);
     owed.push(less(lack, use));
   });
-  return { legs, loading, owed, spare };
+  return { legs, loading, owed, spare, aboard };
 }
 /** The kit still to mint for leg k: what it lacks less its yard, its own line's trains and the mint line's aboard units
  * the legs before it do not take (legMintChain). Zero for a leg that is not loading. */
@@ -331,14 +343,16 @@ export const legKitMayLoad = (w: World, k: number) =>
  * one kit car stays empty for build 2's steel, which only line 2 carries; on any other line every running train
  * (greybox-leg2.md, step 2). */
 export function legKitTrains(w: World, line: number) {
-  const running = LINE_SLOTS[line]!.filter((s) => w.get(Train, w.lookup(Train, s)!)!.phase !== TRAIN_PHASE.SHED).length;
+  const running = LINE_SLOTS[line]!.filter(
+    (s) => !RAIL_TRAINS[s]!.cargo && w.get(Train, w.lookup(Train, s)!)!.phase !== TRAIN_PHASE.SHED,
+  ).length;
   return line === LINE2 ? Math.max(0, running - 1) : running;
 }
 /** The trains of `line` carrying a leg's kit now (the steel works' kit rides the car `kitTrains` leaves empty). */
 export const legKitCarriers = (w: World, line: number) =>
   LINE_SLOTS[line]!.filter((s) => {
     const t = w.get(Train, w.lookup(Train, s)!)!;
-    return t.legKit && t.logs + t.rails > 0;
+    return !RAIL_TRAINS[s]!.cargo && t.legKit && t.logs + t.rails > 0;
   }).length;
 /** Row `r` on `line` carries a leg's kit that cannot unload at any halt open now: no open leg its line serves lacks
  * anything it carries at its drop (the next railhead is not open yet, or the kit rides ahead of its leg). Ruling D:

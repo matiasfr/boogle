@@ -39,9 +39,16 @@ export function railwayAtSteel(stage: SteelStage): Seed {
  * its kit already lies in the island yard), so the works is lit and its first steel is home by accepted ops and ticks
  * only (garage step 4's trade tests; step 3's trade seeds). Changes `s` in place and returns it. */
 export function steelHomeOn(s: Seed): Seed {
-  for (const stage of ['steel-kit', 'steel-lit', 'steel-home'] as const) build(s, stage);
+  steelLitOn(s);
+  build(s, 'steel-home');
   need(invariant(s.w) === null, 'steel home');
   return s;
+}
+
+/** Run a cold works through its first rack cast on an already joined route. */
+export function steelLitOn(s: Seed): Seed {
+  build(s, 'steel-kit');
+  return build(s, 'steel-lit');
 }
 
 /** Advance (checking the world every tick) until `ok`, at most `max` ticks. */

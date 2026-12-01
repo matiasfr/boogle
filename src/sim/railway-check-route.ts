@@ -86,8 +86,8 @@ export function checkRoute(w: World) {
     if (!legReached(w, k) && (r.laid || r.logs || r.rails || r.heldLogs || r.heldRails)) bad('leg before it opens');
     if ((r.loadedLogs || r.loadedRails) && !legKitMayLoad(w, k)) bad('leg kit before its leg');
   });
-  const giftOut = w.get(Rail, w.single(Rail))!.giftOut;
-  if (giftOut !== giftInTransit(w)) bad('gift output');
+  const rail = w.get(Rail, w.single(Rail))!;
+  if (rail.giftOut !== giftInTransit(w)) bad('gift output');
   const thanksMax = thanksStep(w) + 1;
   const lifts = RAIL_LEGS.map(() => ({ logs: 0, rails: 0 }));
   let queued = 0,
@@ -131,7 +131,7 @@ export function checkRoute(w: World) {
       lifts[a.liftLeg]!.rails += a.legRails;
     }
   });
-  if (queued > rideableLogs(w) || stone > w.get(Rail, w.single(Rail))!.stoneRack) bad('queued gift attribution');
+  if (queued > rideableLogs(w) || stone > rail.stoneRack) bad('queued gift attribution');
   if (rails > MAX_RESERVED_RAILS || rails > haltYardStock(w, VILLAGE_YARD, 2)) bad('Village rail attribution');
   if (quarry > haltYardStock(w, QUARRY_YARD, 0) || quarryStone > haltYardStock(w, QUARRY_YARD, 1))
     bad('Quarry gift attribution');
@@ -159,16 +159,21 @@ export function checkRoute(w: World) {
     giverList(c.giftGivers).some((i) => i >= accounts)
   )
     bad('Camp cart manifest');
+  let spareRackLogs = 0;
   RAIL_LEGS.forEach((leg, k) => {
     const row = legRow(w, k);
+    spareRackLogs += row.spareRackLogs;
     if (row.heldLogs !== lifts[k]!.logs || row.heldRails !== lifts[k]!.rails) bad('leg held');
     const reached = legOpen(w, k) ? leg.sections.slice(0, row.laid + 1) : [];
     if (
+      !railInt(row.spareRackLogs, row.rackLogs) ||
+      !railInt(row.spareRackRails, row.rackRails) ||
       !railInt(row.rackLogs, Math.max(0, ...reached.map((s) => s.logs))) ||
       !railInt(row.rackRails, Math.max(0, ...reached.map((s) => s.rails)))
     )
       bad('leg rack');
   });
+  if (spareRackLogs > rail.spareOut) bad('leg rack spare log attribution');
   // A train's `legKit` mark stands exactly while it carries a leg's kit: on a line serving a leg reached, or one whose
   // kit rides ahead (its leg before reached), with cargo aboard (steel first, call 64: the mark is what keeps the
   // works' kit and a leg's apart).
@@ -204,6 +209,16 @@ export function checkRoute(w: World) {
     if (t.giftBill) {
       const leg = RAIL_LEGS[(t.giftBill - 1) % RAIL_LEGS.length]!;
       if (Math.floor((t.giftBill - 1) / RAIL_LEGS.length) >= leg.sections.length) bad('gift section');
+    }
+    if (!railInt(t.spareBill) || Boolean(t.spareBill) !== Boolean(RAIL_TRAINS[t.slot]!.cargo && t.legKit))
+      bad('spare bill');
+    if (t.spareBill) {
+      const k = (t.spareBill - 1) % RAIL_LEGS.length;
+      if (
+        !SERVED_LEGS[LINE2]!.includes(k) ||
+        Math.floor((t.spareBill - 1) / RAIL_LEGS.length) >= RAIL_LEGS[k]!.sections.length
+      )
+        bad('spare destination');
     }
     if (!t.legKit) return;
     const served = SERVED_LEGS[RAIL_TRAINS[t.slot]!.line]!;

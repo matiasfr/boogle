@@ -1,0 +1,43 @@
+{
+  "provenance": "Original Boogle mesh from the owner's picked wedge concept. Silver-white envelope, continuous glazing band and flush cheek lights; the exhaust is replaced by a raised single-arm collector.",
+  "budgetKB": 256,
+  "halfWidth": 1.22,
+  "nose": 5.05,
+  "tail": -4.88,
+  "floor": 0.6,
+  "door": [
+    1.17,
+    2.17
+  ],
+  "seat": [
+    -0.36,
+    1.16,
+    1.94
+  ],
+  "bogieCentre": 3.02,
+  "gauge": 1.0,
+  "couplingHeight": 0.52,
+  "paintRegions": {
+    "body": "e2e6ed",
+    "accent": "be202d"
+  },
+  "liveries": {
+    "Silver": [
+      "e2e6ed",
+      "be202d"
+    ],
+    "Boogle": [
+      "e8392a",
+      "fff1d1"
+    ],
+    "Night Mail": [
+      "354e7a",
+      "ffbc54"
+    ],
+    "Wisteria": [
+      "957aab",
+      "daeac8"
+    ]
+  },
+  "dimensions": "10.14 m over ends, 2.492 m wide. Rail to shell roof 2.76 m, 2.93 m to the fixed collector supports, 3.742 m to raised collector. Fits the 15.70 x 3.20 m bridge and 11 m bay with a 3.60 x 4.60 m door. At the existing Home road 1 stop the nose runs 5.57 m beyond the deck and the crew doors miss the deck."
+}

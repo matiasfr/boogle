@@ -79,6 +79,12 @@ export const descriptors: Record<string, AssetDescriptor> = {
     rootNote: 'Rigid shells; game pivots and cargo positions unchanged. Train wheels/rods remain game-owned.',
     motion: { kind: 'none', source: 'assets/src/boiler-cart.py; rigid assembly motion belongs to Place' },
   },
+  'engine-bullet': {
+    label: 'Crease bullet train',
+    category: 'kit',
+    rootNote: 'High-speed power car. Twin skirted bogies, sliding doors, forward cockpit and two repaintable regions.',
+    motion: { kind: 'none', source: 'assets/src/engine-bullet.py' },
+  },
   engine: {
     label: 'Train engine A',
     category: 'kit',
@@ -89,6 +95,27 @@ export const descriptors: Record<string, AssetDescriptor> = {
       kind: 'none',
       source: 'assets/src/engine.py; rods follow the wheel angle and doors swing in src/entities/railway/train-view.ts',
     },
+  },
+  'engine-diesel': {
+    label: 'Coastliner diesel',
+    category: 'kit',
+    motion: { kind: 'none', source: 'assets/src/engine-diesel.py' },
+    rootNote:
+      'Front driving cab. dieselView=turn, standing, seated or compare. Liveries: coast, boogle, night and alpine.',
+  },
+  'engine-cargo': {
+    label: 'Modern cargo engine',
+    category: 'kit',
+    rootNote:
+      'Six-axle hood unit. Use cargoView=turn, standing, seated or pair. Liveries: boogle, coast, orchard, alpine.',
+    motion: { kind: 'none', source: 'assets/src/engine-cargo.py' },
+  },
+  'engine-electric': {
+    label: 'Electric streamliner',
+    category: 'kit',
+    rootNote:
+      'Chamfered wedge electric. electricView=diesel, pair, standing or seated. livery=Silver, Boogle, Night Mail or Wisteria.',
+    motion: { kind: 'none', source: 'assets/src/engine-electric.py; raised pantograph' },
   },
   'passenger-car': {
     label: 'Passenger car (knifeboard)',

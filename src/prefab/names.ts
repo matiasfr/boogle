@@ -7,6 +7,7 @@ export interface InteractionNames {
   'town.ball-return': true;
   'seat.sit': true;
   'railway.request-stop': true;
+  'railway.hold-seat': true;
   'railway.sack': true;
   'railway.take-yoke': true;
   'town.shop-stock': true;
@@ -108,6 +109,7 @@ export const names: NameRegistry = {
   interactions: [
     'town.ball-return',
     'railway.request-stop',
+    'railway.hold-seat',
     'railway.sack',
     'railway.take-yoke',
     'seat.sit',
