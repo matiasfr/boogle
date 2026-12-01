@@ -288,7 +288,8 @@ export async function splitRockToCrossing({ bot, checkpoint }: WorksRoute, from:
     await until(() => works().pierSet > before && foot() === 0, `pier footing ${n + 1} set`, 30000);
     await settle(`pier footing ${n + 1}`);
     await step(731.5, 3, 'back along the apron');
-    await step(731.5, 0, 'back onto the track');
+    // The next load waits across the track. Once the crossing stands, Q7 is on this apron.
+    if (works().pierSet < WORKS.pier) await step(731.5, 0, 'back onto the track');
   }
   await until(() => works().crossing >= 0, 'twelve footed: the crossing stands', 30000);
   // The finale (whistle and two rockets at the last bent) plays on this page once the last bent stands, within 10 s.
