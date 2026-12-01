@@ -57,6 +57,8 @@ Starts when efforts 1 to 9 have landed, or on his word.
 
 **The ship’s gate, his word later the same day:** "ship the sprint when the checkpoint is green". The checkpoint is the suites job’s final run of the full check, the server suite, `test:net` and the 33 scenarios on one pinned commit (the seven scenarios that also fail on GitHub’s `57e90eb5f` are recorded as older faults, not gates). Orchestrator’s reading: step 8 follows the green checkpoint directly, and steps 5 and 6 (the acceptance bot run and the looks) no longer hold the ship; they are taken after it on the shipped commit, and anything they find ships as a fix.
 
+**The checkpoint, 1 December 2026** ([report](../reports/sprint-end-verification.md)): on `489e8e274` the full check passed (3,130 unit tests, 30 level reports, 18 assets, 396 prefab records, the production build) and so did the ship check; on `89e5182c5`, which differs from it by two asset manifest hashes, the asset tool’s newline guard and docs, the server suite passed 475, `test:net` 446 of 446, and the scenarios 30 of 33 with the game booting. The three failing scenarios (`look-lab`, `pause-wardrobe`, `caves`) fail the same way on GitHub’s `57e90eb5f`. The four reviews found one P1, eight P2s and two P3s, all fixed; the scenarios found two boot faults in the seat hold, both fixed. The sprint ships from this tree.
+
 1. Merge GitHub’s main into the local main if anything landed there.
 2. Regenerate the fixtures once and take one world bump (v99 to v100).
 3. Independent reviews of everything `npm run review-stamp` marks `review` across the whole range, split by effort and run side by side, one round each.
