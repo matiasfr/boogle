@@ -71,7 +71,15 @@ other mismatch fails.
 The page's own build id, `version.json.build`, is the newest commit that changed a file the site's code reads
 (`dev/client-build.ts`, on the classifier below), so a docs-only merge deploys without asking an open tab to reload;
 deploy passes that id to Smoke.
-Pages and the server deploy independently: `version.json.serverBuild` is the last commit touching the server
+Site before server is ruled out: `deploy.yml`'s build job runs `node dev/site-gate.ts dist` before the Cloudflare
+deploy and the Pages deploy job. It polls the server's `/version` with Smoke's poller (`dev/deploy-wait.ts`) for the
+exact `version.json.serverBuild`, for up to 60 minutes (`deploy-server.yml`'s 25 + 30 minute job limits and slack).
+A commit that leaves the server alone passes on the first probe. A newer server on `origin/main` sets `deploy=false`:
+Cloudflare, Pages and Smoke are skipped for the newer run queued behind it in the `pages` group. A server that never
+arrives fails the build job, so the old site and old server stay a matching pair and `build_alert` opens an issue
+(2 December 2026: #3187's pages went live 2 minutes into a Fly deploy and held every fresh load behind "Updating
+Boogle…").
+Pages and the server still deploy from separate workflows: `version.json.serverBuild` is the last commit touching the server
 image's sources (shared `dev/server-build.ts` path list), and Docker embeds that same source commit as
 `BOOGLE_BUILD`. Checking this exact expected source commit avoids requiring a server redeploy for docs/UI-only
 changes. First rollout requires a server deployment with `/version`; an old server fails, never silently passes.

@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       client: ${{ steps.client.outputs.build }}
+      deploy: ${{ steps.server.outputs.deploy }}
     steps:
       # Full history, without the file contents: the atlas page shows the commit count (dev/atlas/extract.ts);
       # without history it hides.
@@ -81,12 +82,21 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # Publish nothing until the room server these pages require is live (dev/site-gate.ts): a page admits play only
+      # on its exact server build, so a site that lands before Fly holds every fresh load behind "Updating Boogle…"
+      # (2 December 2026). A commit that doesn't change the server passes on the first probe. A server that never
+      # arrives fails this job, so the old site and old server stay a matching pair and build_alert opens an issue;
+      # a newer server on main skips this deploy for the newer run queued behind it.
+      - name: Wait for the server these pages require
+        id: server
+        timeout-minutes: 65
+        run: node dev/site-gate.ts dist
       # Cloudflare (docs/hosting/cloudflare.md): this same dist as an assets-only Worker, with dev/cloudflare/_headers
       # (added after the Pages upload, so Pages never serves that file).
       # Skipped until the repo has the CLOUDFLARE_ACCOUNT_ID variable and CLOUDFLARE_API_TOKEN secret. Once
       # boogle.club's nameservers point at Cloudflare, this is the deploy players get; Pages stays the fallback.
       - name: Deploy to Cloudflare
-        if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+        if: steps.server.outputs.deploy == 'true' && vars.CLOUDFLARE_ACCOUNT_ID != ''
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -127,6 +137,7 @@ jobs:
 
   deploy:
     needs: build
+    if: needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

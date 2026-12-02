@@ -16,7 +16,8 @@ The room server (Fly, `boogle-server.fly.dev`) is unchanged.
 - **Deploys:** `npm run deploy:cloudflare` builds as `deploy.yml` does (base `/`, the production room server, the
   client build id) and runs `cf deploy dist` (Cloudflare's `cf` CLI, pinned in `dev/cloudflare/deploy.ts`).
   `-- --skip-build` deploys the current `dist/`, `-- --dry-run` uploads nothing. In CI, `deploy.yml` runs the same
-  script after the Pages upload once the repo has the `CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN`
+  script after the Pages upload and the site gate (`dev/site-gate.ts`: it waits until the room server's `/version`
+  reports the `serverBuild` these pages require, so no page goes live before its server) once the repo has the `CLOUDFLARE_ACCOUNT_ID` variable and `CLOUDFLARE_API_TOKEN`
   secret; until then the step is skipped and nothing changes.
 
 ## What changes for players
