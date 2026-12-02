@@ -14,6 +14,7 @@
     "postinstall": "npm --prefix server ci --no-audit --no-fund",
     "build": "vite build",
     "preview": "vite preview",
+    "deploy:cloudflare": "node dev/cloudflare/deploy.ts",
     "lint": "node dev/lint/run.ts",
     "format": "prettier --write .",
     "test:net": "node dev/peer-test/ws-run.ts",

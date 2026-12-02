@@ -56,6 +56,8 @@ WASD move · Space jump · Mouse look · Click use what you hold (hold to charge
 
 Every merge to `main` builds and deploys to GitHub Pages at https://boogle.club/ (custom domain, set in the repo's Pages settings) via `.github/workflows/deploy.yml`, which runs lint, then `npm run build` (base `/`; a fork without a custom domain sets `BASE: /<repo>/`). You can also run it by hand from the Actions tab. The repo's Pages source must be set to "GitHub Actions".
 
+Cloudflare hosting is prepared alongside (an assets-only Worker; test address https://boogle.boogle-club.workers.dev/): `npm run deploy:cloudflare` deploys by hand, and [docs/hosting/cloudflare.md](docs/hosting/cloudflare.md) has the domain switch.
+
 To point the game at our server, set a repo variable named `VITE_BOOGLE_SERVER` (Settings, Secrets and variables, Actions, Variables) to the server URL, or run `gh variable set VITE_BOOGLE_SERVER --body https://your-app.fly.dev`, then re-run the workflow. A production build without it cannot connect to multiplayer; there is no PeerJS fallback. Local development supplies its own server automatically.
 
 ## Roadmap

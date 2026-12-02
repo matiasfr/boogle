@@ -81,6 +81,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # Cloudflare (docs/hosting/cloudflare.md): this same dist as an assets-only Worker, with dev/cloudflare/_headers
+      # (added after the Pages upload, so Pages never serves that file).
+      # Skipped until the repo has the CLOUDFLARE_ACCOUNT_ID variable and CLOUDFLARE_API_TOKEN secret. Once
+      # boogle.club's nameservers point at Cloudflare, this is the deploy players get; Pages stays the fallback.
+      - name: Deploy to Cloudflare
+        if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node dev/cloudflare/deploy.ts --skip-build
 
   build_alert:
     needs: build

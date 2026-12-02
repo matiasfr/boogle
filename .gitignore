@@ -39,3 +39,6 @@ CLAUDE.local.md
 
 # Jump-in seeds prebuilt for the server image (server/src/seeds/prebuild.ts); the image builds its own
 server/seeds/
+
+# cf deploy build output (npm run deploy:cloudflare)
+.cloudflare/
