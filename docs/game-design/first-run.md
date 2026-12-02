@@ -55,7 +55,8 @@ The south post keeps the live friend row. Within three metres it also shows the 
 - **First visit.** With no name saved on this device (`boogle.name`), you fall into the world (below). The card asks for
   nothing but a name box already filled with a friendly random name ("Sunny Otter", "Jolly Puffin", ...), the eight colour
   swatches (one picked at random) and one big Jump in. Pressing Jump in straight away is fine. The loading screen covers it
-  until the island can be drawn; Jump in reads "Loading island" until then. Pad A presses it. In the Home Screen app, a first
+  until the island can be drawn (the very first paint, before any script, is already its sky gradient: no white page or
+  bare card); Jump in reads "Loading island" until then. Pad A presses it. In the Home Screen app, a first
   visit there (the app's storage starts empty) also offers "Continue in room x · prototype y" under Jump in. The bare URL
   uses this same opening, landing at the works.
   Other `?proto=` and `?play` pages, and automated browsers, get the plain card instead. `intro=1` lets a harness inspect

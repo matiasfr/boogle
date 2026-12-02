@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="boot">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -7,6 +7,17 @@
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
     <title>Boogle</title>
+    <!-- First paint, before any script or stylesheet: the splash's own gradient instead of a white page, and the static
+         UI below kept out of sight until src/boot/splash.ts has put the loading screen over it (it drops .boot). -->
+    <style>
+      html.boot {
+        min-height: 100%;
+        background: linear-gradient(180deg, #518ae5 0%, #eda97e 32%, #2f7fc4 45%, #07499b 100%);
+      }
+      html.boot body > :not(.splash) {
+        visibility: hidden;
+      }
+    </style>
     <link rel="preload" as="fetch" href="/assets/built/buddy.glb" crossorigin />
     <link rel="preload" as="fetch" href="/assets/built/hero-clips.glb" crossorigin />
     <link rel="manifest" href="/manifest.webmanifest" />

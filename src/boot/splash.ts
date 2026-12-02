@@ -48,6 +48,7 @@ const label = root.querySelector<HTMLElement>('.splash-label')!;
 img.addEventListener('load', () => img.classList.add('in'), { once: true });
 img.src = art;
 document.body.append(root);
+document.documentElement.classList.remove('boot'); // index.html's first-paint cover: the splash covers the page now
 // Draft owner copy. Sky baking precedes precompile on the default Place route.
 // No timer advances reported shader progress; fast steps are skipped, never queued after completion.
 const warmLabels = ['Warming up the shaders', 'Filling the sea', 'Oiling the train', 'Waking up the island'];
