@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { isClientBuildCommit } from '../dev/client-build.ts';
 import { smokeBudget, supersededPagesNotice, waitForServerBuild } from '../dev/deploy-wait.ts';
 import { sourceFunction } from '../dev/level/source.ts';
+import { SITE_GATE_MINUTES, siteGate } from '../dev/site-gate.ts';
 
 const short = smokeBudget('short');
 const long = smokeBudget('long');
@@ -50,7 +51,7 @@ test('Smoke checks first-parent order and refreshes a stale tracking ref', () =>
   let history = [expectedPages, olderPages];
   let fetches = 0;
   const isLaterOnMain = sourceFunction<(expected: string, live: string) => boolean>(
-    fileURLToPath(new URL('../dev/live-smoke.ts', import.meta.url)),
+    fileURLToPath(new URL('../dev/main-order.ts', import.meta.url)),
     'isLaterOnMain',
     {
       spawnSync: (command: string, args: string[]) => {
@@ -349,4 +350,61 @@ test('timeout distinguishes when the last build was seen from a later failed pro
     assert.match(error.message, /last probe at \+1425\.000s/);
     return true;
   });
+});
+
+// deploy.yml publishes the site only once the server its pages require is live (dev/site-gate.ts).
+test('the site gate deploys at once when its server build is already live', async () => {
+  const endpoint = fakeEndpoint(() => expectedPages);
+  const gate = await siteGate(
+    { server: 'https://host.example', serverBuild: expectedPages },
+    {
+      ...endpoint,
+      readBuild: (server, timeout) => (assert.equal(server, 'https://host.example'), endpoint.readBuild(timeout)),
+    },
+  );
+  assert.equal(gate.deploy, true);
+  assert.deepEqual(endpoint.polls, [0], 'a commit that leaves the server alone does not wait');
+});
+
+test('the site gate holds the site until the server deploy lands', async () => {
+  const endpoint = fakeEndpoint((elapsed) => (elapsed < 12 * 60_000 ? olderPages : expectedPages));
+  const gate = await siteGate(
+    { server: 'https://host.example', serverBuild: expectedPages },
+    { ...endpoint, readBuild: (_server, timeout) => endpoint.readBuild(timeout), isLaterOnMain: () => false },
+  );
+  assert.equal(gate.deploy, true);
+  assert.equal(endpoint.now(), 12 * 60_000, 'deployed on the first probe that saw the new server');
+});
+
+test('the site gate skips a deploy a newer server superseded, and fails when its server never arrives', async () => {
+  const newer = fakeEndpoint(() => newerPages);
+  const skipped = await siteGate(
+    { server: 'https://host.example', serverBuild: expectedPages },
+    { ...newer, readBuild: (_server, timeout) => newer.readBuild(timeout), isLaterOnMain: () => true },
+  );
+  assert.equal(skipped.deploy, false);
+  const stuck = fakeEndpoint(() => olderPages);
+  await assert.rejects(
+    siteGate(
+      { server: 'https://host.example', serverBuild: expectedPages },
+      { ...stuck, readBuild: (_server, timeout) => stuck.readBuild(timeout), isLaterOnMain: () => false },
+    ),
+    /did not converge within 3600s/,
+  );
+  assert.equal(SITE_GATE_MINUTES, 60);
+});
+
+test('the site gate has nothing to wait for without a server build', async () => {
+  const gate = await siteGate({ server: '', serverBuild: '' }, { readBuild: () => assert.fail('unexpected probe') });
+  assert.equal(gate.deploy, true);
+});
+
+test('deploy.yml publishes nothing before the site gate', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const gate = workflow.indexOf('node dev/site-gate.ts dist');
+  assert.ok(gate > 0, 'the build job runs the site gate');
+  assert.ok(gate < workflow.indexOf('name: Deploy to Cloudflare'), 'before the Cloudflare deploy');
+  assert.match(workflow, /name: Deploy to Cloudflare\n\s+if: steps\.server\.outputs\.deploy == 'true'/);
+  assert.match(workflow, /deploy: \$\{\{ steps\.server\.outputs\.deploy \}\}/);
+  assert.match(workflow, /\n {2}deploy:\n {4}needs: build\n {4}if: needs\.build\.outputs\.deploy == 'true'\n/);
 });
